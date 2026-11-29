@@ -93,7 +93,10 @@ export async function renderEmbedded(main, embed) {
 }
 
 export async function render(main, { query = {}, embed = null } = {}) {
-  bindRunnerPop(main);
+  // a runner's window (runnerpop.js): their race in the circuit shown, with the mistake rule set here; « Comparer » picks them
+  // for the charts (owner, 2026-11-29)
+  let popRace = () => null;
+  bindRunnerPop(main, () => null, (b) => popRace(b));
   // no race named: « Analyse de course »'s list of the races with split times (owner, 2026-10-23)
   if (!query.course) return (await import("./racelist.js")).render(main, { query });
   // the results file read on « Déposer », not published: it alone (local.js); a live race (« En direct »): the times received
@@ -137,6 +140,8 @@ export async function render(main, { query = {}, embed = null } = {}) {
   let ft1 = Number(query.f1) >= 0 && query.f1 ? Number(query.f1) : FOLLOW_DEFAULT.t1;
   let ft2 = Number(query.f2) > 0 && query.f2 ? Number(query.f2) : FOLLOW_DEFAULT.t2;
   let passAll = query.pa !== "0";             // « Passages »: every runner faint behind the runners compared
+  // a runner named by the address (the runner's window elsewhere: « Comparer dans l'analyse »): picked and marked in Tableau
+  let selName = query.sel || "", selShown = false;
   // a score race: its format, else each class by its split times (arenatabs.js)
   const scoreRace = /^score$/i.test(withSplits.find((x) => x.key === key)?.epreuve || "");
   const isScore = (k) => scoreRace || isScoreClass(k);
@@ -276,7 +281,8 @@ export async function render(main, { query = {}, embed = null } = {}) {
       v: asIdeal ? "ideal" : null, cl: club || null, g: gapView && graph !== "gap" ? graph : null,
       ref: gapView && graph === "gap" && ref !== "cum" ? ref : null, rr: gapView && graph === "gap" && ref === "runner" ? refName : null,
       tol: view === "groups" && tol !== 10 ? tol : null, ep: errPct === ERR_DEFAULT.pct ? null : errPct, es: errS === ERR_DEFAULT.s ? null : errS, em: null, ev: null,
-      f1: ft1 === FOLLOW_DEFAULT.t1 ? null : ft1, f2: ft2 === FOLLOW_DEFAULT.t2 ? null : ft2, pa: view === "clock" && !passAll ? "0" : null });
+      f1: ft1 === FOLLOW_DEFAULT.t1 ? null : ft1, f2: ft2 === FOLLOW_DEFAULT.t2 ? null : ft2, pa: view === "clock" && !passAll ? "0" : null,
+      sel: selName || null });
     const n = k.controls?.length || Math.max(...k.runners.map((r) => r.splits?.length || 0));
     const codes = k.controls || Array.from({ length: n }, (_, i) => String(i + 1));
     // cumulative times with the finish as the last "control"; legs between them
@@ -334,15 +340,35 @@ export async function render(main, { query = {}, embed = null } = {}) {
     const ofClub = club ? R.filter((x) => x.r.club === club) : R;
     // the first five compared: the fastest, or a score race's best placed (by its points); in a side panel every runner, and
     // those ticked there are the ones every view shows (the table too, as the map's list)
-    if (!picked) picked = new Set(side ? ofClub.map((x) => x.r.name)
-      : (sc ? byPlace(ofClub) : ofClub.filter((x) => x.r.status === "ok").sort((a, b) => a.r.time_s - b.r.time_s)).slice(0, 5).map((x) => x.r.name));
+    if (!picked) {
+      picked = new Set(side ? ofClub.map((x) => x.r.name)
+        : (sc ? byPlace(ofClub) : ofClub.filter((x) => x.r.status === "ok").sort((a, b) => a.r.time_s - b.r.time_s)).slice(0, 5).map((x) => x.r.name));
+      // the runner the address names, then the fastest: five in all
+      if (selName && !side && R.some((x) => x.r.name === selName) && !picked.has(selName)) picked = new Set([selName, ...[...picked].slice(0, 4)]);
+    }
     const shown = side ? ofClub.filter((x) => picked.has(x.r.name)) : ofClub;
     const sel = () => byPlace(shown.filter((x) => picked.has(x.r.name)));
     const label = (i) => (i === n ? t("spl.finish") : `${i + 1} (${codes[i]})`);
     const legLabels = Array.from({ length: L }, (_, i) => label(i));
     // a runner's name opens their window (runnerpop.js), not Stats' runner page (owner, 2026-10-30)
-    const name = (x) => (x.r.lic ? html`<button type="button" class="name-pop" data-runner-pop="${x.r.lic}" data-name="${x.r.name}"
-      data-club="${x.r.club || ""}" data-cat="${x.r.category || ""}">${x.r.name}</button>` : x.r.name);
+    // (a runner not recognised opens it too, with their race alone)
+    const name = (x) => html`<button type="button" class="name-pop" data-runner-pop="${x.r.lic || ""}" data-name="${x.r.name}"
+      data-club="${x.r.club || ""}" data-cat="${x.r.category || ""}" data-ri="${k.runners.indexOf(x.r)}">${x.r.name}</button>`;
+    popRace = (b) => {
+      const row = k.runners[Number(b.dataset.ri)];
+      if (!row) return null;
+      // (a score race: its place by points, the controls taken and their points, as the table says)
+      const xr = sc ? R.find((x) => x.r === row) : null;
+      return { cls: k, row: xr ? { ...row, place: xr.place, n: xr.v.length, pts: withPts ? xr.pts : null } : row,
+        score: sc, name: kName(k.name), err: { pct: errPct, s: errS },
+        // (a score race's analysis is its table, already in sight)
+        onCompare: side || sc ? null : () => {
+          selName = row.name; selShown = false;
+          picked = new Set([row.name, ...[...(picked || [])].filter((n) => n !== row.name).slice(0, 4)]);
+          view = "gaps"; graph = "gap";
+          pickers(); draw(); window.scrollTo({ top: 0 });
+        } };
+    };
     // legs won and lost by a against b, on the legs both ran
     const duel = (a, b) => {
       let w = 0, l = 0;
@@ -426,7 +452,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
           <div class="table-wrap"><table class="data compact splits"${raw(freezeAttrs(2, 1))}><thead><tr><th class="r">${t("prov.place")}</th><th>${t("prov.name")}</th>
             <th class="r">${t("prov.time")}</th><th class="r" title="${t("spl.lost.hint")}">${t("spl.lost")}</th>
             ${legLabels.map((l) => html`<th class="r">${l}</th>`)}</tr></thead>
-          <tbody>${byPlace(shown).map((x) => html`<tr>
+          <tbody>${byPlace(shown).map((x) => html`<tr${raw(selName && x.r.name === selName ? ' class="selected"' : "")}>
             <td class="r num">${x.place ?? ""}${asIdeal && x.r.place ? html`<div class="muted" style="font-size:11px" title="${t("spl.real")}">${x.r.place}</div>` : ""}</td>
             <td style="white-space:nowrap">${name(x)}<div class="muted" style="font-size:11.5px">${x.r.club || ""}</div></td>
             <td class="r num">${x.r.status !== "ok" ? stLabel(x.r.status) : asIdeal
@@ -456,6 +482,12 @@ export async function render(main, { query = {}, embed = null } = {}) {
         ${foot(html`<span class="hover-only">${dot(t(asIdeal ? "spl.table.hint.ideal" : "spl.table.hint", { rule: errRule() }))}</span><span
           class="touch-only">${dot(t(asIdeal ? "spl.table.hint.ideal.touch" : "spl.table.hint.touch", { rule: errRule() }))}</span>`,
           chk.marks.size && t("spl.table.marks"), fol && t("spl.table.followed"), t("spl.def"))}`;
+    }
+
+    // the runner named by the address, brought into sight once
+    if (view === "table" && selName && !selShown) {
+      const tr = $("#sp-body tr.selected");
+      if (tr) { selShown = true; requestAnimationFrame(() => tr.scrollIntoView({ block: "center" })); }
     }
 
     if (view === "gaps") {

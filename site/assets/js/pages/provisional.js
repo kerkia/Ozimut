@@ -4,7 +4,7 @@
 // The data (site/data/prov/) is served to the accounts that joined France; the others read its copy without CNs, scores or
 // licences (prov/pub/, auth.provDir).
 
-import { html, raw, $, $$, fmt, fmtDate, fmtFormat, fmtRegion, pctN, fmtCat } from "../util.js";
+import { html, raw, $, $$, fmt, fmtDate, fmtFormat, fmtRegion, pctN, fmtCat, normalise } from "../util.js";
 import { t, tn, locale } from "../i18n.js";
 import * as auth from "../auth.js";
 import * as data from "../data.js";
@@ -19,7 +19,7 @@ import { bindRunnerPop } from "../runnerpop.js";
 import { raceTabs, raceHref, isScoreRace, isScoreClass, scoreRanking } from "../arenatabs.js";
 
 const SOURCE = { ffco: t("prov.official"), upload: t("src.upload"), liveresultat: "liveresultat", winsplits: "WinSplits", heyries: "Orientation Data", site: t("src.site"), livelox: "Livelox",
-  helga: "Helga", olive: "O'Live", meosdjango: "MeOSDjango", oreplay: "O-Replay", sportident: "SPORTident Center", oresults: "OResults", direct: t("src.direct") };
+  helga: "Helga", olive: "O'Live", meosdjango: "MeOSDjango", oreplay: "O-Replay", sportident: "SPORTident Center", oresults: "OResults", orientlive: "OrientLive", direct: t("src.direct") };
 const KIND = Object.fromEntries(["empty", "refused", "platform", "unparsed", "startlist", "startfile", "registration", "announcement", "coursedata"]
   .map((k) => [k, t(`kind.${k}`)]));
 export const STATUS = { ok: "", mp: t("status.pm"), dnf: t("status.abandon"), dsq: t("status.disqualifie"), ot: t("status.hors_delai"), dns: t("status.dns"), nc: t("status.nc"), start: "" };
@@ -231,9 +231,39 @@ async function detail(main, idx, query) {
   if (!docs.length) return { title: race.name };
   // a runner's name opens their window (runnerpop.js): Arena's pages never lead to Stats' runner page (owner, 2026-10-30)
   const raceTerrain = TERRAIN_CODE[race.terrain] || "For";
-  const popName = (r) => html`<button type="button" class="name name-pop" data-runner-pop="${r.lic}" data-name="${r.name}"
-    data-club="${clubOf(r).name || r.club || ""}" data-cat="${r.category || r.catCn || ""}" data-terrain="${raceTerrain}">${r.name}</button>`;
-  bindRunnerPop(main);
+  // (a runner not recognised opens it too, with their race alone: ri, the row's index in the class shown)
+  const popName = (r, ri = null) => html`<button type="button" class="name name-pop" data-runner-pop="${r.lic || ""}" data-name="${r.name}"
+    data-club="${clubOf(r).name || r.club || ""}" data-cat="${r.category || r.catCn || ""}" data-terrain="${raceTerrain}"${raw(ri != null ? ` data-ri="${ri}"` : "")}>${r.name}</button>`;
+  // the window's race part (owner, 2026-11-29): the runner in the circuit they ran — a category view's runner is found in
+  // its circuit, where the split times compare —, the class shown's name, the analysis with the runner picked
+  let cur = null;
+  // the same runner in another list of the race: by licence when both have one, else by name (the clubs are written differently
+  // from one source to another)
+  const sameRunner = (a, b) => (a.lic && b.lic ? String(a.lic) === String(b.lic) : normalise(a.name) === normalise(b.name));
+  const raceOf = (b) => {
+    if (!cur || b.dataset.ri == null || cur.d.kind === "startlist") return null;
+    const { d, k, rows } = cur, ri = Number(b.dataset.ri), row = k.runners[ri];
+    if (!row) return null;
+    // the analysis of the list that has the runner's split times, the runner picked
+    const toAnalysis = (dd, me) => {
+      const si = withSplits.indexOf(dd), c2 = si < 0 ? -1 : dd.classes.findIndex((g) => g.runners.some((r) => r.splits && sameRunner(r, me)));
+      return c2 >= 0 ? `${raceHref(race.key, "table", { doc: si || null, c: c2 || null })}&sel=${encodeURIComponent(me.name)}` : null;
+    };
+    // a score race's own places (by points): the summary
+    if (rows[ri] !== row) return { cls: k, row: { ...rows[ri], pts: cur.withPts ? rows[ri].pts : null }, name: k.name, score: true, href: toAnalysis(d, row) };
+    // the runner in the list that has their split times: this one, its circuits, else another list of the race (often the
+    // organiser's split-time file beside its results)
+    let cls = k, me = row, sd = d;
+    if (!row.splits) {
+      for (const [dd, gs] of [[d, [...(views(d)?.circ || []), ...d.classes]], ...withSplits.filter((x) => x !== d).map((x) => [x, x.classes])]) {
+        const g = gs.find((y) => y.runners.some((r) => r.splits && sameRunner(r, row)));
+        if (g) { cls = g; me = g.runners.find((r) => r.splits && sameRunner(r, row)); sd = dd; break; }
+      }
+    }
+    // (the summary then reads that list too: its circuit, its places)
+    return { cls, row: me, name: cls === k ? k.name : cls.name, href: toAnalysis(sd, me) };
+  };
+  bindRunnerPop(main, () => raceTerrain, raceOf);
 
   function draw() {
     const d = docs[di];
@@ -274,7 +304,7 @@ async function detail(main, idx, query) {
     $("#pv-class-hint").innerHTML = html`${[k.length_m ? `${fmt(k.length_m / 1000, 1)} km` : "", k.climb_m ? `${fmt(k.climb_m)} m D+` : "", k.controls ? `${k.controls.length} ${t("prov.controls")}` : ""].filter(Boolean).join(" · ")}
       ${!CN ? "" : d.by === "category" && !k.values ? html`<span>${t("prov.byCategory")}</span>` : html`${asCircuits && k.categories?.length ? html`${t("prov.circuitCats", { c: k.categories.join(", ") })} · ` : k.circuit ? html`${t("prov.circuitOf", { c: k.circuit })} · ` : ""}${t("prov.values")} ${M.filter((m) => m === "official" || v[m.replace("top6w3", "fair3").replace("top6w", "fair")] != null)
         .map((m) => fmt(m === "official" ? v.official : v[m === "top6w" ? "fair" : m])).join(" · ") || "—"}`}`;
-    if (d.kind === "startlist") { startTable(k); return; }
+    if (d.kind === "startlist") { cur = null; startTable(k); return; }
     const scored = CN && (d.by !== "category" || !!k.values);      // no CN without France, nor on another country's race
     // the same table as a race's on « Courses »: per method the CN J-15, then the score with its gap to that CN; the
     // CN after the race in the score's tooltip; once the race is published, the published score below
@@ -289,14 +319,16 @@ async function detail(main, idx, query) {
     // then the time (arenatabs.scoreRanking) — the sources' places follow the time alone; the late penalties are not known
     const sc = k.runners.some((r) => r.splits) && (/^score$/i.test(race.epreuve || "") || isScoreClass(k)) ? scoreRanking(k) : null;
     const rows = sc ? k.runners.map((r) => ({ ...r, ...sc.of.get(r) })) : k.runners;
+    const rowIdx = new Map(rows.map((r, i) => [r, i]));
+    cur = { d, k, rows, withPts: !!sc?.withPts };
     dataTable($("#pv-class"), {
       compact: true, rows, sortKey: "place", sortDir: 1, rowClass: (r) => (who && r.lic === who ? "selected" : ""),
       columns: [
         { key: "place", label: sc ? html`<span title="${t("spl.sc.rank")}">${t("col.place")}</span>` : t("col.place"), cls: "rank num", defaultDir: 1, sort: (r) => r.place ?? 1e6,
           render: (r) => (r.place != null ? fmt(r.place) : html`<span class="dim">${STATUS[r.status]}</span>`) },
         { key: "name", label: t("rk.col.name"), defaultDir: 1, sort: (r) => r.name,
-          render: (r) => (r.lic ? popName(r)
-            : CN ? html`<span title="${t("prov.unmatched")}">${r.name}</span> <span class="muted" style="font-size:11px">?</span>` : r.name) },
+          render: (r) => (r.lic || !CN ? popName(r, rowIdx.get(r))
+            : html`${popName(r, rowIdx.get(r))} <span class="muted" style="font-size:11px" title="${t("prov.unmatched")}">?</span>`) },
         { key: "cat", label: t("rk.col.cat"), defaultDir: 1, sort: (r) => r.category || r.catCn,
           render: (r) => fmtCat(r.category) || (r.catCn ? html`<span class="muted" title="${t("prov.catCn")}">${fmtCat(r.catCn)}</span>` : "") },
         { key: "club", label: t("rk.col.club"), cls: "num", defaultDir: 1, sort: (r) => clubOf(r).code || r.club,

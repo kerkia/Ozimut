@@ -13,7 +13,8 @@ import { scoreCell, subHead, cnLabel, scoreLabel } from "../ui.js";
 import * as store from "../store.js";
 import { link, replaceQuery } from "../app.js";
 import * as country from "../country.js";
-import { LIVE_KEY, hasSplits } from "../livesplits.js";
+import { LIVE_KEY, hasSplits, toDoc } from "../livesplits.js";
+import { raceHtml, drawRace } from "../runnerpop.js";
 import { raceFilters, provFacts } from "../racefilters.js";
 import { getProv } from "./provisional.js";
 import * as tracking from "../tracking.js";
@@ -886,6 +887,23 @@ async function race(main, id, wanted, arg) {
             d.wins ? ` ${tn("lv.pop.wins", d.wins)}` : ""}</div></div>`)}`
         : html`<p class="muted lv-pop-none">${t("lv.pop.nothing")}</p>`;
     }
+    // the runner's race (runnerpop.js, owner, 2026-11-29): the summary, the place after each control, the split table — the class
+    // read as a results document (livesplits.toDoc); a relay's legs keep their own grid
+    st.popCtx = null;
+    if (!x.d.relay) {
+      const doc = toDoc(st.info, [x.cls], st.all), cls = doc.classes[0], row = cls?.runners[x.d.rows.indexOf(x.r)];
+      if (row) {
+        const ci = Math.max(0, st.classes.indexOf(x.cls));
+        st.popCtx = { cls, row, name: fmtCat(x.cls),
+          href: hasSplits(x.d) && row.splits ? `#/analyse-course?course=${LIVE_KEY}${id}${ci ? `&c=${ci}` : ""}&sel=${encodeURIComponent(row.name)}` : null };
+        const part = raceHtml(st.popCtx);
+        return html`<div class="lv-pop-h"><div><div class="lv-pop-n">${name}</div><div class="muted">${club}${x.me?.cat ? ` · ${fmtCat(x.me.cat)}` : ""}</div></div>
+            <button type="button" class="lv-pop-x" data-pop-close aria-label="${t("lv.pop.close")}" title="${t("lv.pop.close")}">✕</button></div>
+          ${part}<div class="lv-pop-st rp-over">${t("rp.overall")}</div>${who}
+          <div class="lv-pop-f">
+            <button type="button" class="btn btn-sm btn-primary" data-pop-close>${t("lv.pop.close")}</button></div>`;
+      }
+    }
     // the radio controls passed, then the finish: split, time from the start, place there, time behind the first there
     const pts = (splits || []).map((s, i) => (s ? [ctl[i]?.[1] || ctl[i]?.[0] || i + 1, s[0], s[1], s[2]] : null)).filter(Boolean);
     if (k === "fin" && pts.length) pts.push([t("lv.ev.finish"), result, place, timeplus]);
@@ -906,7 +924,15 @@ async function race(main, id, wanted, arg) {
     const want = st.pop, x = (await enrich(want.cls))?.find((y) => y.key === want.key);
     if (!x) return;
     const out = await popHtml(x);
-    if (dlg.open && st.pop === want) dlg.querySelector(".lv-pop-in").innerHTML = out;
+    if (!dlg.open || st.pop !== want) return;
+    // (nothing new for this runner: the window and its chart stay as they are)
+    if (dlg._last === String(out)) return;
+    dlg._last = String(out);
+    const inner = dlg.querySelector(".lv-pop-in"), y = dlg.scrollTop;
+    inner.innerHTML = out;
+    dlg.classList.toggle("rp-wide", !!st.popCtx);
+    dlg.scrollTop = y;
+    if (st.popCtx) drawRace(inner, st.popCtx);
   }
   function openPop(cls, key) {
     let dlg = $("#lv-pop");
@@ -920,6 +946,7 @@ async function race(main, id, wanted, arg) {
       main.append(dlg);
     }
     st.pop = { cls, key };
+    dlg._last = null;
     dlg.querySelector(".lv-pop-in").innerHTML = html`<div class="lv-pop-h"><div class="lv-pop-n">${key.split("|")[0]}</div>
       <button type="button" class="lv-pop-x" data-pop-close aria-label="${t("lv.pop.close")}" title="${t("lv.pop.close")}">✕</button></div>
       <p class="muted">${t("lv.loading")}</p>`;

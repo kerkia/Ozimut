@@ -68,24 +68,40 @@ PLATFORMS = {"liveresultat.orientering.se": "liveresultat", "obasen.orientering.
              "helga-o.com": "helga", "helga-o.live": "helga", "co-live.fr": "olive", "routegadget": "routegadget", "heyries.alwaysdata.net": "heyries",
              "oreplay.es": "oreplay", "center.sportident.com": "sportident", "si.events": "sportident",
              # OResults (2026-11-15, Balise 77's Larchant; read by sources.oresults since 2026-11-16)
-             "oresults.eu": "oresults"}
+             "oresults.eu": "oresults",
+             # OrientLive (2026-11-29, CDCO 89's Championnat de l'Yonne; read by sources.orientlive)
+             "orientlive.fr": "orientlive"}
 MEOSDJANGO_PATH = re.compile(r"^/competition/\d+(?:/|$)")
 
 
 _HEADING = re.compile(r"(?is)<(h[1-6]|strong|b|th|dt|caption|legend)\b[^>]*>(.*?)</\1>")
 
 
+# a link text that says nothing of what it leads to (« Pour les heures de départ de la MD, cliquer ici », CDCO 89's post of
+# 25 November 2026, its « ici » a Google Drive file)
+BARE_LINK = re.compile(r"(?i)^(?:ici|l[àa]|here|hier|aqu[íi]|lien|link|ce lien|this link|cliquez?(?: ici)?|cliquer(?: ici)?"
+                       r"|click(?: here)?|t[ée]l[ée]charger|download|voir|see|consulter)\W*$")
+
+
 def _links(page: str, base: str) -> list[tuple[str, str]]:
     """(absolute url, link text) of every <a href> of a page. A short link text (« Résultats SI », « Télécharger ») gets
     the heading it sits under (« Régionale LIFCO, le 11/10/2026 à Montigny »): on a page listing every event of a club,
-    the link alone says neither which race nor which day."""
+    the link alone says neither which race nor which day. A link text saying nothing (« ici ») also gets the words just
+    before it in its paragraph (« Pour les heures de départ de la MD, cliquer »)."""
     out = []
     for m in re.finditer(r'(?is)<a\b[^>]*?href\s*=\s*["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', page):
         href, text = htmllib.unescape(m.group(1).strip()), m.group(2)
         if href.startswith(("mailto:", "tel:", "javascript:")):
             continue
         text = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
-        if len(text) < 30:
+        short = len(text) < 30
+        if BARE_LINK.match(text):
+            # (the paragraph's text before the link: cut where the last block starts)
+            prev = re.split(r"(?i)<(?:p|div|li|h[1-6]|td|tr|br|section|article)\b[^>]*>", page[max(0, m.start() - 400):m.start()])[-1]
+            prev = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", prev))).strip()[-120:]
+            if prev:
+                text = f"{text} ({prev})"
+        if short:
             heads = list(_HEADING.finditer(page, max(0, m.start() - 2500), m.start()))
             if heads:
                 ctx = re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", heads[-1].group(2)))).strip()
@@ -410,6 +426,11 @@ class ClubSite:
                 return
             if any(w in low for w in SKIP):
                 return                                          # start lists, entries, invitations: their times are not results
+            # (the race's instructions, « Consignes-course-MD-St-Fargeau-v2.pdf » under « Heures de départ et consignes »:
+            # its own name says what it is, the page's words do not make it a start list — CDCO 89, 2026-11-29)
+            own_name = plain(urllib.parse.unquote(last))
+            if start and re.search(r"consigne|instruction|reglement", own_name) and not any(w in own_name for w in START_WORDS):
+                return
             says_result = any(w in low for w in WANT)           # (mode "start": says start list)
             names_race = any(t in low for t in dt) or names_day(low, d) or any(w in low for w in words) or on_race_page
             # (on a page about the race's weekend, a results file need not name the race: the weekend's races share

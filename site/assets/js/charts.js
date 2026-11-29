@@ -765,6 +765,52 @@ export function gapChart(el, { series, xLabels = null, xName = "", fmtX = (v) =>
   return c;
 }
 
+/**
+ * One runner's race (runnerpop.js, phone-sized): their place after each control as a line (1 on top), and under it, on the same
+ * controls, their gap to the leader there as bars. categories: the controls' short labels, names: their tooltip titles.
+ */
+export function raceRankChart(el, { categories, names = categories, place, gap, placeName, gapName, fmtGap = (v) => fmt(v), fmtPlace = (v) => fmt(v) }) {
+  const th = theme();
+  const c = init(el);
+  const line = css("--s1") || th.ink, bar = css("--s3") || th.ink3;
+  // the places' ticks from 1 (1, 3, 5… or 1, 6, 11…): a round step, the axis ending on a tick
+  const top = Math.max(2, ...place.filter((v) => v != null));
+  const step = [1, 2, 5, 10, 20, 50, 100, 200, 500].find((x) => (top - 1) / x <= 4) || 1000;
+  const maxPlace = 1 + step * Math.ceil((top - 1) / step);
+  c.setOption({
+    animationDuration: 250,
+    axisPointer: { link: [{ xAxisIndex: "all" }] },
+    grid: [{ left: 44, right: 12, top: 24, height: "42%" }, { left: 44, right: 12, top: "68%", bottom: 24 }],
+    tooltip: baseTooltip(th, {
+      trigger: "axis", confine: true,
+      formatter(params) {
+        const i = params[0]?.dataIndex;
+        if (i == null) return "";
+        return `<div style="color:${th.ink3};font-size:12px">${esc(names[i] ?? "")}</div>` +
+          `<div style="margin-top:3px">${keyLine(line)}${esc(placeName)} <b>${place[i] == null ? "—" : esc(fmtPlace(place[i]))}</b></div>` +
+          `<div style="margin-top:3px">${keyLine(bar)}${esc(gapName)} <b>${gap[i] == null ? "—" : esc(fmtGap(gap[i]))}</b></div>`;
+      },
+    }),
+    xAxis: [
+      { type: "category", data: categories, gridIndex: 0, ...axisCommon(th), axisLabel: { show: false }, splitLine: { show: false } },
+      { type: "category", data: categories, gridIndex: 1, ...axisCommon(th), axisLabel: { color: th.ink3, fontSize: 11, interval: "auto" }, splitLine: { show: false } },
+    ],
+    yAxis: [
+      { type: "value", gridIndex: 0, inverse: true, min: 1, max: maxPlace, interval: step,
+        name: placeName, nameLocation: "start", nameTextStyle: { color: th.ink3, fontSize: 11, align: "left" }, nameGap: 8, ...axisCommon(th),
+        axisLabel: { color: th.ink3, fontSize: 11, formatter: (v) => fmt(v) } },
+      { type: "value", gridIndex: 1, min: 0, name: gapName, nameTextStyle: { color: th.ink3, fontSize: 11, align: "left" }, nameGap: 6, splitNumber: 2,
+        ...axisCommon(th), axisLabel: { color: th.ink3, fontSize: 11, formatter: (v) => fmtGap(v) } },
+    ],
+    series: [
+      { name: placeName, type: "line", xAxisIndex: 0, yAxisIndex: 0, data: place, connectNulls: false, symbol: "circle", symbolSize: 7, showSymbol: true,
+        lineStyle: { width: 2, color: line }, itemStyle: { color: line, borderColor: th.surface, borderWidth: 2 } },
+      { name: gapName, type: "bar", xAxisIndex: 1, yAxisIndex: 1, data: gap, barMaxWidth: 16, itemStyle: { color: bar, borderRadius: [3, 3, 0, 0] } },
+    ],
+  });
+  return c;
+}
+
 /** A duel leg by leg: one bar per leg, the time runner A gained (up, --good) or lost (down, --bad). onClick(leg index). */
 export function duelChart(el, { categories, values, fmtY = (v) => fmt(v), tip, onClick }) {
   const th = theme();

@@ -2449,6 +2449,39 @@ table.data.lv-relay tr.lv-punchrow > td { padding: 4px 8px 10px 40px; background
 .lv-pop-none { margin: 0 0 12px; }
 .lv-pop .lv-pgrid { display: grid; margin-bottom: 4px; }
 .lv-pop-f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.lv-pop { overflow-y: auto; overscroll-behavior: contain; }
+/* the runner's race (runnerpop.js, owner 2026-11-29): a wider window on a computer, the whole screen on a phone */
+.lv-pop.rp-wide { width: min(620px, calc(100vw - 24px)); }
+.lv-pop.rp-wide .lv-pop-h { position: sticky; top: 0; z-index: 3; background: var(--surface); margin: -14px -16px 10px; padding: 12px 16px 8px;
+  border-bottom: 1px solid var(--line); }
+@media (max-width: 640px) {
+  .lv-pop.rp-wide { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .lv-pop.rp-wide .lv-pop-in { padding: 14px 12px 16px; }
+  .lv-pop.rp-wide .lv-pop-h { margin: -14px -12px 10px; padding: 10px 12px 8px; }
+}
+.rp-h { font-size: 13px; font-weight: 650; color: var(--ink-2); margin: 0 0 8px; }
+.rp-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+@media (max-width: 640px) { .rp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.rp-tile { padding: 7px 9px; border-radius: 8px; background: var(--surface-2); min-width: 0; font-variant-numeric: tabular-nums; }
+.rp-tile.good { box-shadow: inset 3px 0 0 var(--good); }
+.rp-tile.bad { box-shadow: inset 3px 0 0 var(--bad); }
+.rp-tl { font-size: 11px; color: var(--ink-3); line-height: 1.25; }
+.rp-tv { font-size: 17px; font-weight: 650; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-ts { font-size: 11.5px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-st { color: var(--bad); }
+.rp-chart { height: 250px; width: 100%; }
+.rp-tw { overflow-x: auto; margin: 0 -4px; }
+.rp-t { width: 100%; font-variant-numeric: tabular-nums; }
+.rp-t td, .rp-t th { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.rp-t .rp-c .muted { font-size: 11px; }
+.rp-t .rp-rk { font-size: 11px; color: var(--ink-3); display: inline-block; min-width: 1.6em; text-align: right; }
+.rp-t tr.rp-err { --row-tint: color-mix(in srgb, var(--bad) 10%, transparent); }
+.rp-t tr.rp-err > td { background-color: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+.rp-best { color: var(--good); font-weight: 650; }
+.rp-bad { color: var(--bad); font-weight: 650; }
+.rp-foot { font-size: 12px; margin: 8px 2px 0; }
+.rp-go { display: flex; justify-content: flex-end; margin-top: 10px; }
+.rp-over { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); }
 /* one line per runner (a preview, live.js ONE): the two-line cells split into columns, nothing wraps, the table scrolls sideways */
 .lv-one .lv-clamp { display: block; overflow: visible; overflow-wrap: normal; }
 .lv-one.lv-table td.lv-2 { font-size: 12px; }

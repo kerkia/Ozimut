@@ -16,6 +16,7 @@ import * as md from "./meosdjango.js";
 import * as ol from "./olive.js";
 import * as si from "./sportident.js";
 import * as orr from "./oresults.js";
+import * as ov from "./orientlive.js";
 export { LiveTrack } from "./track.js";
 
 const UA = "Ozimut-live/1.0 (+https://ozimut.com; one reader per competition, relayed to its spectators)";
@@ -72,6 +73,17 @@ const SI_RECENT_MS = 300000;
 // watches — the changes since the last read first (a few bytes when nothing moved), then the whole event when something did
 const OR_ACTIVE_MS = 20000, OR_QUIET_MS = 60000, OR_DONE_MS = 300000;   // something happened in the last 5 min / runners out or to start / all through
 const OR_RECENT_MS = 300000;
+// OrientLive's races (2026-11-29, orientlive.js): numbers from 400 000 000 (+ its course id), read while someone watches — its
+// last change asked first (nothing moved: one request), then its classes (every one after a change, OV_MAX a wake-up, those
+// of the latest finishers first) and the split times of the runners whose result changed (one request each: OV_CARDS a
+// wake-up, the latest finishers first), OV_PAR requests at a time, OV_BUDGET in all a wake-up (subrequest limit: 50); the
+// classes that changed passed to `update` as a push. A class's runners and split times are kept under « ov:c:<class> ».
+const OV_ACTIVE_MS = 20000, OV_QUIET_MS = 60000, OV_DONE_MS = 300000;   // something changed in the last 5 min / someone without a result yet / all through
+const OV_BACKLOG_MS = 15000;                     // classes or split times still to read
+const OV_RECENT_MS = 300000, OV_PAGE_MS = 300000;  // (its classes' list read again at most this often)
+// (a site whose robots.txt closes its API: at most ~1 request a second while catching up — 10 runners' splits every 15 s)
+const OV_BUDGET = 24, OV_MAX = 12, OV_CARDS = 10, OV_PAR = 2;
+const OV_OVER = 3 * 3600 * 10;                   // the race over 3 h after its last start (OrientLive's own rule), in tenths
 async function lr(env, params) {
   const r = await fetch(`${api(env)}?${new URLSearchParams(params)}`, { headers: { "User-Agent": UA } });
   if (!r.ok) throw new Error(`liveresultat ${r.status}`);
@@ -146,19 +158,24 @@ export class LiveRace extends DurableObject {
     if (!/^\d{1,9}$/.test(comp)) return new Response("Bad competition", { status: 400 });
     const m = await this.load();
     m.comp = comp;
-    if (md.isMd(comp) || ol.isOl(comp) || si.isSi(comp) || orr.isOr(comp)) {
-      // a MeOSDjango, O'Live, SPORTident Center or OResults race: read once when nothing is held, then by the alarm while
-      // someone watches
+    if (md.isMd(comp) || ol.isOl(comp) || si.isSi(comp) || orr.isOr(comp) || ov.isOv(comp)) {
+      // a MeOSDjango, O'Live, SPORTident Center, OResults or OrientLive race: read once when nothing is held, then by the
+      // alarm while someone watches (OrientLive's first read: its classes only, their split times by the alarm, soon)
       if (!m.info) {
-        try { await (orr.isOr(comp) ? this.readOr(m) : si.isSi(comp) ? this.readSi(m) : ol.isOl(comp) ? this.readOl(m) : this.readMd(m)); } catch (e) {
-          return new Response(orr.isOr(comp) ? "OResults unavailable" : si.isSi(comp) ? "SPORTident Center unavailable"
-            : ol.isOl(comp) ? "O'Live unavailable" : "MeOSDjango unavailable", { status: 502 });
+        try {
+          await (ov.isOv(comp) ? this.readOv(m, { cards: false }) : orr.isOr(comp) ? this.readOr(m) : si.isSi(comp) ? this.readSi(m)
+            : ol.isOl(comp) ? this.readOl(m) : this.readMd(m));
+        } catch (e) {
+          return new Response(ov.isOv(comp) ? "OrientLive unavailable" : orr.isOr(comp) ? "OResults unavailable"
+            : si.isSi(comp) ? "SPORTident Center unavailable" : ol.isOl(comp) ? "O'Live unavailable" : "MeOSDjango unavailable", { status: 502 });
         }
       }
       const [client, server] = Object.values(new WebSocketPair());
       this.ctx.acceptWebSocket(server);
       this.send(server, { t: "hello", info: m.info, classes: m.classes, at: m.lastChange, pass: m.pass || null, counts: m.counts });
-      if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + MD_ACTIVE_MS);
+      if (!(await this.ctx.storage.getAlarm())) {
+        await this.ctx.storage.setAlarm(Date.now() + (ov.isOv(comp) && (m.ov?.due || m.ov?.stale?.length) ? 3000 : MD_ACTIVE_MS));
+      }
       return new Response(null, { status: 101, webSocket: client });
     }
     if (isPushed(comp)) {
@@ -477,6 +494,123 @@ export class LiveRace extends DurableObject {
       date: info.date, timezone: info.timezone }, order, classes }, { prune: true });
   }
 
+  /** An OrientLive race: its last change asked (nothing moved, nothing left to read: one request), then the classes still to
+   *  read since its last change (those of the latest finishers first) and the split times of the runners whose result
+   *  changed (`cards` false: none, the first read answering a page quickly), the classes that changed passed to `update` as
+   *  a push (`prune`: the order is every class held). A failed read leaves its class, or runner, for the next wake-up. */
+  async readOv(m, { cards = true } = {}) {
+    const id = ov.courseOf(m.comp);
+    m.ov ||= { ver: null, cats: [], catsAt: 0, stale: [], info: null, act: null, due: 0, open: false, over: false, maxStart: 0 };
+    const s = m.ov;
+    let used = 0;
+    if (!s.info) {
+      used++;
+      const c = (await ov.courses()).find((x) => x.id === id);
+      if (!c) throw new Error("unknown OrientLive race");
+      s.info = { name: c.name, organizer: c.organizer, date: c.date };
+    }
+    // the race's clock: its day in France, the time after midnight in tenths; it is over 3 h after its last start, or the
+    // day after (a runner still without a result is then not classified, as OrientLive shows them)
+    const clock = localSeconds("Europe/Paris", 0), today = s.info.date === clock.day;
+    const now = today ? clock.s * 10 : null;
+    const overAt = () => s.info.date < clock.day || (today && !s.stale.length && s.maxStart > 0 && now >= s.maxStart + OV_OVER);
+    used++;
+    const ver = await ov.version(id);
+    if (ver) s.act = ver;
+    if (ver !== s.ver || !s.catsAt) {
+      if (!s.catsAt || Date.now() - s.catsAt >= OV_PAGE_MS) { used++; s.cats = await ov.categories(id); s.catsAt = Date.now(); }
+      s.stale = s.cats.map((c) => c.id);
+      s.ver = ver;
+    } else if (!s.stale.length && !s.due && overAt() === s.over) {
+      return null;                               // nothing moved, nothing left to read
+    }
+    // each class's runners and split times, as kept
+    const states = new Map();
+    for (const [k, v] of await this.ctx.storage.list({ prefix: "ov:c:" })) states.set(Number(k.slice(5)), v);
+    const touched = new Set();
+    // requests, OV_PAR at a time: each one's result, or null when it failed
+    const pool = async (jobs) => {
+      const out = [];
+      for (let i = 0; i < jobs.length; i += OV_PAR) {
+        out.push(...(await Promise.allSettled(jobs.slice(i, i + OV_PAR).map((f) => f()))).map((r) => (r.status === "fulfilled" ? r.value : null)));
+      }
+      return out;
+    };
+    // the classes still to read: those of the latest finishers first (asked only when they cannot all be read now)
+    if (s.stale.length > OV_MAX) {
+      try {
+        used++;
+        const recent = await ov.recentClasses(id);
+        const rank = (c) => { const i = recent.indexOf(c); return i < 0 ? 1e9 : i; };
+        s.stale.sort((a, b) => rank(a) - rank(b));
+      } catch (e) { /* in their order */ }
+    }
+    const take = s.stale.slice(0, Math.max(0, Math.min(OV_MAX, OV_BUDGET - used)));
+    const read = await pool(take.map((cat) => () => ov.classement(id, cat)));
+    used += take.length;
+    take.forEach((cat, i) => {
+      const rows = read[i];
+      if (!rows) return;
+      s.stale = s.stale.filter((c) => c !== cat);
+      const st = states.get(cat) || { rows: [], spl: {} };
+      if (JSON.stringify(rows) === JSON.stringify(st.rows)) return;
+      const ids = new Set(rows.map((x) => String(x.i)));
+      for (const k of Object.keys(st.spl)) if (!ids.has(k)) delete st.spl[k];
+      st.rows = rows;
+      states.set(cat, st);
+      touched.add(cat);
+    });
+    for (const cat of [...states.keys()]) {        // a class OrientLive no longer lists
+      if (s.cats.some((c) => c.id === cat)) continue;
+      states.delete(cat);
+      await this.ctx.storage.delete(`ov:c:${cat}`);
+    }
+    // the split times of the runners whose result changed, the latest finishers first
+    const queue = [];
+    for (const [cat, st] of states) {
+      for (const x of st.rows) {
+        if (ov.hasSplits(x)) { if (st.spl[x.i]?.s !== ov.sigOf(x)) queue.push([cat, x]); } else if (st.spl[x.i]) { delete st.spl[x.i]; touched.add(cat); }
+      }
+    }
+    queue.sort((a, b) => b[1].d + b[1].t - (a[1].d + a[1].t));
+    const cardsNow = cards ? queue.slice(0, Math.max(0, Math.min(OV_CARDS, OV_BUDGET - used))) : [];
+    const lists = await pool(cardsNow.map(([, x]) => () => ov.splits(id, x.i)));
+    cardsNow.forEach(([cat, x], i) => {
+      if (!lists[i]) return;
+      states.get(cat).spl[x.i] = { s: ov.sigOf(x), l: lists[i] };
+      touched.add(cat);
+    });
+    s.due = queue.length - lists.filter(Boolean).length;
+    s.maxStart = Math.max(0, ...[...states.values()].flatMap((st) => st.rows.map((x) => x.d)));
+    const over = overAt();
+    if (over !== s.over) for (const cat of states.keys()) touched.add(cat);   // every runner still without a result: not classified
+    s.over = over;
+    // the names shown, unique, in OrientLive's order (empty classes left out)
+    const names = new Map(), seen = new Set();
+    for (const c of s.cats) {
+      let n = c.name.slice(0, 120) || `#${c.id}`;
+      while (seen.has(n)) n += " ";
+      seen.add(n);
+      names.set(c.id, n);
+    }
+    const classes = {};
+    for (const cat of touched) {
+      const st = states.get(cat);
+      if (st?.rows.length) classes[names.get(cat)] = ov.compactClass(st.rows, st.spl, { over });
+    }
+    const puts = [...touched].filter((c) => states.has(c)).map((c) => [`ov:c:${c}`, states.get(c)]);
+    for (let i = 0; i < puts.length; i += MAX_PUT) await this.ctx.storage.put(Object.fromEntries(puts.slice(i, i + MAX_PUT)));
+    const order = s.cats.filter((c) => states.get(c.id)?.rows.length).map((c) => names.get(c.id));
+    let r = null;
+    if (Object.keys(classes).length || !m.pushed) {
+      r = await this.update(m.comp, { info: { ...s.info, timezone: "Europe/Paris" }, order, classes }, { prune: true });
+    }
+    // anyone without a result yet (out, or still to start: the page tells them apart by the clock)
+    s.open = Object.values(m.data).some((k) => k.rows.some((x) => x[4] == null || x[4] === 9 || x[4] === 10 || x[9] === 1));
+    await this.save();
+    return r;
+  }
+
   /** An O'Live race: its circuits' pages read (the race's page now and then for their list), then the cards of the runners
    *  finished since (their splits and start), the classes passed to `update` as a push (`prune`: when every circuit was
    *  read). Throws when a page fails: nothing half read is passed on. */
@@ -688,6 +822,14 @@ export class LiveRace extends DurableObject {
     }
     const sockets = this.ctx.getWebSockets();
     if (!sockets.length) return;                 // nobody watching: no more reads until someone comes back
+    if (ov.isOv(m.comp)) {
+      // an OrientLive race: its last change asked, then what is left to read; sooner while things keep changing
+      try { await this.readOv(m); } catch (e) { console.error(`race ${m.comp}: ${e.message || e}`); }
+      const recent = m.ov?.act != null && Date.now() - m.ov.act < OV_RECENT_MS;
+      const wait = m.ov?.due > 0 || m.ov?.stale?.length ? OV_BACKLOG_MS : recent ? OV_ACTIVE_MS : m.ov?.open ? OV_QUIET_MS : OV_DONE_MS;
+      await this.ctx.storage.setAlarm(Date.now() + wait);
+      return;
+    }
     if (orr.isOr(m.comp)) {
       // an OResults event: its changes asked for, sooner while things keep happening
       try { await this.readOr(m); } catch (e) { console.error(`race ${m.comp}: ${e.message || e}`); }
@@ -815,7 +957,7 @@ const TZ_COUNTRY = {
 const countryOf = (tz) => (!tz ? "SE" : TZ_COUNTRY[tz] || (tz.startsWith("Australia/") ? "AU" : "?"));
 const LIST_MS = 240000;                 // liveresultat's list read at most this often
 const TZ_VERSION = 2;
-const MAX_INFO = 14;                    // races looked up per call (subrequest limit: 50, MD_LIST, OL_LIST, SI_LIST and OR_LIST too); the rest next call
+const MAX_INFO = 14;                    // races looked up per call (subrequest limit: 50, MD_LIST, OL_LIST, SI_LIST, OR_LIST and OV_LIST too); the rest next call
 // which races are live now (owner, 2026-10-22: « identify clearly which competitions are truly live »): each race of its own
 // today has its last passings read (with liveresultat's hash: an unchanged list costs a few bytes), at most every PROBE_MS
 // and MAX_PROBE a call, only when the list is asked for; a race is live while its last punch is under LIVE_S old
@@ -833,6 +975,9 @@ const SI_LIST = 4;
 // OResults' events (oresults.js): its list (every country) at most every OR_LIST_MS, today's events probed in turn (their
 // changes since the last probe: the age is the time since the latest finish or punch); OR_LIST requests a call at most
 const OR_LIST = 3, OR_LIST_MS = 600000;
+// OrientLive's races (orientlive.js): its list at most every LIST_MS, today's races probed in turn (their last change: the age
+// is the time since then); OV_LIST requests a call at most
+const OV_LIST = 3;
 // two names of one race: the same words, accents and punctuation aside, or one's words all in the other's
 const nameWords = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 function sameName(a, b) {
@@ -947,6 +1092,7 @@ export class Directory extends DurableObject {
     try { mdComps.push(...await this.olComps(now)); } catch (e) { console.error(`directory: O'Live: ${e.message || e}`); }
     try { mdComps.push(...await this.siComps(now)); } catch (e) { console.error(`directory: SPORTident: ${e.message || e}`); }
     try { mdComps.push(...await this.orComps(now)); } catch (e) { console.error(`directory: OResults: ${e.message || e}`); }
+    try { mdComps.push(...await this.ovComps(now)); } catch (e) { console.error(`directory: OrientLive: ${e.message || e}`); }
     // a race on both (2026-10-23: OE 42 opened « Pélussin City Race » on liveresultat, never fed it, and ran its live on its
     // MeOSDjango site — listed twice, one empty): one entry, the MeOSDjango (or O'Live) one unless only liveresultat's has punches
     const twin = (c) => mdComps.find((m) => m[3] === c[3] && sameName(m[1], c[1]));
@@ -1128,6 +1274,35 @@ export class Directory extends DurableObject {
       const p = s.probes[e.id];
       return [orr.raceId(e.id), e.name, e.organizer, e.date, 0, e.country || "?",
         today(e) && p?.act ? Math.max(0, Math.round((now - p.act) / 1000)) : null, orr.HOST];
+    });
+  }
+
+  /** OrientLive's races of the last 3 and next 7 days, in the list's form [id, name, organiser, date, 0, "FR", age, host]
+   *  (French races: OrientLive gives no country): its list at most every LIST_MS (kept when it does not answer), today's
+   *  races probed in turn, at most every PROBE_MS a race; the age is the time since the race last changed. */
+  async ovComps(now) {
+    const s = (await this.ctx.storage.get("ov")) || { at: 0, events: [], probes: {} };
+    let budget = OV_LIST, changed = false;
+    if (now - s.at >= LIST_MS) {
+      const day = (d) => new Date(now + d * 86400e3).toISOString().slice(0, 10);
+      budget--;
+      try { s.events = await ov.events(day(-3), day(7)); } catch (e) { /* the last list kept */ }
+      s.at = now; changed = true;
+    }
+    const today = localSeconds("Europe/Paris", 0).day;
+    s.probes = Object.fromEntries(s.events.filter((e) => e.date === today && s.probes[e.id]).map((e) => [e.id, s.probes[e.id]]));
+    for (const e of s.events.filter((x) => x.date === today).sort((a, b) => (s.probes[a.id]?.checked || 0) - (s.probes[b.id]?.checked || 0))) {
+      const p = s.probes[e.id] ||= { checked: 0, ver: null };
+      if (budget <= 0 || now - p.checked < PROBE_MS) continue;
+      budget--;
+      try { p.ver = await ov.version(e.id); p.checked = now; } catch (e2) { /* next time */ }
+      changed = true;
+    }
+    if (changed) await this.ctx.storage.put("ov", s);
+    return s.events.map((e) => {
+      const p = s.probes[e.id];
+      return [ov.raceId(e.id), e.name, e.organizer, e.date, 0, "FR",
+        e.date === today && p?.ver ? Math.max(0, Math.round((now - p.ver) / 1000)) : null, ov.HOST];
     });
   }
 
