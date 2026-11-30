@@ -2139,6 +2139,20 @@ Every multiple-choice game was played through to its score page at phone size, w
   participant » offer the names of the training's club's runners** (a `<datalist>` from France's runners of the last three
   years, the club's number `clubCode` served to the club's members and the team only; a name picked writes the club), nobody
   else's.
+  **Later that evening** (owner: « le lien … doit pouvoir être toujours le même »): **a club's own link**,
+  `#/entrainements?club=<org>&code=<code>` — one code a club (R2 `trainclub/<org>.json`, `_lib/trainings.js clubCode`, made at
+  the team's first need, sent as « c<org>:<code> » in `X-Training-Codes`), which opens every training of the club that a link
+  opens (access « clubcode » or « code »); the Orga tab and the panel hand out that link (`clubLinkOf`; a training without a
+  club keeps its own, which still works everywhere), « Changer le lien » renews both. **The Coach page is a list and a
+  detail**: the trainings on the left — those to come, then the last two months' (always listed; one `<select>` under
+  760 px) —, the one chosen beside (the next to come by default, `?e=`), with « Voir l'analyse » once the event's map
+  analysis is online (`analysis` in the list, read from the analysis's R2 metadata). « Gérer » shows only on a phone or a
+  narrow window (`.ct-phone-only`); a computer manages in Orga, where a club training's « Inscriptions » and « Analyse »
+  tabs list the account's trainings on the left (`manage.js` `side`, each with its chip's state). **Live**: both pages ask
+  `GET /api/trainings/<event>/stamp` every 10 s while in view (`LIVE_MS`; the list's `updated`), and read the list again
+  when it moved — the names, the list and the head put in place, what is being typed kept (`swapPlist`). **The team ticks
+  names** (a box a row, one for all) and « Retirer la sélection (n) » takes them back at once (`leave` with `pids`); the
+  sign-up time is a column on a computer, a line under the name on a phone.
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

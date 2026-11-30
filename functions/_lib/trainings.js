@@ -45,6 +45,23 @@ export async function summaries(env) {
   return out;
 }
 
+// ---- a club's own link (owner, 2026-11-30: the link members are sent must always be the same): one code a club, kept in
+// trainclub/<org>.json { code }; whoever holds it sees the club's trainings a link opens (access « clubcode » or « code »)
+const clubKey = (org) => `trainclub/${Number(org) || 0}.json`;
+export async function clubCode(env, org, create = false) {
+  if (!(Number(org) > 0)) return "";
+  const o = await env.BUCKET.get(clubKey(org));
+  const code = o ? (await o.json().catch(() => null))?.code || "" : "";
+  if (code || !create) return code;
+  return renewClubCode(env, org);
+}
+export async function renewClubCode(env, org) {
+  if (!(Number(org) > 0)) return "";
+  const code = randomId(12);
+  await env.BUCKET.put(clubKey(org), JSON.stringify({ code, at: nowIso() }), JSON_TYPE);
+  return code;
+}
+
 export async function getReg(env, ev) {
   if (!EVENT.test(String(ev || ""))) return null;
   const o = await env.BUCKET.get(keyOf(ev));
@@ -82,7 +99,7 @@ export async function mutate(env, ev, fn, make = null) {
  *  training's team only (owner, 2026-11-30). */
 export function view(e, r, { uid = 0, kh = null, manage = false, club = "" } = {}) {
   return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: r.time || "", place: r.place || "",
-    lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: r.note || "", byName: r.byName || "", manage,
+    v: r.updated || "", lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: r.note || "", byName: r.byName || "", manage,
     people: (r.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", org: !!p.org, ...(manage ? { at: p.at || "" } : {}),
       mine: (!!uid && p.uid === uid && !p.org) || (!!kh && p.kh === kh) })) };
 }

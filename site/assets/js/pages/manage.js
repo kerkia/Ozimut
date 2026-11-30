@@ -519,6 +519,9 @@ async function eventPage(main, id, q) {
   const tab = tabs.includes(q.onglet) ? q.onglet : defaultTab(ev);
   const others = mine.events.filter((e) => e.me || e.id === ev.id).sort((a, b) => b.date.localeCompare(a.date));
   const pending = ev.linkState === "pending";
+  // a club training's « Inscriptions » and « Analyse »: the account's trainings listed on the left, the latest first, a click
+  // showing that one's (owner, 2026-11-30)
+  const side = kindOf(ev.type) === "training" && (tab === "inscrits" || tab === "analyse") ? others.filter((e) => kindOf(e.type) === "training") : [];
   // no title of its own (owner, 2026-11-12: the event chooser says it): the way back, the chooser, the actions; the tabs go to the
   // bar, empty in Orga (app.placeBarTabs)
   main.innerHTML = html`
@@ -529,7 +532,16 @@ async function eventPage(main, id, q) {
       <span class="mg-acts">${linkTag(ev)}${!D.member ? html`<span class="tag">${t("mg.notMember")}</span>` : ""}<button type="button" class="btn btn-sm" id="mg-edit">✎ ${t("mg.edit")}</button></span></div>
     ${pending ? html`<div class="notice">${t(ev.linkWait === "club" ? "mg.link.pendingClub" : "mg.link.pending", { name: D.competition?.name || "" })}</div>` : ""}
     <div data-bar-tabs><nav class="page-tabs mg-tabs" role="tablist">${tabs.map((k) => html`<a role="tab" aria-selected="${k === tab}" href="${href({ ev: ev.id, onglet: k })}">${tabLabel(k)}${tabBeta(k)}${k === "equipe" && D.requests.length ? html` <span class="mg-badge">${D.requests.length}</span>` : ""}</a>`)}</nav></div>
-    <div id="mg-panel" class="mg-panel"></div>`;
+    ${side.length > 1 ? html`<div class="ct-split mg-split"><nav class="ct-list" aria-label="${t("mg.switch")}">${side.map((e) => html`<a class="ct-item ${e.id === ev.id ? "on" : ""}" href="${href({ ev: e.id, onglet: tab })}">
+        <span class="ct-i-day">${fmtDate(e.date, "short")}</span><b>${e.name}</b><span class="muted" data-side="${e.id}"></span></a>`)}</nav><div id="mg-panel" class="mg-panel"></div></div>`
+      : html`<div id="mg-panel" class="mg-panel"></div>`}`;
+  // each one's state in that list: how many signed up (« Inscriptions »), its analysis (« Analyse »)
+  if (side.length > 1) states().then((S) => {
+    for (const el of main.querySelectorAll("[data-side]")) {
+      const e = side.find((x) => x.id === el.dataset.side);
+      if (e) el.textContent = stateOf(e, tab, S).note;
+    }
+  }).catch(() => {});
   $("#mg-switch")?.addEventListener("change", (e) => { const o = others.find((x) => x.id === e.target.value); location.hash = href({ ev: o.id, onglet: tabsOf(o).includes(tab) ? tab : defaultTab(o) }); });
   $("#mg-edit").addEventListener("click", () => editDialog(D));
   const panel = $("#mg-panel");

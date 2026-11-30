@@ -7,9 +7,9 @@
 // training's card, `compact` (owner, 2026-11-30: used mostly on a phone — the link's buttons and the names first, no
 // explanations, adding a name and the settings folded). functions/api/trainings/[[path]].js.
 import { html, raw, $ } from "../util.js";
-import { t, tn, loadArea } from "../i18n.js";
+import { t, loadArea } from "../i18n.js";
 import { confirmBox, alertBox } from "../askbox.js";
-import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, peopleTable, joinForm, submitJoin, leave } from "./clubtrain.js";
+import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave } from "./clubtrain.js";
 
 const ACCESS = ["clubcode", "club", "code", "public"];
 const mailto = (subject, lines) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter((x) => x != null).join("\r\n"))}`;
@@ -25,7 +25,8 @@ export async function render(panel, ev, { compact = false } = {}) {
 
   function draw() {
     const r = D.reg, v = r || { open: true, access: "clubcode", time: "", place: "", lat: null, lon: null, url: "", deadline: "", note: "", people: [] };
-    const url = r ? linkOf(ev.id, r.code) : "";
+    // the link handed out: the club's own, always the same; a training without a club has its own
+    const url = r ? (D.clubLink ? clubLinkOf(D.clubLink) : linkOf(ev.id, r.code)) : "", lk = D.clubLink ? "ct.link.club" : "ct.link";
     const s = r ? { ...r, title: D.event.name, date: D.event.date } : null;
     const form = html`<form id="ct-set" class="ct-grid">
         <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric" value="${v.time || ""}"></label>
@@ -49,8 +50,7 @@ export async function render(panel, ev, { compact = false } = {}) {
           s.deadline ? `${t("ct.deadline")} ${s.deadline}` : null, s.note ? "" : null, s.note || null, "", t("ct.mail.join"), url])}">${t("ct.mail")}</a>` : "";
     panel.innerHTML = compact ? html`<div class="ct-m" data-s="${ev.id}">
         ${r ? html`<div class="row ct-m-link"><input id="ct-url" type="hidden" value="${url}">${linkBtns}<span class="muted" id="ct-link-msg" role="status">${linkMsg || (r.open ? "" : t("ct.closedTag"))}</span></div>
-          <h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
-          ${peopleTable(s, true)}
+          ${plist(s, true)}
           <details class="ct-fold" id="ct-add" ${raw(addOpen ? "open" : "")}><summary>${t("ct.addOrg")}</summary>${joinForm("org", { name: "", club: "" }, { code: D.event.clubCode, name: D.org?.name || D.event.club })}</details>` : ""}
         <details class="ct-fold" id="ct-fold-set" ${raw(setOpen ? "open" : "")}><summary>${t("ct.o.set.short")}</summary>${form}</details>
       </div>`
@@ -58,13 +58,13 @@ export async function render(panel, ev, { compact = false } = {}) {
       <section class="card"><div class="card-head"><h2>${t("ct.o.set.title")}</h2></div><div class="card-body">
         <p class="muted ct-o-lede">${t(r ? "ct.o.lede" : "ct.o.lede.new")}</p>${form}</div></section>
       ${r ? html`
-      <section class="card ct-link"><div class="card-head"><h2>${t("ct.link.title")}</h2></div><div class="card-body">
-        <p class="muted">${t(r.open ? "ct.link.lede" : "ct.o.closed")}</p>
+      <section class="card ct-link"><div class="card-head"><h2>${t(`${lk}.title`)}</h2></div><div class="card-body">
+        <p class="muted">${t(r.open ? `${lk}.lede` : "ct.o.closed")}</p>
         <div class="row mg-share"><input id="ct-url" readonly value="${url}" aria-label="${t("ct.link.title")}">${linkBtns}
           <button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>
           <span class="muted" id="ct-link-msg" role="status">${linkMsg}</span></div></div></section>
-      <section class="card" data-s="${ev.id}"><div class="card-head"><h2>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h2></div><div class="card-body ct-body">
-        ${peopleTable(s, true)}
+      <section class="card" data-s="${ev.id}"><div class="card-body ct-body">
+        ${plist(s, true)}
         <h3>${t("ct.addOrg")}</h3>
         ${joinForm("org", { name: "", club: "" }, { code: D.event.clubCode, name: D.org?.name || D.event.club })}
       </div></section>` : ""}
@@ -100,7 +100,7 @@ export async function render(panel, ev, { compact = false } = {}) {
     if (next) { D.reg = { ...D.reg, ...next }; draw(); $("form.ct-join input[name=name]", panel)?.focus(); }
   };
   panel.onclick = async (e) => {
-    const b = e.target.closest("[data-act=leave], #ct-copy, #ct-renew");
+    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-renew");
     if (!b || !D.reg) return;
     if (b.id === "ct-copy") {
       const inp = $("#ct-url", panel), say = (m) => { $("#ct-link-msg", panel).textContent = m; };
@@ -109,13 +109,36 @@ export async function render(panel, ev, { compact = false } = {}) {
       return;
     }
     if (b.id === "ct-renew") {
-      if (!(await confirmBox(t("ct.link.renew.q"), { ok: t("ct.link.renew") }))) return;
-      try { D.reg.code = (await api(`/${ev.id}/code`, { method: "POST" })).code; linkMsg = t("ct.link.renewed"); draw(); }
+      if (!(await confirmBox(t(D.clubLink ? "ct.link.club.renew.q" : "ct.link.renew.q"), { ok: t("ct.link.renew") }))) return;
+      try {
+        const j = await api(`/${ev.id}/code`, { method: "POST" });
+        D.reg.code = j.code;
+        if (j.clubLink) D.clubLink = j.clubLink;
+        linkMsg = t("ct.link.renewed");
+        draw();
+      }
       catch (err) { alertBox(errText(err)); }
       return;
     }
-    const next = await leave({ ...D.reg, id: ev.id }, b.dataset.p);
-    if (next) { D.reg = { ...D.reg, ...next }; draw(); }
+    const next = b.dataset.act === "leave-sel" ? await leaveMany({ id: ev.id }, selected(b.closest(".ct-plist"))) : await leave({ ...D.reg, id: ev.id }, b.dataset.p);
+    if (next) { D.reg = { ...D.reg, ...next }; draw(); panel.dispatchEvent(new CustomEvent("ct:changed", { bubbles: true })); }
   };
   draw();
+  // what the runners (or a team-mate) change shows here by itself: asked every few seconds whether the list changed; the names
+  // alone are put in place — what is being typed stays —, the whole panel only when its settings changed elsewhere
+  const SET = ["open", "access", "time", "place", "lat", "lon", "url", "deadline", "note"];
+  const timer = setInterval(async () => {
+    if (!panel.isConnected) return clearInterval(timer);
+    if (document.hidden || !D.reg) return;
+    try {
+      if ((await api(`/${ev.id}/stamp`)).v === D.reg.v) return;
+      const F = await api(`/${ev.id}`), was = D.reg;
+      if (!F.reg || !panel.isConnected) return;
+      const a = document.activeElement, typing = panel.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox";
+      D = F;
+      if (!typing && SET.some((k) => was[k] !== F.reg[k])) draw();
+      else swapPlist(panel, { ...F.reg, title: F.event.name, date: F.event.date }, true);
+      panel.dispatchEvent(new CustomEvent("ct:changed", { bubbles: true }));
+    } catch (e) { /* the next round */ }
+  }, LIVE_MS);
 }

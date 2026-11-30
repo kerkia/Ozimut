@@ -5616,7 +5616,31 @@ table.bl-inv td { vertical-align: top; }
   .ct-join-btns .btn-primary { flex: 1 1 auto; }
   .ct-m-link .btn { flex: 1 1 0; justify-content: center; }
   .ct-body, .ct-top { padding-left: 12px; padding-right: 12px; }
-  .ct-people th:first-child, .ct-people td:first-child { display: none; }
+  .ct-people th.num, .ct-people td.num, .ct-people .ct-atc { display: none; }
 }
 .ct-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
 .ct-at { display: block; font-size: 12px; font-weight: 400; }
+.ct-split { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; max-width: 1240px; }
+.ct-list { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 64px; max-height: calc(100vh - 84px); overflow: auto; }
+.ct-list h3 { margin: 8px 4px 2px; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--ink-2); }
+.ct-list h3:first-of-type { margin-top: 0; }
+.ct-item { display: grid; gap: 1px; text-align: left; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; text-decoration: none; }
+.ct-item:hover { border-color: var(--border-strong); }
+.ct-item.on { border-color: var(--flag); box-shadow: inset 3px 0 0 var(--flag); }
+.ct-item b { overflow-wrap: anywhere; }
+.ct-i-day, .ct-item .muted { font-size: 12px; }
+.ct-i-day { color: var(--ink-2); text-transform: capitalize; }
+.ct-pick-sel { display: none; width: 100%; font-size: 16px; }
+.ct-detail .ct-wrap { max-width: none; }
+.ct-phone-only { display: none; }
+.ct-people .ct-c { width: 1%; }
+.ct-people .ct-atc { white-space: nowrap; color: var(--ink-2); }
+.ct-selbar { margin: 0 0 10px; }
+@media (min-width: 761px) { .ct-at { display: none; } }
+@media (max-width: 900px), (pointer: coarse) { .ct-phone-only { display: flex; } }
+@media (max-width: 760px) {
+  .ct-split { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ct-list { position: static; max-height: none; }
+  .ct-list:not(.mg-split .ct-list) .ct-item, .ct-list:not(.mg-split .ct-list) h3 { display: none; }
+  .ct-pick-sel { display: block; }
+}
