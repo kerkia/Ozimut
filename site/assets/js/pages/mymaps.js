@@ -194,13 +194,15 @@ export async function render(main, { query = {} } = {}) {
     if (!$("#mm")) return;                             // the page left meanwhile (a dialog closed as another page opened)
     for (const id of [...sel]) if (!byId(id)) sel.delete(id);
     const empty = !st.maps.length;
-    $("#mm").innerHTML = html`${libTabs()}
+    // (the title and its line first, as on every page — owner, 2026-11-30 —, then whose library is shown)
+    $("#mm").innerHTML = html`
       <div class="page-head"><div><h1>${token ? t("mm.shared.title", { name: st.name }) : all ? t("mm.adm.title") : t("mm.title")}</h1>
         <p class="lede">${owner ? t(st.traces ? "mm.grant.lede" : "mm.grant.ledeMap") : token ? t(st.traces ? "mm.shared.lede" : "mm.shared.ledeMap") : all ? t("mm.adm.lede", { n: fmt(st.gone || 0) }) : t("mm.lede")}</p></div>
         ${owner ? html`<div class="mm-acts"><button type="button" class="btn btn-sm btn-ghost" id="mm-leave">${t("mm.grant.leave")}</button></div>` : ""}
         ${mine ? html`<div class="mm-acts"><button type="button" class="btn btn-sm btn-primary" data-act="new">${icon("add")} ${t("mm.new")}</button>
           <button type="button" class="btn btn-sm" data-act="folder">${icon("import")} ${t("mm.folder")}</button>
           <button type="button" class="btn btn-sm" id="mm-share">${icon("share")} ${st.links.archive || shares.to.length || shares.invites?.length ? t("mm.shareLib.on") : t("mm.shareLib")}</button></div>` : ""}</div>
+      ${libTabs()}
       ${mine ? ways(empty) : ""}
       ${empty ? (mine ? html`<div class="card"><div class="card-body prose mm-empty"><p>${t("mm.empty")}</p></div></div>`
         : html`<div class="card"><div class="card-body prose mm-empty">${t("mm.shared.none")}</div></div>`) : html`
