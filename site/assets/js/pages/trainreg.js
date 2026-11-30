@@ -35,9 +35,11 @@ export async function render(panel, ev, { compact = false } = {}) {
         <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" value="${v.place || ""}"></label>
         <label class="field"><span>${t("ct.d.gps")}</span><input name="gps" maxlength="60" value="${coords(v)}"></label>
         <label class="field"><span>${t("ct.d.url")}</span><input name="url" maxlength="600" inputmode="url" value="${v.url || ""}"></label>
-        <label class="field ct-wide"><span>${t("ct.d.access")}</span><select name="access">${ACCESS
+        ${compact ? html`<label class="field ct-wide"><span>${t("ct.d.access")}</span><select name="access">${ACCESS
           .map((a) => html`<option value="${a}" ${raw(v.access === a ? "selected" : "")}>${t(`ct.acc.${a}.tip`)}</option>`)}</select>
-          ${D.org ? (compact ? "" : html`<small class="muted">${t("ct.o.club", { club: D.org.name })}</small>`) : html`<small class="muted">${t("ct.o.noClub")}</small>`}</label>
+          ${D.org ? "" : html`<small class="muted">${t("ct.o.noClub")}</small>`}</label>`
+          : html`<p class="ct-wide ct-accline"><b>${t("ui.colon", { a: t("ct.d.access") })}</b> ${t(`ct.acc.${v.access}.tip`)}. <span class="muted">${t("ct.acc.where")}</span>
+            ${D.org ? "" : html`<small class="muted">${t("ct.o.noClub")}</small>`}<input type="hidden" name="access" value="${v.access}"></p>`}
         <label class="field ct-wide"><span>${t("ct.d.note")}</span><textarea name="note" maxlength="1500" rows="${compact ? 2 : 3}">${v.note || ""}</textarea></label>
         ${r ? html`<label class="check ct-wide"><input type="checkbox" name="open" ${raw(v.open ? "checked" : "")}><span>${t(compact ? "ct.o.open.short" : "ct.o.open")}</span></label>` : ""}
         <div class="row ct-wide"><button class="btn btn-primary" type="submit">${t(r ? "ct.dlg.save" : "ct.o.openBtn")}</button>

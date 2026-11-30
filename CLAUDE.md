@@ -2182,7 +2182,7 @@ Every multiple-choice game was played through to its score page at phone size, w
   (`PUT /api/events/<id>` `{ analysis }`) or the team opens the sign-up's settings (analyses of before); the code is the
   club's own, never copied (`meta.pw = { club: true }`, `trOrg`: `/unlock` compares with `clubPass`, and the key given
   changes with the code); `meta.tr` (the event) marks it, the analysis's own PUT then leaves `vis`, `code`, `password`,
-  `visitors` alone and its page shows them greyed with `sh.access.tied`. **Someone outside the club sees neither the time nor
+  `visitors` alone and its page does not show them (owner: the access is the event's — chosen in Orga's creation form and in the event's « ✎ Modifier » window, `manage.js` `.mg-acc` / `[data-acc]`, saved by `PUT /api/trainings/<event>` `{ access, hold: true }`; Orga's « Inscriptions » tab only says it, the phone panel in Coach keeps its select). **Someone outside the club sees neither the time nor
   the meeting point** of a locked training (`lockedView`: name, day, how many signed up). « club et code » is worded « club
   ou code »: a member needs no code. A signed-out visitor opening the
   club's address enters as a guest (`app.route_`: `?c=` / `?club=` as `?e=`).

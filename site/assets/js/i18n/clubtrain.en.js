@@ -143,4 +143,5 @@ export default {
   "ct.pass.saved": "New code saved.",
   "ct.err.pass": "The code has 4 to 12 lower-case letters without accents or digits.",
   "ct.mail.code": "The club's code, if you are asked for it: {code}",
+  "ct.acc.where": "This is changed with “Edit”, at the top of the page.",
 };

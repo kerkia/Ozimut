@@ -717,6 +717,7 @@ async function editDialog(D) {
     const k = kindSel.value, f = formSel.value || form0;
     formSel.innerHTML = html`${KINDS[k].map((x) => html`<option value="${x}" ${raw(x === f ? "selected" : "")}>${formLabel(x)}</option>`)}`;
     showFields(dlg, k === "training");
+    $$(".mg-acc", dlg).forEach((el) => { el.hidden = k !== "training"; });
     if (k !== "training") fillClubs(dlg, ev.country, { setDefault: false });
     const change = k !== kind0 ? (k === "training" ? "toTraining" : kind0 === "training" ? "fromTraining" : "") : "";
     note.hidden = !change;
@@ -724,6 +725,12 @@ async function editDialog(D) {
   };
   kindSel.addEventListener("change", syncKind);
   syncKind();
+  // a club training's access (who sees its time, place and names, signs up and opens its analysis): the one in force
+  let access0 = null;
+  if (kind0 === "training") fetch(`api/trainings/${ev.id}`, { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    const sel = $("[data-acc]", dlg);
+    if (j?.access && sel) { access0 = j.access; sel.value = j.access; }
+  }).catch(() => {});
   dlg.addEventListener("close", () => dlg.remove());
   $("#mg-dl-cancel", dlg).addEventListener("click", () => dlg.close());
   const say = (s) => { $("#mg-dl-msg", dlg).textContent = s; };
@@ -756,7 +763,16 @@ async function editDialog(D) {
   $("#mg-dl-save", dlg).addEventListener("click", async () => {
     const body = { ...readForm(dlg), country: ev.country };
     if (linked) delete body.date;
-    try { await api(`/${ev.id}`, { method: "PUT", body }); dlg.close(); location.reload(); } catch (e) { say(errText(e)); }
+    try {
+      const saved = await api(`/${ev.id}`, { method: "PUT", body });
+      const acc = $("[data-acc]", dlg)?.value;
+      if (kindOf(saved.event?.type || "") === "training" && acc && acc !== access0) {
+        const r = await fetch(`api/trainings/${ev.id}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access: acc, hold: true }) });
+        if (!r.ok) throw Object.assign(new Error("access"), { code: "other" });
+      }
+      dlg.close();
+      location.reload();
+    } catch (e) { say(errText(e)); }
   });
   $("#mg-del", dlg).addEventListener("click", async () => {
     dlg.close();

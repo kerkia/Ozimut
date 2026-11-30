@@ -2631,7 +2631,6 @@ export default {
   "sh.col.title": "Título",
   "sh.col.owner": "Organizador",
   "sh.col.access": "Acceso",
-  "sh.access.tied": "El acceso es el del entrenamiento: se ajusta con sus inscripciones (Orga › Inscripciones) y vale también para este análisis.",
   "sh.col.courses": "Recorridos",
   "sh.vis.public": "Todos",
   "sh.vis.club": "Club",

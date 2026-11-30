@@ -143,4 +143,5 @@ export default {
   "ct.pass.saved": "Neuer Code gespeichert.",
   "ct.err.pass": "Der Code hat 4 bis 12 Kleinbuchstaben ohne Akzente oder Ziffern.",
   "ct.mail.code": "Code des Vereins, falls du danach gefragt wirst: {code}",
+  "ct.acc.where": "Das änderst du mit „Bearbeiten“ oben auf der Seite.",
 };

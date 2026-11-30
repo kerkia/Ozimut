@@ -143,4 +143,5 @@ export default {
   "ct.pass.saved": "Nuevo código guardado.",
   "ct.err.pass": "El código tiene de 4 a 12 letras minúsculas sin acento o cifras.",
   "ct.mail.code": "Código del club, si te lo piden: {code}",
+  "ct.acc.where": "Esto se cambia con «Modificar», en la parte superior de la página.",
 };
