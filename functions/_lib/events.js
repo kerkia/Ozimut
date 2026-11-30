@@ -10,7 +10,7 @@
 import { isAdmin } from "./api.js";
 import { DECLARED, clubOf, orgCode, raceOf } from "./club.js";
 import { randomBytes } from "./crypto.js";
-import { can, clubTeam, orgByCode, ready as orgsReady } from "./orgs.js";
+import { can, clubTeam, orgByCode, ready as orgsReady, rightsIndex, settingsOf } from "./orgs.js";
 
 // An event's kind and form (owner, 2026-11-18): a competition (individual, score / rogaine or relay), a public training (open
 // to all, often paid and timed: individual or score) or a club training (individual or score); score differs from individual
@@ -98,10 +98,17 @@ export async function canManage(env, request, user, race, club) {
  */
 export async function teamIndex(env, user) {
   if (!(await ready(env))) return null;
-  const { results } = await env.DB.prepare(`SELECT e.race_key, e.analysis, EXISTS (SELECT 1 FROM event_members m
+  const { results } = await env.DB.prepare(`SELECT e.*, EXISTS (SELECT 1 FROM event_members m
     WHERE m.event_id = e.id AND m.user_id = ?) AS me FROM events e WHERE e.status = 'active'`).bind(user.id).all();
+  // the clubs whose organisers are on their events' teams (clubTeam, read once for all the events): an event's analysis is
+  // theirs to manage as the event is (owner, 2026-11-30: a club's organiser could change or delete a club-mate's training,
+  // not manage its analysis)
+  const clubs = new Set();
+  try {
+    for (const [oid, R] of await rightsIndex(env, user)) if (R.organise && (await settingsOf(env, oid)).default_team) clubs.add(oid);
+  } catch (e) { /* none */ }
   const held = new Set(), mine = new Set();
-  for (const r of results) for (const k of [r.race_key, r.analysis]) if (k) { held.add(k); if (r.me) mine.add(k); }
+  for (const r of results) for (const k of [r.race_key, r.analysis]) if (k) { held.add(k); if (r.me || (r.org_id && clubs.has(r.org_id))) mine.add(k); }
   return { held, mine };
 }
 
