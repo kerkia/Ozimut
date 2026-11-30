@@ -322,7 +322,7 @@ async function createPage(main, q) {
     <a class="back-link" href="${BASE}">‹ ${t("mg.back")}</a>
     <div class="page-head"><div><h1>${t("mg.new.title")}</h1><p class="lede">${t("mg.new.lede")}</p></div></div>
     ${cs.length ? "" : html`<div class="notice">${t("mg.new.noCountry")}</div>`}
-    <section class="card"><div class="card-head"><h2>${t("mg.new.s1")}</h2></div><div class="card-body">
+    <section class="card"><div class="card-head"><h2><span class="mg-num"></span>${t("mg.new.s1")}</h2></div><div class="card-body">
       <div class="mg-types">${Object.keys(KINDS).map((x) => html`<label class="mg-type"><input type="radio" name="mg-kind" value="${x}" ${raw(st.kind === x ? "checked" : "")}>
         <b>${kindLabel(x)}</b><span class="muted">${t(`mg.kind.${x}.hint`)}</span></label>`)}</div>
       <div class="mg-forms" id="mg-formbox" hidden><h3>${t("mg.f.form")}</h3><div class="mg-types" id="mg-forms"></div></div>
@@ -330,11 +330,11 @@ async function createPage(main, q) {
         <label class="field"><span>${t("mg.f.country")}</span><select id="mg-cc">${cs.map((c) => html`<option value="${c}" ${raw(c === st.cc ? "selected" : "")}>${country.name(c)}</option>`)}</select></label>
         <label class="field"><span>${t("mg.f.date")}</span><input type="date" id="mg-day" value="${st.day}"></label>
       </div></div></section>
-    <section class="card" id="mg-cal" hidden><div class="card-head"><div><h2>${t("mg.new.s2")}</h2><div class="hint" id="mg-cal-hint"></div></div></div>
+    <section class="card" id="mg-cal" hidden><div class="card-head"><div><h2><span class="mg-num"></span>${t("mg.new.s2")}</h2><div class="hint" id="mg-cal-hint"></div></div></div>
       <div class="card-body" id="mg-cands"></div></section>
-    <section class="card" id="mg-desc" hidden><div class="card-head"><h2>${t("mg.new.s3")}</h2></div><div class="card-body">
+    <section class="card" id="mg-desc" hidden><div class="card-head"><h2><span class="mg-num"></span>${t("mg.new.s3")}</h2></div><div class="card-body">
       <div class="mg-form">${formFields({})}</div>
-      <div class="mg-next" id="mg-next"><h3>${t("mg.next.title")}</h3><div class="mg-types" id="mg-next-list"></div></div>
+      <div class="mg-next" id="mg-next"><h3><span class="mg-num"></span>${t("mg.next.title")}</h3><div class="mg-types" id="mg-next-list"></div></div>
       <div class="row" style="gap:10px;margin-top:12px;align-items:center"><button type="button" class="btn btn-primary" id="mg-create">${t("mg.new.create")}</button>
         <span class="muted" id="mg-create-msg"></span></div></div></section>`;
   dateWords($("#mg-day"));
@@ -389,6 +389,9 @@ async function createPage(main, q) {
     $$(".mg-form [data-f]").forEach((el) => { el.disabled = !!x; });
     const training = st.kind === "training", line = $(".mg-train-club");
     $("#mg-next").hidden = !!x?.holder;
+    // the steps numbered as shown (owner, 2026-11-30: a training, which has no calendar step, read 1, 3, 4)
+    let step = 0;
+    for (const el of $$(".mg-num")) el.textContent = el.closest("[hidden]") ? "" : `${++step}. `;
     showFields($("#mg-desc"), training);
     // a club training: who may see who signed up, sign up and open its analysis, said from the start (owner, 2026-11-30)
     $$(".mg-acc", $("#mg-desc")).forEach((el) => { el.hidden = !training; });
