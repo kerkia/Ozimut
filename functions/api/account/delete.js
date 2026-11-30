@@ -7,6 +7,7 @@ import { deleteAllRuns, deleteChild } from "../../_lib/track.js";
 import { forgetAccount } from "../../_lib/entries.js";
 import { managersOf, orgsOf, ready as orgsReady } from "../../_lib/orgs.js";
 import { dropAccount } from "../../_lib/billing.js";
+import { forgetUser as forgetTrainings } from "../../_lib/trainings.js";
 
 export const onRequestPost = withUser(async ({ request, env }, user) => {
   const b = await readBody(request);
@@ -243,6 +244,8 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
   // « Nutrition »'s articles stay, under the name they were published with (migration 0017)
   try { await env.DB.prepare("UPDATE nut_posts SET author_id = NULL WHERE author_id = ?").bind(user.id).run(); } catch (e) {}
   try { await env.DB.prepare("DELETE FROM nut_likes WHERE user_id = ?").bind(user.id).run(); } catch (e) {}      // its likes go
+  // the clubs' training sessions (api/trainings): its names leave their lists, the sessions it added stay its club's, unsigned
+  try { await forgetTrainings(env, user.id); } catch (e) { /* the account goes all the same */ }
   // the relay simulator's added runners (a table that may not exist yet: migration 0008)
   try { await env.DB.prepare("DELETE FROM relay_runners WHERE user_id = ?").bind(user.id).run(); } catch (e) {}
   // the entries (migration 0031; docs/clubs/design.md §3): its runners (« Mes coureurs ») go, its entries to come — its own and

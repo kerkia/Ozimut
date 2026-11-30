@@ -206,7 +206,7 @@ export function build(X) {
   // ======================================================================================================
   // Coach
   // ======================================================================================================
-  const COACH = [["carte", "Analyse"], ["solo", "Einzelanalyse"], ["multi", "Mit den anderen vergleichen"], ["cartes", "Meine Karten"], ...(owner ? [["definitions", "Postenbeschreibungen"], ["symboles", "Kartensymbole"]] : []),     // (the accounts named Le Helloco only, auth.owner)
+  const COACH = [["carte", "Analyse"], ["solo", "Einzelanalyse"], ["multi", "Mit den anderen vergleichen"], ["cartes", "Meine Karten"], ["entrainements", "Vereinstrainings"], ...(owner ? [["definitions", "Postenbeschreibungen"], ["symboles", "Kartensymbole"]] : []),     // (the accounts named Le Helloco only, auth.owner)
     ["jeux", "Spiele"], ["vma", "MAG"], ["routes", "Berechnete Routen"], ...(track ? [["suivi", "GPS-Verfolgung"]] : [])];     // (every account's since 2026-11-04)
   function coach() {
     return chapters(COACH, {
@@ -258,6 +258,16 @@ export function build(X) {
             html`Jeder kann seinen Lauf <b>kommentieren</b> (« Mein Kommentar »), lesbar für alle,
               die die Tracks sehen. Der Veranstalter kann die Analyse <b>für Besucher ohne Konto</b> öffnen: sie sehen nur die Tracks der Läufer, die
               zugestimmt haben. Eine <b>Score-Bahn</b> (Posten in beliebiger Reihenfolge) zeigt die Reihenfolge jedes Läufers.`,
+          ])}`)}`,
+      entrainements: () => html`
+        ${slide("Coach", "Die Trainings des Vereins", html`
+          <p>${P("#/entrainements", "Vereinstrainings")} ersetzt die Umfrage, die Vereine vor jedem Training herumschicken.</p>
+          ${list([
+            html`<b>Die Trainings deines Vereins</b>, jedes mit Datum, Uhrzeit, Treffpunkt (GPS-Koordinaten, ein Routenlink), Anmeldefrist und der Liste derer, die kommen, mit ihrem Verein.`,
+            html`<b>Anmelden</b>: „Meinen Namen eintragen“. Du kannst auch eine weitere Person anmelden (ein Kind, eine Freundin) und die von dir eingetragenen Namen jederzeit entfernen.`,
+            html`<b>Der Link des Vereins</b>: ein einziger Link für alle Trainings, den die Organisatoren per E-Mail verschicken. Er öffnet die Trainings für alle, die ihn erhalten, ohne Konto, und sie können Namen und Verein eintragen.`,
+            html`<b>Die Organisatoren des Vereins</b> (Verantwortliche und Organisatoren unter „Mein Verein“) legen Trainings an, bearbeiten, duplizieren und löschen sie, tragen beliebige Teilnehmer ein oder aus und legen für jedes Training fest, wer es sieht: Verein und Link, nur Verein, nur Link oder alle.`,
+            html`Die Anmeldefrist steht in Worten da („bis Dienstagabend“): Ozimut schließt die Anmeldung nicht.`,
           ])}`)}`,
       cartes: () => html`
         ${slide("Coach", "Meine Karten", html`

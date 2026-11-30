@@ -203,7 +203,7 @@ export function build(X) {
   // ======================================================================================================
   // Coach
   // ======================================================================================================
-  const COACH = [["carte", "Analyse"], ["solo", "Analyse solo"], ["multi", "Comparer avec les autres coureurs"], ["cartes", "Mes cartes"], ...(owner ? [["definitions", "Définitions de postes"], ["symboles", "Symboles de carte"]] : []),     // (the accounts named Le Helloco only, auth.owner)
+  const COACH = [["carte", "Analyse"], ["solo", "Analyse solo"], ["multi", "Comparer avec les autres coureurs"], ["cartes", "Mes cartes"], ["entrainements", "Entraînements"], ...(owner ? [["definitions", "Définitions de postes"], ["symboles", "Symboles de carte"]] : []),     // (the accounts named Le Helloco only, auth.owner)
     ["jeux", "Jeux"], ["vma", "VMA"], ["routes", "Itinéraires calculés"], ...(track ? [["suivi", "Suivi GPS"]] : [])];     // (every account's since 2026-11-04)
   function coach() {
     return chapters(COACH, {
@@ -255,6 +255,16 @@ export function build(X) {
             html`Chacun peut <b>commenter</b> sa course (« Mon commentaire »), lu par tous ceux qui voient les traces.
               L'organisateur peut ouvrir l'analyse <b>aux visiteurs sans compte</b> : ils ne voient que les traces des coureurs qui l'ont accepté. Un circuit
               <b>au score</b> (postes dans n'importe quel ordre) montre l'ordre de chacun.`,
+          ])}`)}`,
+      entrainements: () => html`
+        ${slide("Coach", "Les entraînements du club", html`
+          <p>${P("#/entrainements", "Entraînements")} remplace le sondage que les clubs font circuler avant chaque entraînement.</p>
+          ${list([
+            html`<b>Les séances de votre club</b>, chacune avec sa date, son heure, son lieu de rendez-vous (les coordonnées GPS, un lien d'itinéraire), jusqu'à quand s'inscrire et la liste de ceux qui viennent, avec leur club.`,
+            html`<b>S'inscrire</b> : « Ajouter mon nom ». Vous pouvez aussi inscrire une autre personne (un enfant, un ami) et retirer à tout moment les noms que vous avez ajoutés.`,
+            html`<b>Le lien du club</b> : un seul lien pour toutes les séances, que les organisateurs envoient par e-mail. Il ouvre les séances à ceux qui le reçoivent, sans compte, et leur permet d'ajouter leur nom et leur club.`,
+            html`<b>Les organisateurs du club</b> (ses responsables et organisateurs, dans « Mon club ») ajoutent, modifient, dupliquent et suppriment les séances, ajoutent ou retirent n'importe quel participant, et choisissent pour chaque séance qui la voit : le club et le lien, le club seulement, le lien seulement, ou tout le monde.`,
+            html`La date limite d'inscription est écrite en toutes lettres (« avant mardi soir ») : Ozimut ne ferme pas les inscriptions.`,
           ])}`)}`,
       cartes: () => html`
         ${slide("Coach", "Mes cartes", html`

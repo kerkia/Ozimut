@@ -3508,7 +3508,7 @@ export default {
   "ad.up.added": "race added",
   "nav.g.training": "Training",
   "nav.games": "Games",
-  "nav.vma": "MAS",
+  "nav.clubTrainings": "Club trainings", "mt.clubTrainings": "Your club's training sessions: sign up, see who is coming", "nav.vma": "MAS",
   "nav.ask": "AI",
   "vma.lede": "Measure your maximal aerobic speed (MAS): the tests, an accurate calculator for the half Cooper and Cooper tests on a track, your training paces and free apps for a track test.",
   "vma.tab.calc": "Calculator",

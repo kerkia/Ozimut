@@ -22,6 +22,7 @@ const PUBLIC = [/^\/$/, /^\/index\.html$/, /^\/robots\.txt$/, /^\/assets\//, /^\
   /^\/sw(-push)?\.js$/, /^\/manifest(\.(en|de|es))?\.webmanifest$/, /^\/offline(\.html)?$/,
   /^\/api\/notify$/, /^\/api\/account\/(status|register|resend|verify|login|forgot|reset|handoff)$/, /^\/api\/guest$/,
   /^\/api\/entries\/[a-z0-9]{6,20}\/guest$/,   // the entry form's registration blended with the entry: Turnstile and limits, checked there (api/entries)
+  /^\/api\/trainings\/\d{1,9}\/[a-z2-9]{6,16}\/(join|leave)$/,   // a club's training sessions: a name added or taken back with the club's link, by a visitor too — guest pass, code and limits checked there (api/trainings)
   /^\/api\/live\/mop$/,           // MeOS's online results: no session, the broadcast's MeOS password (api/live/mop.js)
   /^\/api\/chrono\/[A-Za-z0-9_-]{1,64}(\/(sync|live|token))?$/,   // Chronoz's stations: an administrator's session or the event's own key, checked there (api/chrono)
   /^\/api\/phone(\/[a-z2-9]{12}(\/file(\/\d{1,3})?)?)?$/,  // « Depuis mon téléphone »: the link's own keys (api/phone)
@@ -57,6 +58,7 @@ const DATA_FOR_ALL = [/^\/data\/[a-z]{2}\/(competitions|agenda|evaluation|valida
 const GUEST = [/^\/api\/live\/list$/, /^\/ws\/[^/]+$/, /^\/api\/tracking$/,
   /^\/api\/mymaps\/s\/[a-z2-9]+(\/[a-z0-9.]+)*$/,     // « Mes cartes »: the maps an account shares by a link (api/mymaps)
   /^\/api\/analyses\/v(\/[a-z0-9-]+){0,3}$/,          // « Analyse multi » opened to visitors by its organiser (api/analyses)
+  /^\/api\/trainings\/\d{1,9}$/,                         // a club's training sessions, to whoever holds the code of its link (api/trainings)
   /^\/api\/entries\/open$/,                                // the events open to entries (api/entries; the Agenda's « S'inscrire »)
   /^\/api\/entries\/[a-z0-9]{6,20}(\/public)?$/,             // an entry form, its public list of entrants (api/entries)
   /^\/api\/virtual\/events(\/e[a-z0-9]{9}(\/runs|\/pkg\/[a-z]+\.[a-z]+(\.gz)?)?)?$/];   // « Virtually »'s trainings (api/virtual/events)

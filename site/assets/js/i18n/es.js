@@ -3672,7 +3672,7 @@ export default {
   "ad.up.added": "carrera añadida",
   "nav.g.training": "Entrenamiento",
   "nav.games": "Juegos",
-  "nav.vma": "VAM",
+  "nav.clubTrainings": "Entrenamientos", "mt.clubTrainings": "Los entrenamientos de tu club: apúntate y mira quién viene", "nav.vma": "VAM",
   "nav.ask": "IA",
   "vma.lede": "Medir tu velocidad aeróbica máxima (VAM): los tests, una calculadora precisa para el medio Cooper y el Cooper en pista, tus ritmos de entrenamiento y las aplicaciones gratuitas para un test en pista.",
   "vma.tab.calc": "Calculadora",

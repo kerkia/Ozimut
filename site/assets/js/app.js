@@ -48,6 +48,7 @@ const PAGES = {
   analysisOrga: () => import("./pages/analysis.js"),    // « Analyse solo » on an organiser's published map and circuits (2026-11-01)
   mapAnalysis: () => import("./pages/mapanalysis.js"),  // « Analyse de carte » (2026-11-01): the four ways into the GPS analyses
   myMaps: () => import("./pages/mymaps.js"),
+  clubTrainings: () => import("./pages/clubtrain.js"),     // « Entraînements » (Coach, 2026-11-30): a club's training sessions and who is coming
   track: () => import("./pages/track.js"),             // « Suivi GPS » (2026-11-21): live tracking, « Mes traces », family and devices (docs/track/design.md)           // « Mes cartes » (2026-11-01): one's maps and the routes run on them, kept and shared
   phoneSend: () => import("./pages/phonesend.js"),     // « Depuis mon téléphone » (2026-11-03): the phone's side of the QR code (phonelink.js)
   analysisClub: () => import("./pages/shared.js"),      // « Analyse club » (Entrainement): an organiser's circuits, the runners' traces compared
@@ -131,7 +132,7 @@ const homeOf = () => "#/modules";
 // multi » (a trace is shared by an account), Stats' runner, ranking and races over the period the federation publishes
 // openly — and the pages outside the modules (the home page, the documentation, the rules, « Nous écrire »).
 const GUEST_ROUTES = new Set(["overview", "account", "hub", "modtiles", "methods", "contact", "agenda", "provisional", "live", "splits",
-  "analysis", "analysisPerso", "mapAnalysis", "analysisClub", "analysisRace", "myMaps", "learn", "games", "vma", "runner", "ranking", "courses", "needCountry", "phoneSend", "entry", "offer"]);
+  "analysis", "analysisPerso", "mapAnalysis", "analysisClub", "analysisRace", "myMaps", "clubTrainings", "learn", "games", "vma", "runner", "ranking", "courses", "needCountry", "phoneSend", "entry", "offer"]);
 // The pages shown only to the accounts named Le Helloco (auth.owner): none since 2026-11-10 (owner: « Apprendre », its three
 // tabs, for everyone; « Définitions de postes » and « Symboles de carte » were the owner's from 2026-10-31)
 const OWNER_ROUTES = new Set([]);
@@ -204,6 +205,7 @@ function parseHash(hash = location.hash) {
     : head === "analyse" ? "analysis"
     : head === "analyse-solo" || head === "analyse-perso" ? "analysisPerso"     // « Analyse solo » (« Analyse perso » until 2026-10-15)
     : head === "mes-cartes" ? "myMaps"
+    : head === "entrainements" ? "clubTrainings"
     : head === "suivi" || head === "mes-traces" || head === "famille" ? "track"
     : head === "envoi" ? "phoneSend"
     : head === "analyses" || head === "analyse-carte" ? "mapAnalysis" : head === "analyse-orga" ? "analysisOrga"     // #/analyse-carte: the address until 2026-11-07
@@ -503,6 +505,8 @@ export function moduleMenus() {
     coach: [["mapAnalysis", "#/analyses", t("nav.mapAnalysis")],
       // « Mes cartes » (owner, 2026-11-01): an account's own archive (a link shared opens it to anyone: GUEST_ROUTES)
       ...(me ? [["myMaps", "#/mes-cartes", t("nav.myMaps")]] : []),
+      // « Entraînements » (owner, 2026-11-30): one's club's training sessions; a visitor opens a club's by its link (GUEST_ROUTES)
+      ...(me ? [["clubTrainings", "#/entrainements", t("nav.clubTrainings")]] : []),
       // « Suivi GPS » (2026-11-21): the administrators' while TRACK_OPEN is "0"
       ...(trackShown(me) ? [["track", "#/suivi", t("nav.track")]] : []),
       ["learn", "#/apprendre", t("nav.learn")], ["games", "#/jeux", t("nav.games")], ["vma", "#/vma", t("nav.vma")],
@@ -522,7 +526,7 @@ export function moduleMenus() {
 const ROUTE_MODULE = { club: "stats", clubcompare: "stats", relays: "stats", ask: "stats", deposit: "orga",
   orgManage: "orga", orgTracer: "orga", orgAnalyses: "orga", orgResults: "orga", orgStarts: "orga", orgDirect: "orga",
   orgMapper: "carto", virtually: "pixel", ...Object.fromEntries(PIXEL_ROUTES.map((k) => [k, "pixel"])),
-  agenda: "arena", provisional: "arena", splits: "arena", live: "arena", entry: "arena", myEntries: "arena", myMaps: "coach", track: "coach" };
+  agenda: "arena", provisional: "arena", splits: "arena", live: "arena", entry: "arena", myEntries: "arena", myMaps: "coach", clubTrainings: "coach", track: "coach" };
 /** Where a module opens: its first page (Arena: the competitions). */
 // Stats opens on the ranking (owner, 2026-10-30: the page every visitor has), the others on their menu's first page
 // Coach and Orga open on their pages as tiles, Stats too on a phone (owner, 2026-10-31: every choice in sight at once; a
@@ -967,7 +971,7 @@ async function siteChanged() {
 // signed-in visit opening on one — the modules page, Coach's tools, Réglages — no longer waits for those files (1.6 MB
 // and 0.5 MB for France); they load once the page is drawn, for the pages that follow. Keep it to pages checked so.
 const NO_RUNNERS = new Set(["hub", "orgaOff", "modtiles", "games", "vma", "learn", "nutrition", "nutritionWrite",
-  "myMaps", "track", "settings", "myClub", "contact", "orgMapper", "needCountry", "phoneSend", "entry", "myEntries", "offer"]);
+  "myMaps", "clubTrainings", "track", "settings", "myClub", "contact", "orgMapper", "needCountry", "phoneSend", "entry", "myEntries", "offer"]);
 // the pages a text loaded late never draws again (i18n « ocn:i18n-late »): they hold work in hand
 const NO_REDRAW = new Set(["orgTracer", "orgMapper", "analysis", "analysisPerso", "analysisOrga", "analysisClub", "analysisRace",
   "orgAnalyses", "orgManage", "orgDirect", "deposit", "games", "virtually", ...PIXEL_ROUTES, "learn", "nutritionWrite", "myMaps", "track"]);
@@ -994,7 +998,8 @@ async function route_() {
   // a link to someone's maps (« Mes cartes », #/mes-cartes?partage=…) opened without an account: the visit goes on as a visitor's
   // (and an event's entry form, #/inscription?ev=… — #/horaire?course=… before: its link goes round the clubs; its list of
   // entrants is public, and a visitor enters through the registration blended with the entry)
-  if (!me && !auth.guest() && ((r.route === "myMaps" && r.query.partage) || (r.route === "entry" && (r.query.ev || r.query.course)))) {
+  // (and a club's training sessions by the club's link, #/entrainements?club=…&code=…)
+  if (!me && !auth.guest() && ((r.route === "myMaps" && r.query.partage) || (r.route === "clubTrainings" && r.query.club) || (r.route === "entry" && (r.query.ev || r.query.course)))) {
     try { await ensurePass({ force: true }); auth.setGuest(true); await data.reloadCountry(); } catch (e) { /* the login page then */ }
   }
   const guest = !me && auth.guest();
@@ -1196,7 +1201,7 @@ async function route_() {
 
 // the pages a visit may open on that draw no chart (none of their modules calls charts.js's builders, checked 2026-11-06):
 // the first of them shown needs no ECharts (app.route_); keep it to pages checked so
-const NO_CHARTS = new Set(["track", "hub", "orgaOff", "overview", "modtiles", "agenda", "mapAnalysis", "account", "phoneSend", "entry", "myEntries", "myClub",
+const NO_CHARTS = new Set(["track", "hub", "orgaOff", "overview", "modtiles", "agenda", "mapAnalysis", "account", "phoneSend", "entry", "myEntries", "myClub", "clubTrainings",
   "analysis", "analysisPerso", "analysisOrga", "games", "vma", "learn", "offer"]);
 let routed = false;
 /** Redraws the page for another method without moving anything (owner, 2026-10-12): no loading screen, the page keeps

@@ -198,7 +198,7 @@ export function build(X) {
   // ======================================================================================================
   // Coach
   // ======================================================================================================
-  const COACH = [["carte", "Analysis"], ["solo", "Solo analysis"], ["multi", "Compare with the other runners"], ["cartes", "My maps"], ...(owner ? [["definitions", "Control descriptions"], ["symboles", "Map symbols"]] : []),     // (the accounts named Le Helloco only, auth.owner)
+  const COACH = [["carte", "Analysis"], ["solo", "Solo analysis"], ["multi", "Compare with the other runners"], ["cartes", "My maps"], ["entrainements", "Club trainings"], ...(owner ? [["definitions", "Control descriptions"], ["symboles", "Map symbols"]] : []),     // (the accounts named Le Helloco only, auth.owner)
     ["jeux", "Games"], ["vma", "MAS"], ["routes", "Computed routes"], ...(track ? [["suivi", "GPS tracking"]] : [])];     // (every account's since 2026-11-04)
   function coach() {
     return chapters(COACH, {
@@ -248,6 +248,16 @@ export function build(X) {
             html`Everyone can <b>comment</b> on their race (« My comment »), read by all who see the
               traces. The organiser can open the analysis <b>to visitors without an account</b>: they see only the traces of the runners who agreed. A
               <b>score</b> course (controls in any order) shows everyone's order.`,
+          ])}`)}`,
+      entrainements: () => html`
+        ${slide("Coach", "The club's training sessions", html`
+          <p>${P("#/entrainements", "Club trainings")} replaces the poll clubs pass round before each training.</p>
+          ${list([
+            html`<b>Your club's sessions</b>, each with its date, time, meeting point (GPS coordinates, a directions link), until when to sign up and the list of who is coming, with their club.`,
+            html`<b>Signing up</b>: “Add my name”. You can also sign up someone else (a child, a friend) and take back the names you added at any time.`,
+            html`<b>The club's link</b>: one link for every session, which the organisers send by e-mail. It opens the sessions to those who receive it, without an account, and lets them add their name and club.`,
+            html`<b>The club's organisers</b> (its managers and organisers, in “My club”) add, edit, duplicate and delete sessions, add or remove any participant, and choose for each session who sees it: the club and the link, the club only, the link only, or everyone.`,
+            html`The sign-up deadline is written in words (“before Tuesday evening”): Ozimut does not close sign-up.`,
           ])}`)}`,
       cartes: () => html`
         ${slide("Coach", "My maps", html`

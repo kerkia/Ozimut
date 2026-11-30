@@ -202,7 +202,7 @@ export function build(X) {
   // ======================================================================================================
   // Coach
   // ======================================================================================================
-  const COACH = [["carte", "Análisis"], ["solo", "Análisis individual"], ["multi", "Comparar con los demás corredores"], ["cartes", "Mis mapas"], ...(owner ? [["definitions", "Descripciones de control"], ["symboles", "Símbolos del mapa"]] : []),     // (the accounts named Le Helloco only, auth.owner)
+  const COACH = [["carte", "Análisis"], ["solo", "Análisis individual"], ["multi", "Comparar con los demás corredores"], ["cartes", "Mis mapas"], ["entrainements", "Entrenamientos"], ...(owner ? [["definitions", "Descripciones de control"], ["symboles", "Símbolos del mapa"]] : []),     // (the accounts named Le Helloco only, auth.owner)
     ["jeux", "Juegos"], ["vma", "VAM"], ["routes", "Rutas calculadas"], ...(track ? [["suivi", "Seguimiento GPS"]] : [])];     // (every account's since 2026-11-04)
   function coach() {
     return chapters(COACH, {
@@ -254,6 +254,16 @@ export function build(X) {
             html`Cada uno puede <b>comentar</b> su carrera (« Mi comentario »), que leen todos los que ven
               los tracks. El organizador puede abrir el análisis <b>a los visitantes sin cuenta</b>: solo ven los tracks de los corredores que lo aceptaron.
               Un recorrido <b>score</b> (controles en cualquier orden) muestra el orden de cada uno.`,
+          ])}`)}`,
+      entrainements: () => html`
+        ${slide("Coach", "Los entrenamientos del club", html`
+          <p>${P("#/entrainements", "Entrenamientos")} sustituye la encuesta que los clubes hacen circular antes de cada entrenamiento.</p>
+          ${list([
+            html`<b>Las sesiones de tu club</b>, cada una con su fecha, hora, punto de encuentro (coordenadas GPS, un enlace de ruta), hasta cuándo apuntarse y la lista de quienes vienen, con su club.`,
+            html`<b>Apuntarse</b>: «Añadir mi nombre». También puedes inscribir a otra persona (un niño, un amigo) y quitar en cualquier momento los nombres que hayas añadido.`,
+            html`<b>El enlace del club</b>: un solo enlace para todas las sesiones, que los organizadores envían por correo. Abre las sesiones a quienes lo reciben, sin cuenta, y les permite añadir su nombre y su club.`,
+            html`<b>Los organizadores del club</b> (sus responsables y organizadores, en «Mi club») añaden, editan, duplican y eliminan sesiones, añaden o quitan a cualquier participante y eligen para cada sesión quién la ve: el club y el enlace, solo el club, solo el enlace o todo el mundo.`,
+            html`La fecha límite de inscripción se escribe con palabras («antes del martes por la noche»): Ozimut no cierra las inscripciones.`,
           ])}`)}`,
       cartes: () => html`
         ${slide("Coach", "Mis mapas", html`

@@ -3672,7 +3672,7 @@ export default {
   "ad.up.added": "Lauf hinzugefügt",
   "nav.g.training": "Training",
   "nav.games": "Spiele",
-  "nav.vma": "MAG",
+  "nav.clubTrainings": "Vereinstrainings", "mt.clubTrainings": "Die Trainings deines Vereins: anmelden und sehen, wer kommt", "nav.vma": "MAG",
   "nav.ask": "KI",
   "vma.lede": "Die maximale aerobe Geschwindigkeit (MAG) messen: die Tests, ein genauer Rechner für den halben Cooper- und den Cooper-Test auf der Bahn, deine Trainingstempos und kostenlose Apps für einen Test auf der Bahn.",
   "vma.tab.calc": "Rechner",

@@ -5550,3 +5550,49 @@ table.bl-inv td { vertical-align: top; }
 .vo-tex-btns label.btn { cursor: pointer; }
 .vo-tex-st { font-size: 0.8rem; min-height: 1em; }
 @media (max-width: 640px) { .vo-tex { grid-template-columns: repeat(2, 1fr); } }
+
+/* ---- « Entraînements » (Coach, 2026-11-30; pages/clubtrain.js): a club's training sessions and who is coming ---- */
+.ct-wrap { max-width: 980px; }
+.ct-acts { gap: 10px; align-items: flex-end; }
+.ct-pick select { min-width: 180px; }
+.ct-link .card-body > p { margin: 0 0 8px; }
+.ct-top { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 14px; padding: 14px 18px 4px; align-items: start; }
+.ct-day { display: flex; flex-direction: column; align-items: center; padding: 6px 4px; border-radius: 10px; background: var(--course-wash, var(--accent-wash)); color: var(--ink-2); font-size: 12px; line-height: 1.15; text-transform: capitalize; }
+.ct-day b { font-size: 24px; color: var(--ink); }
+.ct-main h2 { margin: 0 0 2px; font-size: 18px; }
+.ct-main h2 .tag { font-size: 11.5px; font-weight: 500; vertical-align: 2px; }
+.ct-main p { margin: 2px 0; }
+.ct-when { font-weight: 600; }
+.ct-when::first-letter { text-transform: uppercase; }
+.ct-place a { margin-left: 8px; white-space: nowrap; }
+.ct-note { white-space: pre-wrap; color: var(--ink-2); }
+.ct-by { font-size: 12.5px; }
+.ct-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 330px; }
+.ct-danger { color: var(--bad); }
+.ct-body h3 { margin: 0 0 8px; font-size: 14px; }
+.ct-people { margin-bottom: 10px; max-height: 420px; }
+.ct-people td.ct-x { text-align: right; width: 1%; white-space: nowrap; }
+.ct-people .ct-pnote { color: var(--ink-2); font-style: italic; }
+.ct-people tr.ct-mine td { background: color-mix(in srgb, var(--flag) 9%, transparent); }
+.ct-in { margin: 0 0 8px; color: var(--good); }
+.ct-join { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(150px, 1.2fr) auto; gap: 10px; align-items: end; }
+.ct-join input { width: 100%; }
+.ct-join-btns { gap: 8px; flex-wrap: nowrap; }
+.ct-msg { color: var(--bad); }
+.ct-more { margin: 10px 0 0; }
+.ct-past { opacity: .8; }
+.ct-focus { box-shadow: 0 0 0 2px var(--flag); }
+.ct-h { margin: 8px 0 0; font-size: 16px; }
+.ct-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0; }
+.ct-dialog { width: min(620px, calc(100vw - 24px)); }
+.ct-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+.ct-grid .ct-wide { grid-column: 1 / -1; }
+.ct-grid input, .ct-grid select, .ct-grid textarea { width: 100%; }
+.ct-grid textarea { resize: vertical; font: inherit; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.ct-bad { color: var(--bad); }
+@media (max-width: 760px) {
+  .ct-top { grid-template-columns: 54px minmax(0, 1fr); padding: 12px 12px 2px; }
+  .ct-tools { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+  .ct-join { grid-template-columns: 1fr; }
+  .ct-join-btns { flex-wrap: wrap; }
+}
