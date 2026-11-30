@@ -125,7 +125,7 @@ const dayDate = (iso) => new Date(`${iso}T12:00:00`);
 const longDay = (iso) => dateFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(dayDate(iso));
 export const whenText = (s) => (s.time ? t("ct.when", { day: longDay(s.date), time: s.time }) : longDay(s.date));
 /** A club's own link, always the same: its trainings, whichever are open. */
-export const clubLinkOf = (c) => (c.slug ? `${location.origin}/${c.slug}` : `${location.origin}${location.pathname}${BASE}?club=${c.org}&code=${c.code}`);
+export const clubLinkOf = (c) => (c.slug ? `${location.origin}/e/${c.slug}` : `${location.origin}${location.pathname}${BASE}?club=${c.org}&code=${c.code}`);
 export const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
 /** The link of a training's sign-up, as its organisers hand it out. */
 export const linkOf = (ev, code) => `${location.origin}${location.pathname}${BASE}?e=${ev}&code=${code}`;
