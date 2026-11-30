@@ -127,4 +127,5 @@ export default {
   "ct.slug.q": "Replace the address “{old}” with “{slug}”? The old one will stop working: you will have to give out the new one.",
   "ct.err.slug": "The address has 3 to 40 characters: lower-case letters without accents, digits or hyphens.",
   "ct.err.taken": "This address is already another club's: choose another one.",
+  "ct.nav.label": "Get there:",
 };

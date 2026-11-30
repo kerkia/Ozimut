@@ -104,17 +104,18 @@ export const coords = (s) => (s.lat != null && s.lon != null ? `${s.lat.toFixed(
 export const routeHref = (s) => s.url || (s.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}` : "");
 const UA = navigator.userAgent || "";
 const ANDROID = /Android/i.test(UA), APPLE = /iPhone|iPad|iPod|Macintosh/i.test(UA);
+const PIN = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.500001a2.5 2.5 0 0 1 0 5z"/></svg>';
 /** The ways to a meeting point: the map's link, and from its coordinates Google Maps, Waze, Apple's Plans on Apple's devices,
  *  on Android a « geo: » link — the phone then offers every navigation app installed —, OpenStreetMap on a computer. */
 function navLinks(s) {
-  const L = [], ext = (href, label) => L.push(html`<a class="btn btn-sm" href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  const L = [], ext = (href, label) => L.push(html`<a class="ct-go" href="${href}" target="_blank" rel="noopener noreferrer">${raw(PIN)}${label}<span aria-hidden="true">↗</span></a>`);
   const google = /^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)\//i.test(s.url || "");
   if (s.lat != null) {
     const ll = `${s.lat},${s.lon}`;
     ext(google ? s.url : `https://www.google.com/maps/dir/?api=1&destination=${ll}`, "Google Maps");
     ext(`https://waze.com/ul?ll=${encodeURIComponent(ll)}&navigate=yes`, "Waze");
     if (APPLE) ext(`https://maps.apple.com/?daddr=${ll}`, t("ct.nav.apple"));
-    if (ANDROID) L.push(html`<a class="btn btn-sm" href="geo:${ll}?q=${ll}">${t("ct.nav.other")}</a>`);
+    if (ANDROID) L.push(html`<a class="ct-go" href="geo:${ll}?q=${ll}">${raw(PIN)}${t("ct.nav.other")}</a>`);
     else if (!APPLE || !navigator.maxTouchPoints) ext(osmHref(s), "OpenStreetMap");
     if (s.url && !google) ext(s.url, t("ct.nav.map"));
   } else if (s.url) ext(s.url, google ? "Google Maps" : t("ct.nav.map"));
@@ -313,7 +314,7 @@ export async function render(main, r) {
           <h2>${s.title} ${past ? html`<span class="tag">${t("ct.pastTag")}</span>` : !s.open ? html`<span class="tag tag-warn">${t("ct.closedTag")}</span>` : ""} ${!past && (s.manage || s.access === "public") ? html`<span class="tag" title="${t(`ct.acc.${s.access}.tip`)}">${t(`ct.acc.${s.access}`)}</span>` : ""}</h2>
           <p class="ct-when">${whenText(s)}${s.club ? html` <span class="ct-club">· ${s.club}</span>` : ""}</p>
           ${s.place || coords(s) ? html`<p class="ct-place"><b>${t("ct.place")}</b> ${s.place}${coords(s) ? html` <span class="muted">${coords(s)}</span>` : ""}</p>` : ""}
-          ${nav.length || s.analysis ? html`<p class="ct-nav">${nav}${s.analysis ? html`<a class="btn btn-sm btn-primary" href="#/analyses?id=${s.analysis}">${t("ct.analysis")}</a>` : ""}</p>` : ""}
+          ${nav.length || s.analysis ? html`<p class="ct-nav">${nav.length ? html`<b class="ct-nav-l">${t("ct.nav.label")}</b>` : ""}${nav}${s.analysis ? html`<a class="btn btn-sm btn-primary" href="#/analyses?id=${s.analysis}">${t("ct.analysis")}</a>` : ""}</p>` : ""}
           ${s.deadline ? html`<p class="ct-deadline"><b>${t("ct.deadline")}</b> ${s.deadline}</p>` : ""}
           ${s.note ? html`<p class="ct-note">${s.note}</p>` : ""}
         </div>

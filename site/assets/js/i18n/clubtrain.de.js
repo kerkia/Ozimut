@@ -127,4 +127,5 @@ export default {
   "ct.slug.q": "Die Adresse „{old}“ durch „{slug}“ ersetzen? Die alte funktioniert dann nicht mehr: Du musst die neue weitergeben.",
   "ct.err.slug": "Die Adresse hat 3 bis 40 Zeichen: Kleinbuchstaben ohne Akzente, Ziffern oder Bindestriche.",
   "ct.err.taken": "Diese Adresse gehört schon einem anderen Verein: Wähle eine andere.",
+  "ct.nav.label": "Anfahrt:",
 };

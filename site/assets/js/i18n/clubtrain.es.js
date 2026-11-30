@@ -127,4 +127,5 @@ export default {
   "ct.slug.q": "¿Sustituir la dirección «{old}» por «{slug}»? La antigua dejará de funcionar: habrá que dar la nueva.",
   "ct.err.slug": "La dirección tiene de 3 a 40 caracteres: letras minúsculas sin acento, cifras o guiones.",
   "ct.err.taken": "Esta dirección ya es la de otro club: elige otra.",
+  "ct.nav.label": "Cómo llegar:",
 };

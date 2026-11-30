@@ -5658,3 +5658,12 @@ table.bl-inv td { vertical-align: top; }
 .ct-slug label { color: var(--ink-2); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 .ct-slug input { width: 200px; max-width: 100%; font-family: ui-monospace, Consolas, monospace; }
 .ct-urltext { font-family: ui-monospace, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; user-select: all; margin-right: 6px; }
+.ct-nav { align-items: center; gap: 8px; }
+.ct-nav-l { font-weight: 600; }
+.ct-go { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--water); background: var(--water-wash); color: var(--ink); font-weight: 600; font-size: 14px; text-decoration: none; white-space: nowrap; box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.ct-go svg { color: var(--water); flex: none; }
+.ct-go span { color: var(--water); font-weight: 700; }
+.ct-go:hover, .ct-go:focus-visible { background: var(--water); color: #fff; }
+.ct-go:hover svg, .ct-go:hover span, .ct-go:focus-visible svg, .ct-go:focus-visible span { color: #fff; }
+.ct-go:active { transform: translateY(1px); box-shadow: none; }
+@media (max-width: 760px) { .ct-go { padding: 9px 14px; } }

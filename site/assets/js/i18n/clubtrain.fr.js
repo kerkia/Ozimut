@@ -127,4 +127,5 @@ export default {
   "ct.slug.q": "Remplacer l'adresse « {old} » par « {slug} » ? L'ancienne ne fonctionnera plus : il faudra donner la nouvelle.",
   "ct.err.slug": "L'adresse compte 3 à 40 caractères : lettres minuscules sans accent, chiffres ou tirets.",
   "ct.err.taken": "Cette adresse est déjà celle d'un autre club : choisissez-en une autre.",
+  "ct.nav.label": "S'y rendre :",
 };
