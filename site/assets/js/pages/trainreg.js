@@ -48,7 +48,7 @@ export async function render(panel, ev, { compact = false } = {}) {
     const slugRow = r && D.clubLink?.slug ? html`<div class="row ct-slug"><label for="ct-slug">${location.host}/e/</label><input id="ct-slug" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" value="${D.clubLink.slug}">
         <button class="btn btn-sm" type="button" id="ct-slug-save">${t("ct.slug.save")}</button></div>` : "";
     const linkBtns = r ? html`<button class="btn ${compact ? "btn-primary" : "btn-sm"}" type="button" id="ct-copy">${t("ct.link.copy")}</button>
-        <a class="btn ${compact ? "" : "btn-sm"}" title="${t("ct.mail.tip")}" href="${mailto(t("ct.mail.subject", { title: s.title, day: whenText(s) }), [t("ct.mail.hello"), "", s.title, whenText(s),
+        <a class="btn ${compact ? "" : "btn-sm"}" id="ct-mail" title="${t("ct.mail.tip")}" href="${mailto(t("ct.mail.subject", { title: s.title, day: whenText(s) }), [t("ct.mail.hello"), "", s.title, whenText(s),
           s.place || coords(s) ? `${t("ct.place")} ${[s.place, coords(s)].filter(Boolean).join(" · ")}` : null, routeHref(s) || null,
           s.deadline ? `${t("ct.deadline")} ${s.deadline}` : null, s.note ? "" : null, s.note || null, "", t("ct.mail.join"), url])}">${t("ct.mail")}</a>` : "";
     panel.innerHTML = compact ? html`<div class="ct-m" data-s="${ev.id}">
@@ -63,7 +63,7 @@ export async function render(panel, ev, { compact = false } = {}) {
       ${r ? html`
       <section class="card ct-link"><div class="card-head"><h2>${t(`${lk}.title`)}</h2></div><div class="card-body">
         <p class="muted">${t(r.open ? `${lk}.lede` : "ct.o.closed")}</p>
-        <div class="row mg-share"><input id="ct-url" readonly value="${url}" aria-label="${t("ct.link.title")}">${linkBtns}
+        <div class="row mg-share"><input id="ct-url" type="hidden" value="${url}"><b class="ct-urltext">${url}</b>${linkBtns}
           ${D.clubLink?.slug ? "" : html`<button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>`}
           <span class="muted" id="ct-link-msg" role="status">${linkMsg}</span></div>${slugRow}</div></section>
       <section class="card" data-s="${ev.id}"><div class="card-body ct-body">
@@ -95,6 +95,18 @@ export async function render(panel, ev, { compact = false } = {}) {
     });
   }
 
+  /** The club's address as typed in its field, when it is not the one in force. */
+  const slugTyped = () => { const v = $("#ct-slug", panel)?.value.trim().toLowerCase(); return v && D.clubLink?.slug && v !== D.clubLink.slug ? v : ""; };
+  /** That address saved, after a question: true once it is the club's (the panel drawn again with the new link). */
+  async function saveSlug() {
+    const slug = slugTyped();
+    if (!slug) return false;
+    if (!SLUG.test(slug)) { await alertBox(t("ct.err.slug")); return false; }
+    if (!(await confirmBox(t("ct.slug.q", { old: D.clubLink.slug, slug }), { ok: t("ct.slug.save") }))) return false;
+    try { D.clubLink = (await api(`/${ev.id}/slug`, { method: "POST", body: { slug } })).clubLink; linkMsg = t("ct.link.renewed"); draw(); return true; }
+    catch (err) { alertBox(errText(err)); return false; }
+  }
+  panel.onkeydown = (e) => { if (e.key === "Enter" && e.target.id === "ct-slug") { e.preventDefault(); saveSlug(); } };
   panel.onsubmit = async (e) => {
     const form = e.target.closest("form.ct-join");
     if (!form) return;
@@ -103,23 +115,24 @@ export async function render(panel, ev, { compact = false } = {}) {
     if (next) { D.reg = { ...D.reg, ...next }; draw(); $("form.ct-join input[name=name]", panel)?.focus(); }
   };
   panel.onclick = async (e) => {
-    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-renew, #ct-slug-save");
+    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-mail, #ct-renew, #ct-slug-save");
     if (!b || !D.reg) return;
+    // a new address typed and not yet saved (owner, 2026-11-30: « Copier le lien » gave the old one): saved first, after its
+    // question; given up, nothing is copied or mailed
+    if (b.id === "ct-mail") {
+      if (!slugTyped()) return;
+      e.preventDefault();
+      if (await saveSlug()) $("#ct-mail", panel)?.click();
+      return;
+    }
     if (b.id === "ct-copy") {
+      if (slugTyped() && !(await saveSlug())) return;
       const inp = $("#ct-url", panel), say = (m) => { $("#ct-link-msg", panel).textContent = m; };
       try { await navigator.clipboard.writeText(inp.value); say(t("ct.link.copied")); }
       catch (err) { if (inp.type !== "hidden") { inp.focus(); inp.select(); say(t("ct.link.select")); } else alertBox(inp.value); }
       return;
     }
-    if (b.id === "ct-slug-save") {
-      const slug = $("#ct-slug", panel).value.trim().toLowerCase();
-      if (slug === D.clubLink.slug) return;
-      if (!SLUG.test(slug)) { alertBox(t("ct.err.slug")); return; }
-      if (!(await confirmBox(t("ct.slug.q", { old: D.clubLink.slug, slug }), { ok: t("ct.slug.save") }))) return;
-      try { D.clubLink = (await api(`/${ev.id}/slug`, { method: "POST", body: { slug } })).clubLink; linkMsg = t("ct.link.renewed"); draw(); }
-      catch (err) { alertBox(errText(err)); }
-      return;
-    }
+    if (b.id === "ct-slug-save") { await saveSlug(); return; }
     if (b.id === "ct-renew") {
       if (!(await confirmBox(t(D.clubLink ? "ct.link.club.renew.q" : "ct.link.renew.q"), { ok: t("ct.link.renew") }))) return;
       try {
@@ -148,7 +161,7 @@ export async function render(panel, ev, { compact = false } = {}) {
       if (!F.reg || !panel.isConnected) return;
       const a = document.activeElement, typing = panel.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox";
       D = F;
-      if (!typing && SET.some((k) => was[k] !== F.reg[k])) draw();
+      if (!typing && !slugTyped() && SET.some((k) => was[k] !== F.reg[k])) draw();
       else swapPlist(panel, { ...F.reg, title: F.event.name, date: F.event.date }, true);
       panel.dispatchEvent(new CustomEvent("ct:changed", { bubbles: true }));
     } catch (e) { /* the next round */ }

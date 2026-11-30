@@ -5657,3 +5657,4 @@ table.bl-inv td { vertical-align: top; }
 .ct-slug { gap: 6px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
 .ct-slug label { color: var(--ink-2); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
 .ct-slug input { width: 200px; max-width: 100%; font-family: ui-monospace, Consolas, monospace; }
+.ct-urltext { font-family: ui-monospace, Consolas, monospace; font-size: 14px; overflow-wrap: anywhere; user-select: all; margin-right: 6px; }
