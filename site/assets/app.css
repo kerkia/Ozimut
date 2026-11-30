@@ -5603,3 +5603,18 @@ table.bl-inv td { vertical-align: top; }
 .ct-manage { padding: 4px 14px 14px; }
 .ct-manage .ct-wrap { max-width: none; }
 @media (max-width: 760px) { .ct-grid { grid-template-columns: 1fr; } .ct-manage { padding: 4px 8px 10px; } .ct-link .mg-share input { flex-basis: 100%; } }
+.ct-m h3 { margin: 12px 0 6px; font-size: 14px; }
+.ct-m-link { gap: 8px; }
+.ct-fold { border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; }
+.ct-fold > summary { cursor: pointer; font-weight: 600; font-size: 14px; padding: 4px 0; }
+.ct-fold[open] > summary { margin-bottom: 8px; }
+@media (max-width: 760px) {
+  .page-head:has(#ct-new) { flex-wrap: wrap; }
+  .ct-place .muted { display: none; }
+  .ct-join { grid-template-columns: 1fr 1fr; }
+  .ct-join .ct-f-note, .ct-join .ct-join-btns { grid-column: 1 / -1; }
+  .ct-join-btns .btn-primary { flex: 1 1 auto; }
+  .ct-m-link .btn { flex: 1 1 0; justify-content: center; }
+  .ct-body, .ct-top { padding-left: 12px; padding-right: 12px; }
+  .ct-people th:first-child, .ct-people td:first-child { display: none; }
+}

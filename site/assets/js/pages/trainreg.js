@@ -3,7 +3,9 @@
 // coordinates or a map link), until when to sign up (in words: nothing closes by itself), a note, and who may see the training
 // — its club, the holders of its link, both, or everyone, as a map analysis —, then hands out the training's own link (copied,
 // or in the organiser's own mail application: Ozimut sends nothing) and adds or takes back any name. The runners sign up in
-// Coach › « Entraînements » (./clubtrain.js, whose helpers this page uses). functions/api/trainings/[[path]].js.
+// Coach › « Entraînements » (./clubtrain.js, whose helpers this page uses), where the team finds the same panel in the
+// training's card, `compact` (owner, 2026-11-30: used mostly on a phone — the link's buttons and the names first, no
+// explanations, adding a name and the settings folded). functions/api/trainings/[[path]].js.
 import { html, raw, $ } from "../util.js";
 import { t, tn, loadArea } from "../i18n.js";
 import { confirmBox, alertBox } from "../askbox.js";
@@ -12,53 +14,64 @@ import { api, errText, parsePoint, parseTime, coords, routeHref, whenText, linkO
 const ACCESS = ["clubcode", "club", "code", "public"];
 const mailto = (subject, lines) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter((x) => x != null).join("\r\n"))}`;
 
-export async function render(panel, ev) {
+export async function render(panel, ev, { compact = false } = {}) {
   await loadArea("clubtrain");
   panel.innerHTML = html`<div class="boot"><div class="spinner"></div></div>`;
   let D;
   try { D = await api(`/${ev.id}`); }
   catch (e) { panel.innerHTML = html`<div class="card"><div class="empty">${e.status === 503 ? t("ct.notReady") : errText(e)}</div></div>`; return; }
-  let saved = "";
+  // what is folded in the compact panel, kept over a redraw: the settings open while no meeting point is given
+  let saved = "", linkMsg = "", addOpen = false, setOpen = !D.reg || !(D.reg.place || D.reg.url || D.reg.lat != null);
 
   function draw() {
     const r = D.reg, v = r || { open: true, access: "clubcode", time: "", place: "", lat: null, lon: null, url: "", deadline: "", note: "", people: [] };
     const url = r ? linkOf(ev.id, r.code) : "";
     const s = r ? { ...r, title: D.event.name, date: D.event.date } : null;
-    panel.innerHTML = html`<div class="stack ct-wrap">
+    const form = html`<form id="ct-set" class="ct-grid">
+        <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric" value="${v.time || ""}" placeholder="14:00"></label>
+        <label class="field"><span>${t("ct.d.deadline")}</span><input name="deadline" maxlength="120" value="${v.deadline || ""}" placeholder="${t("ct.d.deadline.ph")}">
+          ${compact ? "" : html`<small class="muted">${t("ct.d.deadline.hint")}</small>`}</label>
+        <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" value="${v.place || ""}" placeholder="${t("ct.d.place.ph")}"></label>
+        <label class="field ct-wide"><span>${t("ct.d.point")}</span><input name="point" maxlength="600" value="${v.url || coords(v)}" placeholder="${t("ct.d.point.ph")}">
+          <small class="muted" id="ct-point-msg"></small></label>
+        <label class="field ct-wide"><span>${t("ct.d.access")}</span><select name="access">${ACCESS
+          .map((a) => html`<option value="${a}" ${raw(v.access === a ? "selected" : "")}>${t(`ct.acc.${a}.tip`)}</option>`)}</select>
+          ${D.org ? (compact ? "" : html`<small class="muted">${t("ct.o.club", { club: D.org.name })}</small>`) : html`<small class="muted">${t("ct.o.noClub")}</small>`}</label>
+        <label class="field ct-wide"><span>${t("ct.d.note")}</span><textarea name="note" maxlength="1500" rows="${compact ? 2 : 3}">${v.note || ""}</textarea></label>
+        ${r ? html`<label class="check ct-wide"><input type="checkbox" name="open" ${raw(v.open ? "checked" : "")}><span>${t(compact ? "ct.o.open.short" : "ct.o.open")}</span></label>` : ""}
+        <div class="row ct-wide"><button class="btn btn-primary" type="submit">${t(r ? "ct.dlg.save" : "ct.o.openBtn")}</button>
+          ${r && compact ? html`<button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>` : ""}
+          <span class="muted" id="ct-set-msg" role="status">${saved}</span></div>
+      </form>`;
+    const linkBtns = r ? html`<button class="btn ${compact ? "btn-primary" : "btn-sm"}" type="button" id="ct-copy">${t("ct.link.copy")}</button>
+        <a class="btn ${compact ? "" : "btn-sm"}" title="${t("ct.mail.tip")}" href="${mailto(t("ct.mail.subject", { title: s.title, day: whenText(s) }), [t("ct.mail.hello"), "", s.title, whenText(s),
+          s.place || coords(s) ? `${t("ct.place")} ${[s.place, coords(s)].filter(Boolean).join(" · ")}` : null, routeHref(s) || null,
+          s.deadline ? `${t("ct.deadline")} ${s.deadline}` : null, s.note ? "" : null, s.note || null, "", t("ct.mail.join"), url])}">${t("ct.mail")}</a>` : "";
+    panel.innerHTML = compact ? html`<div class="ct-m" data-s="${ev.id}">
+        ${r ? html`<div class="row ct-m-link"><input id="ct-url" type="hidden" value="${url}">${linkBtns}<span class="muted" id="ct-link-msg" role="status">${linkMsg || (r.open ? "" : t("ct.closedTag"))}</span></div>
+          <h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
+          ${peopleTable(s, true)}
+          <details class="ct-fold" id="ct-add" ${raw(addOpen ? "open" : "")}><summary>${t("ct.addOrg")}</summary>${joinForm("org", { name: "", club: D.org?.name || D.event.club || "" })}</details>` : ""}
+        <details class="ct-fold" id="ct-fold-set" ${raw(setOpen ? "open" : "")}><summary>${t("ct.o.set.short")}</summary>${form}</details>
+      </div>`
+      : html`<div class="stack ct-wrap">
       <section class="card"><div class="card-head"><h2>${t("ct.o.set.title")}</h2></div><div class="card-body">
-        <p class="muted ct-o-lede">${t(r ? "ct.o.lede" : "ct.o.lede.new")}</p>
-        <form id="ct-set" class="ct-grid">
-          <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric" value="${v.time || ""}" placeholder="14:00"></label>
-          <label class="field"><span>${t("ct.d.deadline")}</span><input name="deadline" maxlength="120" value="${v.deadline || ""}" placeholder="${t("ct.d.deadline.ph")}">
-            <small class="muted">${t("ct.d.deadline.hint")}</small></label>
-          <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" value="${v.place || ""}" placeholder="${t("ct.d.place.ph")}"></label>
-          <label class="field ct-wide"><span>${t("ct.d.point")}</span><input name="point" maxlength="600" value="${v.url || coords(v)}" placeholder="${t("ct.d.point.ph")}">
-            <small class="muted" id="ct-point-msg"></small></label>
-          <label class="field ct-wide"><span>${t("ct.d.access")}</span><select name="access">${ACCESS
-            .map((a) => html`<option value="${a}" ${raw(v.access === a ? "selected" : "")}>${t(`ct.acc.${a}.tip`)}</option>`)}</select>
-            <small class="muted">${D.org ? t("ct.o.club", { club: D.org.name }) : t("ct.o.noClub")}</small></label>
-          <label class="field ct-wide"><span>${t("ct.d.note")}</span><textarea name="note" maxlength="1500" rows="3">${v.note || ""}</textarea></label>
-          ${r ? html`<label class="check ct-wide"><input type="checkbox" name="open" ${raw(v.open ? "checked" : "")}><span>${t("ct.o.open")}</span></label>` : ""}
-          <div class="row ct-wide"><button class="btn btn-primary" type="submit">${t(r ? "ct.dlg.save" : "ct.o.openBtn")}</button>
-            <span class="muted" id="ct-set-msg" role="status">${saved}</span></div>
-        </form></div></section>
+        <p class="muted ct-o-lede">${t(r ? "ct.o.lede" : "ct.o.lede.new")}</p>${form}</div></section>
       ${r ? html`
       <section class="card ct-link"><div class="card-head"><h2>${t("ct.link.title")}</h2></div><div class="card-body">
         <p class="muted">${t(r.open ? "ct.link.lede" : "ct.o.closed")}</p>
-        <div class="row mg-share"><input id="ct-url" readonly value="${url}" aria-label="${t("ct.link.title")}">
-          <button class="btn btn-sm" type="button" id="ct-copy">${t("ct.link.copy")}</button>
-          <a class="btn btn-sm" title="${t("ct.mail.tip")}" href="${mailto(t("ct.mail.subject", { title: s.title, day: whenText(s) }), [t("ct.mail.hello"), "", s.title, whenText(s),
-            s.place || coords(s) ? `${t("ct.place")} ${[s.place, coords(s)].filter(Boolean).join(" · ")}` : null, routeHref(s) || null,
-            s.deadline ? `${t("ct.deadline")} ${s.deadline}` : null, s.note ? "" : null, s.note || null, "", t("ct.mail.join"), url])}">${t("ct.mail")}</a>
+        <div class="row mg-share"><input id="ct-url" readonly value="${url}" aria-label="${t("ct.link.title")}">${linkBtns}
           <button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>
-          <span class="muted" id="ct-link-msg" role="status"></span></div></div></section>
+          <span class="muted" id="ct-link-msg" role="status">${linkMsg}</span></div></div></section>
       <section class="card" data-s="${ev.id}"><div class="card-head"><h2>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h2></div><div class="card-body ct-body">
         ${peopleTable(s, true)}
         <h3>${t("ct.addOrg")}</h3>
         ${joinForm("org", { name: "", club: D.org?.name || D.event.club || "" })}
       </div></section>` : ""}
     </div>`;
-    saved = "";
+    saved = ""; linkMsg = "";
+    $("#ct-add", panel)?.addEventListener("toggle", (e) => { addOpen = e.target.open; });
+    $("#ct-fold-set", panel)?.addEventListener("toggle", (e) => { setOpen = e.target.open; });
     const f = $("#ct-set", panel);
     const pointMsg = () => {
       const p = parsePoint(f.elements.point.value), box = $("#ct-point-msg", panel);
@@ -79,7 +92,9 @@ export async function render(panel, ev) {
         D = await api(`/${ev.id}`, { method: "PUT", body: { open: f.elements.open ? f.elements.open.checked : true, access: f.elements.access.value, time,
           place: f.elements.place.value, lat: p.lat, lon: p.lon, url: p.url, deadline: f.elements.deadline.value, note: f.elements.note.value } });
         saved = t(r ? "ct.o.saved" : "ct.o.opened");
+        if (compact) { setOpen = false; linkMsg = saved; }
         draw();
+        panel.dispatchEvent(new CustomEvent("ct:changed", { bubbles: true }));
       } catch (err) { say(errText(err)); }
     });
   }
@@ -89,7 +104,7 @@ export async function render(panel, ev) {
     if (!form) return;
     e.preventDefault();
     const next = await submitJoin(form, ev.id);
-    if (next) { D.reg = { ...D.reg, ...next }; draw(); }
+    if (next) { D.reg = { ...D.reg, ...next }; draw(); $("form.ct-join input[name=name]", panel)?.focus(); }
   };
   panel.onclick = async (e) => {
     const b = e.target.closest("[data-act=leave], #ct-copy, #ct-renew");
@@ -97,12 +112,12 @@ export async function render(panel, ev) {
     if (b.id === "ct-copy") {
       const inp = $("#ct-url", panel), say = (m) => { $("#ct-link-msg", panel).textContent = m; };
       try { await navigator.clipboard.writeText(inp.value); say(t("ct.link.copied")); }
-      catch (err) { inp.focus(); inp.select(); say(t("ct.link.select")); }
+      catch (err) { if (inp.type !== "hidden") { inp.focus(); inp.select(); say(t("ct.link.select")); } else alertBox(inp.value); }
       return;
     }
     if (b.id === "ct-renew") {
       if (!(await confirmBox(t("ct.link.renew.q"), { ok: t("ct.link.renew") }))) return;
-      try { D.reg.code = (await api(`/${ev.id}/code`, { method: "POST" })).code; draw(); $("#ct-link-msg", panel).textContent = t("ct.link.renewed"); }
+      try { D.reg.code = (await api(`/${ev.id}/code`, { method: "POST" })).code; linkMsg = t("ct.link.renewed"); draw(); }
       catch (err) { alertBox(errText(err)); }
       return;
     }

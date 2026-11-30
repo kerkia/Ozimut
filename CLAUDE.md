@@ -2113,7 +2113,11 @@ Every multiple-choice game was played through to its score page at phone size, w
   training's team also gets « Gérer les inscriptions » on its card** (owner, the same afternoon: Orga is not offered on a
   phone, where coaches need it): the Orga tab's own panel drawn in the card (`trainreg.render` in `.ct-manage` — settings, the
   link to copy or mail, names added and taken back, closing), and a training whose sign-up the team closed stays in the team's
-  list (tag « inscriptions fermées ») so that it can be opened again. Trainings themselves are created in Orga. **The team**: the event's members, its club's organisers where the club puts them on its teams
+  list (tag « inscriptions fermées ») so that it can be opened again. **The panel is `compact` there, for a phone** (owner:
+  « used mostly on smartphones » — no explanations, « Copier le lien » and « Envoyer par e-mail » first, then the names, « Ajouter un
+  participant » and « Réglages : heure, lieu, accès » folded, the settings open only while no meeting point is given), and
+  **« Nouvel entraînement »** (accounts with Orga shown, administrators) makes the Orga event and opens its sign-up in one
+  dialog — name, date, time, meeting point —, the card then open on its panel. **The team**: the event's members, its club's organisers where the club puts them on its teams
   (`clubTeam`), the administrators. **Storage, R2 only, no migration** (`functions/_lib/trainings.js`): `trainreg/<event>.json`
   — the settings, the code and `people` —, written back only if nobody wrote meanwhile (`mutate`: R2's `onlyIf`, up to 14 tries —
   ten names at once all stay); custom metadata `o` (the club's org), `a`, `op`, `n`, `b`, `u` so that the list is one R2 list,
@@ -2124,8 +2128,7 @@ Every multiple-choice game was played through to its score page at phone size, w
   numbers, keys; the code only to the team. Texts: area `i18n/clubtrain.*.js` (`ct.*`), `mg.tab.inscrits`, the Coach guide's
   chapter `entrainements`, the privacy page's « Entraînements des clubs » (30 November 2026). Tested locally on `pages-dev-partd`
   (8756) with `t_train2.mjs` (kept in `C:\Kerkia\Ozimut\work\scratch-scripts\club-trainings`) and in the browser as the team,
-  a member and a visitor with the link, the team's panel at phone size. Creating the training event still needs Orga (a
-  computer). Not done:
+  a member and a visitor with the link, the team's panel and the creation at phone size (375 px, not a real phone). Not done:
   notifications, a tie to the entries of public trainings, the `clubtrain/` objects of the morning's version (unused, left in R2).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —

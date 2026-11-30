@@ -12,6 +12,8 @@ import { t, tn, loadArea } from "../i18n.js";
 import * as auth from "../auth.js";
 import { confirmBox, alertBox } from "../askbox.js";
 import { ensurePass } from "../guestpass.js";
+import { dateWords } from "../datewords.js";
+import * as country from "../country.js";
 
 const BASE = "#/entrainements";
 const LS = { codes: "ocn.ct.links", key: "ocn.ct.key", who: "ocn.ct.who" };
@@ -137,7 +139,11 @@ export async function render(main, r) {
   const linked = /^[a-z0-9]{6,20}$/.test(q.e || "") ? q.e : null;
   if (linked && /^[a-z2-9]{8,20}$/.test(q.code || "")) write(LS.codes, { ...read(LS.codes, {}), [linked]: q.code });
   main.innerHTML = html`<div class="boot"><div class="spinner"></div></div>`;
-  const head = () => html`<div class="page-head"><div><h1>${title}</h1><p class="lede">${t("ct.lede")}</p></div></div>`;
+  // « Nouvel entraînement » for the accounts that organise (the Orga module shown, an administrator): Orga itself is not
+  // offered on a phone (owner, 2026-11-30)
+  const organiser = !!me && !me.demo && (me.orga || me.admin);
+  const head = () => html`<div class="page-head"><div><h1>${title}</h1><p class="lede">${t("ct.lede")}</p></div>
+    ${organiser ? html`<div class="row"><button class="btn btn-primary" type="button" id="ct-new">${t("ct.new")}</button></div>` : ""}</div>`;
   const S = { past: q.passees === "1", data: null, open: {}, managing: {}, focus: linked, gone: false };
 
   async function load() {
@@ -189,7 +195,7 @@ export async function render(main, r) {
   }
   /** The organisers' panels, drawn where a card asks for them (the Orga tab's own page: ./trainreg.js). */
   async function fillManage() {
-    for (const box of main.querySelectorAll("[data-manage]:empty")) (await import("./trainreg.js")).render(box, { id: box.dataset.manage });
+    for (const box of main.querySelectorAll("[data-manage]:empty")) (await import("./trainreg.js")).render(box, { id: box.dataset.manage }, { compact: true });
   }
   function redraw(s) {
     const i = S.data.sessions.findIndex((x) => x.id === s.id);
@@ -212,6 +218,66 @@ export async function render(main, r) {
     if (S.focus) $(`#ct-s-${S.focus}`, main)?.scrollIntoView({ block: "start", behavior: "auto" });
   }
 
+  /** A new training: an Orga event of the kind « club training » made here, its sign-up opened at once, then its panel. */
+  function newDialog() {
+    const dlg = document.createElement("dialog");
+    dlg.className = "mg-dialog ct-dialog";
+    dlg.innerHTML = html`<form method="dialog" class="mg-dlg">
+      <h2>${t("ct.new")}</h2>
+      <div class="ct-grid">
+        <label class="field ct-wide"><span>${t("ct.d.title")}</span><input name="title" maxlength="120" required placeholder="${t("ct.d.title.ph")}"></label>
+        <label class="field"><span>${t("ct.d.date")}</span><input type="date" name="date" required></label>
+        <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric" placeholder="14:00"></label>
+        <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" placeholder="${t("ct.d.place.ph")}"></label>
+        <label class="field ct-wide"><span>${t("ct.d.point")}</span><input name="point" maxlength="600" placeholder="${t("ct.d.point.ph")}"></label>
+      </div>
+      <div class="mg-sec row" style="justify-content:flex-end;gap:8px"><span class="muted" id="ct-dlg-msg" role="status"></span>
+        <button type="button" class="btn btn-sm" id="ct-dlg-cancel">${t("dlg.cancel")}</button>
+        <button type="submit" class="btn btn-sm btn-primary">${t("ct.new.create")}</button></div></form>`;
+    document.body.append(dlg);
+    dlg.showModal();
+    const form = $("form", dlg), f = (n) => form.elements[n], say = (m) => { $("#ct-dlg-msg", dlg).textContent = m; };
+    dateWords(f("date"));
+    dlg.addEventListener("close", () => dlg.remove());
+    $("#ct-dlg-cancel", dlg).addEventListener("click", () => dlg.close());
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const time = parseTime(f("time").value);
+      if (f("title").value.trim().length < 3) { say(t("ct.err.title")); f("title").focus(); return; }
+      if (!f("date").value) { say(t("ct.err.date")); f("date").focus(); return; }
+      if (time === null) { say(t("ct.err.time")); f("time").focus(); return; }
+      const pt = parsePoint(f("point").value);
+      if (pt.error) { say(t("ct.d.point.bad")); f("point").focus(); return; }
+      // the event's country: the site's when the account has joined it, else the first it has joined
+      const mine = (me.countries || []).filter((c) => c.status === "ok").map((c) => c.cc);
+      const cc = mine.includes(country.current()) ? country.current() : mine[0] || (me.lic ? "FR" : country.current());
+      say(t("ct.saving"));
+      try {
+        const r = await fetch("api/events", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "training", form: "individual", country: cc, name: f("title").value.trim(), date: f("date").value, club: S.data?.me?.club || "" }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || !j.event) throw Object.assign(new Error(j.error || String(r.status)), { code: j.error || String(r.status) });
+        await api(`/${j.event.id}`, { method: "PUT", body: { time, place: f("place").value, lat: pt.lat, lon: pt.lon, url: pt.url } });
+        dlg.close();
+        S.managing[j.event.id] = true;
+        S.focus = j.event.id;
+        if (await load()) draw();
+      } catch (err) { say(errText(err)); }
+    });
+    f("title").focus();
+  }
+
+  // the organisers' panel changed the training's settings: its card's head follows, the panel left as it is
+  main.addEventListener("ct:changed", async (e) => {
+    const id = e.target.closest("[data-s]")?.dataset.s;
+    const fresh = await api(S.past ? "?past=1" : "").catch(() => null);
+    const s = fresh?.sessions.find((x) => x.id === id), top = $(`#ct-s-${id} .ct-top`, main);
+    if (!s || !top) return;
+    S.data = fresh;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = card(s);
+    top.replaceWith(tmp.querySelector(".ct-top"));
+  });
   const sessionOf = (el) => S.data?.sessions.find((x) => x.id === el.closest("[data-s]")?.dataset.s);
   main.onsubmit = async (e) => {
     const form = e.target.closest("form.ct-join");
@@ -222,8 +288,9 @@ export async function render(main, r) {
     if (next) { delete S.open[s.id]; redraw(next); }
   };
   main.onclick = async (e) => {
-    const b = e.target.closest("[data-act], #ct-past");
+    const b = e.target.closest("[data-act], #ct-past, #ct-new");
     if (!b || !S.data || b.closest(".ct-manage")) return;
+    if (b.id === "ct-new") return newDialog();
     if (b.id === "ct-past") {
       S.past = !S.past;
       history.replaceState(null, "", `${BASE}${S.past ? "?passees=1" : ""}`);
