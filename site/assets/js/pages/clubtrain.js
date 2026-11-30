@@ -7,13 +7,14 @@
 // offered on a phone): the Orga tab's own panel drawn in the card — settings, link, names. Trainings are created in Orga.
 // functions/api/trainings/[[path]].js.
 // Addresses: ?e=<event>[&code=<code>] (a training's link: brought into view), &passees=1 (the last two months' too).
-import { html, $, dateFormat, displayName } from "../util.js";
+import { html, raw, $, dateFormat, displayName } from "../util.js";
 import { t, tn, loadArea } from "../i18n.js";
 import * as auth from "../auth.js";
 import { confirmBox, alertBox } from "../askbox.js";
 import { ensurePass } from "../guestpass.js";
 import { dateWords } from "../datewords.js";
 import * as country from "../country.js";
+import * as data from "../data.js";
 
 const BASE = "#/entrainements";
 const LS = { codes: "ocn.ct.links", key: "ocn.ct.key", who: "ocn.ct.who" };
@@ -76,8 +77,47 @@ export function parseTime(v) {
   const h = m ? Number(m[1]) : 99, min = m ? Number(m[2] || m[3] || 0) : 99;
   return h < 24 && min < 60 ? `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}` : null;
 }
+/** The map link made from coordinates (one whose coordinates parsePoint reads back). */
+export const mapsHref = (p) => (p.lat != null && p.lon != null ? `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}` : "");
+/** A meeting point's two fields, `gps` and `url` (owner, 2026-11-30): each fills the other while that one is empty or was
+ *  filled from it — coordinates give the map's link, a link showing its coordinates gives them. */
+export function bindPoint(form) {
+  const g = form.elements.gps, u = form.elements.url;
+  const fromGps = () => { const p = parsePoint(g.value); return p.lat != null && !p.url ? mapsHref(p) : ""; };
+  const fromUrl = () => { const p = /^https:\/\//i.test(u.value.trim()) ? parsePoint(u.value) : {}; return p.lat != null ? coords(p) : ""; };
+  let autoU = !u.value.trim() || u.value.trim() === fromGps(), autoG = !g.value.trim() || g.value.trim() === fromUrl();
+  if (autoU && !u.value.trim()) u.value = fromGps();
+  g.addEventListener("input", () => { autoG = !g.value.trim(); if (autoU) u.value = fromGps(); });
+  u.addEventListener("input", () => { autoU = !u.value.trim(); if (autoG) { g.value = fromUrl(); if (autoU) u.value = fromGps(); } });
+}
+/** What those two fields say: { lat, lon, url }, or { error: "gps" | "url" }. */
+export function readPoint(form) {
+  const gv = form.elements.gps.value.trim(), uv = form.elements.url.value.trim();
+  const p = gv ? parsePoint(gv) : { lat: null, lon: null };
+  if (p.error || p.url) return { error: "gps" };
+  if (uv && !/^https:\/\/\S+$/i.test(uv)) return { error: "url" };
+  return { lat: p.lat, lon: p.lon, url: uv };
+}
 export const coords = (s) => (s.lat != null && s.lon != null ? `${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}` : "");
 export const routeHref = (s) => s.url || (s.lat != null ? `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}` : "");
+const UA = navigator.userAgent || "";
+const ANDROID = /Android/i.test(UA), APPLE = /iPhone|iPad|iPod|Macintosh/i.test(UA);
+/** The ways to a meeting point: the map's link, and from its coordinates Google Maps, Waze, Apple's Plans on Apple's devices,
+ *  on Android a « geo: » link — the phone then offers every navigation app installed —, OpenStreetMap on a computer. */
+function navLinks(s) {
+  const L = [], ext = (href, label) => L.push(html`<a class="btn btn-sm" href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+  const google = /^https:\/\/([a-z0-9-]+\.)*(google\.[a-z.]+|goo\.gl)\//i.test(s.url || "");
+  if (s.lat != null) {
+    const ll = `${s.lat},${s.lon}`;
+    ext(google ? s.url : `https://www.google.com/maps/dir/?api=1&destination=${ll}`, "Google Maps");
+    ext(`https://waze.com/ul?ll=${encodeURIComponent(ll)}&navigate=yes`, "Waze");
+    if (APPLE) ext(`https://maps.apple.com/?daddr=${ll}`, t("ct.nav.apple"));
+    if (ANDROID) L.push(html`<a class="btn btn-sm" href="geo:${ll}?q=${ll}">${t("ct.nav.other")}</a>`);
+    else if (!APPLE || !navigator.maxTouchPoints) ext(osmHref(s), "OpenStreetMap");
+    if (s.url && !google) ext(s.url, t("ct.nav.map"));
+  } else if (s.url) ext(s.url, google ? "Google Maps" : t("ct.nav.map"));
+  return L;
+}
 export const osmHref = (s) => (s.lat != null ? `https://www.openstreetmap.org/?mlat=${s.lat}&mlon=${s.lon}#map=16/${s.lat}/${s.lon}` : "");
 const dayDate = (iso) => new Date(`${iso}T12:00:00`);
 const longDay = (iso) => dateFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(dayDate(iso));
@@ -85,20 +125,46 @@ export const whenText = (s) => (s.time ? t("ct.when", { day: longDay(s.date), ti
 /** The link of a training's sign-up, as its organisers hand it out. */
 export const linkOf = (ev, code) => `${location.origin}${location.pathname}${BASE}?e=${ev}&code=${code}`;
 
-/** The names on a training's list; `all`: the reader may take any back (an organiser). */
+const AT = () => dateFormat({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** The names on a training's list; `all`: the reader may take any back (an organiser), and is told when each was added (the
+ *  server gives `at` to the team alone). */
 export function peopleTable(s, all) {
   if (!s.people.length) return "";
   return html`<div class="table-wrap ct-people"><table class="data"><thead><tr><th class="num">#</th><th>${t("ct.col.name")}</th><th>${t("ct.col.club")}</th><th>${t("ct.col.note")}</th><th></th></tr></thead><tbody>
-    ${s.people.map((p, i) => html`<tr class="${p.mine ? "ct-mine" : ""}"><td class="num">${i + 1}</td><td><b>${p.name}</b>${p.org ? html` <span class="tag" title="${t("ct.byOrg.tip")}">${t("ct.byOrg")}</span>` : ""}</td>
+    ${s.people.map((p, i) => html`<tr class="${p.mine ? "ct-mine" : ""}"><td class="num">${i + 1}</td><td><b>${p.name}</b>${p.org ? html` <span class="tag" title="${t("ct.byOrg.tip")}">${t("ct.byOrg")}</span>` : ""}
+        ${p.at ? html`<small class="muted ct-at">${t("ct.at", { d: AT().format(new Date(p.at)) })}</small>` : ""}</td>
       <td>${p.club}</td><td class="ct-pnote">${p.note}</td>
       <td class="ct-x">${p.mine || all ? html`<button class="btn btn-sm" type="button" data-act="leave" data-p="${p.id}" title="${t(p.mine ? "ct.leave.tip" : "ct.remove.tip", { name: p.name })}">${t(p.mine ? "ct.leave" : "ct.remove")}</button>` : ""}</td></tr>`)}
   </tbody></table></div>`;
 }
+/** The names offered when one adds someone else (owner, 2026-11-30): the runners of the training's own club — France's, to a
+ *  reader the server gave the club's number (its members, the team) and who has France's runners —, nobody else's. */
+function memberList(code) {
+  const id = `ct-dl-${code}`;
+  let dl = document.getElementById(id);
+  if (!dl) { dl = document.createElement("datalist"); dl.id = id; document.body.append(dl); }
+  if (!dl.options.length && auth.session() && data.loadedCountry() === "FR") {
+    const from = String(new Date().getFullYear() - 3);
+    const names = [...new Set(data.runners().list.filter((r) => data.clubParts(r.club).code === code && !data.isAnon(r.lic) && String(r.last || "") >= from)
+      .map((r) => displayName(r.nom)))].sort((a, b) => a.localeCompare(b));
+    dl.innerHTML = html`${names.map((n) => html`<option value="${n}"></option>`)}`;
+  }
+  return dl;
+}
+document.addEventListener("focusin", (e) => { if (e.target.matches?.("form.ct-join input[name=name][list]")) memberList(e.target.dataset.code); });
+// a club member's name chosen: their club written beside it
+document.addEventListener("change", (e) => {
+  const i = e.target;
+  if (!i.matches?.("form.ct-join input[name=name][list]")) return;
+  const club = i.form.elements.club;
+  if (!club.value && [...memberList(i.dataset.code).options].some((o) => o.value === i.value.trim())) club.value = i.form.dataset.club || "";
+});
 /** The form that adds a name: `mode` « self » (one's own), « other » (someone else, one's own to take back), « org » (the team's). */
-export function joinForm(mode, who) {
-  return html`<form class="ct-join" data-mode="${mode}">
-    <label class="field"><span>${t(mode === "self" ? "ct.f.name" : "ct.f.nameOther")}</span><input name="name" maxlength="64" required autocomplete="${mode === "self" ? "name" : "off"}" value="${who.name || ""}"></label>
-    <label class="field"><span>${t("ct.f.club")}</span><input name="club" maxlength="80" value="${who.club || ""}" placeholder="${t("ct.f.club.ph")}"></label>
+export function joinForm(mode, who, club = null) {
+  const list = mode !== "self" && /^\d{4}$/.test(club?.code || "") ? raw(` list="ct-dl-${club.code}" data-code="${club.code}"`) : "";
+  return html`<form class="ct-join" data-mode="${mode}" data-club="${club?.name || ""}">
+    <label class="field"><span>${t(mode === "self" ? "ct.f.name" : "ct.f.nameOther")}</span><input name="name" maxlength="64" required autocomplete="${mode === "self" ? "name" : "off"}" value="${who.name || ""}"${list}></label>
+    <label class="field"><span>${t("ct.f.club")}</span><input name="club" maxlength="80" value="${who.club || ""}" placeholder="${mode === "org" ? "" : t("ct.f.club.ph")}"></label>
     <label class="field ct-f-note"><span>${t("ct.f.note")}</span><input name="note" maxlength="160"></label>
     <span class="row ct-join-btns"><button class="btn btn-primary" type="submit">${t(mode === "self" ? "ct.join" : "ct.joinOther")}</button>
       ${mode === "other" ? html`<button class="btn" type="button" data-act="close">${t("dlg.cancel")}</button>` : ""}<span class="muted ct-msg" role="status"></span></span>
@@ -169,16 +235,15 @@ export async function render(main, r) {
     // the form shown: one's own name while it is not on the list, else the one asked for (someone else's)
     const mode = S.open[s.id] || (!own.length && !past && s.open ? "self" : null);
     const d = dayDate(s.date);
-    const route = routeHref(s), osm = osmHref(s);
+    const nav = navLinks(s);
     return html`<section class="card ct-s ${past ? "ct-past" : ""} ${S.focus === s.id ? "ct-focus" : ""}" id="ct-s-${s.id}" data-s="${s.id}">
       <div class="ct-top">
         <div class="ct-day" aria-hidden="true"><span>${dateFormat({ weekday: "short" }).format(d)}</span><b>${d.getDate()}</b><span>${dateFormat({ month: "short" }).format(d)}</span></div>
         <div class="ct-main">
           <h2>${s.title} ${!s.open ? html`<span class="tag tag-warn">${t("ct.closedTag")}</span>` : ""} ${s.manage || s.access === "public" ? html`<span class="tag" title="${t(`ct.acc.${s.access}.tip`)}">${t(`ct.acc.${s.access}`)}</span>` : ""}</h2>
           <p class="ct-when">${whenText(s)}${s.club ? html` <span class="ct-club">· ${s.club}</span>` : ""}</p>
-          ${s.place || route || osm ? html`<p class="ct-place"><b>${t("ct.place")}</b> ${s.place}${coords(s) ? html` <span class="muted">${coords(s)}</span>` : ""}
-            ${route ? html`<a href="${route}" target="_blank" rel="noopener noreferrer">${t("ct.route")}</a>` : ""}
-            ${osm ? html`<a href="${osm}" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a>` : ""}</p>` : ""}
+          ${s.place || coords(s) ? html`<p class="ct-place"><b>${t("ct.place")}</b> ${s.place}${coords(s) ? html` <span class="muted">${coords(s)}</span>` : ""}</p>` : ""}
+          ${nav.length ? html`<p class="ct-nav">${nav}</p>` : ""}
           ${s.deadline ? html`<p class="ct-deadline"><b>${t("ct.deadline")}</b> ${s.deadline}</p>` : ""}
           ${s.note ? html`<p class="ct-note">${s.note}</p>` : ""}
         </div>
@@ -188,7 +253,7 @@ export async function render(main, r) {
         <h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
         ${peopleTable(s, s.manage)}
         ${own.length && !mode ? html`<p class="ct-in">${t("ct.in", { names: own.map((p) => p.name).join(", ") })}</p>` : ""}
-        ${mode ? joinForm(mode, mode === "self" ? selfWho() : { name: "", club: selfWho().club }) : ""}
+        ${mode ? joinForm(mode, mode === "self" ? selfWho() : { name: "", club: s.clubCode ? "" : selfWho().club }, { code: s.clubCode, name: s.club }) : ""}
         ${mode !== "other" && !past && (own.length || mode === "self") ? html`<p class="ct-more"><button class="btn btn-sm" type="button" data-act="other">${t("ct.addOther")}</button></p>` : ""}
       </div>`}
     </section>`;
@@ -199,7 +264,7 @@ export async function render(main, r) {
   }
   function redraw(s) {
     const i = S.data.sessions.findIndex((x) => x.id === s.id);
-    if (i >= 0) S.data.sessions[i] = s;
+    if (i >= 0) { s.clubCode ??= S.data.sessions[i].clubCode; S.data.sessions[i] = s; }
     const el = $(`#ct-s-${s.id}`, main);
     if (el) el.outerHTML = card(s);
     fillManage();
@@ -225,11 +290,12 @@ export async function render(main, r) {
     dlg.innerHTML = html`<form method="dialog" class="mg-dlg">
       <h2>${t("ct.new")}</h2>
       <div class="ct-grid">
-        <label class="field ct-wide"><span>${t("ct.d.title")}</span><input name="title" maxlength="120" required placeholder="${t("ct.d.title.ph")}"></label>
+        <label class="field ct-wide"><span>${t("ct.d.title")}</span><input name="title" maxlength="120" required></label>
         <label class="field"><span>${t("ct.d.date")}</span><input type="date" name="date" required></label>
-        <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric" placeholder="14:00"></label>
-        <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" placeholder="${t("ct.d.place.ph")}"></label>
-        <label class="field ct-wide"><span>${t("ct.d.point")}</span><input name="point" maxlength="600" placeholder="${t("ct.d.point.ph")}"></label>
+        <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric"></label>
+        <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160"></label>
+        <label class="field"><span>${t("ct.d.gps")}</span><input name="gps" maxlength="60"></label>
+        <label class="field"><span>${t("ct.d.url")}</span><input name="url" maxlength="600" inputmode="url"></label>
       </div>
       <div class="mg-sec row" style="justify-content:flex-end;gap:8px"><span class="muted" id="ct-dlg-msg" role="status"></span>
         <button type="button" class="btn btn-sm" id="ct-dlg-cancel">${t("dlg.cancel")}</button>
@@ -238,6 +304,7 @@ export async function render(main, r) {
     dlg.showModal();
     const form = $("form", dlg), f = (n) => form.elements[n], say = (m) => { $("#ct-dlg-msg", dlg).textContent = m; };
     dateWords(f("date"));
+    bindPoint(form);
     dlg.addEventListener("close", () => dlg.remove());
     $("#ct-dlg-cancel", dlg).addEventListener("click", () => dlg.close());
     form.addEventListener("submit", async (e) => {
@@ -246,8 +313,8 @@ export async function render(main, r) {
       if (f("title").value.trim().length < 3) { say(t("ct.err.title")); f("title").focus(); return; }
       if (!f("date").value) { say(t("ct.err.date")); f("date").focus(); return; }
       if (time === null) { say(t("ct.err.time")); f("time").focus(); return; }
-      const pt = parsePoint(f("point").value);
-      if (pt.error) { say(t("ct.d.point.bad")); f("point").focus(); return; }
+      const pt = readPoint(form);
+      if (pt.error) { say(t(`ct.d.${pt.error}.bad`)); f(pt.error).focus(); return; }
       // the event's country: the site's when the account has joined it, else the first it has joined
       const mine = (me.countries || []).filter((c) => c.status === "ok").map((c) => c.cc);
       const cc = mine.includes(country.current()) ? country.current() : mine[0] || (me.lic ? "FR" : country.current());

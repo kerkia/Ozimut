@@ -124,8 +124,13 @@ export async function onRequest(ctx) {
       const manage = !!user && (isAdmin(env, user) ? teams.has(ev.id) || sees(r, who) : teams.has(ev.id) || (who.orgs.has(r.org) && await clubTeam(env, request, user, ev)));
       if (!manage && !sees(r, who)) continue;
       if (who.codes.get(ev.id) === r.code) opened.add(ev.id);
-      sessions.push(T.view(ev, r, { ...mine, manage, club: clubName(ev) }));
+      sessions.push({ ...T.view(ev, r, { ...mine, manage, club: clubName(ev) }), _org: manage || who.orgs.has(r.org) ? r.org || 0 : 0 });
     }
+    // the club's number, to its members and the team: the page then offers the club's runners' names when one adds someone
+    const oids = [...new Set(sessions.map((s) => s._org).filter(Boolean))].slice(0, 50);
+    const codes = new Map(oids.length ? (await env.DB.prepare(`SELECT id, code FROM orgs WHERE cc = 'FR' AND kind = 'club' AND id IN (${oids.map(() => "?").join(",")})`)
+      .bind(...oids).all().catch(() => ({ results: [] }))).results.map((o) => [o.id, o.code]) : []);
+    for (const s of sessions) { if (codes.get(s._org)) s.clubCode = codes.get(s._org); delete s._org; }
     sessions.sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
     let me = null;
     if (user) {
@@ -154,7 +159,7 @@ export async function onRequest(ctx) {
   if (parts.length === 1) {
     if (!manage) return json({ error: "forbidden" }, 403);
     const org = await orgOfEvent(env, request, ev).catch(() => null);
-    const out = (r) => ({ event: { id: ev.id, name: ev.name, date: ev.date, club: clubName(ev) }, org: org ? { id: org.id, name: org.name } : null, today,
+    const out = (r) => ({ event: { id: ev.id, name: ev.name, date: ev.date, club: clubName(ev), clubCode: org?.cc === "FR" && org.kind === "club" ? org.code : "" }, org: org ? { id: org.id, name: org.name } : null, today,
       reg: r ? { ...T.view(ev, r, { ...mine, manage: true, club: clubName(ev) }), code: r.code } : null });
     if (method === "GET") return json(out(await T.getReg(env, ev.id)));
     if (method === "PUT") {

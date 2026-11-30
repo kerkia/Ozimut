@@ -9,7 +9,7 @@
 import { html, raw, $ } from "../util.js";
 import { t, tn, loadArea } from "../i18n.js";
 import { confirmBox, alertBox } from "../askbox.js";
-import { api, errText, parsePoint, parseTime, coords, routeHref, whenText, linkOf, peopleTable, joinForm, submitJoin, leave } from "./clubtrain.js";
+import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, peopleTable, joinForm, submitJoin, leave } from "./clubtrain.js";
 
 const ACCESS = ["clubcode", "club", "code", "public"];
 const mailto = (subject, lines) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter((x) => x != null).join("\r\n"))}`;
@@ -28,12 +28,12 @@ export async function render(panel, ev, { compact = false } = {}) {
     const url = r ? linkOf(ev.id, r.code) : "";
     const s = r ? { ...r, title: D.event.name, date: D.event.date } : null;
     const form = html`<form id="ct-set" class="ct-grid">
-        <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric" value="${v.time || ""}" placeholder="14:00"></label>
-        <label class="field"><span>${t("ct.d.deadline")}</span><input name="deadline" maxlength="120" value="${v.deadline || ""}" placeholder="${t("ct.d.deadline.ph")}">
+        <label class="field"><span>${t("ct.d.time")}</span><input name="time" maxlength="8" inputmode="numeric" value="${v.time || ""}"></label>
+        <label class="field"><span>${t("ct.d.deadline")}</span><input name="deadline" maxlength="120" value="${v.deadline || ""}">
           ${compact ? "" : html`<small class="muted">${t("ct.d.deadline.hint")}</small>`}</label>
-        <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" value="${v.place || ""}" placeholder="${t("ct.d.place.ph")}"></label>
-        <label class="field ct-wide"><span>${t("ct.d.point")}</span><input name="point" maxlength="600" value="${v.url || coords(v)}" placeholder="${t("ct.d.point.ph")}">
-          <small class="muted" id="ct-point-msg"></small></label>
+        <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" value="${v.place || ""}"></label>
+        <label class="field"><span>${t("ct.d.gps")}</span><input name="gps" maxlength="60" value="${coords(v)}"></label>
+        <label class="field"><span>${t("ct.d.url")}</span><input name="url" maxlength="600" inputmode="url" value="${v.url || ""}"></label>
         <label class="field ct-wide"><span>${t("ct.d.access")}</span><select name="access">${ACCESS
           .map((a) => html`<option value="${a}" ${raw(v.access === a ? "selected" : "")}>${t(`ct.acc.${a}.tip`)}</option>`)}</select>
           ${D.org ? (compact ? "" : html`<small class="muted">${t("ct.o.club", { club: D.org.name })}</small>`) : html`<small class="muted">${t("ct.o.noClub")}</small>`}</label>
@@ -51,7 +51,7 @@ export async function render(panel, ev, { compact = false } = {}) {
         ${r ? html`<div class="row ct-m-link"><input id="ct-url" type="hidden" value="${url}">${linkBtns}<span class="muted" id="ct-link-msg" role="status">${linkMsg || (r.open ? "" : t("ct.closedTag"))}</span></div>
           <h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
           ${peopleTable(s, true)}
-          <details class="ct-fold" id="ct-add" ${raw(addOpen ? "open" : "")}><summary>${t("ct.addOrg")}</summary>${joinForm("org", { name: "", club: D.org?.name || D.event.club || "" })}</details>` : ""}
+          <details class="ct-fold" id="ct-add" ${raw(addOpen ? "open" : "")}><summary>${t("ct.addOrg")}</summary>${joinForm("org", { name: "", club: "" }, { code: D.event.clubCode, name: D.org?.name || D.event.club })}</details>` : ""}
         <details class="ct-fold" id="ct-fold-set" ${raw(setOpen ? "open" : "")}><summary>${t("ct.o.set.short")}</summary>${form}</details>
       </div>`
       : html`<div class="stack ct-wrap">
@@ -66,26 +66,19 @@ export async function render(panel, ev, { compact = false } = {}) {
       <section class="card" data-s="${ev.id}"><div class="card-head"><h2>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h2></div><div class="card-body ct-body">
         ${peopleTable(s, true)}
         <h3>${t("ct.addOrg")}</h3>
-        ${joinForm("org", { name: "", club: D.org?.name || D.event.club || "" })}
+        ${joinForm("org", { name: "", club: "" }, { code: D.event.clubCode, name: D.org?.name || D.event.club })}
       </div></section>` : ""}
     </div>`;
     saved = ""; linkMsg = "";
     $("#ct-add", panel)?.addEventListener("toggle", (e) => { addOpen = e.target.open; });
     $("#ct-fold-set", panel)?.addEventListener("toggle", (e) => { setOpen = e.target.open; });
     const f = $("#ct-set", panel);
-    const pointMsg = () => {
-      const p = parsePoint(f.elements.point.value), box = $("#ct-point-msg", panel);
-      box.textContent = p.error ? t("ct.d.point.bad") : p.lat != null ? t("ct.d.point.ok", { c: coords(p) }) : p.url ? t("ct.d.point.link") : "";
-      box.classList.toggle("ct-bad", !!p.error);
-      return p;
-    };
-    f.elements.point.addEventListener("input", pointMsg);
-    pointMsg();
+    bindPoint(f);
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const say = (m) => { $("#ct-set-msg", panel).textContent = m; };
-      const p = pointMsg(), time = parseTime(f.elements.time.value);
-      if (p.error) { f.elements.point.focus(); return; }
+      const p = readPoint(f), time = parseTime(f.elements.time.value);
+      if (p.error) { say(t(`ct.d.${p.error}.bad`)); f.elements[p.error].focus(); return; }
       if (time === null) { say(t("ct.err.time")); f.elements.time.focus(); return; }
       say(t("ct.saving"));
       try {

@@ -2130,6 +2130,15 @@ Every multiple-choice game was played through to its score page at phone size, w
   (8756) with `t_train2.mjs` (kept in `C:\Kerkia\Ozimut\work\scratch-scripts\club-trainings`) and in the browser as the team,
   a member and a visitor with the link, the team's panel and the creation at phone size (375 px, not a real phone). Not done:
   notifications, a tie to the entries of public trainings, the `clubtrain/` objects of the morning's version (unused, left in R2).
+  **The same evening** (owner): the organisers' forms have no example texts and nothing prefilled; the meeting point is two
+  fields, « Coordonnées GPS » and « Lien Google Maps », each filled from the other while that one is empty or was made from it
+  (`clubtrain.js` `bindPoint` / `readPoint`, `mapsHref`; a short link holds no coordinates); a card's ways there are buttons
+  (`navLinks`: Google Maps, Waze, Apple's Plans on Apple's devices, on Android a « geo: » link the phone opens with any
+  navigation app installed, OpenStreetMap on a computer); **when each name was added** (`at`) is served to the training's team
+  only and shown under the name, in Orga and in the card; **« Inscrire une autre personne » and the team's « Ajouter un
+  participant » offer the names of the training's club's runners** (a `<datalist>` from France's runners of the last three
+  years, the club's number `clubCode` served to the club's members and the team only; a name picked writes the club), nobody
+  else's.
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

@@ -78,11 +78,12 @@ export async function mutate(env, ev, fn, make = null) {
 }
 
 /** A training as the pages get it: the event's name, day and club, what its organisers added, the names; no account number,
- *  no key, no code; `mine` on the names the asker added (an organiser takes any back). */
+ *  no key, no code; `mine` on the names the asker added (an organiser takes any back); `at`, when each name was added, to the
+ *  training's team only (owner, 2026-11-30). */
 export function view(e, r, { uid = 0, kh = null, manage = false, club = "" } = {}) {
   return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: r.time || "", place: r.place || "",
     lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: r.note || "", byName: r.byName || "", manage,
-    people: (r.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", at: p.at, org: !!p.org,
+    people: (r.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", org: !!p.org, ...(manage ? { at: p.at || "" } : {}),
       mine: (!!uid && p.uid === uid && !p.org) || (!!kh && p.kh === kh) })) };
 }
 
