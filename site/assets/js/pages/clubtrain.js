@@ -8,7 +8,7 @@
 // functions/api/trainings/[[path]].js.
 // The page (owner, 2026-11-30, evening): the trainings listed on the left — those to come, then the last two months' —, the
 // one chosen shown beside (the next to come by default), its analysis linked once online; what others change shows by itself.
-// Addresses: ?club=<org>&code=<code> (a club's own link, always the same), ?e=<event>[&code=<code>] (one training: shown).
+// Addresses: ?c=<name> (a club's own link, always the same: ozimut.com/e/<name> leads here), ?club=<org>&code=<code> (its first form), ?e=<event>[&code=<code>] (one training: shown).
 import { html, raw, $, dateFormat, displayName } from "../util.js";
 import { t, tn, loadArea } from "../i18n.js";
 import * as auth from "../auth.js";
@@ -36,7 +36,7 @@ function visitorKey() {
 export async function api(path = "", opts = {}, again = true) {
   const { method = "GET", body } = opts;
   const headers = body ? { "Content-Type": "application/json" } : {};
-  const codes = Object.entries(read(LS.codes, {})).slice(-40).map(([ev, code]) => `${ev}:${code}`).join(",");
+  const codes = Object.entries(read(LS.codes, {})).slice(-40).map(([ev, code]) => (ev.startsWith("s.") ? `s:${code}` : `${ev}:${code}`)).join(",");
   if (codes) headers["X-Training-Codes"] = codes;
   if (!auth.session()) headers["X-Training-Key"] = visitorKey();
   const r = await fetch(`api/trainings${path}`, { method, credentials: "same-origin", cache: "no-store", headers, body: body ? JSON.stringify(body) : undefined });
@@ -125,7 +125,8 @@ const dayDate = (iso) => new Date(`${iso}T12:00:00`);
 const longDay = (iso) => dateFormat({ weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(dayDate(iso));
 export const whenText = (s) => (s.time ? t("ct.when", { day: longDay(s.date), time: s.time }) : longDay(s.date));
 /** A club's own link, always the same: its trainings, whichever are open. */
-export const clubLinkOf = (c) => `${location.origin}${location.pathname}${BASE}?club=${c.org}&code=${c.code}`;
+export const clubLinkOf = (c) => (c.slug ? `${location.origin}/e/${c.slug}` : `${location.origin}${location.pathname}${BASE}?club=${c.org}&code=${c.code}`);
+export const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
 /** The link of a training's sign-up, as its organisers hand it out. */
 export const linkOf = (ev, code) => `${location.origin}${location.pathname}${BASE}?e=${ev}&code=${code}`;
 
@@ -245,6 +246,7 @@ export async function render(main, r) {
   // a link's code kept in this browser, so that the page shows its trainings again without the link: a club's own link
   // (?club=<org>&code=, always the same) or one training's (?e=<event>&code=)
   const linked = /^[a-z0-9]{6,20}$/.test(q.e || "") ? q.e : null;
+  if (SLUG.test(q.c || "")) write(LS.codes, { ...read(LS.codes, {}), [`s.${q.c}`]: q.c });       // (ozimut.com/e/<name>)
   if (/^[a-z2-9]{8,20}$/.test(q.code || "")) {
     if (/^\d{1,9}$/.test(q.club || "")) write(LS.codes, { ...read(LS.codes, {}), [`c${Number(q.club)}`]: q.code });
     else if (linked) write(LS.codes, { ...read(LS.codes, {}), [linked]: q.code });
@@ -269,7 +271,15 @@ export async function render(main, r) {
       for (const ev of S.data.stale) delete codes[ev];
       write(LS.codes, codes);
     }
+    await whole(current());
     return true;
+  }
+  /** A past training comes in short in the list (`lazy`): read whole when it is the one shown. */
+  async function whole(s) {
+    if (!s?.lazy) return;
+    try { Object.assign(s, (await api(`/${s.id}/view`)).session); }
+    catch (e) { Object.assign(s, { people: [], open: false, access: "club", manage: false, noreg: true }); }
+    s.lazy = false;
   }
   /** The training shown: the one chosen, else the next to come, else the last one held. */
   function current() {
@@ -284,22 +294,23 @@ export async function render(main, r) {
   function listHtml() {
     const D = S.data, next = D.sessions.filter((s) => s.date >= D.today), past = D.sessions.filter((s) => s.date < D.today).reverse();
     const day = (s) => `${dateFormat({ weekday: "short", day: "numeric", month: "short" }).format(dayDate(s.date))}${s.time ? ` · ${s.time}` : ""}`;
-    const item = (s) => html`<button type="button" class="ct-item ${s.id === S.sel ? "on" : ""}" data-pick="${s.id}" aria-current="${s.id === S.sel ? "true" : "false"}">
+    const count = (s) => (s.people ? s.people.length : s.n || 0);
+    const item = (s) => html`<button type="button" class="ct-item ${s.id === S.sel ? "on" : ""} ${s.date < D.today ? "ct-old" : ""}" data-pick="${s.id}" aria-current="${s.id === S.sel ? "true" : "false"}">
       <span class="ct-i-day">${day(s)}</span><b>${s.title}</b>
-      <span class="muted">${[s.people.length ? tn("ct.count", s.people.length) : "", s.open ? "" : t("ct.closedTag"), s.analysis ? t("ct.analysis.tag") : ""].filter(Boolean).join(" · ")}</span></button>`;
+      <span class="muted">${[count(s) ? tn("ct.count", count(s)) : "", s.open || s.date < D.today ? "" : t("ct.closedTag"), s.analysis ? t("ct.analysis.tag") : ""].filter(Boolean).join(" · ")}</span></button>`;
     const opt = (s) => html`<option value="${s.id}" ${raw(s.id === S.sel ? "selected" : "")}>${day(s)} — ${s.title}</option>`;
     return html`<select class="ct-pick-sel" id="ct-pick" aria-label="${t("ct.pick")}">
         ${next.length ? html`<optgroup label="${t("ct.list.next")}">${next.map(opt)}</optgroup>` : ""}
         ${past.length ? html`<optgroup label="${t("ct.past.title")}">${past.map(opt)}</optgroup>` : ""}</select>
-      ${next.length ? html`<h3>${t("ct.list.next")}</h3>${next.map(item)}` : ""}
-      ${past.length ? html`<h3>${t("ct.past.title")}</h3>${past.map(item)}` : ""}`;
+      ${next.length ? html`<h3 class="ct-h-next">${t("ct.list.next")}</h3>${next.map(item)}` : ""}
+      ${past.length ? html`<h3 class="ct-h-past">${t("ct.past.title")} <span>${past.length}</span></h3>${past.map(item)}` : ""}`;
   }
   function top(s, managing) {
-    const d = dayDate(s.date), nav = navLinks(s);
+    const d = dayDate(s.date), nav = navLinks(s), past = s.date < S.data.today;
     return html`<div class="ct-top">
         <div class="ct-day" aria-hidden="true"><span>${dateFormat({ weekday: "short" }).format(d)}</span><b>${d.getDate()}</b><span>${dateFormat({ month: "short" }).format(d)}</span></div>
         <div class="ct-main">
-          <h2>${s.title} ${!s.open ? html`<span class="tag tag-warn">${t("ct.closedTag")}</span>` : ""} ${s.manage || s.access === "public" ? html`<span class="tag" title="${t(`ct.acc.${s.access}.tip`)}">${t(`ct.acc.${s.access}`)}</span>` : ""}</h2>
+          <h2>${s.title} ${past ? html`<span class="tag">${t("ct.pastTag")}</span>` : !s.open ? html`<span class="tag tag-warn">${t("ct.closedTag")}</span>` : ""} ${!past && (s.manage || s.access === "public") ? html`<span class="tag" title="${t(`ct.acc.${s.access}.tip`)}">${t(`ct.acc.${s.access}`)}</span>` : ""}</h2>
           <p class="ct-when">${whenText(s)}${s.club ? html` <span class="ct-club">· ${s.club}</span>` : ""}</p>
           ${s.place || coords(s) ? html`<p class="ct-place"><b>${t("ct.place")}</b> ${s.place}${coords(s) ? html` <span class="muted">${coords(s)}</span>` : ""}</p>` : ""}
           ${nav.length || s.analysis ? html`<p class="ct-nav">${nav}${s.analysis ? html`<a class="btn btn-sm btn-primary" href="#/analyses?id=${s.analysis}">${t("ct.analysis")}</a>` : ""}</p>` : ""}
@@ -316,8 +327,8 @@ export async function render(main, r) {
     const mode = S.open[s.id] || (!own.length && !past && s.open ? "self" : null);
     return html`<section class="card ct-s ${past ? "ct-past" : ""}" id="ct-s-${s.id}" data-s="${s.id}">
       ${top(s, managing)}
-      ${managing ? html`<div class="ct-manage" data-manage="${s.id}"></div>` : html`<div class="card-body ct-body">
-        ${plist(s, s.manage)}
+      ${managing ? html`<div class="ct-manage" data-manage="${s.id}"></div>` : s.noreg && !s.manage ? "" : html`<div class="card-body ct-body">
+        ${s.noreg ? "" : plist(s, s.manage)}
         ${own.length && !mode ? html`<p class="ct-in">${t("ct.in", { names: own.map((p) => p.name).join(", ") })}</p>` : ""}
         ${mode ? joinForm(mode, mode === "self" ? selfWho() : { name: "", club: s.clubCode ? "" : selfWho().club }, { code: s.clubCode, name: s.club }) : ""}
         ${mode !== "other" && !past && (own.length || mode === "self") ? html`<p class="ct-more"><button class="btn btn-sm" type="button" data-act="other">${t("ct.addOther")}</button></p>` : ""}
@@ -351,8 +362,10 @@ export async function render(main, r) {
         : html`<div class="notice info">${t(me ? "ct.empty" : "ct.empty.guest")}</div>`}`;
     fillManage();
   }
-  function pick(id) {
-    if (!S.data.sessions.some((x) => x.id === id)) return;
+  async function pick(id) {
+    const s = S.data.sessions.find((x) => x.id === id);
+    if (!s) return;
+    await whole(s);
     S.sel = id;
     history.replaceState(null, "", `${BASE}?e=${id}`);
     parts();
@@ -363,6 +376,7 @@ export async function render(main, r) {
   async function refresh(force) {
     if (!S.data || !main.isConnected || document.hidden) return;
     const s = current();
+    if (!force && s && s.date < S.data.today) return;          // (a past training's list no longer moves)
     if (!force && s) {
       try { if ((await api(`/${s.id}/stamp`)).v === s.v) return; } catch (e) { /* gone, or closed: the list says */ }
     }
@@ -370,6 +384,7 @@ export async function render(main, r) {
     if (!fresh || !main.isConnected) return;
     const had = !!$(".ct-split", main);
     S.data = fresh;
+    await whole(current());
     const cur = current(), det = $(".ct-detail", main), shown = det?.firstElementChild;
     if (!had || !cur || !shown || shown.dataset.s !== cur.id) return draw();
     $(".ct-list", main).innerHTML = listHtml();

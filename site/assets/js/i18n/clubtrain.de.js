@@ -122,4 +122,9 @@ export default {
   "ct.link.club.title": "Der Link des Vereins",
   "ct.link.club.lede": "Das ist der Link des Vereins, immer derselbe: Er öffnet Coach › Trainings mit den Trainings des Vereins, das nächste zuerst, und erlaubt, Namen und Verein ohne Konto einzutragen. Schick ihn einmal; bei Ozimut angemeldete Mitglieder brauchen ihn nicht.",
   "ct.link.club.renew.q": "Den Link des Vereins ändern? Der bereits verschickte funktioniert dann für kein Training des Vereins mehr: Du musst den neuen verschicken.",
+  "ct.pastTag": "vorbei",
+  "ct.slug.save": "Adresse ändern",
+  "ct.slug.q": "Die Adresse „{old}“ durch „{slug}“ ersetzen? Die alte funktioniert dann nicht mehr: Du musst die neue weitergeben.",
+  "ct.err.slug": "Die Adresse hat 3 bis 40 Zeichen: Kleinbuchstaben ohne Akzente, Ziffern oder Bindestriche.",
+  "ct.err.taken": "Diese Adresse gehört schon einem anderen Verein: Wähle eine andere.",
 };

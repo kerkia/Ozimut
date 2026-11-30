@@ -31,6 +31,7 @@ const PUBLIC = [/^\/$/, /^\/index\.html$/, /^\/robots\.txt$/, /^\/assets\//, /^\
   // Ozimut's own billing (docs/billing/design.md): Stripe's webhook — no session, its signature is its proof — and the pricing
   // page's figures, which answer 404 « off » until the switch is live (both checked in api/billing)
   /^\/api\/billing\/(webhook|offer)$/,
+  /^\/e\/[A-Za-z0-9-]{1,40}$/,   // /e/<name>: a club's trainings, a redirect to the page (functions/e)
   /^\/t\/[A-Za-z0-9]{0,12}$/, /^\/\.well-known\/(assetlinks\.json|apple-app-site-association)$/];
 const RECHECK_MS = 3600e3;       // how often a session is re-validated against the accounts database
 // A demo account (admin page, « Démo »; 2026-10-18) only reads: any other method is refused, but for these
@@ -58,7 +59,7 @@ const DATA_FOR_ALL = [/^\/data\/[a-z]{2}\/(competitions|agenda|evaluation|valida
 const GUEST = [/^\/api\/live\/list$/, /^\/ws\/[^/]+$/, /^\/api\/tracking$/,
   /^\/api\/mymaps\/s\/[a-z2-9]+(\/[a-z0-9.]+)*$/,     // « Mes cartes »: the maps an account shares by a link (api/mymaps)
   /^\/api\/analyses\/v(\/[a-z0-9-]+){0,3}$/,          // « Analyse multi » opened to visitors by its organiser (api/analyses)
-  /^\/api\/trainings(\/[a-z0-9]{6,20}\/stamp)?$/,                                // the clubs' trainings open to sign-up: the public ones, and those whose link the visitor holds (api/trainings)
+  /^\/api\/trainings(\/[a-z0-9]{6,20}\/(stamp|view))?$/,                                // the clubs' trainings open to sign-up: the public ones, and those whose link the visitor holds (api/trainings)
   /^\/api\/entries\/open$/,                                // the events open to entries (api/entries; the Agenda's « S'inscrire »)
   /^\/api\/entries\/[a-z0-9]{6,20}(\/public)?$/,             // an entry form, its public list of entrants (api/entries)
   /^\/api\/virtual\/events(\/e[a-z0-9]{9}(\/runs|\/pkg\/[a-z]+\.[a-z]+(\.gz)?)?)?$/];   // « Virtually »'s trainings (api/virtual/events)

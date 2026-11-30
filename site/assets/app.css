@@ -5644,3 +5644,16 @@ table.bl-inv td { vertical-align: top; }
   .ct-list:not(.mg-split .ct-list) .ct-item, .ct-list:not(.mg-split .ct-list) h3 { display: none; }
   .ct-pick-sel { display: block; }
 }
+.ct-list h3 { display: flex; align-items: center; gap: 8px; }
+.ct-list h3::after { content: ""; flex: 1; height: 1px; background: var(--border-strong); }
+.ct-list .ct-h-next { color: var(--forest, var(--ink-2)); }
+.ct-list .ct-h-past { margin-top: 18px; padding-top: 12px; border-top: 2px solid var(--border-strong); }
+.ct-list .ct-h-past span { font-weight: 400; }
+.ct-item:not(.ct-old) { background: var(--forest-wash, var(--surface)); }
+.ct-item.ct-old { background: transparent; border-style: dashed; color: var(--ink-2); }
+.ct-item.ct-old b { font-weight: 500; }
+.ct-s.ct-past { opacity: 1; }
+.ct-s.ct-past .ct-day { background: var(--water-wash, var(--surface)); }
+.ct-slug { gap: 6px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+.ct-slug label { color: var(--ink-2); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+.ct-slug input { width: 200px; max-width: 100%; font-family: ui-monospace, Consolas, monospace; }

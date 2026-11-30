@@ -122,4 +122,9 @@ export default {
   "ct.link.club.title": "The club's link",
   "ct.link.club.lede": "This is the club's link, always the same: it opens Coach › Trainings on the club's trainings, the next one shown first, and lets anyone add their name and club, without an account. Send it once; members signed in to Ozimut do not need it.",
   "ct.link.club.renew.q": "Change the club's link? The one you already sent will stop working, for every training of the club: you will have to send the new one.",
+  "ct.pastTag": "past",
+  "ct.slug.save": "Change the address",
+  "ct.slug.q": "Replace the address “{old}” with “{slug}”? The old one will stop working: you will have to give out the new one.",
+  "ct.err.slug": "The address has 3 to 40 characters: lower-case letters without accents, digits or hyphens.",
+  "ct.err.taken": "This address is already another club's: choose another one.",
 };

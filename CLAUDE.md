@@ -2153,6 +2153,17 @@ Every multiple-choice game was played through to its score page at phone size, w
   when it moved — the names, the list and the head put in place, what is being typed kept (`swapPlist`). **The team ticks
   names** (a box a row, one for all) and « Retirer la sélection (n) » takes them back at once (`leave` with `pids`); the
   sign-up time is a column on a computer, a line under the name on a phone.
+  **Then** (owner, the same evening): **the club's address is one a person can type, `ozimut.com/e/<name>`** (`functions/e/[slug].js`,
+  public in the gate: a redirect to `#/entrainements?c=<name>`; the name made from the club's — « balise77 », a number added
+  when taken —, R2 `trainclub-slug/<name>.json` { org } and the club's record's `slug`; the page sends it as « s:<name> »; the
+  team renames it in the link card, `POST /api/trainings/<event>/slug`, the name of before then opening nothing; whoever
+  knows the name holds the club's link — the `?club=&code=` form still works). **Every past training of one's clubs is
+  listed, whenever held and with or without a sign-up list** (no 60-day limit; the clubs one is a member of or whose address
+  one holds, by `events.org_id`, else a French club's number at the head of `events.club`; one's teams' events): the list
+  gives the past ones in short (`lazy`, `noreg`, `n`; the 400 latest) and the page reads the one chosen (`GET
+  /api/trainings/<event>/view`); the analyses online come from one listing of `analyses-meta/`. **To come and past are told
+  apart**: two headed groups in the list (the coming ones on the forest's wash, the past ones dashed and greyed under a
+  rule, with their number), a « passé » tag on the card; Orga's side list likewise (`mg.side.next` / `.past`).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

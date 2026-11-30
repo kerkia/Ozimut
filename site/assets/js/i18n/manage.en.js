@@ -215,4 +215,6 @@ export default {
   "mg.tr.fromAnalysis.other": "This event's analysis has {n} circuits, but it keeps only their pictures (the map with the course printed), their controls and their georeference, not the OCAD or Purple Pen files they came from. To take them into the course setting, import those same files with their map.",
   "mg.chip.entered.one": "{n} entrant",
   "mg.chip.entered.other": "{n} entrants",
+  "mg.side.next": "Coming",
+  "mg.side.past": "Past",
 };

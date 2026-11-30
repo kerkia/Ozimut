@@ -215,4 +215,6 @@ export default {
   "mg.tr.fromAnalysis.other": "El análisis de este evento tiene {n} recorridos, pero solo guarda sus imágenes (el mapa con el recorrido impreso), sus controles y su georreferenciación, no los archivos OCAD o Purple Pen de los que proceden. Para retomarlos en el trazado, importa esos mismos archivos con su mapa.",
   "mg.chip.entered.one": "{n} inscrito",
   "mg.chip.entered.other": "{n} inscritos",
+  "mg.side.next": "Próximos",
+  "mg.side.past": "Pasados",
 };

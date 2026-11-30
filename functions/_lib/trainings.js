@@ -58,8 +58,49 @@ export async function clubCode(env, org, create = false) {
 export async function renewClubCode(env, org) {
   if (!(Number(org) > 0)) return "";
   const code = randomId(12);
-  await env.BUCKET.put(clubKey(org), JSON.stringify({ code, at: nowIso() }), JSON_TYPE);
+  await env.BUCKET.put(clubKey(org), JSON.stringify({ ...(await clubRec(env, org)), code, at: nowIso() }), JSON_TYPE);
   return code;
+}
+
+// A club's address one can type (owner, 2026-11-30): ozimut.com/e/<name> — the name made from the club's (« balise77 »), which
+// its trainings' teams may change; whoever knows it holds the club's link. trainclub-slug/<name>.json { org }; the club's
+// record keeps its `slug`.
+export const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
+const slugKey = (slug) => `trainclub-slug/${slug}.json`;
+const slugify = (name) => String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 30);
+const clubRec = async (env, org) => { const o = await env.BUCKET.get(clubKey(org)); return (o && await o.json().catch(() => null)) || {}; };
+export async function orgOfSlug(env, slug) {
+  if (!SLUG.test(String(slug || ""))) return 0;
+  const o = await env.BUCKET.get(slugKey(slug));
+  return o ? Number((await o.json().catch(() => null))?.org) || 0 : 0;
+}
+/** The club's name in its address; made from the club's name at the first need (a number added while the name is taken). */
+export async function clubSlug(env, org, name = "") {
+  if (!(Number(org) > 0)) return "";
+  const rec = await clubRec(env, org);
+  if (rec.slug) return rec.slug;
+  const base = slugify(name).length >= 3 ? slugify(name) : `club${org}`;
+  for (let i = 1; i < 30; i++) {
+    const slug = i === 1 ? base : `${base}${i}`;
+    const res = await setClubSlug(env, org, slug);
+    if (!res.error) return slug;
+  }
+  return "";
+}
+/** Another name for the club's address: {} or { error: "slug" | "taken" }; the name of before stops working. */
+export async function setClubSlug(env, org, slug) {
+  slug = String(slug || "").trim().toLowerCase();
+  if (!SLUG.test(slug) || !(Number(org) > 0)) return { error: "slug" };
+  const holder = await orgOfSlug(env, slug);
+  if (holder && holder !== Number(org)) return { error: "taken" };
+  const rec = await clubRec(env, org);
+  if (!holder) {
+    const put = await env.BUCKET.put(slugKey(slug), JSON.stringify({ org: Number(org), at: nowIso() }), { ...JSON_TYPE, onlyIf: { etagDoesNotMatch: "*" } });
+    if (!put) return { error: "taken" };
+  }
+  if (rec.slug && rec.slug !== slug) await env.BUCKET.delete(slugKey(rec.slug)).catch(() => {});
+  await env.BUCKET.put(clubKey(org), JSON.stringify({ ...rec, slug, at: nowIso() }), JSON_TYPE);
+  return {};
 }
 
 export async function getReg(env, ev) {

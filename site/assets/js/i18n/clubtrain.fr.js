@@ -122,4 +122,9 @@ export default {
   "ct.link.club.title": "Le lien du club",
   "ct.link.club.lede": "Ce lien est celui du club, toujours le même : il ouvre Coach › Entraînements sur les entraînements du club, le prochain affiché d'abord, et permet d'ajouter son nom et son club, sans compte. Envoyez-le une fois ; les membres connectés à Ozimut n'en ont pas besoin.",
   "ct.link.club.renew.q": "Changer le lien du club ? Celui que vous avez déjà envoyé ne fonctionnera plus, pour aucun entraînement du club : il faudra envoyer le nouveau.",
+  "ct.pastTag": "passé",
+  "ct.slug.save": "Changer l'adresse",
+  "ct.slug.q": "Remplacer l'adresse « {old} » par « {slug} » ? L'ancienne ne fonctionnera plus : il faudra donner la nouvelle.",
+  "ct.err.slug": "L'adresse compte 3 à 40 caractères : lettres minuscules sans accent, chiffres ou tirets.",
+  "ct.err.taken": "Cette adresse est déjà celle d'un autre club : choisissez-en une autre.",
 };

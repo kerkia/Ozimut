@@ -9,7 +9,7 @@
 import { html, raw, $ } from "../util.js";
 import { t, loadArea } from "../i18n.js";
 import { confirmBox, alertBox } from "../askbox.js";
-import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave } from "./clubtrain.js";
+import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, SLUG, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave } from "./clubtrain.js";
 
 const ACCESS = ["clubcode", "club", "code", "public"];
 const mailto = (subject, lines) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter((x) => x != null).join("\r\n"))}`;
@@ -41,9 +41,12 @@ export async function render(panel, ev, { compact = false } = {}) {
         <label class="field ct-wide"><span>${t("ct.d.note")}</span><textarea name="note" maxlength="1500" rows="${compact ? 2 : 3}">${v.note || ""}</textarea></label>
         ${r ? html`<label class="check ct-wide"><input type="checkbox" name="open" ${raw(v.open ? "checked" : "")}><span>${t(compact ? "ct.o.open.short" : "ct.o.open")}</span></label>` : ""}
         <div class="row ct-wide"><button class="btn btn-primary" type="submit">${t(r ? "ct.dlg.save" : "ct.o.openBtn")}</button>
-          ${r && compact ? html`<button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>` : ""}
+          ${r && compact && !D.clubLink?.slug ? html`<button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>` : ""}
           <span class="muted" id="ct-set-msg" role="status">${saved}</span></div>
       </form>`;
+    // the club's address, which the team may rename (ozimut.com/e/<name>)
+    const slugRow = r && D.clubLink?.slug ? html`<div class="row ct-slug"><label for="ct-slug">${location.host}/e/</label><input id="ct-slug" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" value="${D.clubLink.slug}">
+        <button class="btn btn-sm" type="button" id="ct-slug-save">${t("ct.slug.save")}</button></div>` : "";
     const linkBtns = r ? html`<button class="btn ${compact ? "btn-primary" : "btn-sm"}" type="button" id="ct-copy">${t("ct.link.copy")}</button>
         <a class="btn ${compact ? "" : "btn-sm"}" title="${t("ct.mail.tip")}" href="${mailto(t("ct.mail.subject", { title: s.title, day: whenText(s) }), [t("ct.mail.hello"), "", s.title, whenText(s),
           s.place || coords(s) ? `${t("ct.place")} ${[s.place, coords(s)].filter(Boolean).join(" · ")}` : null, routeHref(s) || null,
@@ -52,7 +55,7 @@ export async function render(panel, ev, { compact = false } = {}) {
         ${r ? html`<div class="row ct-m-link"><input id="ct-url" type="hidden" value="${url}">${linkBtns}<span class="muted" id="ct-link-msg" role="status">${linkMsg || (r.open ? "" : t("ct.closedTag"))}</span></div>
           ${plist(s, true)}
           <details class="ct-fold" id="ct-add" ${raw(addOpen ? "open" : "")}><summary>${t("ct.addOrg")}</summary>${joinForm("org", { name: "", club: "" }, { code: D.event.clubCode, name: D.org?.name || D.event.club })}</details>` : ""}
-        <details class="ct-fold" id="ct-fold-set" ${raw(setOpen ? "open" : "")}><summary>${t("ct.o.set.short")}</summary>${form}</details>
+        <details class="ct-fold" id="ct-fold-set" ${raw(setOpen ? "open" : "")}><summary>${t("ct.o.set.short")}</summary>${form}${slugRow}</details>
       </div>`
       : html`<div class="stack ct-wrap">
       <section class="card"><div class="card-head"><h2>${t("ct.o.set.title")}</h2></div><div class="card-body">
@@ -61,8 +64,8 @@ export async function render(panel, ev, { compact = false } = {}) {
       <section class="card ct-link"><div class="card-head"><h2>${t(`${lk}.title`)}</h2></div><div class="card-body">
         <p class="muted">${t(r.open ? `${lk}.lede` : "ct.o.closed")}</p>
         <div class="row mg-share"><input id="ct-url" readonly value="${url}" aria-label="${t("ct.link.title")}">${linkBtns}
-          <button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>
-          <span class="muted" id="ct-link-msg" role="status">${linkMsg}</span></div></div></section>
+          ${D.clubLink?.slug ? "" : html`<button class="btn btn-sm" type="button" id="ct-renew" title="${t("ct.link.renew.tip")}">${t("ct.link.renew")}</button>`}
+          <span class="muted" id="ct-link-msg" role="status">${linkMsg}</span></div>${slugRow}</div></section>
       <section class="card" data-s="${ev.id}"><div class="card-body ct-body">
         ${plist(s, true)}
         <h3>${t("ct.addOrg")}</h3>
@@ -100,12 +103,21 @@ export async function render(panel, ev, { compact = false } = {}) {
     if (next) { D.reg = { ...D.reg, ...next }; draw(); $("form.ct-join input[name=name]", panel)?.focus(); }
   };
   panel.onclick = async (e) => {
-    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-renew");
+    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-renew, #ct-slug-save");
     if (!b || !D.reg) return;
     if (b.id === "ct-copy") {
       const inp = $("#ct-url", panel), say = (m) => { $("#ct-link-msg", panel).textContent = m; };
       try { await navigator.clipboard.writeText(inp.value); say(t("ct.link.copied")); }
       catch (err) { if (inp.type !== "hidden") { inp.focus(); inp.select(); say(t("ct.link.select")); } else alertBox(inp.value); }
+      return;
+    }
+    if (b.id === "ct-slug-save") {
+      const slug = $("#ct-slug", panel).value.trim().toLowerCase();
+      if (slug === D.clubLink.slug) return;
+      if (!SLUG.test(slug)) { alertBox(t("ct.err.slug")); return; }
+      if (!(await confirmBox(t("ct.slug.q", { old: D.clubLink.slug, slug }), { ok: t("ct.slug.save") }))) return;
+      try { D.clubLink = (await api(`/${ev.id}/slug`, { method: "POST", body: { slug } })).clubLink; linkMsg = t("ct.link.renewed"); draw(); }
+      catch (err) { alertBox(errText(err)); }
       return;
     }
     if (b.id === "ct-renew") {

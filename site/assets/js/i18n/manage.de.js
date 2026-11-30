@@ -215,4 +215,6 @@ export default {
   "mg.tr.fromAnalysis.other": "Die Analyse dieser Veranstaltung hat {n} Bahnen, bewahrt aber nur ihre Bilder (die Karte mit aufgedruckter Bahn), ihre Posten und ihre Georeferenzierung auf, nicht die OCAD- oder Purple-Pen-Dateien, aus denen sie stammen. Um sie in die Bahnlegung zu übernehmen, importiere dieselben Dateien mit ihrer Karte.",
   "mg.chip.entered.one": "{n} Gemeldeter",
   "mg.chip.entered.other": "{n} Gemeldete",
+  "mg.side.next": "Demnächst",
+  "mg.side.past": "Vergangen",
 };

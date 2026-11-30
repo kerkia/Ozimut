@@ -532,8 +532,9 @@ async function eventPage(main, id, q) {
       <span class="mg-acts">${linkTag(ev)}${!D.member ? html`<span class="tag">${t("mg.notMember")}</span>` : ""}<button type="button" class="btn btn-sm" id="mg-edit">✎ ${t("mg.edit")}</button></span></div>
     ${pending ? html`<div class="notice">${t(ev.linkWait === "club" ? "mg.link.pendingClub" : "mg.link.pending", { name: D.competition?.name || "" })}</div>` : ""}
     <div data-bar-tabs><nav class="page-tabs mg-tabs" role="tablist">${tabs.map((k) => html`<a role="tab" aria-selected="${k === tab}" href="${href({ ev: ev.id, onglet: k })}">${tabLabel(k)}${tabBeta(k)}${k === "equipe" && D.requests.length ? html` <span class="mg-badge">${D.requests.length}</span>` : ""}</a>`)}</nav></div>
-    ${side.length > 1 ? html`<div class="ct-split mg-split"><nav class="ct-list" aria-label="${t("mg.switch")}">${side.map((e) => html`<a class="ct-item ${e.id === ev.id ? "on" : ""}" href="${href({ ev: e.id, onglet: tab })}">
-        <span class="ct-i-day">${fmtDate(e.date, "short")}</span><b>${e.name}</b><span class="muted" data-side="${e.id}"></span></a>`)}</nav><div id="mg-panel" class="mg-panel"></div></div>`
+    ${side.length > 1 ? html`<div class="ct-split mg-split"><nav class="ct-list" aria-label="${t("mg.switch")}">${[["next", side.filter((e) => e.date >= today()).reverse()], ["past", side.filter((e) => e.date < today())]].map(([k, L]) => (L.length ? html`
+        <h3 class="ct-h-${k}">${t(`mg.side.${k}`)}</h3>${L.map((e) => html`<a class="ct-item ${e.id === ev.id ? "on" : ""} ${k === "past" ? "ct-old" : ""}" href="${href({ ev: e.id, onglet: tab })}">
+        <span class="ct-i-day">${fmtDate(e.date, "short")}</span><b>${e.name}</b><span class="muted" data-side="${e.id}"></span></a>`)}` : ""))}</nav><div id="mg-panel" class="mg-panel"></div></div>`
       : html`<div id="mg-panel" class="mg-panel"></div>`}`;
   // each one's state in that list: how many signed up (« Inscriptions »), its analysis (« Analyse »)
   if (side.length > 1) states().then((S) => {
