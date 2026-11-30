@@ -3,7 +3,9 @@
 // the sign-up (its tab « Inscriptions », ./trainreg.js) — with their day, time, meeting point (GPS and a map link), a deadline
 // in words, a note, and under each who is coming, with their club. One sees the trainings of one's club signed in, those open
 // to all, and those whose link one was sent (?e=<event>&code=<code>, kept in this browser; a visitor without an account too),
-// and adds a name. Nothing is created or set here: that is the organisers', in Orga. functions/api/trainings/[[path]].js.
+// and adds a name. A training's organisers also get « Gérer les inscriptions » on its card (owner, 2026-11-30: Orga is not
+// offered on a phone): the Orga tab's own panel drawn in the card — settings, link, names. Trainings are created in Orga.
+// functions/api/trainings/[[path]].js.
 // Addresses: ?e=<event>[&code=<code>] (a training's link: brought into view), &passees=1 (the last two months' too).
 import { html, $, dateFormat, displayName } from "../util.js";
 import { t, tn, loadArea } from "../i18n.js";
@@ -136,7 +138,7 @@ export async function render(main, r) {
   if (linked && /^[a-z2-9]{8,20}$/.test(q.code || "")) write(LS.codes, { ...read(LS.codes, {}), [linked]: q.code });
   main.innerHTML = html`<div class="boot"><div class="spinner"></div></div>`;
   const head = () => html`<div class="page-head"><div><h1>${title}</h1><p class="lede">${t("ct.lede")}</p></div></div>`;
-  const S = { past: q.passees === "1", data: null, open: {}, focus: linked, gone: false };
+  const S = { past: q.passees === "1", data: null, open: {}, managing: {}, focus: linked, gone: false };
 
   async function load() {
     try { S.data = await api(S.past ? "?past=1" : ""); }
@@ -156,40 +158,45 @@ export async function render(main, r) {
   const selfWho = () => (me ? { name: displayName(S.data.me?.name || ""), club: S.data.me?.club || "" } : { name: "", club: "", ...read(LS.who, {}) });
 
   function card(s) {
-    const past = s.date < S.data.today;
+    const past = s.date < S.data.today, managing = s.manage && !!S.managing[s.id];
     const own = s.people.filter((p) => p.mine);
     // the form shown: one's own name while it is not on the list, else the one asked for (someone else's)
-    const mode = S.open[s.id] || (!own.length && !past ? "self" : null);
+    const mode = S.open[s.id] || (!own.length && !past && s.open ? "self" : null);
     const d = dayDate(s.date);
     const route = routeHref(s), osm = osmHref(s);
     return html`<section class="card ct-s ${past ? "ct-past" : ""} ${S.focus === s.id ? "ct-focus" : ""}" id="ct-s-${s.id}" data-s="${s.id}">
       <div class="ct-top">
         <div class="ct-day" aria-hidden="true"><span>${dateFormat({ weekday: "short" }).format(d)}</span><b>${d.getDate()}</b><span>${dateFormat({ month: "short" }).format(d)}</span></div>
         <div class="ct-main">
-          <h2>${s.title} ${s.manage || s.access === "public" ? html`<span class="tag" title="${t(`ct.acc.${s.access}.tip`)}">${t(`ct.acc.${s.access}`)}</span>` : ""}</h2>
+          <h2>${s.title} ${!s.open ? html`<span class="tag tag-warn">${t("ct.closedTag")}</span>` : ""} ${s.manage || s.access === "public" ? html`<span class="tag" title="${t(`ct.acc.${s.access}.tip`)}">${t(`ct.acc.${s.access}`)}</span>` : ""}</h2>
           <p class="ct-when">${whenText(s)}${s.club ? html` <span class="ct-club">· ${s.club}</span>` : ""}</p>
           ${s.place || route || osm ? html`<p class="ct-place"><b>${t("ct.place")}</b> ${s.place}${coords(s) ? html` <span class="muted">${coords(s)}</span>` : ""}
             ${route ? html`<a href="${route}" target="_blank" rel="noopener noreferrer">${t("ct.route")}</a>` : ""}
             ${osm ? html`<a href="${osm}" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a>` : ""}</p>` : ""}
           ${s.deadline ? html`<p class="ct-deadline"><b>${t("ct.deadline")}</b> ${s.deadline}</p>` : ""}
           ${s.note ? html`<p class="ct-note">${s.note}</p>` : ""}
-          ${s.manage ? html`<p class="muted ct-by">${t("ct.team.hint")}</p>` : ""}
         </div>
+        ${s.manage ? html`<div class="ct-tools"><button class="btn btn-sm" type="button" data-act="manage" aria-expanded="${managing ? "true" : "false"}">${t(managing ? "ct.manage.close" : "ct.manage")}</button></div>` : ""}
       </div>
-      <div class="card-body ct-body">
+      ${managing ? html`<div class="ct-manage" data-manage="${s.id}"></div>` : html`<div class="card-body ct-body">
         <h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
         ${peopleTable(s, s.manage)}
         ${own.length && !mode ? html`<p class="ct-in">${t("ct.in", { names: own.map((p) => p.name).join(", ") })}</p>` : ""}
         ${mode ? joinForm(mode, mode === "self" ? selfWho() : { name: "", club: selfWho().club }) : ""}
         ${mode !== "other" && !past && (own.length || mode === "self") ? html`<p class="ct-more"><button class="btn btn-sm" type="button" data-act="other">${t("ct.addOther")}</button></p>` : ""}
-      </div>
+      </div>`}
     </section>`;
+  }
+  /** The organisers' panels, drawn where a card asks for them (the Orga tab's own page: ./trainreg.js). */
+  async function fillManage() {
+    for (const box of main.querySelectorAll("[data-manage]:empty")) (await import("./trainreg.js")).render(box, { id: box.dataset.manage });
   }
   function redraw(s) {
     const i = S.data.sessions.findIndex((x) => x.id === s.id);
     if (i >= 0) S.data.sessions[i] = s;
     const el = $(`#ct-s-${s.id}`, main);
     if (el) el.outerHTML = card(s);
+    fillManage();
   }
   function draw() {
     const D = S.data, today = D.today;
@@ -201,13 +208,14 @@ export async function render(main, r) {
         ${past.length ? html`<h2 class="ct-h">${t("ct.past.title")}</h2>${past.map(card)}` : ""}
         <p class="ct-foot"><button class="btn btn-sm" type="button" id="ct-past">${t(S.past ? "ct.past.hide" : "ct.past.show")}</button></p>
       </div>`;
+    fillManage();
     if (S.focus) $(`#ct-s-${S.focus}`, main)?.scrollIntoView({ block: "start", behavior: "auto" });
   }
 
   const sessionOf = (el) => S.data?.sessions.find((x) => x.id === el.closest("[data-s]")?.dataset.s);
   main.onsubmit = async (e) => {
     const form = e.target.closest("form.ct-join");
-    if (!form) return;
+    if (!form || form.closest(".ct-manage")) return;       // (the organisers' panel handles its own)
     e.preventDefault();
     const s = sessionOf(form);
     const next = s && await submitJoin(form, s.id);
@@ -215,7 +223,7 @@ export async function render(main, r) {
   };
   main.onclick = async (e) => {
     const b = e.target.closest("[data-act], #ct-past");
-    if (!b || !S.data) return;
+    if (!b || !S.data || b.closest(".ct-manage")) return;
     if (b.id === "ct-past") {
       S.past = !S.past;
       history.replaceState(null, "", `${BASE}${S.past ? "?passees=1" : ""}`);
@@ -224,6 +232,13 @@ export async function render(main, r) {
     }
     const s = sessionOf(b), act = b.dataset.act;
     if (!s) return;
+    if (act === "manage") {
+      // opened: the organisers' panel in the card; closed: the list read again, with what was changed there
+      S.managing[s.id] = !S.managing[s.id];
+      S.focus = s.id;
+      if (S.managing[s.id]) redraw(s); else if (await load()) draw();
+      return;
+    }
     if (act === "other") { S.open[s.id] = "other"; redraw(s); $(`#ct-s-${s.id} form.ct-join input[name=name]`, main)?.focus(); return; }
     if (act === "close") { delete S.open[s.id]; redraw(s); return; }
     if (act === "leave") { const next = await leave(s, b.dataset.p); if (next) redraw(next); }

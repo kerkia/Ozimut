@@ -5600,3 +5600,6 @@ table.bl-inv td { vertical-align: top; }
 .ct-o-lede { margin: 0 0 10px; }
 .ct-body h3 + .ct-join { margin-top: 0; }
 .ct-people + h3 { margin-top: 14px; }
+.ct-manage { padding: 4px 14px 14px; }
+.ct-manage .ct-wrap { max-width: none; }
+@media (max-width: 760px) { .ct-grid { grid-template-columns: 1fr; } .ct-manage { padding: 4px 8px 10px; } .ct-link .mg-share input { flex-basis: 100%; } }

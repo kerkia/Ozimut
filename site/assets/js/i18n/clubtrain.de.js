@@ -99,4 +99,7 @@ export default {
   "ct.past.title": "Vergangene Trainings",
   "ct.past.show": "Auch die Trainings der letzten zwei Monate zeigen",
   "ct.past.hide": "Vergangene Trainings ausblenden",
+  "ct.manage": "Anmeldung verwalten",
+  "ct.manage.close": "Verwaltung schließen",
+  "ct.closedTag": "Anmeldung geschlossen",
 };

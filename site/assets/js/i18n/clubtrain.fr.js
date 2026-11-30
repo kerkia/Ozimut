@@ -99,4 +99,7 @@ export default {
   "ct.past.title": "Entraînements passés",
   "ct.past.show": "Voir aussi les entraînements des deux derniers mois",
   "ct.past.hide": "Masquer les entraînements passés",
+  "ct.manage": "Gérer les inscriptions",
+  "ct.manage.close": "Fermer la gestion",
+  "ct.closedTag": "inscriptions fermées",
 };

@@ -3,7 +3,8 @@
 // « Inscriptions » (pages/trainreg.js) and hands out the event's link; the runners add their names in Coach › « Entraînements »
 // (pages/clubtrain.js). Storage: _lib/trainings.js, R2 only.
 //   GET    /api/trainings[?past=1]          the trainings to come (with past=1, the last 60 days' too) whose sign-up is open and
-//                                           that the asker may see, with their participants: { sessions, me, today, stale }.
+//                                           that the asker may see, with their participants: { sessions, me, today, stale };
+//                                           its team also gets a training whose sign-up it closed (`open` false, `manage`).
 //                                           Who sees one (`access`, as a map analysis): « clubcode » the members of the event's
 //                                           club and anyone holding the event's link, « club » its members only, « code » the
 //                                           link's holders only, « public » everyone. The links held are sent in the header
@@ -106,7 +107,8 @@ export async function onRequest(ctx) {
     const from = new URL(request.url).searchParams.get("past") === "1" ? T.dayPlus(today, -PAST_DAYS) : today;
     const teams = new Set(user ? (await env.DB.prepare("SELECT event_id FROM event_members WHERE user_id = ?").bind(user.id).all()).results.map((x) => x.event_id) : []);
     // by the lists' summaries first (one R2 list), then the events' rows, then the lists themselves
-    const cand = (await T.summaries(env)).filter((s) => s.open && (s.access === "public" || who.orgs.has(s.org) || who.codes.has(s.ev) || teams.has(s.ev)));
+    // (a sign-up its team closed stays in the team's own list, so that it can be opened again from a phone)
+    const cand = (await T.summaries(env)).filter((s) => teams.has(s.ev) || who.orgs.has(s.org) || (s.open && (s.access === "public" || who.codes.has(s.ev))));
     const rows = [];
     for (let i = 0; i < cand.length; i += 50) {
       const ids = cand.slice(i, i + 50).map((s) => s.ev);
@@ -118,7 +120,7 @@ export async function onRequest(ctx) {
     const sessions = [], opened = new Set();
     for (const ev of rows.slice(0, 200)) {
       const r = await T.getReg(env, ev.id);
-      if (!r?.open) continue;
+      if (!r) continue;
       const manage = !!user && (isAdmin(env, user) ? teams.has(ev.id) || sees(r, who) : teams.has(ev.id) || (who.orgs.has(r.org) && await clubTeam(env, request, user, ev)));
       if (!manage && !sees(r, who)) continue;
       if (who.codes.get(ev.id) === r.code) opened.add(ev.id);

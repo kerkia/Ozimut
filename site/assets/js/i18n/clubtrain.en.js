@@ -99,4 +99,7 @@ export default {
   "ct.past.title": "Past trainings",
   "ct.past.show": "Also show the last two months' trainings",
   "ct.past.hide": "Hide past trainings",
+  "ct.manage": "Manage sign-up",
+  "ct.manage.close": "Close management",
+  "ct.closedTag": "sign-up closed",
 };
