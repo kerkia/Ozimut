@@ -2175,8 +2175,16 @@ Every multiple-choice game was played through to its score page at phone size, w
   training's own link of before (`?e=&code=`) still opens it. **The access is said when the training is created** (Orga's
   creation form for a club training, Coach's « Nouvel entraînement »): `PUT { access, hold: true }` keeps it in the sign-up
   record with `never` (sign-up not opened: the team's GET reads it as no list, `access` beside), which the opening keeps. The
-  e-mail's text gives the code when the access takes one. **Not tied yet**: the analysis's own access (its page's « Publication
-  et accès ») is still set apart; Coach only greys its button by the training's access. A signed-out visitor opening the
+  e-mail's text gives the code when the access takes one. **The analysis has the sign-up's access** (owner, the same night: « Analyse a
+  les mêmes access rights que l'inscription »): `api/analyses` `syncTraining(env, ev, access, org)` writes the training's access
+  into its analysis — « club ou code » a club's analysis with a code, « club » a club's, « code » one with a password, « tous »
+  public and open to visitors — whenever the access is set (`PUT /api/trainings/<event>`), the analysis becomes the event's
+  (`PUT /api/events/<id>` `{ analysis }`) or the team opens the sign-up's settings (analyses of before); the code is the
+  club's own, never copied (`meta.pw = { club: true }`, `trOrg`: `/unlock` compares with `clubPass`, and the key given
+  changes with the code); `meta.tr` (the event) marks it, the analysis's own PUT then leaves `vis`, `code`, `password`,
+  `visitors` alone and its page shows them greyed with `sh.access.tied`. **Someone outside the club sees neither the time nor
+  the meeting point** of a locked training (`lockedView`: name, day, how many signed up). « club et code » is worded « club
+  ou code »: a member needs no code. A signed-out visitor opening the
   club's address enters as a guest (`app.route_`: `?c=` / `?club=` as `?e=`).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —

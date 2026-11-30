@@ -2560,6 +2560,7 @@ export default {
   "sh.col.title": "Title",
   "sh.col.owner": "Organiser",
   "sh.col.access": "Access",
+  "sh.access.tied": "The access is the training's: it is set with its sign-up (Orga › Sign-up) and applies to this analysis too.",
   "sh.col.courses": "Courses",
   "sh.vis.public": "Everyone",
   "sh.vis.club": "Club",

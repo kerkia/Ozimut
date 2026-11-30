@@ -39,6 +39,7 @@ import { clubTeam, inForce, orgOfEvent, orgsOf, ready as orgsReady } from "../..
 import { memberships } from "../../_lib/countries.js";
 import { guestPass, nameKey } from "../../_middleware.js";
 import * as T from "../../_lib/trainings.js";
+import { syncTraining } from "../analyses/[[path]].js";
 
 const text = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, max);
 const line = (v, max) => text(v, max).replace(/\s+/g, " ").trim();
@@ -279,7 +280,11 @@ export async function onRequest(ctx) {
     // (a list held since the event's creation for its access alone — `never` — reads as none: « Ouvrir les inscriptions »)
     const out = (r) => ({ clubLink, access: T.accessOf(r), event: { id: ev.id, name: ev.name, date: ev.date, club: clubName(ev), clubCode: org?.cc === "FR" && org.kind === "club" ? org.code : "" }, org: org ? { id: org.id, name: org.name } : null, today,
       reg: r && !r.never ? { ...T.view(ev, r, { ...mine, manage: true, club: clubName(ev) }), code: r.code } : null });
-    if (method === "GET") return json(out(await T.getReg(env, ev.id)));
+    if (method === "GET") {
+      const r = await T.getReg(env, ev.id);
+      await syncTraining(env, ev, T.accessOf(r), org).catch(() => {});       // (its analysis of before this rule: brought in line)
+      return json(out(r));
+    }
     if (method === "PUT") {
       if (!(await allow(env, `ct:set:${user.id}`, 300, 86400))) return json({ error: "rate" }, 429);
       const b = (await readBody(request)) || {};
@@ -301,6 +306,7 @@ export async function onRequest(ctx) {
         saved = r;
         return {};
       }, () => ({ ev: ev.id, org: org?.id || 0, open: true, fresh: true, access: "clubcode", code: T.randomId(12), by: user.id, byName: user.display_name || "", created: nowIso(), people: [] }));
+      if (!res.error) await syncTraining(env, ev, T.accessOf(saved), org).catch(() => {});
       return res.error ? json(res, res.error === "busy" ? 409 : 400) : json(out(saved));
     }
     return json({ error: "method" }, 405);

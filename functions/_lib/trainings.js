@@ -165,11 +165,11 @@ export function view(e, r, { uid = 0, kh = null, manage = false, club = "" } = {
 }
 
 /** A training to someone who may list it but not open it (the club's address without its code, owner 2026-11-30): what its
- *  head says and how many signed up — no name, no analysis. */
+ *  name and day are and how many signed up — neither its time nor its meeting point, no name, no analysis. */
 export function lockedView(e, r, club) {
   r = r || {};
-  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: r.time || "", place: r.place || "", v: "",
-    lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: "", manage: false, people: [], n: (r.people || []).length, locked: true };
+  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: "", place: "", v: "",
+    lat: null, lon: null, url: "", deadline: "", note: "", manage: false, people: [], n: (r.people || []).length, locked: true };
 }
 
 /** An account deleted: its names leave every list; the lists it opened stay with their events, without its name. */

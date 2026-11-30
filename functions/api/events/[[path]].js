@@ -33,7 +33,8 @@ import { eventPush } from "../../_lib/templates.js";
 import { broadcasts } from "../../_lib/live.js";
 import { startRun } from "../upload.js";
 import { showModule } from "../../_lib/modules.js";
-import { dropReg } from "../../_lib/trainings.js";
+import { accessOf, dropReg, getReg } from "../../_lib/trainings.js";
+import { syncTraining } from "../analyses/[[path]].js";
 import { openedForEvent } from "../../_lib/plans.js";
 import { can, clubTeam, creatorOrg, orgByCode, ready as orgsReady, rightsIndex, rightsOf, rolesOf, settingsOf } from "../../_lib/orgs.js";
 
@@ -415,6 +416,11 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
       race_key = ?, link_key = ?, link_state = ?, analysis = ?, updated_at = ? WHERE id = ?`).bind(f.type, f.country, f.name, f.date, f.place, f.club,
       f.terrain, f.epreuve, f.site, keys.race_key, keys.link_key, keys.link_state, analysis, now, id).run();
     await mirror(env, next);
+    // a club training's analysis takes the access of its sign-up (api/analyses syncTraining)
+    if (analysis && analysis !== ev.analysis && kindOf(next.type) === "training") {
+      const org = next.org_id ? await env.DB.prepare("SELECT id, cc, kind, code FROM orgs WHERE id = ?").bind(next.org_id).first().catch(() => null) : null;
+      await syncTraining(env, next, accessOf(await getReg(env, id).catch(() => null)), org).catch(() => {});
+    }
     return json({ ok: true, event: view(next), soon: next.race_key === `d${id}` || ev.race_key === `d${id}` ? await startRun(env) : false });
   }
 

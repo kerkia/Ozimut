@@ -1172,6 +1172,11 @@ async function managePage(main, id, data, race, embed = false) {
       if (v) { e.target.value = v; e.target.removeAttribute("aria-invalid"); } else if (e.target.value.trim()) e.target.setAttribute("aria-invalid", "true");
     });
     dateWords($("#sh-s-date"));
+    // a club training's analysis: its access is the training's, set with its sign-up (Orga › Inscriptions)
+    if (A.tr) {
+      for (const el of document.querySelectorAll("#sh-s-vis, #sh-s-code, #sh-s-codev, #sh-s-visitors, #sh-s-pw")) el.disabled = true;
+      $(".sh-s-accrow")?.insertAdjacentHTML("afterend", html`<p class="muted sh-s-tied">${t("sh.access.tied")}</p>`);
+    }
     $("#sh-s-vis").addEventListener("change", (e) => {
       const v = e.target.value;
       $(".sh-s-visitors").hidden = v !== "public"; if (v !== "public") $("#sh-s-visitors").checked = false;

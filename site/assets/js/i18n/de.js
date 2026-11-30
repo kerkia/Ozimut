@@ -2631,6 +2631,7 @@ export default {
   "sh.col.title": "Titel",
   "sh.col.owner": "Veranstalter",
   "sh.col.access": "Zugang",
+  "sh.access.tied": "Der Zugang ist der des Trainings: Er wird mit der Anmeldung eingestellt (Orga › Anmeldungen) und gilt auch für diese Analyse.",
   "sh.col.courses": "Bahnen",
   "sh.vis.public": "Alle",
   "sh.vis.club": "Verein",

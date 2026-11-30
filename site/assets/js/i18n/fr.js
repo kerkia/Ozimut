@@ -2006,6 +2006,7 @@ export default {
   "sh.club.default": "Entraînement du {d}",
   "sh.new": "Créer une analyse", "sh.create": "Créer",
   "sh.col.title": "Titre", "sh.col.owner": "Organisateur", "sh.col.access": "Accès", "sh.col.courses": "Circuits",
+  "sh.access.tied": "L'accès est celui de l'entraînement : il se règle avec ses inscriptions (Orga › Inscriptions) et vaut aussi pour cette analyse.",
   "sh.vis.public": "Tous", "sh.vis.club": "Club", "sh.vis.password": "Mot de passe",
   "sh.vis.public.long": "tous les licenciés connectés à Ozimut", "sh.vis.club.long": "les membres de mon club", "sh.vis.password.long": "les personnes qui ont le mot de passe :",
   "sh.noclub": "club inconnu : aucune course récente à votre licence",

@@ -70,6 +70,7 @@ import { orgsOf, inForce, ready as orgsReady } from "../../_lib/orgs.js";
 import { scoreEvent, strict, teamIndex, withScore } from "../../_lib/events.js";
 import { openedForAnalysis } from "../../_lib/plans.js";
 import { checkSource, recordUse } from "../../_lib/orgmaps.js";
+import { clubPass } from "../../_lib/trainings.js";
 
 const META = "analyses-meta/";
 const DATA = "analyses/";
@@ -99,8 +100,32 @@ async function hmacKey(env) {
   return crypto.subtle.importKey("raw", new TextEncoder().encode(`an:${env.SESSION_SECRET}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
 }
 async function unlockKey(env, meta, uid) {
-  const sig = await crypto.subtle.sign("HMAC", await hmacKey(env), new TextEncoder().encode(`${meta.id}:${uid}:${meta.pw?.pw_salt || ""}`));
+  // (a club training's analysis: the club's code of the moment stands for the salt, so a code changed ends the keys given)
+  const salt = meta.pw?.club ? `club:${await clubPass(env, meta.trOrg).catch(() => "")}` : meta.pw?.pw_salt || "";
+  const sig = await crypto.subtle.sign("HMAC", await hmacKey(env), new TextEncoder().encode(`${meta.id}:${uid}:${salt}`));
   return b64url(sig);
+}
+/**
+ * A club training's analysis has the access of the training's sign-up (owner, 2026-11-30: one setting for both, said when the
+ * training is created): written here into the analysis whenever that access is set or the analysis becomes the event's —
+ * « club ou code » a club's analysis with a code, « club » a club's, « code » one with a password, « tous » public and open
+ * to visitors; the code is the club's own (_lib/trainings.js clubPass), never copied here (`pw.club`). `tr` (the event) marks
+ * such an analysis: its own page no longer sets its access.
+ */
+export async function syncTraining(env, ev, access, org) {
+  if (!ev?.analysis || !env.BUCKET) return;
+  const meta = await loadMeta(env, ev.analysis);
+  if (!meta) return;
+  const club = meta.club || (org?.cc === "FR" && org.kind === "club" ? org.code : orgCode(ev.club)) || "";
+  const takesCode = access === "code" || access === "clubcode";
+  // (a club the site cannot tell the members of: its code alone)
+  const vis = access === "public" ? "public" : access === "code" || (!club && takesCode) ? "password" : "club";
+  const was = JSON.stringify([meta.vis, !!meta.code, meta.pw, !!meta.visitors, meta.tr, meta.trOrg, meta.club]);
+  Object.assign(meta, { vis, tr: ev.id, trOrg: org?.id || 0, visitors: access === "public" });
+  if (vis === "club") meta.club = club;
+  if (vis === "club" && takesCode) meta.code = true; else delete meta.code;
+  if (takesCode && org?.id) meta.pw = { club: true }; else delete meta.pw;
+  if (was !== JSON.stringify([meta.vis, !!meta.code, meta.pw, !!meta.visitors, meta.tr, meta.trOrg, meta.club])) await saveMeta(env, meta);
 }
 
 const VIA = ["list", "form", "tracer"];
@@ -515,7 +540,10 @@ const forUsers = withUser(async (ctx, user) => {
     if (!(meta.vis === "password" || hasCode(meta)) || !meta.pw) return json({ error: "bad request" }, 400);
     if (!(await allow(env, `anunlock:${user.id}`, 20, 3600))) return json({ error: "too many" }, 429);
     const b = await readBody(request);
-    if (!(await checkPassword(String(b?.password || ""), meta.pw, env))) return json({ error: "invalid" }, 401);
+    // (a club training's analysis: the club's code)
+    const right = meta.pw.club ? (async () => { const p = await clubPass(env, meta.trOrg).catch(() => ""); return !!p && String(b?.password || "").trim().toLowerCase() === p; })()
+      : checkPassword(String(b?.password || ""), meta.pw, env);
+    if (!(await right)) return json({ error: "invalid" }, 401);
     return json({ key: await unlockKey(env, meta, user.id) });
   }
 
@@ -551,6 +579,8 @@ const forUsers = withUser(async (ctx, user) => {
       if (b.date != null) { if (!DAY.test(String(b.date))) return json({ error: "fields" }, 400); meta.date = String(b.date); }
       // the club written under the analysis's name in the lists, as the organisers want it, or none (owner, 2026-11-07)
       if (b.orgName != null) { meta.orgName = clean(b.orgName, 80); meta.orgSet = true; }
+      // a club training's analysis: its access is the training's (syncTraining), not set here
+      if (meta.tr) for (const k of ["vis", "visitors", "password", "code"]) delete b[k];
       if (b.vis != null) {
         if (!VIS.includes(b.vis)) return json({ error: "fields" }, 400);
         if (b.vis === "club" && !meta.club) { meta.club = (await lazyClub()) || ""; if (!meta.club) return json({ error: "noclub" }, 400); }
