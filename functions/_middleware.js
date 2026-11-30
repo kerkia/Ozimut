@@ -32,6 +32,7 @@ const PUBLIC = [/^\/$/, /^\/index\.html$/, /^\/robots\.txt$/, /^\/assets\//, /^\
   // page's figures, which answer 404 « off » until the switch is live (both checked in api/billing)
   /^\/api\/billing\/(webhook|offer)$/,
   /^\/e\/[A-Za-z0-9-]{1,40}$/,   // /e/<name>: a club's trainings, a redirect to the page (functions/e)
+  /^\/(?!(api|ws|data|auth|assets|t|e|z)$)[A-Za-z0-9][A-Za-z0-9-]{2,39}$/,   // /<name>: the same without « e/ » (functions/[slug].js: a club's name, else the site's page as before); never a folder of the site
   /^\/t\/[A-Za-z0-9]{0,12}$/, /^\/\.well-known\/(assetlinks\.json|apple-app-site-association)$/];
 const RECHECK_MS = 3600e3;       // how often a session is re-validated against the accounts database
 // A demo account (admin page, « Démo »; 2026-10-18) only reads: any other method is refused, but for these

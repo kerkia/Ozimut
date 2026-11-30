@@ -2157,7 +2157,7 @@ Every multiple-choice game was played through to its score page at phone size, w
   public in the gate: a redirect to `#/entrainements?c=<name>`; the name made from the club's — « balise77 », a number added
   when taken —, R2 `trainclub-slug/<name>.json` { org } and the club's record's `slug`; the page sends it as « s:<name> »; the
   team renames it in the link card, `POST /api/trainings/<event>/slug`, the name of before then opening nothing; whoever
-  knows the name holds the club's link — the `?club=&code=` form still works). **Every past training of one's clubs is
+  knows the name holds the club's link — the `?club=&code=` form still works). **Without « e/ » since the same evening**: `ozimut.com/<name>` (`functions/[slug].js`: a single-segment address at the root that is a club's name redirects, anything else goes on as before; the gate lets such addresses through, the site's folders apart; `RESERVED` names no club takes), `/e/<name>` still answered. **Every past training of one's clubs is
   listed, whenever held and with or without a sign-up list** (no 60-day limit; the clubs one is a member of or whose address
   one holds, by `events.org_id`, else a French club's number at the head of `events.club`; one's teams' events): the list
   gives the past ones in short (`lazy`, `noreg`, `n`; the 400 latest) and the page reads the one chosen (`GET

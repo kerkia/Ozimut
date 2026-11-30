@@ -45,7 +45,7 @@ export async function render(panel, ev, { compact = false } = {}) {
           <span class="muted" id="ct-set-msg" role="status">${saved}</span></div>
       </form>`;
     // the club's address, which the team may rename (ozimut.com/e/<name>)
-    const slugRow = r && D.clubLink?.slug ? html`<div class="row ct-slug"><label for="ct-slug">${location.host}/e/</label><input id="ct-slug" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" value="${D.clubLink.slug}">
+    const slugRow = r && D.clubLink?.slug ? html`<div class="row ct-slug"><label for="ct-slug">${location.host}/</label><input id="ct-slug" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" value="${D.clubLink.slug}">
         <button class="btn btn-sm" type="button" id="ct-slug-save">${t("ct.slug.save")}</button></div>` : "";
     const linkBtns = r ? html`<button class="btn ${compact ? "btn-primary" : "btn-sm"}" type="button" id="ct-copy">${t("ct.link.copy")}</button>
         <a class="btn ${compact ? "" : "btn-sm"}" title="${t("ct.mail.tip")}" href="${mailto(t("ct.mail.subject", { title: s.title, day: whenText(s) }), [t("ct.mail.hello"), "", s.title, whenText(s),

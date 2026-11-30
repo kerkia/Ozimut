@@ -62,10 +62,12 @@ export async function renewClubCode(env, org) {
   return code;
 }
 
-// A club's address one can type (owner, 2026-11-30): ozimut.com/e/<name> — the name made from the club's (« balise77 »), which
+// A club's address one can type (owner, 2026-11-30): ozimut.com/<name> (ozimut.com/e/<name> at first, still answered) — the name made from the club's (« balise77 »), which
 // its trainings' teams may change; whoever knows it holds the club's link. trainclub-slug/<name>.json { org }; the club's
 // record keeps its `slug`.
 export const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
+/** Names no club takes: the site's own folders and addresses at its root (ozimut.com/<name>, functions/[slug].js). */
+export const RESERVED = new Set(["api", "data", "auth", "assets", "offline", "partage", "index", "admin", "login", "ozimut", "www", "app", "apps", "static", "well-known"]);
 const slugKey = (slug) => `trainclub-slug/${slug}.json`;
 const slugify = (name) => String(name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 30);
 const clubRec = async (env, org) => { const o = await env.BUCKET.get(clubKey(org)); return (o && await o.json().catch(() => null)) || {}; };
@@ -79,7 +81,7 @@ export async function clubSlug(env, org, name = "") {
   if (!(Number(org) > 0)) return "";
   const rec = await clubRec(env, org);
   if (rec.slug) return rec.slug;
-  const base = slugify(name).length >= 3 ? slugify(name) : `club${org}`;
+  const base = slugify(name).length >= 3 && !RESERVED.has(slugify(name)) ? slugify(name) : `club${org}`;
   for (let i = 1; i < 30; i++) {
     const slug = i === 1 ? base : `${base}${i}`;
     const res = await setClubSlug(env, org, slug);
@@ -91,6 +93,7 @@ export async function clubSlug(env, org, name = "") {
 export async function setClubSlug(env, org, slug) {
   slug = String(slug || "").trim().toLowerCase();
   if (!SLUG.test(slug) || !(Number(org) > 0)) return { error: "slug" };
+  if (RESERVED.has(slug)) return { error: "taken" };
   const holder = await orgOfSlug(env, slug);
   if (holder && holder !== Number(org)) return { error: "taken" };
   const rec = await clubRec(env, org);
