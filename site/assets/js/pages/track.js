@@ -117,7 +117,7 @@ export async function render(main, { arg = null, query = {}, path = "" } = {}) {
   const head = (path || location.hash).split("?")[0];
   const tabs = TABS();
   const cur = /mes-traces/.test(head) ? "traces" : /famille/.test(head) ? "famille" : tabFrom(tabs, query);
-  main.innerHTML = html`<div class="page-head"><h1>${t("trk.title")}</h1><p class="lede">${t("trk.lede")}</p></div>
+  main.innerHTML = html`<div class="page-head"><div><h1>${t("trk.title")}</h1><p class="lede">${t("trk.lede")}</p></div></div>
     ${S.me.guardianWanted ? html`<div class="trk-banner" id="trk-attach">${t("trk.attach.banner")}
       <button type="button" class="btn btn-sm btn-primary">${t("trk.attach.ask")}</button></div>` : ""}
     ${pageTabs(tabs, cur)}
