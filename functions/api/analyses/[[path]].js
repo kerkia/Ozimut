@@ -66,11 +66,11 @@ import { allow, isAdmin, json, readBody, withUser, nowIso } from "../../_lib/api
 import { showModule } from "../../_lib/modules.js";
 import { hashPassword, checkPassword, b64url, randomBytes } from "../../_lib/crypto.js";
 import { clubOf, clubLabel, findRace, orgCode, organises } from "../../_lib/club.js";
-import { orgsOf, inForce, ready as orgsReady } from "../../_lib/orgs.js";
-import { scoreEvent, strict, teamIndex, withScore } from "../../_lib/events.js";
+import { orgsOf, inForce, clubTeam, ready as orgsReady } from "../../_lib/orgs.js";
+import { isMember, kindOf, scoreEvent, strict, teamIndex, withScore } from "../../_lib/events.js";
 import { openedForAnalysis } from "../../_lib/plans.js";
 import { checkSource, recordUse } from "../../_lib/orgmaps.js";
-import { clubPass } from "../../_lib/trainings.js";
+import { accessOf, clubPass, getReg } from "../../_lib/trainings.js";
 
 const META = "analyses-meta/";
 const DATA = "analyses/";
@@ -497,6 +497,16 @@ const forUsers = withUser(async (ctx, user) => {
         const same = (await listAll(env, META)).find((o) => o.customMetadata?.kind === "race" && o.customMetadata?.race === race);
         if (same) return json({ id: same.customMetadata.id, existing: true });
       }
+      // a training's analysis is its event's, never on its own (owner, 2026-11-30: « those should just never exist » — one
+      // published from the Tracer had no event, nowhere to manage it): the event is named, the account is on its team, and an
+      // event that has its analysis gives that one back
+      let host = null;
+      if (kind === "club") {
+        host = /^[a-z0-9]{6,20}$/.test(String(b.event || "")) ? await env.DB.prepare("SELECT * FROM events WHERE id = ? AND status = 'active'").bind(b.event).first().catch(() => null) : null;
+        if (!host || kindOf(host.type) !== "training") return json({ error: "event" }, 400);
+        if (!(isAdmin(env, user) || (await isMember(env, host.id, user.id)) || (await clubTeam(env, request, user, host).catch(() => false)))) return json({ error: "not organiser" }, 403);
+        if (host.analysis && (await loadMeta(env, host.analysis))) return json({ id: host.analysis, existing: true });
+      }
       const club = await lazyClub();
       if (vis === "club" && !club) return json({ error: "noclub" }, 400);
       // its country and organising club: a competition's own; a training's the creator's site country and club
@@ -522,6 +532,12 @@ const forUsers = withUser(async (ctx, user) => {
       const meta = { id: newId(), kind, title, date, race, club: club || "", orgClub, cc, orgName, vis, pw, ...(code ? { code } : {}), owner: user.id, ownerName: user.display_name || "",
         created: nowIso(), updated: nowIso(), courses: [], draft: true, ...(VIA.includes(b.via) ? { via: b.via } : {}) };
       await saveMeta(env, meta);
+      if (host) {
+        await env.DB.prepare("UPDATE events SET analysis = ?, updated_at = ? WHERE id = ?").bind(meta.id, nowIso(), host.id).run();
+        // its access is the event's (the sign-up's), as for an analysis tied afterwards
+        const org = host.org_id ? await env.DB.prepare("SELECT id, cc, kind, code FROM orgs WHERE id = ?").bind(host.org_id).first().catch(() => null) : null;
+        await syncTraining(env, { ...host, analysis: meta.id }, accessOf(await getReg(env, host.id).catch(() => null)), org).catch(() => {});
+      }
       await showModule(env, user.id, "orga");        // what the account starts here shows its module (_lib/modules.js, owner 2026-11-12)
       return json({ id: meta.id });
     }

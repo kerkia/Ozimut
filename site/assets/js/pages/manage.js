@@ -618,12 +618,12 @@ async function analysisTab(panel, D, q) {
 /** The event's map analysis created (a competition's own, or a training's) and kept with the event. */
 async function openAnalysis(ev) {
   const body = kindOf(ev.type) === "training" || !ev.race
-    ? { kind: "club", title: ev.name, date: ev.date, vis: "public", country: ev.country, via: "gerer" }
+    ? { kind: "club", event: ev.id, title: ev.name, date: ev.date, vis: "public", country: ev.country, via: "gerer" }
     : { kind: "race", race: ev.race, title: ev.name, date: ev.date, vis: "public", via: "gerer" };
   const r = await fetch("api/analyses", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.id) throw Object.assign(new Error(j.error || r.status), { code: j.error || "other" });
-  await api(`/${ev.id}`, { method: "PUT", body: { analysis: j.id } });
+  if (body.kind === "race") await api(`/${ev.id}`, { method: "PUT", body: { analysis: j.id } });
 }
 
 // ---- Tracé: the event's course setting, in the Tracer (its own team: the courses are theirs until the race) ----------------

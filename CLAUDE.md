@@ -2186,6 +2186,16 @@ Every multiple-choice game was played through to its score page at phone size, w
   the meeting point** of a locked training (`lockedView`: name, day, how many signed up). « club et code » is worded « club
   ou code »: a member needs no code. **A code opens only to an account** (owner: a visitor without one cannot unlock an analysis, so not a training either): `codesOf(env, request, user)` drops the codes of a request without a session, `/unlock` asks for one, and the locked card tells a visitor to sign in or create an account; a visitor still lists by the club's address and opens what is « ouvert à tous ». A signed-out visitor opening the
   club's address enters as a guest (`app.route_`: `?c=` / `?club=` as `?e=`).
+  **A training's analysis never exists without its event** (owner, 2026-11-30, after « Ent. OPA M. du 18 nov. 2026 » was found
+  among « Analyses sans événement » with its circuits and two traces): `POST /api/analyses` of kind « club » needs `event` — an
+  active training event the account is on the team of —, ties it at once (`events.analysis`, `syncTraining`) and gives back the
+  event's analysis when it has one (`existing`); 400 `event` without it. Orga's « Analyse » tab opens a new analysis only when
+  the event's own is gone (404), never because it could not be drawn — that had put a second, empty analysis in the place of
+  the first —, and `PUT /api/events/<id>` `{ analysis }` refuses to replace one that exists (409 « analysis kept »). **The
+  Tracer's « Publier l'analyse » for a training** publishes into its Orga event's analysis (`race.js`: the course setting's
+  `meta.event`; none — a training begun in the Tracer — and the event is created at the publication and kept on the card; an
+  analysis published from there before becomes the event's): one event, one analysis, no choice of « a new analysis », and no
+  access fields (the event's, in Orga's « Modifier »). A competition's analysis from the Tracer is unchanged (tied by its race).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

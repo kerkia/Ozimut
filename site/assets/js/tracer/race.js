@@ -535,22 +535,33 @@ export async function publish(E) {
     if (!r.ok) { const e = new Error(j?.error || `http ${r.status}`); e.code = j?.error; throw e; }
     return j;
   };
+  // a training's analysis is its Orga event's (owner, 2026-11-30: one published from here had no event): the event the
+  // course setting belongs to; none yet — a training begun in the Tracer — and one is made at the publication
+  const evApi = async (path, opts = {}) => {
+    const r = await fetch(`api/events${path}`, { method: opts.method || "GET", credentials: "same-origin", cache: "no-store",
+      ...(opts.body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts.body) } : {}) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) { const e = new Error(j?.error || `http ${r.status}`); e.code = j?.error; throw e; }
+    return j;
+  };
+  let orga = !isRace && E.meta.event ? (await evApi(`/${E.meta.event}`).catch(() => null))?.event || null : null;
   // the analyses already published from this event (owner, 2026-11-05: a second publication, under another name and date, had
   // replaced the first): the dialog's first choice says which one is updated, a new one by default. A competition has one, its own.
   const known = [];
   try {
     const p0 = E.meta.published || {};
     const ids = [...(p0.analyses || []), p0.analysis].filter(Boolean).reverse();
+    if (orga?.analysis) ids.unshift(orga.analysis);       // the event's own first: the one that is updated
     if (isRace) { const own = ((await call("")).analyses || []).find((a) => a.kind === "race" && a.race === info.provKey && a.organiser)?.id; if (own) ids.unshift(own); }
     for (const id of new Set(ids)) {
       try {
         const a = (await call(`/${id}`)).analysis;
-        if (a && (isRace ? a.kind === "race" && a.race === info.provKey : a.kind !== "race")) known.push(a);
+        if (a && (isRace ? a.kind === "race" && a.race === info.provKey : a.kind !== "race" && (orga?.analysis ? a.id === orga.analysis : !a.tr || a.tr === orga?.id))) known.push(a);
       } catch (e) { /* deleted since */ }
     }
   } catch (e) { /* none known */ }
-  if (isRace) known.splice(1);
-  const targetOf = (o) => (isRace ? known[0] || null : known.find((a) => a.id === o?.target) || null);
+  known.splice(1);                                     // one event, one analysis: a training's too
+  const targetOf = () => known[0] || null;
   const { designs, circuitOf, circuitLayers, vectorMap } = await import("./circuits.js");
   const des = designs(ev);
   const provRace = info.provKey ? await getData(`prov/${info.provKey}.json`) : null;
@@ -585,16 +596,15 @@ export async function publish(E) {
     extra: `<small class="tr-pub-why">${esc(t("trc.race.pubButtons"))}</small><button type="button" class="btn" data-x="cancel">${esc(t("trc.dlg.cancel"))}</button>
       <button type="submit" class="btn" data-v="draft">${esc(t("trc.race.saveDraft"))}</button>`, body: `
     <p>${t(isRace ? "trc.race.pubIntroRace" : "trc.race.pubIntroTraining")} <span data-again hidden>${esc(t("trc.race.pubAgain"))}</span></p>
-    ${!isRace && known.length ? field(t("trc.race.pubTarget"), `<select name="target"><option value="">${esc(t("trc.race.pubNew"))}</option>${known.map((a) =>
-      `<option value="${esc(a.id)}">${esc(t("trc.race.pubUpdateOf", { name: a.title, date: day(a.date) }))}</option>`).join("")}</select>`, t("trc.race.pubTargetHint")) : ""}
+    ${!isRace ? `<p class="muted">${esc(t("trc.race.pubEventAccess"))}</p>` : ""}
     <h3 class="tr-h3">${t("sh.m.pub")}</h3>
     ${field(t("trc.race.pubName"), '<input name="title" maxlength="120">', t("trc.race.pubNameHint"))}
     ${field(t("f.date"), '<input name="date" type="date">')}
-    ${field(t("sh.col.access"), `<select name="vis">${["public", "club", "password"].map((x) => `<option value="${x}">${esc(t(`sh.vis.${x}.long`))}</option>`).join("")}</select>`)}
+    <div ${isRace ? "" : "hidden"}>${field(t("sh.col.access"), `<select name="vis">${["public", "club", "password"].map((x) => `<option value="${x}">${esc(t(`sh.vis.${x}.long`))}</option>`).join("")}</select>`)}
     <div data-pw hidden>${field(t("trc.race.pubPw"), '<input name="pw" type="text" autocomplete="off">')}</div>
     <div data-code hidden class="tr-codeline"><label class="tr-check" title="${esc(t("sh.code.tip"))}"><input type="checkbox" name="code"> ${esc(t("sh.code"))}</label>
       <input name="cv" type="text" autocomplete="off" aria-label="${esc(t("ma.code"))}"></div>
-    <label class="tr-check" data-visitors hidden title="${esc(t("sh.visitors.hint"))}"><input type="checkbox" name="visitors"> ${esc(t("sh.visitors"))}</label>
+    <label class="tr-check" data-visitors hidden title="${esc(t("sh.visitors.hint"))}"><input type="checkbox" name="visitors"> ${esc(t("sh.visitors"))}</label></div>
     <h3 class="tr-h3">${t("sh.m.opts")}</h3>
     <ul class="tr-pub-opts">${OPT_KEYS.map((k) => `<li><label class="tr-check"><input type="checkbox" name="o_${k}">
       <span><b>${esc(t(`sh.opt.${k}`))}</b> <small>${esc(t(`sh.opt.${k}.hint`))}</small></span></label></li>`).join("")}</ul>
@@ -608,8 +618,7 @@ export async function publish(E) {
       if (vis.value !== "public") form.elements.visitors.checked = false;
     });
     form.elements.cv.addEventListener("input", () => { if (form.elements.cv.value) form.elements.code.checked = true; });   // a code typed ticks its box
-    form.elements.target?.addEventListener("change", () => fill(form, targetOf({ target: form.elements.target.value })));
-    fill(form, targetOf({ target: "" }));
+    fill(form, targetOf());
   },
   validate: (o) => {
     const n = des.filter((_, i) => o[`p${i}`]).length;
@@ -617,6 +626,7 @@ export async function publish(E) {
     if (n > 12) return t("trc.race.pubMax");
     if ((o.title || "").trim().length < 3) return t("trc.race.pubTitleShort");
     // a password: needed when there is none yet, else kept when left empty
+    if (!isRace) return null;                            // a training's access is its event's
     if (o.vis === "password" && (o.pw || "").length < (targetOf(o)?.vis === "password" && !o.pw ? 0 : 2)) return t("trc.race.pubPwShort");
     if (o.vis === "club" && o.code && (o.cv || "").length < (targetOf(o)?.code && !o.cv ? 0 : 2)) return t("ma.code.short");
     return null;
@@ -633,9 +643,18 @@ export async function publish(E) {
   try {
     step(t("trc.race.pubCreating"));
     let aid = prev?.id || null, kind = prev?.kind || (isRace ? "race" : "club");
+    if (!isRace) {
+      // the training's event in Orga: made now for a course setting begun here, and kept on the course setting's card
+      if (!orga) {
+        orga = (await evApi("", { method: "POST", body: { kind: "training", form: "individual", country: siteCountry(), name: v.title, date: v.date || today } })).event;
+        try { const r = await S.api(`/${E.meta.id}`, { method: "PUT", body: { event: orga.id } }); if (r?.event) E.meta = r.event; } catch (e) { /* tied below all the same */ }
+      }
+      // an analysis published from here before the events had theirs: it becomes the event's
+      if (aid && orga.analysis !== aid) await evApi(`/${orga.id}`, { method: "PUT", body: { analysis: aid } });
+    }
     if (!aid) {
       const created = await call("", { method: "POST", body: isRace ? { kind: "race", race: info.provKey, title: v.title, date: v.date || today, vis: v.vis, password: v.vis === "password" ? v.pw : clubCode ? v.cv : undefined, code: clubCode, via: "tracer" }
-        : { kind: "club", title: v.title, date: v.date || today, vis: v.vis, password: v.vis === "password" ? v.pw : clubCode ? v.cv : undefined, code: clubCode, via: "tracer", country: siteCountry() } });
+        : { kind: "club", event: orga.id, title: v.title, date: v.date || today, vis: "public", via: "tracer", country: siteCountry() } });
       aid = created.id;
     }
     step(t("trc.race.pubCreating"));
@@ -662,10 +681,10 @@ export async function publish(E) {
     // the circuits, then every setting of the dialog — published, or kept as a draft its organisers alone see
     step(t("trc.race.pubSaving"));
     await call(`/${aid}`, { method: "PUT", body: { courses: courses.sort((a, b) => a.n - b.n) } });
-    const set = { title: v.title, date: v.date || today, vis: v.vis, visitors: v.vis === "public" && !!v.visitors, draft: !live,
+    const set = { title: v.title, date: v.date || today, ...(isRace ? { vis: v.vis, visitors: v.vis === "public" && !!v.visitors } : {}), draft: !live,
       opts: Object.fromEntries(OPT_KEYS.map((k) => [k, !!v[`o_${k}`]])) };
-    if (v.vis === "password" && v.pw) set.password = v.pw;
-    if (v.vis === "club") { set.code = clubCode; if (clubCode && v.cv) set.password = v.cv; }
+    if (isRace && v.vis === "password" && v.pw) set.password = v.pw;
+    if (isRace && v.vis === "club") { set.code = clubCode; if (clubCode && v.cv) set.password = v.cv; }
     step(t("trc.race.pubSaving"));
     await call(`/${aid}`, { method: "PUT", body: set });
     // the event's card remembers its analysis: « Bilan après la course » reads its shared traces, a new publication updates it
@@ -682,7 +701,7 @@ export async function publish(E) {
   } catch (err) {
     E.status(t("trc.race.failed"), "err");
     const why = { "not organiser": t("trc.race.pubWhyNotOrg"), race: t("trc.race.pubWhyRace"), courses: t("trc.race.pubWhyCourses"), rate: t("trc.race.pubWhyRate"), "too many": t("trc.race.pubWhyRate"),
-      noclub: t("trc.race.pubWhyNoClub"), password: t("trc.race.pubPwShort"), fields: t("trc.race.pubTitleShort") }[err.code] || err.message;
+      noclub: t("trc.race.pubWhyNoClub"), event: t("trc.race.pubWhyEvent"), date: t("trc.race.pubWhyEvent"), country: t("trc.race.pubWhyEvent"), password: t("trc.race.pubPwShort"), fields: t("trc.race.pubTitleShort") }[err.code] || err.message;
     box.done(t("trc.race.failed"), `<p class="tr-err">${esc(t("trc.race.pubFail", { why }))}</p>`);
   }
 }
