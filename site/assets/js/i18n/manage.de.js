@@ -218,8 +218,8 @@ export default {
   "mg.side.next": "Demnächst",
   "mg.side.past": "Vergangen",
   "mg.f.access": "Wer Uhrzeit, Ort und Angemeldete sieht, sich anmeldet und die Analyse öffnet",
-  "mg.acc.clubcode": "Die Vereinsmitglieder (ohne Code) und alle, die den Code des Vereins haben",
+  "mg.acc.clubcode": "Die Vereinsmitglieder (ohne Code) und jedes Ozimut-Konto, das den Code des Vereins hat",
   "mg.acc.club": "Nur die Vereinsmitglieder (bei Ozimut angemeldet)",
-  "mg.acc.code": "Nur wer den Code des Vereins hat, Mitglieder eingeschlossen",
+  "mg.acc.code": "Nur Ozimut-Konten, die den Code des Vereins haben, Mitglieder eingeschlossen",
   "mg.acc.public": "Alle, ohne Code und ohne Konto",
 };

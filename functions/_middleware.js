@@ -22,7 +22,7 @@ const PUBLIC = [/^\/$/, /^\/index\.html$/, /^\/robots\.txt$/, /^\/assets\//, /^\
   /^\/sw(-push)?\.js$/, /^\/manifest(\.(en|de|es))?\.webmanifest$/, /^\/offline(\.html)?$/,
   /^\/api\/notify$/, /^\/api\/account\/(status|register|resend|verify|login|forgot|reset|handoff)$/, /^\/api\/guest$/,
   /^\/api\/entries\/[a-z0-9]{6,20}\/guest$/,   // the entry form's registration blended with the entry: Turnstile and limits, checked there (api/entries)
-  /^\/api\/trainings\/[a-z0-9]{6,20}\/(join|leave|unlock)$/,   // a club training's sign-up list: a name added or taken back, by a visitor too — guest pass, the event's code and limits checked there (api/trainings)
+  /^\/api\/trainings\/[a-z0-9]{6,20}\/(join|leave)$/,   // a club training's sign-up list: a name added or taken back, by a visitor too — guest pass, the event's code and limits checked there (api/trainings)
   /^\/api\/live\/mop$/,           // MeOS's online results: no session, the broadcast's MeOS password (api/live/mop.js)
   /^\/api\/chrono\/[A-Za-z0-9_-]{1,64}(\/(sync|live|token))?$/,   // Chronoz's stations: an administrator's session or the event's own key, checked there (api/chrono)
   /^\/api\/phone(\/[a-z2-9]{12}(\/file(\/\d{1,3})?)?)?$/,  // « Depuis mon téléphone »: the link's own keys (api/phone)

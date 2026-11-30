@@ -17,6 +17,7 @@ import { ensurePass } from "../guestpass.js";
 import { dateWords } from "../datewords.js";
 import * as country from "../country.js";
 import * as data from "../data.js";
+import { appKey } from "../appbridge.js";
 
 const BASE = "#/entrainements";
 const LS = { codes: "ocn.ct.links", key: "ocn.ct.key", who: "ocn.ct.who" };
@@ -318,7 +319,7 @@ export async function render(main, r) {
           <p class="ct-when">${whenText(s)}${s.club ? html` <span class="ct-club">· ${s.club}</span>` : ""}</p>
           ${s.place || coords(s) ? html`<p class="ct-place"><b>${t("ct.place")}</b> ${s.place}${coords(s) ? html` <span class="muted">${coords(s)}</span>` : ""}</p>` : ""}
           ${nav.length || s.analysis || s.analysisLocked ? html`<p class="ct-nav">${nav.length ? html`<b class="ct-nav-l">${t("ct.nav.label")}</b>` : ""}${nav}${s.analysis ? html`<a class="btn btn-sm btn-primary" href="#/analyses?id=${s.analysis}">${t("ct.analysis")}</a>`
-            : s.analysisLocked ? html`<span class="btn btn-sm ct-an-off" aria-disabled="true" title="${t(s.access === "club" ? "ct.analysis.lockedClub" : "ct.analysis.locked")}">🔒 ${t("ct.analysis")}</span>` : ""}</p>` : ""}
+            : s.analysisLocked ? html`<span class="btn btn-sm ct-an-off" aria-disabled="true" title="${t(s.access === "club" ? "ct.analysis.lockedClub" : me ? "ct.analysis.locked" : "ct.analysis.lockedGuest")}">🔒 ${t("ct.analysis")}</span>` : ""}</p>` : ""}
           ${s.deadline ? html`<p class="ct-deadline"><b>${t("ct.deadline")}</b> ${s.deadline}</p>` : ""}
           ${s.note ? html`<p class="ct-note">${s.note}</p>` : ""}
         </div>
@@ -335,6 +336,7 @@ export async function render(main, r) {
       ${s.locked ? html`<div class="card-body ct-body ct-lock">
         ${s.n ? html`<h3>${tn("ct.count", s.n)}</h3>` : ""}
         ${s.access === "club" ? html`<p class="ct-lock-msg">🔒 ${t(me ? "ct.lock.club" : "ct.lock.club.guest")}</p>`
+          : !me ? html`<p class="ct-lock-msg">🔒 ${raw(t(appKey("ct.lock.account"), { a: `<a href="#/?s=login">`, b: "</a>", c: `<a href="#/compte/inscription">`, d: "</a>" }))}</p>`
           : html`<form class="ct-unlock"><p class="ct-lock-msg">🔒 ${t("ct.lock.code")}</p>
             <span class="row"><label class="field"><span>${t("ct.lock.label")}</span><input name="code" maxlength="12" autocapitalize="none" autocomplete="off" spellcheck="false" required></label>
               <button class="btn btn-primary" type="submit">${t("ct.lock.btn")}</button><span class="muted ct-msg" role="status"></span></span></form>`}

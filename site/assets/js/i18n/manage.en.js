@@ -218,8 +218,8 @@ export default {
   "mg.side.next": "Coming",
   "mg.side.past": "Past",
   "mg.f.access": "Who sees the time, the place and who signed up, signs up and opens the analysis",
-  "mg.acc.clubcode": "The club's members (no code needed), and anyone who has the club's code",
+  "mg.acc.clubcode": "The club's members (no code needed), and any Ozimut account that has the club's code",
   "mg.acc.club": "The club's members only (signed in to Ozimut)",
-  "mg.acc.code": "Only those who have the club's code, members included",
+  "mg.acc.code": "Only Ozimut accounts that have the club's code, members included",
   "mg.acc.public": "Everyone, with no code and no account",
 };

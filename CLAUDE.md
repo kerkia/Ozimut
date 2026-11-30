@@ -2184,7 +2184,7 @@ Every multiple-choice game was played through to its score page at phone size, w
   changes with the code); `meta.tr` (the event) marks it, the analysis's own PUT then leaves `vis`, `code`, `password`,
   `visitors` alone and its page does not show them (owner: the access is the event's — chosen in Orga's creation form and in the event's « ✎ Modifier » window, `manage.js` `.mg-acc` / `[data-acc]`, saved by `PUT /api/trainings/<event>` `{ access, hold: true }`; Orga's « Inscriptions » tab only says it, the phone panel in Coach keeps its select). **Someone outside the club sees neither the time nor
   the meeting point** of a locked training (`lockedView`: name, day, how many signed up). « club et code » is worded « club
-  ou code »: a member needs no code. A signed-out visitor opening the
+  ou code »: a member needs no code. **A code opens only to an account** (owner: a visitor without one cannot unlock an analysis, so not a training either): `codesOf(env, request, user)` drops the codes of a request without a session, `/unlock` asks for one, and the locked card tells a visitor to sign in or create an account; a visitor still lists by the club's address and opens what is « ouvert à tous ». A signed-out visitor opening the
   club's address enters as a guest (`app.route_`: `?c=` / `?club=` as `?e=`).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
