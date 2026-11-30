@@ -170,7 +170,7 @@ export async function onRequest(ctx) {
   // ---- a name added, a name taken back ---------------------------------------------------------------------------------
   if (parts.length === 3 && method === "POST" && (parts[2] === "join" || parts[2] === "leave")) {
     const b = (await readBody(request)) || {};
-    const limit = user ? await allow(env, `ct:j:${user.id}`, 200, 3600) : await allow(env, `ct:jv:${clientIp(request)}`, 40, 3600);
+    const limit = user ? await allow(env, `ct:j:${user.id}`, 200, 3600) : await allow(env, `ct:jv:${clientIp(request)}`, 120, 3600);
     if (!limit) return json({ error: "rate" }, 429);
     if (parts[2] === "join") {
       const asOrg = b.as === "org" && may.organise;
