@@ -409,6 +409,8 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
         const o = /^[a-z0-9]{8,16}$/.test(analysis) && env.BUCKET ? await env.BUCKET.get(`analyses-meta/${analysis}.json`) : null;
         const m = o ? await o.json().catch(() => null) : null;
         if (!m || !(admin || m.owner === user.id || (m.kind === "race" && m.race && m.race === ev.race_key))) return json({ error: "analysis" }, 403);
+        // never in the place of an analysis that still exists: it would be left without an event, with its circuits and traces
+        if (ev.analysis && ev.analysis !== analysis && env.BUCKET && (await env.BUCKET.head(`analyses-meta/${ev.analysis}.json`))) return json({ error: "analysis kept" }, 409);
       }
     }
     const next = { ...ev, ...f, ...keys, analysis, updated_at: now };

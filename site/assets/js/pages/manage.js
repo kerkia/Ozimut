@@ -585,7 +585,18 @@ async function analysisTab(panel, D, q) {
   if (ev.analysis) {
     const shared = await import("./shared.js");
     try { return await shared.render(panel, { route: "orgAnalyses", query: { ...q, id: ev.analysis, embed: "1" } }); }
-    catch (e) { /* drawn below */ }
+    catch (e) { /* looked at below */ }
+    // its analysis could not be drawn: a new one is opened in its place only when it is gone for good. Anything else (the
+    // network, a refusal, an error of the page) says so and leaves it: a second analysis made here took the event's place
+    // and left the first — its circuits and its runners' traces — without an event (owner, 2026-11-30)
+    const gone = await fetch(`api/analyses/${encodeURIComponent(ev.analysis)}?poll=1`, { credentials: "same-origin", cache: "no-store" })
+      .then((r) => r.status === 404, () => false);
+    if (!gone) {
+      panel.innerHTML = html`<section class="card"><div class="card-body"><p>${t("mg.an.failed")}</p>
+        <button type="button" class="btn" id="mg-an-retry">${t("mg.an.retry")}</button></div></section>`;
+      $("#mg-an-retry").addEventListener("click", () => location.reload());
+      return;
+    }
   }
   const pending = ev.linkState === "pending";
   // none yet: opened at once for a member (owner, 2026-11-16: a page with one button to click was no use; it stays a draft,

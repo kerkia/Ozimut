@@ -131,6 +131,8 @@ export default {
   "mg.results.later": "Results can be uploaded from the race day, {d}.",
   "mg.an.race": "Open the competition's map analysis: you add its courses there, and the runners add their GPS tracks.",
   "mg.an.training": "Open the training's map analysis: you add its courses there, and the runners add their GPS tracks.",
+  "mg.an.failed": "This event's analysis could not be shown. It is neither lost nor replaced: try again in a moment.",
+  "mg.an.retry": "Try again",
   "mg.an.open": "Open the map analysis",
   "mg.team.requests": "Requests to join the team",
   "mg.team.accept": "Accept",

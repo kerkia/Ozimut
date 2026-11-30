@@ -131,6 +131,8 @@ export default {
   "mg.results.later": "Les résultats se déposent à partir du jour de la course, le {d}.",
   "mg.an.race": "Ouvrez l'analyse de carte de la compétition : vous y mettrez ses circuits, et les coureurs y ajouteront leurs traces GPS.",
   "mg.an.training": "Ouvrez l'analyse de carte de l'entraînement : vous y mettrez ses circuits, et les coureurs y ajouteront leurs traces GPS.",
+  "mg.an.failed": "L'analyse de cet événement n'a pas pu être affichée. Elle n'est ni perdue ni remplacée : réessayez dans un instant.",
+  "mg.an.retry": "Réessayer",
   "mg.an.open": "Ouvrir l'analyse de carte",
   "mg.team.requests": "Demandes pour rejoindre l'équipe",
   "mg.team.accept": "Accepter",
