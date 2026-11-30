@@ -253,10 +253,10 @@ export async function render(main, r) {
   }
   main.innerHTML = html`<div class="boot"><div class="spinner"></div></div>`;
   // « Nouvel entraînement » for the accounts that organise (the Orga module shown, an administrator): Orga itself is not
-  // offered on a phone (owner, 2026-11-30)
+  // offered on a phone (owner, 2026-11-30); on a phone or a narrow window only, as « Gérer »: a computer creates in Orga
   const organiser = !!me && !me.demo && (me.orga || me.admin);
   const head = () => html`<div class="page-head"><div><h1>${title}</h1><p class="lede">${t("ct.lede")}</p></div>
-    ${organiser ? html`<div class="row"><button class="btn btn-primary" type="button" id="ct-new">${t("ct.new")}</button></div>` : ""}</div>`;
+    ${organiser ? html`<div class="row ct-phone-only"><button class="btn btn-primary" type="button" id="ct-new">${t("ct.new")}</button></div>` : ""}</div>`;
   const S = { data: null, open: {}, managing: {}, sel: linked, gone: false };
 
   async function load() {
