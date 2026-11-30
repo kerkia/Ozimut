@@ -33,6 +33,7 @@ import { eventPush } from "../../_lib/templates.js";
 import { broadcasts } from "../../_lib/live.js";
 import { startRun } from "../upload.js";
 import { showModule } from "../../_lib/modules.js";
+import { dropReg } from "../../_lib/trainings.js";
 import { openedForEvent } from "../../_lib/plans.js";
 import { can, clubTeam, creatorOrg, orgByCode, ready as orgsReady, rightsIndex, rightsOf, rolesOf, settingsOf } from "../../_lib/orgs.js";
 
@@ -447,6 +448,7 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
     await mirror(env, { ...ev, status: "removed" });
     // its map analysis goes with it (owner, 2026-11-22: it stayed in Coach › Analyse, nowhere to manage it)
     const analyses = await dropAnalyses(env, ev);
+    await dropReg(env, ev.id);                 // a training's sign-up list (api/trainings)
     return json({ ok: true, analyses, soon: ev.race_key === `d${id}` ? await startRun(env) : false });
   }
   return json({ error: "method" }, 405);

@@ -1,42 +1,38 @@
-// /api/trainings — a club's training sessions and who is coming (owner, 2026-11-30: in the place of the Framadate polls the
-// clubs pass round; the Coach page « Entraînements », pages/clubtrain.js; storage: _lib/trainings.js, R2 only).
-//   GET    /api/trainings                        (an account) its clubs: { clubs: [{ id, name, kind, organise }], me: { name, club } }
-//   GET    /api/trainings/<org>[?past=1]         the club's sessions to come (with past=1, the last 60 days' too) that the asker
-//                                                may see, with their participants: { club, rights, sessions, code? }. Each
-//                                                session says who it is open to (`access`, as a map analysis): « clubcode »
-//                                                the club's members and anyone holding the code of the club's link (header
-//                                                X-Training-Code), « club » its members only, « code » the code's holders
-//                                                only, « public » everyone; a visitor without an account too (the gate's
-//                                                GUEST, with the guest pass)
-//   POST   /api/trainings/<org>                  adds a session (organisers) → { session }
-//   PUT    /api/trainings/<org>/<session>        changes it (organisers)
-//   DELETE /api/trainings/<org>/<session>        deletes it with its participants (organisers)
-//   POST   /api/trainings/<org>/code             a new code: the link handed out before stops working (organisers) → { code }
-//   POST   /api/trainings/<org>/<session>/join   { name, club, note } adds a name: a member, or anyone with the code — a visitor
-//                                                with the key its browser keeps (header X-Training-Key), which alone takes the
-//                                                name back; { as: "org" } an organiser adding someone else
-//   POST   /api/trainings/<org>/<session>/leave  { pid } takes a name back: one's own, an organiser anyone's
-// Organisers: the club's managers and organisers (_lib/orgs.js `can … "organise"`), every member where the club's settings let
-// its members create its events (events_by « members »), the administrators. join and leave are public in the gate
-// (_middleware.js): a visitor's guest pass, the code and the limits are checked here. A deadline is words, never enforced.
+// /api/trainings — the sign-up lists of the clubs' trainings (owner, 2026-11-30: in the place of the Framadate polls the clubs
+// pass round). A training is an Orga event of the kind « training »; its team opens the sign-up in the event's tab
+// « Inscriptions » (pages/trainreg.js) and hands out the event's link; the runners add their names in Coach › « Entraînements »
+// (pages/clubtrain.js). Storage: _lib/trainings.js, R2 only.
+//   GET    /api/trainings[?past=1]          the trainings to come (with past=1, the last 60 days' too) whose sign-up is open and
+//                                           that the asker may see, with their participants: { sessions, me, today, stale }.
+//                                           Who sees one (`access`, as a map analysis): « clubcode » the members of the event's
+//                                           club and anyone holding the event's link, « club » its members only, « code » the
+//                                           link's holders only, « public » everyone. The links held are sent in the header
+//                                           X-Training-Codes (« <event>:<code>,… »; `stale`: those that no longer open). A
+//                                           visitor without an account too (the gate's GUEST, with the guest pass)
+//   GET    /api/trainings/team              (an account) its events' sign-ups: { regs: { <event>: { open, n } } } (Orga's chips;
+//                                           an administrator: every event's)
+//   GET    /api/trainings/<event>           (the event's team) the event, its sign-up settings, its code and its participants
+//   PUT    /api/trainings/<event>           (team) { open, access, time, place, lat, lon, url, deadline, note }: the sign-up
+//                                           opened the first time, changed after
+//   POST   /api/trainings/<event>/code      (team) a new code: the link handed out before stops working
+//   POST   /api/trainings/<event>/join      { name, club, note } adds a name: whoever sees the training — a visitor with the key
+//                                           its browser keeps (header X-Training-Key), which alone takes the name back;
+//                                           { as: "org" } the team adding someone else
+//   POST   /api/trainings/<event>/leave     { pid } takes a name back: one's own, the team anyone's
+// The team: the event's members, its club's organisers when the club puts them on its teams (_lib/orgs.js clubTeam), the
+// administrators. join and leave are public in the gate (_middleware.js): a visitor's guest pass, the code and the limits
+// are checked here. A deadline is words, never enforced.
 import { allow, clientIp, currentUser, isAdmin, json, nowIso, parisToday, readBody } from "../../_lib/api.js";
-import { inForce, orgById, orgsOf, ready, rightsOf, rolesOf, settingsOf } from "../../_lib/orgs.js";
+import { isMember, kindOf, ready as eventsReady } from "../../_lib/events.js";
+import { clubTeam, inForce, orgOfEvent, orgsOf, ready as orgsReady } from "../../_lib/orgs.js";
 import { memberships } from "../../_lib/countries.js";
 import { guestPass, nameKey } from "../../_middleware.js";
 import * as T from "../../_lib/trainings.js";
 
-const PAST_DAYS = 60, AHEAD_DAYS = 400;
-// who a session is open to, as a map analysis: the club's members, the holders of the code (members too need the link), both,
-// or everyone (every account, and a visitor without one)
-const ACCESS = ["clubcode", "club", "code", "public"];
-const sees = (s, may) => {
-  const a = ACCESS.includes(s.access) ? s.access : "clubcode";
-  return may.organise || a === "public" || (may.member && (a === "club" || a === "clubcode")) || (may.code && (a === "code" || a === "clubcode"));
-};
+const PAST_DAYS = 60;
 const text = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, max);
 const line = (v, max) => text(v, max).replace(/\s+/g, " ").trim();
-const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || "")) && !Number.isNaN(Date.parse(`${d}T12:00:00Z`))
-  && new Date(`${d}T12:00:00Z`).toISOString().slice(0, 10) === d;
+const clubName = (ev) => String(ev.club || "").replace(/^\s*\d{3,4}\s*-\s*/, "").trim();
 
 /** An https link (a map's page), no spaces, no credentials; "" for none, null when it is not one. */
 function cleanUrl(s) {
@@ -49,13 +45,8 @@ function cleanUrl(s) {
   } catch (e) { return null; }
 }
 
-/** A session's fields as sent, checked: { fields } or { error }. `was`: the session changed (its day may stay in the past). */
+/** The sign-up's settings as sent, checked: { fields } or { error }. */
 function fieldsOf(b, was) {
-  const title = line(b.title, 120);
-  if (title.length < 2) return { error: "title" };
-  const date = String(b.date || "");
-  const today = parisToday();
-  if (!isDay(date) || date > T.dayPlus(today, AHEAD_DAYS) || (date < T.dayPlus(today, -1) && date !== was?.date)) return { error: "date" };
   const time = String(b.time || "").trim();
   if (time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { error: "time" };
   let lat = null, lon = null;
@@ -66,138 +57,162 @@ function fieldsOf(b, was) {
   }
   const url = cleanUrl(b.url);
   if (url === null) return { error: "url" };
-  const access = ACCESS.includes(b.access) ? b.access : was?.access || "clubcode";
-  return { fields: { access, title, date, time, place: line(b.place, 160), lat, lon, url, deadline: line(b.deadline, 120), note: text(b.note, 1500) } };
+  return { fields: { open: b.open === undefined ? was?.open !== false : !!b.open, access: T.ACCESS.includes(b.access) ? b.access : T.accessOf(was),
+    time, place: line(b.place, 160), lat, lon, url, deadline: line(b.deadline, 120), note: text(b.note, 1500) } };
 }
 
-/** What the asker is to the club: { member, organise, code } — `code`: holds the code of the club's link. */
-async function access(env, request, user, org) {
-  let member = false, organise = false;
-  if (user) {
-    const r = rightsOf(await rolesOf(env, user.id, org.id).catch(() => null));
-    member = !!r.member;
-    organise = isAdmin(env, user) || !!r.organise || (member && (await settingsOf(env, org.id)).events_by === "members");
+/** The links the asker holds: Map event -> code (header X-Training-Codes, forty at most). */
+function codesOf(request) {
+  const out = new Map();
+  for (const part of String(request.headers.get("X-Training-Codes") || "").split(",").slice(0, 40)) {
+    const [ev, code] = part.trim().split(":");
+    if (T.EVENT.test(ev || "") && /^[a-z2-9]{8,20}$/.test(code || "")) out.set(ev, code);
   }
-  return { member, organise, code: await T.codeOpens(env, org.id, request.headers.get("X-Training-Code")) };
+  return out;
+}
+const trainingRow = async (env, id) => {
+  const ev = T.EVENT.test(String(id || "")) ? await env.DB.prepare("SELECT * FROM events WHERE id = ? AND status = 'active'").bind(id).first() : null;
+  return ev && kindOf(ev.type) === "training" ? ev : null;
+};
+/** Is the account on the event's team? */
+const manages = async (env, request, user, ev) => !!user && (isAdmin(env, user) || (await isMember(env, ev.id, user.id)) || clubTeam(env, request, user, ev));
+/** The orgs the account is a member of, in force. */
+const orgIds = async (env, user) => new Set(user ? (await orgsOf(env, user.id).catch(() => [])).filter((m) => inForce(m)).map((m) => m.org.id) : []);
+/** Does the asker see this sign-up (it is open, and by its access)? `who`: { orgs: Set, codes: Map }. */
+function sees(r, who) {
+  if (!r?.open) return false;
+  const a = T.accessOf(r);
+  return a === "public" || (!!r.org && who.orgs.has(r.org) && (a === "club" || a === "clubcode")) || (who.codes.get(r.ev) === r.code && (a === "code" || a === "clubcode"));
 }
 
 export async function onRequest(ctx) {
   const { request, env, params } = ctx;
   if (!env.DB || !env.BUCKET) return json({ error: "server not configured" }, 500);
-  if (!(await ready(env))) return json({ error: "not ready" }, 503);
+  if (!(await eventsReady(env)) || !(await orgsReady(env))) return json({ error: "not ready" }, 503);
   const parts = [].concat(params.path || []).map(String).filter(Boolean);
   const method = request.method;
   const user = await currentUser(request, env);
-  const write = !["GET", "HEAD"].includes(method);
-  if (write && user?.demo_until) return json({ error: "demo" }, 403);
-
-  // ---- the account's clubs ---------------------------------------------------------------------------------------------
-  if (!parts.length) {
-    if (method !== "GET") return json({ error: "method" }, 405);
-    if (!user) return json({ error: "login required" }, 401);
-    const rows = (await orgsOf(env, user.id)).filter((m) => inForce(m));
-    const clubs = [];
-    for (const m of rows) {
-      const r = rightsOf(m);
-      clubs.push({ id: m.org.id, name: m.org.name, kind: m.org.kind,
-        organise: isAdmin(env, user) || r.organise || (await settingsOf(env, m.org.id)).events_by === "members" });
-    }
-    let club = rows.find((m) => m.org.kind === "club")?.org.name || "";
-    if (!club) { try { club = (await memberships(env, user.id)).find((c) => c.status === "ok" && c.club)?.club || ""; } catch (e) { /* none */ } }
-    return json({ clubs, me: { name: user.display_name || "", club } });
-  }
-
-  const org = /^\d{1,9}$/.test(parts[0]) ? await orgById(env, Number(parts[0])) : null;
-  if (!org) return json({ error: "not found" }, 404);
+  if (!["GET", "HEAD"].includes(method) && user?.demo_until) return json({ error: "demo" }, 403);
   // a visitor without an account: the guest pass, as for every public read (join and leave do not pass the gate's check)
   if (!user && !(await guestPass(request, env))) return json({ error: "guest" }, 401);
-  const may = await access(env, request, user, org);
+  const today = parisToday();
   const kh = user ? null : await T.keyHash(request.headers.get("X-Training-Key"));
-  const who = { uid: user?.id || 0, kh, organise: may.organise };
+  const mine = { uid: user?.id || 0, kh };
 
-  // ---- the club's sessions ---------------------------------------------------------------------------------------------
+  // ---- the trainings one may sign up for ---------------------------------------------------------------------------------
+  if (!parts.length) {
+    if (method !== "GET") return json({ error: "method" }, 405);
+    const who = { orgs: await orgIds(env, user), codes: codesOf(request) };
+    const from = new URL(request.url).searchParams.get("past") === "1" ? T.dayPlus(today, -PAST_DAYS) : today;
+    const teams = new Set(user ? (await env.DB.prepare("SELECT event_id FROM event_members WHERE user_id = ?").bind(user.id).all()).results.map((x) => x.event_id) : []);
+    // by the lists' summaries first (one R2 list), then the events' rows, then the lists themselves
+    const cand = (await T.summaries(env)).filter((s) => s.open && (s.access === "public" || who.orgs.has(s.org) || who.codes.has(s.ev) || teams.has(s.ev)));
+    const rows = [];
+    for (let i = 0; i < cand.length; i += 50) {
+      const ids = cand.slice(i, i + 50).map((s) => s.ev);
+      const { results } = await env.DB.prepare(`SELECT * FROM events WHERE status = 'active' AND type LIKE 'training%' AND date >= ? AND id IN (${ids.map(() => "?").join(",")})`)
+        .bind(from, ...ids).all();
+      rows.push(...results);
+    }
+    rows.sort((a, b) => a.date.localeCompare(b.date));
+    const sessions = [], opened = new Set();
+    for (const ev of rows.slice(0, 200)) {
+      const r = await T.getReg(env, ev.id);
+      if (!r?.open) continue;
+      const manage = !!user && (isAdmin(env, user) ? teams.has(ev.id) || sees(r, who) : teams.has(ev.id) || (who.orgs.has(r.org) && await clubTeam(env, request, user, ev)));
+      if (!manage && !sees(r, who)) continue;
+      if (who.codes.get(ev.id) === r.code) opened.add(ev.id);
+      sessions.push(T.view(ev, r, { ...mine, manage, club: clubName(ev) }));
+    }
+    sessions.sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")));
+    let me = null;
+    if (user) {
+      let club = (await orgsOf(env, user.id).catch(() => [])).find((m) => inForce(m) && m.org.kind === "club")?.org.name || "";
+      if (!club) { try { club = (await memberships(env, user.id)).find((c) => c.status === "ok" && c.club)?.club || ""; } catch (e) { /* none */ } }
+      me = { name: user.display_name || "", club };
+    }
+    return json({ sessions, me, today, stale: [...who.codes.keys()].filter((ev) => !opened.has(ev) && !sessions.some((s) => s.id === ev)) });
+  }
+
+  // ---- Orga's chips: the state of the account's own events' sign-ups ----------------------------------------------------
+  if (parts.length === 1 && parts[0] === "team") {
+    if (method !== "GET" || !user) return json({ error: user ? "method" : "login required" }, user ? 405 : 401);
+    const teams = isAdmin(env, user) ? null
+      : new Set((await env.DB.prepare("SELECT event_id FROM event_members WHERE user_id = ?").bind(user.id).all()).results.map((x) => x.event_id));
+    const regs = {};
+    for (const s of await T.summaries(env)) if (!teams || teams.has(s.ev)) regs[s.ev] = { open: s.open, n: s.n };
+    return json({ regs });
+  }
+
+  const ev = await trainingRow(env, parts[0]);
+  if (!ev) return json({ error: "not found" }, 404);
+  const manage = await manages(env, request, user, ev);
+
+  // ---- the team's side: the sign-up's settings ----------------------------------------------------------------------------
   if (parts.length === 1) {
-    if (method === "GET") {
-      const today = parisToday();
-      const past = new URL(request.url).searchParams.get("past") === "1";
-      const sessions = await T.listSessions(env, org.id, past ? T.dayPlus(today, -PAST_DAYS) : today);
-      return json({ club: { id: org.id, name: org.name, kind: org.kind }, rights: { member: may.member, organise: may.organise, code: may.code }, today,
-        sessions: sessions.filter((s) => sees(s, may)).map((s) => T.view(s, who)), ...(may.organise ? { code: await T.codeOf(env, org.id, { create: true }) } : {}) });
-    }
-    if (method === "POST") {
-      if (!may.organise) return json({ error: "forbidden" }, 403);
-      if (!(await allow(env, `ct:new:${user.id}`, 60, 86400))) return json({ error: "rate" }, 429);
-      const f = fieldsOf((await readBody(request)) || {});
-      if (f.error) return json({ error: f.error }, 400);
-      if (await T.countAhead(env, org.id) >= T.MAX_AHEAD) return json({ error: "too many" }, 400);
-      const s = { id: T.randomId(10), org: org.id, ...f.fields, by: user.id, byName: user.display_name || "", created: nowIso(), updated: nowIso(), people: [] };
-      await T.putSession(env, s);
-      return json({ session: T.view(s, who) });
-    }
-    return json({ error: "method" }, 405);
-  }
-
-  // ---- the code of the club's link, made anew --------------------------------------------------------------------------
-  if (parts.length === 2 && parts[1] === "code") {
-    if (method !== "POST") return json({ error: "method" }, 405);
-    if (!may.organise) return json({ error: "forbidden" }, 403);
-    if (!(await allow(env, `ct:code:${user.id}`, 10, 86400))) return json({ error: "rate" }, 429);
-    return json({ code: await T.codeOf(env, org.id, { renew: true }) });
-  }
-
-  const sid = parts[1];
-  // ---- one session -----------------------------------------------------------------------------------------------------
-  if (parts.length === 2) {
-    if (!may.organise) return json({ error: "forbidden" }, 403);
+    if (!manage) return json({ error: "forbidden" }, 403);
+    const org = await orgOfEvent(env, request, ev).catch(() => null);
+    const out = (r) => ({ event: { id: ev.id, name: ev.name, date: ev.date, club: clubName(ev) }, org: org ? { id: org.id, name: org.name } : null, today,
+      reg: r ? { ...T.view(ev, r, { ...mine, manage: true, club: clubName(ev) }), code: r.code } : null });
+    if (method === "GET") return json(out(await T.getReg(env, ev.id)));
     if (method === "PUT") {
+      if (!(await allow(env, `ct:set:${user.id}`, 300, 86400))) return json({ error: "rate" }, 429);
       const b = (await readBody(request)) || {};
-      const out = await T.mutate(env, org.id, sid, (s) => {
-        const f = fieldsOf(b, s);
+      let saved = null;
+      const res = await T.mutate(env, ev.id, (r) => {
+        const f = fieldsOf(b, r);
         if (f.error) return f;
-        Object.assign(s, f.fields, { updated: nowIso() });
-        return { session: T.view(s, who) };
-      });
-      return json(out, out.error ? (out.error === "not found" ? 404 : out.error === "busy" ? 409 : 400) : 200);
-    }
-    if (method === "DELETE") {
-      if (!(await T.getSession(env, org.id, sid))) return json({ error: "not found" }, 404);
-      await T.dropSession(env, org.id, sid);
-      return json({ ok: true });
+        Object.assign(r, f.fields, { org: org?.id || 0 });
+        saved = r;
+        return {};
+      }, () => ({ ev: ev.id, org: org?.id || 0, open: true, access: "clubcode", code: T.randomId(12), by: user.id, byName: user.display_name || "", created: nowIso(), people: [] }));
+      return res.error ? json(res, res.error === "busy" ? 409 : 400) : json(out(saved));
     }
     return json({ error: "method" }, 405);
+  }
+
+  if (parts.length !== 2 || method !== "POST") return json({ error: "not found" }, 404);
+  // ---- a new code: the link handed out before stops working ----------------------------------------------------------------
+  if (parts[1] === "code") {
+    if (!manage) return json({ error: "forbidden" }, 403);
+    if (!(await allow(env, `ct:code:${user.id}`, 20, 86400))) return json({ error: "rate" }, 429);
+    const code = T.randomId(12);
+    const res = await T.mutate(env, ev.id, (r) => { r.code = code; return { code }; });
+    return json(res, res.error ? 404 : 200);
   }
 
   // ---- a name added, a name taken back ---------------------------------------------------------------------------------
-  if (parts.length === 3 && method === "POST" && (parts[2] === "join" || parts[2] === "leave")) {
-    const b = (await readBody(request)) || {};
-    const limit = user ? await allow(env, `ct:j:${user.id}`, 200, 3600) : await allow(env, `ct:jv:${clientIp(request)}`, 120, 3600);
-    if (!limit) return json({ error: "rate" }, 429);
-    if (parts[2] === "join") {
-      const asOrg = b.as === "org" && may.organise;
-      const name = line(b.name, 64), club = line(b.club, 80), note = line(b.note, 160);
-      if (name.length < 2) return json({ error: "name" }, 400);
-      if (!user && !kh) return json({ error: "key" }, 400);
-      const same = `${nameKey(name)}|${nameKey(club)}`;
-      const out = await T.mutate(env, org.id, sid, (s) => {
-        if (!sees(s, may)) return { error: "forbidden" };
-        if (s.date < parisToday() && !may.organise) return { error: "past" };
-        if (s.people.length >= T.MAX_PEOPLE) return { error: "full" };
-        if (s.people.some((p) => `${nameKey(p.name)}|${nameKey(p.club)}` === same)) return { error: "already" };
-        s.people.push({ id: T.randomId(8), name, club, note, uid: user?.id || 0, kh: user ? null : kh, org: asOrg, at: nowIso() });
-        return { session: T.view(s, who) };
-      });
-      return json(out, out.error ? (out.error === "not found" ? 404 : out.error === "forbidden" ? 403 : out.error === "already" || out.error === "busy" ? 409 : 400) : 200);
-    }
-    const pid = String(b.pid || "");
-    const out = await T.mutate(env, org.id, sid, (s) => {
-      const p = sees(s, may) ? s.people.find((x) => x.id === pid) : null;
-      if (!p) return { error: "not found" };
-      const own = (user && p.uid === user.id && !p.org) || (!!kh && p.kh === kh);
-      if (!may.organise && !own) return { error: "forbidden" };
-      s.people = s.people.filter((x) => x !== p);
-      return { session: T.view(s, who) };
+  if (parts[1] !== "join" && parts[1] !== "leave") return json({ error: "not found" }, 404);
+  const b = (await readBody(request)) || {};
+  const limit = user ? await allow(env, `ct:j:${user.id}`, 200, 3600) : await allow(env, `ct:jv:${clientIp(request)}`, 120, 3600);
+  if (!limit) return json({ error: "rate" }, 429);
+  const who = { orgs: await orgIds(env, user), codes: codesOf(request) };
+  const shown = (r) => T.view(ev, r, { ...mine, manage, club: clubName(ev) });
+  const status = (e) => (e === "not found" ? 404 : e === "forbidden" ? 403 : e === "already" || e === "busy" ? 409 : 400);
+  if (parts[1] === "join") {
+    const asOrg = b.as === "org" && manage;
+    const name = line(b.name, 64), club = line(b.club, 80), note = line(b.note, 160);
+    if (name.length < 2) return json({ error: "name" }, 400);
+    if (!user && !kh) return json({ error: "key" }, 400);
+    const same = `${nameKey(name)}|${nameKey(club)}`;
+    const res = await T.mutate(env, ev.id, (r) => {
+      if (!manage && !sees(r, who)) return { error: "forbidden" };
+      if (ev.date < today && !manage) return { error: "past" };
+      if (r.people.length >= T.MAX_PEOPLE) return { error: "full" };
+      if (r.people.some((p) => `${nameKey(p.name)}|${nameKey(p.club)}` === same)) return { error: "already" };
+      r.people.push({ id: T.randomId(8), name, club, note, uid: user?.id || 0, kh: user ? null : kh, org: asOrg, at: nowIso() });
+      return { session: shown(r) };
     });
-    return json(out, out.error ? (out.error === "not found" ? 404 : out.error === "forbidden" ? 403 : 409) : 200);
+    return json(res, res.error ? status(res.error) : 200);
   }
-  return json({ error: "not found" }, 404);
+  const pid = String(b.pid || "");
+  const res = await T.mutate(env, ev.id, (r) => {
+    const p = manage || sees(r, who) ? r.people.find((x) => x.id === pid) : null;
+    if (!p) return { error: "not found" };
+    const own = (user && p.uid === user.id && !p.org) || (!!kh && p.kh === kh);
+    if (!manage && !own) return { error: "forbidden" };
+    r.people = r.people.filter((x) => x !== p);
+    return { session: shown(r) };
+  });
+  return json(res, res.error ? status(res.error) : 200);
 }

@@ -1,117 +1,92 @@
-// A club's training sessions and who is coming (owner, 2026-11-30: in the place of the Framadate polls clubs pass round;
-// functions/api/trainings/[[path]].js, the Coach page « Entraînements », pages/clubtrain.js). R2 only, no D1 table:
-//   clubtrain/<org>/<session>.json   one session with its participants: { id, org, title, date, time, place, lat, lon, url,
-//                                    deadline, note, by, byName, created, updated, people: [{ id, name, club, note, uid, kh,
-//                                    org, at }] }; custom metadata d (its day), b (who added it), u (the accounts among its
-//                                    participants: "12,45", or "*" when too many to list), so that a list is one R2 list
-//   clubtrain-code/<org>.json        { code }: the code of the club's link, which opens its sessions to anyone holding it
-// A change reads the session, changes it and writes it back only if nobody wrote meanwhile (R2's etag), a few tries: two
-// people adding their names at the same moment both stay. A participant is an account's (`uid`), a visitor's (`kh`, the
-// SHA-256 of a key that visitor's browser keeps) or one an organiser added (`org`); never served: uid, kh.
-import { nowIso, parisToday } from "./api.js";
+// The sign-up list of a club training (owner, 2026-11-30: in the place of the Framadate polls clubs pass round). A training is
+// an Orga event of the kind « training » (_lib/events.js); what its organisers add for the runners — a time, a meeting point,
+// a deadline in words, a note, who may see it — and the names of those who come are kept here, R2 only, no D1 table:
+//   trainreg/<event>.json   { ev, org, open, access, code, time, place, lat, lon, url, deadline, note, by, byName, created,
+//                           updated, people: [{ id, name, club, note, uid, kh, org, at }] }; custom metadata o (the event's
+//                           club, an org id), a (access), op (open "1" | "0"), n (how many names), b (who opened it), u (the
+//                           accounts among its participants: "12,45", or "*" when too many to list) — a list is one R2 list
+// The event's name, day and club stay the event's (D1 `events`). A change reads the record, changes it and writes it back only
+// if nobody wrote meanwhile (R2's etag), a few tries: people adding their names at the same moment all stay. A participant is
+// an account's (`uid`), a visitor's (`kh`, the SHA-256 of a key that visitor's browser keeps) or one an organiser added
+// (`org`); never served: uid, kh. functions/api/trainings/[[path]].js, pages/clubtrain.js (Coach), pages/trainreg.js (Orga).
+import { nowIso } from "./api.js";
 import { sha256hex } from "../_middleware.js";
 
-export const PREFIX = "clubtrain/";
-const CODES = "clubtrain-code/";
-export const KEEP_DAYS = 400;          // a session is deleted this long after its day
-export const MAX_PEOPLE = 300;         // participants a session
-export const MAX_AHEAD = 80;           // sessions to come a club
+export const PREFIX = "trainreg/";
+export const MAX_PEOPLE = 300;         // participants a training
+export const ACCESS = ["clubcode", "club", "code", "public"];
+export const EVENT = /^[a-z0-9]{6,20}$/;
 const JSON_TYPE = { httpMetadata: { contentType: "application/json" } };
 const ALPHA = "abcdefghjkmnpqrstuvwxyz23456789";
 
 export const randomId = (n) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => ALPHA[b % ALPHA.length]).join("");
-export const keyOf = (org, id) => `${PREFIX}${Number(org)}/${id}.json`;
+export const keyOf = (ev) => `${PREFIX}${ev}.json`;
 export const dayPlus = (day, n) => { const d = new Date(`${day}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 export const keyHash = async (key) => (/^[A-Za-z0-9_-]{16,64}$/.test(String(key || "")) ? sha256hex(`clubtrain|${key}`) : null);
+export const accessOf = (r) => (ACCESS.includes(r?.access) ? r.access : "clubcode");
 
-const metaOf = (s) => {
-  const uids = [...new Set((s.people || []).map((p) => p.uid).filter(Boolean))].join(",");
-  return { d: s.date, b: String(s.by || 0), u: uids.length > 1200 ? "*" : uids };
+const metaOf = (r) => {
+  const uids = [...new Set((r.people || []).map((p) => p.uid).filter(Boolean))].join(",");
+  return { o: String(r.org || 0), a: accessOf(r), op: r.open ? "1" : "0", n: String((r.people || []).length), b: String(r.by || 0), u: uids.length > 1200 ? "*" : uids };
 };
 
-/** The code of a club's link; made the first time with `create`, made anew with `renew`. */
-export async function codeOf(env, org, { create = false, renew = false } = {}) {
-  const key = `${CODES}${Number(org)}.json`;
-  if (!renew) {
-    const o = await env.BUCKET.get(key);
-    const c = o ? (await o.json().catch(() => null))?.code : null;
-    if (c || !create) return c || null;
-  }
-  const code = randomId(12);
-  await env.BUCKET.put(key, JSON.stringify({ code, at: nowIso() }), JSON_TYPE);
-  return code;
-}
-/** Does this code open the club's sessions? */
-export async function codeOpens(env, org, code) {
-  if (!/^[a-z2-9]{8,20}$/.test(String(code || ""))) return false;
-  const c = await codeOf(env, org);
-  return !!c && c === code;
-}
-
-/** A club's sessions from `from` (a day) on, by day then time; those past their keeping time are deleted on the way. */
-export async function listSessions(env, org, from) {
-  const gone = dayPlus(parisToday(), -KEEP_DAYS), keys = [], old = [];
+/** Every sign-up list's summary: [{ ev, org, access, open, n }] (the list's metadata alone). */
+export async function summaries(env) {
+  const out = [];
   let cursor;
   do {
-    const r = await env.BUCKET.list({ prefix: `${PREFIX}${Number(org)}/`, cursor, limit: 1000, include: ["customMetadata"] });
+    const r = await env.BUCKET.list({ prefix: PREFIX, cursor, limit: 1000, include: ["customMetadata"] });
     for (const o of r.objects) {
-      const d = o.customMetadata?.d || "";
-      if (d && d < gone) old.push(o.key); else if (!d || d >= from) keys.push(o.key);
+      const m = o.customMetadata || {};
+      out.push({ ev: o.key.slice(PREFIX.length).replace(/\.json$/, ""), org: Number(m.o) || 0, access: m.a || "clubcode", open: m.op === "1", n: Number(m.n) || 0 });
     }
     cursor = r.truncated ? r.cursor : undefined;
   } while (cursor);
-  if (old.length) await env.BUCKET.delete(old.slice(0, 1000)).catch(() => {});
-  const out = (await Promise.all(keys.map(async (k) => { const o = await env.BUCKET.get(k); return o ? o.json().catch(() => null) : null; })))
-    .filter((s) => s && s.date >= from);
-  return out.sort((a, b) => (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")) || String(a.created).localeCompare(String(b.created)));
-}
-/** How many sessions to come the club has (the list's metadata alone). */
-export async function countAhead(env, org) {
-  const today = parisToday();
-  const r = await env.BUCKET.list({ prefix: `${PREFIX}${Number(org)}/`, limit: 1000, include: ["customMetadata"] });
-  return r.objects.filter((o) => (o.customMetadata?.d || "") >= today).length;
+  return out;
 }
 
-export async function getSession(env, org, id) {
-  if (!/^[a-z2-9]{6,16}$/.test(String(id || ""))) return null;
-  const o = await env.BUCKET.get(keyOf(org, id));
-  return o ? o.json().catch(() => null) : null;
+export async function getReg(env, ev) {
+  if (!EVENT.test(String(ev || ""))) return null;
+  const o = await env.BUCKET.get(keyOf(ev));
+  const r = o ? await o.json().catch(() => null) : null;
+  if (r) r.people = Array.isArray(r.people) ? r.people : [];
+  return r;
 }
-export async function putSession(env, s) {
-  await env.BUCKET.put(keyOf(s.org, s.id), JSON.stringify(s), { ...JSON_TYPE, customMetadata: metaOf(s) });
-}
-export const dropSession = (env, org, id) => env.BUCKET.delete(keyOf(org, id));
+/** An event deleted: its sign-up list goes with it. */
+export const dropReg = (env, ev) => (env.BUCKET && EVENT.test(String(ev || "")) ? env.BUCKET.delete(keyOf(ev)).catch(() => {}) : null);
 
 /**
- * Change a session in place: `fn(session)` changes it and returns what the caller wants, or { error } to give up. Written
- * back only when nobody wrote it meanwhile, else read and changed again.
+ * Change a sign-up list in place: `fn(record)` changes it and returns what the caller wants, or { error } to give up. Written
+ * back only when nobody wrote it meanwhile, else read and changed again. `make`: the record to start from when there is none.
  */
-export async function mutate(env, org, id, fn) {
-  if (!/^[a-z2-9]{6,16}$/.test(String(id || ""))) return { error: "not found" };
-  const key = keyOf(org, id);
+export async function mutate(env, ev, fn, make = null) {
+  if (!EVENT.test(String(ev || ""))) return { error: "not found" };
+  const key = keyOf(ev);
   for (let i = 0; i < 14; i++) {
     if (i) await new Promise((r) => setTimeout(r, 20 + Math.random() * 60 * i));     // others are writing: a moment, then again
     const o = await env.BUCKET.get(key);
-    const s = o ? await o.json().catch(() => null) : null;
-    if (!s) return { error: "not found" };
-    s.people = Array.isArray(s.people) ? s.people : [];
-    const out = await fn(s);
+    const r = o ? await o.json().catch(() => null) : make ? make() : null;
+    if (!r) return { error: "not found" };
+    r.people = Array.isArray(r.people) ? r.people : [];
+    const out = await fn(r);
     if (out?.error) return out;
-    const put = await env.BUCKET.put(key, JSON.stringify(s), { ...JSON_TYPE, customMetadata: metaOf(s), onlyIf: { etagMatches: o.etag } });
+    r.updated = nowIso();
+    const put = await env.BUCKET.put(key, JSON.stringify(r), { ...JSON_TYPE, customMetadata: metaOf(r), onlyIf: o ? { etagMatches: o.etag } : { etagDoesNotMatch: "*" } });
     if (put) return out || {};
   }
   return { error: "busy" };
 }
 
-/** A session as the page gets it: no account number, no key; `mine` on the names the asker added (an organiser takes any back). */
-export function view(s, { uid = 0, kh = null } = {}) {
-  return { id: s.id, access: s.access || "clubcode", title: s.title, date: s.date, time: s.time || "", place: s.place || "", lat: s.lat ?? null, lon: s.lon ?? null,
-    url: s.url || "", deadline: s.deadline || "", note: s.note || "", byName: s.byName || "", updated: s.updated || s.created,
-    people: (s.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", at: p.at, org: !!p.org,
+/** A training as the pages get it: the event's name, day and club, what its organisers added, the names; no account number,
+ *  no key, no code; `mine` on the names the asker added (an organiser takes any back). */
+export function view(e, r, { uid = 0, kh = null, manage = false, club = "" } = {}) {
+  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: r.time || "", place: r.place || "",
+    lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: r.note || "", byName: r.byName || "", manage,
+    people: (r.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", at: p.at, org: !!p.org,
       mine: (!!uid && p.uid === uid && !p.org) || (!!kh && p.kh === kh) })) };
 }
 
-/** An account deleted: its names leave every session, the sessions it added stay the club's, without its name. */
+/** An account deleted: its names leave every list; the lists it opened stay with their events, without its name. */
 export async function forgetUser(env, uid) {
   if (!env.BUCKET) return;
   let cursor;
@@ -121,11 +96,10 @@ export async function forgetUser(env, uid) {
       const m = o.customMetadata || {};
       const among = m.u === "*" || String(m.u || "").split(",").includes(String(uid));
       if (!among && m.b !== String(uid)) continue;
-      const [, org, file] = o.key.split("/");
-      await mutate(env, org, String(file || "").replace(/\.json$/, ""), (s) => {
-        s.people = s.people.filter((p) => p.uid !== uid || p.org);
-        for (const p of s.people) if (p.uid === uid) p.uid = 0;
-        if (s.by === uid) { s.by = 0; s.byName = ""; }
+      await mutate(env, o.key.slice(PREFIX.length).replace(/\.json$/, ""), (x) => {
+        x.people = x.people.filter((p) => p.uid !== uid || p.org);
+        for (const p of x.people) if (p.uid === uid) p.uid = 0;
+        if (x.by === uid) { x.by = 0; x.byName = ""; }
         return {};
       }).catch(() => {});
     }

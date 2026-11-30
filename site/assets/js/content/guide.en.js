@@ -253,10 +253,10 @@ export function build(X) {
         ${slide("Coach", "The club's training sessions", html`
           <p>${P("#/entrainements", "Club trainings")} replaces the poll clubs pass round before each training.</p>
           ${list([
-            html`<b>Your club's sessions</b>, each with its date, time, meeting point (GPS coordinates, a directions link), until when to sign up and the list of who is coming, with their club.`,
+            html`<b>The trainings you can sign up for</b>: your club's, those whose link you were sent and those open to all. Each with its date, time, meeting point (GPS coordinates, a directions link), until when to sign up and the list of who is coming, with their club.`,
             html`<b>Signing up</b>: “Add my name”. You can also sign up someone else (a child, a friend) and take back the names you added at any time.`,
-            html`<b>The club's link</b>: one link for every session, which the organisers send by e-mail. It opens the sessions to those who receive it, without an account, and lets them add their name and club.`,
-            html`<b>The club's organisers</b> (its managers and organisers, in “My club”) add, edit, duplicate and delete sessions, add or remove any participant, and choose for each session who sees it: the club and the link, the club only, the link only, or everyone.`,
+            html`<b>A training's link</b>, sent by its organisers, opens it to those who receive it, without an account: they add their name and club.`,
+            html`<b>The organisers</b> create the training in Orga (a “club training” event) and open sign-up in its “Sign-up” tab: the time, the place, who sees the training (the club and the link, the club only, the link only, or everyone), the link to send and the list, where they add or remove anyone.`,
             html`The sign-up deadline is written in words (“before Tuesday evening”): Ozimut does not close sign-up.`,
           ])}`)}`,
       cartes: () => html`

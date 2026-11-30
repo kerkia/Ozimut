@@ -2090,34 +2090,39 @@ Every multiple-choice game was played through to its score page at phone size, w
   and goes with its account. The folder import also leaves out a PDF beside an image of the same name (`plan`'s `dups`: the image
   made from the PDF, the same map; owner's example folder). Local test of the
   quota: launch config `pages-dev-user-quota` (8783, a regular account, 12 MB).
-- **Entraînements / Club trainings** (`#/entrainements`, route `clubTrainings`, `pages/clubtrain.js`, Coach's menu after « Mes
-  cartes »; owner, 2026-11-30: in the place of the Framadate polls his club passes round before each training): a club's training
-  sessions — name, day, time (typed, « 14h » read), meeting point (text, and GPS coordinates or a map link whose coordinates are
-  read: `parsePoint`; « Itinéraire ↗ » and OpenStreetMap links), a sign-up deadline **in words, never enforced**, a note — and under
-  each the list of who is coming: name, **club**, an optional remark. **A session's access, as a map analysis's** (owner, the same
-  day; `access`): « clubcode » (the default: the club's members, and anyone holding the club's link), « club » (members only),
-  « code » (the link's holders only, members included), « public » (everyone, a visitor without an account too). **The club's
-  link** is one for all its sessions, `#/entrainements?club=<org>&code=<code>` (`&s=<session>` brings one into view): the code
-  (R2 `clubtrain-code/<org>.json`, made the first time an organiser opens the page, « Changer le lien » makes a new one and ends
-  the old) is kept by the browser that opened it (`localStorage ocn.ct.codes`) and sent as `X-Training-Code`; a signed-out
-  visitor opening it enters as a guest (`app.route_`, the guest pass). **Ozimut sends no mail**: « Copier le lien » and
-  « Envoyer par e-mail » (a `mailto:` with a ready message, the club's link or one session's details) open the organiser's own
-  mail application. **Who adds a name**: anyone who sees the session — an account its own (prefilled with its name and club) and
-  other people's (a child, a friend); a visitor a name and club typed, tied to that browser by a key (`ocn.ct.key`, its SHA-256
-  kept with the name, header `X-Training-Key`), which alone takes it back; the same name and club twice refused. **Organisers** —
-  the club's managers and organisers (`_lib/orgs.js can(…, "organise")`), every member where the club's settings let members create
-  its events (`events_by` « members »), the administrators — add, edit, duplicate (a week later) and delete sessions on the same
-  page, add anyone (tagged « ajouté ») and take any name back. **Storage, R2 only, no migration** (`functions/_lib/trainings.js`):
-  `clubtrain/<org>/<session>.json`, the session with its `people`, written back only if nobody wrote meanwhile (`mutate`: R2's
-  `onlyIf etagMatches`, up to 14 tries — ten names at once all stay); custom metadata `d` (day), `b` (who added it), `u` (the
-  accounts among its participants) so that a list is one R2 list; a session goes 400 days after its day; account deletion takes
-  its names off the lists and unsigns its sessions (`forgetUser`). API `functions/api/trainings/[[path]].js` (its header lists the
-  routes): the gate's GUEST lets a visitor GET `/api/trainings/<org>`, `join` and `leave` are PUBLIC there (the guest pass, the
-  code and the limits checked in the handler). Never served: account numbers, keys. Texts: area `i18n/clubtrain.*.js` (`ct.*`),
-  the Coach guide's chapter `entrainements`, the privacy page's « Entraînements des clubs » (30 November 2026). Tested locally on
-  `pages-dev-partd` (8756) with the session's scratch `t_train.mjs` (43 checks) and in the browser as an organiser and as a visitor
-  with the link, phone size included. Not done: a list of the clubs with public sessions (a public session is reached by the
-  club's address `?club=<org>`), any tie to Orga's club-training events, notifications.
+- **Entraînements / Club trainings** (owner, 2026-11-30: in the place of the Framadate polls his club passes round before each
+  training; first built that morning as light sessions of a club with one club link, **redone the same day on the owner's
+  three rules: a session is an Orga training event, the link is the event's own, and it is handed out from Orga, not from
+  Coach** — the coaches share it, not the members). **Orga**: a club training (`kindOf` « training ») has a first tab
+  « Inscriptions » (`inscrits`, `pages/manage.js tabsOf`, `pages/trainreg.js`; the tab a coming training opens on, offered in the
+  creation's « Et ensuite ? », its chip « inscriptions ouvertes · n inscrits » from `GET /api/trainings/team`): the team sets a
+  time (typed, « 14h » read: `parseTime`), a meeting point (text, and GPS coordinates or a map link whose coordinates are read:
+  `parsePoint`), a sign-up deadline **in words, never enforced**, a note, and **who sees the training, as a map analysis**
+  (`access`: « clubcode » the default — the event's club's members and the link's holders —, « club », « code » the link's holders
+  only, « public » everyone); « Ouvrir les inscriptions » makes the list and its code; then the card « Le lien de
+  l'entraînement » (`#/entrainements?e=<event>&code=<code>`; « Copier le lien », « Envoyer par e-mail » — a `mailto:` with the
+  training's details and link: **Ozimut sends no mail** —, « Changer le lien » ends the old one), the names (any taken back,
+  anyone added, tagged « ajouté ») and a box to close the sign-up (the list kept). The event's club is `orgOfEvent`; none known:
+  « club » means nobody, said under the access. **Coach › « Entraînements »** (`#/entrainements`, route `clubTrainings`,
+  `pages/clubtrain.js`, menu after « Mes cartes »): the trainings open to sign-up that the reader sees — their club's signed in,
+  the public ones, those whose link this browser opened (`localStorage ocn.ct.links`, sent as `X-Training-Codes`; a signed-out
+  visitor opening a link enters as a guest, `app.route_`) — each with its day, time, club, meeting point (« Itinéraire ↗ »,
+  OpenStreetMap), deadline, note and the list: name, **club**, a remark. Anyone who sees a training adds a name: an account its
+  own (prefilled) and other people's; a visitor a name and club typed, tied to that browser by a key (`ocn.ct.key`, its SHA-256
+  kept with the name, header `X-Training-Key`), which alone takes it back; the same name and club twice refused. Nothing is
+  created or set there. **The team**: the event's members, its club's organisers where the club puts them on its teams
+  (`clubTeam`), the administrators. **Storage, R2 only, no migration** (`functions/_lib/trainings.js`): `trainreg/<event>.json`
+  — the settings, the code and `people` —, written back only if nobody wrote meanwhile (`mutate`: R2's `onlyIf`, up to 14 tries —
+  ten names at once all stay); custom metadata `o` (the club's org), `a`, `op`, `n`, `b`, `u` so that the list is one R2 list,
+  the events' rows then read from D1 (name, day; only `status = 'active'`, type « training… »); deleted with its event
+  (`dropReg` in `api/events`); account deletion takes its names off the lists (`forgetUser`). API
+  `functions/api/trainings/[[path]].js` (its header lists the routes): the gate's GUEST lets a visitor GET `/api/trainings`,
+  `join` and `leave` are PUBLIC there (the guest pass, the code and the limits checked in the handler). Never served: account
+  numbers, keys; the code only to the team. Texts: area `i18n/clubtrain.*.js` (`ct.*`), `mg.tab.inscrits`, the Coach guide's
+  chapter `entrainements`, the privacy page's « Entraînements des clubs » (30 November 2026). Tested locally on `pages-dev-partd`
+  (8756) with `t_train2.mjs` (kept in `C:\Kerkia\Ozimut\work\scratch-scripts\club-trainings`) and in the browser as the team,
+  a member and a visitor with the link. Orga is not offered on a phone: a coach opens the sign-up from a computer. Not done:
+  notifications, a tie to the entries of public trainings, the `clubtrain/` objects of the morning's version (unused, left in R2).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

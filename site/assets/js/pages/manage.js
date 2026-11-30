@@ -29,7 +29,7 @@ const formOf = (type) => (/score$/.test(type || "") ? "score" : type === "relay"
 const ALL_TABS = ["trace", "departs", "direct", "resultats", "analyse", "equipe"];
 // the tabs of each type (a relay's results and start list wait for « Résultats » to take relays; a club training has no race
 // page; a public training, often timed, has a competition's)
-const tabsOf = (ev) => (formOf(ev.type) === "relay" ? ["trace", "direct", "analyse", "equipe"] : kindOf(ev.type) === "training" ? ["trace", "analyse", "equipe"] : ALL_TABS);
+const tabsOf = (ev) => (formOf(ev.type) === "relay" ? ["trace", "direct", "analyse", "equipe"] : kindOf(ev.type) === "training" ? ["inscrits", "trace", "analyse", "equipe"] : ALL_TABS);     // « Inscriptions » (2026-11-30): a club training's sign-up list (pages/trainreg.js)
 // the steps offered once an event is created: its own tabs (owner, 2026-11-21: a competition's Départs, Direct and Résultats too)
 const nextOf = (kind, form) => tabsOf({ type: kind === "competition" ? form : kind === "public" ? (form === "score" ? "public-score" : "public") : "training" });
 const TERRAINS = ["Forêt", "Sprint", "VTT", "Ski"];                    // the data's values (i18n-ignore)
@@ -62,7 +62,7 @@ const formatLabel = (x) => (FORMATS.includes(x) ? t(`mg.format.${x}`) : x || "")
  *  states), the first that does (owner, 2026-11-12: a coming training with its analysis open and no course setting opened on Tracé). */
 const defaultTab = (ev, S = null) => {
   const tabs = tabsOf(ev), d = ev.date, now = today();
-  const want = kindOf(ev.type) === "training" ? (d > now ? "trace" : "analyse") : d > now ? "departs" : d === now ? "direct" : "resultats";
+  const want = kindOf(ev.type) === "training" ? (d >= now ? "inscrits" : "analyse") : d > now ? "departs" : d === now ? "direct" : "resultats";
   const pick = tabs.includes(want) ? want : tabs[0];
   if (!S) return pick;
   const busy = (k) => k !== "equipe" && !!stateOf(ev, k, S).cls;
@@ -87,14 +87,16 @@ export async function render(main, r) {
 
 // ---- the states shown on the chips: Résultats' index, the entry forms, the live broadcasts ---------------------------------
 async function states() {
-  const [idx, bk, bc, tr, an] = await Promise.all([
+  const [idx, bk, bc, tr, an, tg] = await Promise.all([
     getProv("index.json").catch(() => null),
     fetch("api/entries/team", { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch("api/live/broadcasts", { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch("api/tracer", { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    fetch("api/analyses", { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+    fetch("api/analyses", { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch("api/trainings/team", { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
   return { prov: new Map((idx?.races || []).map((x) => [x.key, x])), entries: new Map((bk?.forms || []).map((x) => [x.event, x])),
-    live: (bc?.broadcasts || []).filter((b) => b.race), tracer: tr?.events || [], analyses: new Map((an?.analyses || []).map((a) => [a.id, a])) };
+    live: (bc?.broadcasts || []).filter((b) => b.race), tracer: tr?.events || [], analyses: new Map((an?.analyses || []).map((a) => [a.id, a])),
+    train: new Map(Object.entries(tg?.regs || {})) };
 }
 /** What a tab of an event holds, for its chip: { note, cls } (cls empty: nothing yet). */
 function stateOf(ev, k, S) {
@@ -108,6 +110,11 @@ function stateOf(ev, k, S) {
     if (f?.state === "open") { note = `${t("mg.chip.bookOpen")} · ${tn("mg.chip.entered", f.n, { n: f.n })}`; cls = "on"; }
     else if (f?.n) { note = tn("mg.chip.entered", f.n, { n: f.n }); cls = "ok"; }
     else if (p?.startlist) { note = t("mg.chip.startlist"); cls = "ok"; }
+  } else if (k === "inscrits") {
+    // a club training's sign-up list (api/trainings/team): open or not, how many names
+    const g = S.train.get(ev.id);
+    if (g?.open) { note = `${t("mg.chip.bookOpen")} · ${tn("mg.chip.entered", g.n, { n: g.n })}`; cls = "on"; }
+    else if (g) { note = tn("mg.chip.entered", g.n, { n: g.n }); cls = "ok"; }
   } else if (k === "direct") {
     const b = S.live.find((x) => x.race === ev.race);
     if (b?.last && Date.now() - b.last < 30 * 60e3) { note = "●"; cls = "live"; }
@@ -528,6 +535,7 @@ async function eventPage(main, id, q) {
   const panel = $("#mg-panel");
   if (tab === "equipe") return teamTab(panel, D);
   if (tab === "trace") return traceTab(panel, D);
+  if (tab === "inscrits") return (await import("./trainreg.js")).render(panel, ev);
   if (tab === "chrono") return (await import("./chrono.js")).render(panel, { event: ev, opened: D.opened || null });
   if (pending && tab !== "analyse") { panel.innerHTML = html`<div class="card"><div class="empty">${t("mg.link.waitTools")}</div></div>`; return; }
   if (tab === "analyse") return analysisTab(panel, D, q);

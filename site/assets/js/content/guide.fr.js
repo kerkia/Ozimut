@@ -260,10 +260,10 @@ export function build(X) {
         ${slide("Coach", "Les entraînements du club", html`
           <p>${P("#/entrainements", "Entraînements")} remplace le sondage que les clubs font circuler avant chaque entraînement.</p>
           ${list([
-            html`<b>Les séances de votre club</b>, chacune avec sa date, son heure, son lieu de rendez-vous (les coordonnées GPS, un lien d'itinéraire), jusqu'à quand s'inscrire et la liste de ceux qui viennent, avec leur club.`,
+            html`<b>Les entraînements auxquels vous pouvez vous inscrire</b> : ceux de votre club, ceux dont on vous a envoyé le lien et ceux ouverts à tous. Chacun avec sa date, son heure, son lieu de rendez-vous (coordonnées GPS, lien d'itinéraire), jusqu'à quand s'inscrire et la liste de ceux qui viennent, avec leur club.`,
             html`<b>S'inscrire</b> : « Ajouter mon nom ». Vous pouvez aussi inscrire une autre personne (un enfant, un ami) et retirer à tout moment les noms que vous avez ajoutés.`,
-            html`<b>Le lien du club</b> : un seul lien pour toutes les séances, que les organisateurs envoient par e-mail. Il ouvre les séances à ceux qui le reçoivent, sans compte, et leur permet d'ajouter leur nom et leur club.`,
-            html`<b>Les organisateurs du club</b> (ses responsables et organisateurs, dans « Mon club ») ajoutent, modifient, dupliquent et suppriment les séances, ajoutent ou retirent n'importe quel participant, et choisissent pour chaque séance qui la voit : le club et le lien, le club seulement, le lien seulement, ou tout le monde.`,
+            html`<b>Le lien d'un entraînement</b>, envoyé par ses organisateurs, l'ouvre à ceux qui le reçoivent, sans compte : ils ajoutent leur nom et leur club.`,
+            html`<b>Les organisateurs</b> créent l'entraînement dans Orga (un événement « entraînement de club ») et ouvrent les inscriptions dans son onglet « Inscriptions » : l'heure, le lieu, qui voit l'entraînement (le club et le lien, le club seulement, le lien seulement, ou tout le monde), le lien à envoyer et la liste, où ils ajoutent ou retirent n'importe qui.`,
             html`La date limite d'inscription est écrite en toutes lettres (« avant mardi soir ») : Ozimut ne ferme pas les inscriptions.`,
           ])}`)}`,
       cartes: () => html`

@@ -244,7 +244,7 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
   // « Nutrition »'s articles stay, under the name they were published with (migration 0017)
   try { await env.DB.prepare("UPDATE nut_posts SET author_id = NULL WHERE author_id = ?").bind(user.id).run(); } catch (e) {}
   try { await env.DB.prepare("DELETE FROM nut_likes WHERE user_id = ?").bind(user.id).run(); } catch (e) {}      // its likes go
-  // the clubs' training sessions (api/trainings): its names leave their lists, the sessions it added stay its club's, unsigned
+  // the clubs' trainings (api/trainings): its names leave their sign-up lists, the lists it opened stay with their events, unsigned
   try { await forgetTrainings(env, user.id); } catch (e) { /* the account goes all the same */ }
   // the relay simulator's added runners (a table that may not exist yet: migration 0008)
   try { await env.DB.prepare("DELETE FROM relay_runners WHERE user_id = ?").bind(user.id).run(); } catch (e) {}

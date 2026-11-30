@@ -263,10 +263,10 @@ export function build(X) {
         ${slide("Coach", "Die Trainings des Vereins", html`
           <p>${P("#/entrainements", "Vereinstrainings")} ersetzt die Umfrage, die Vereine vor jedem Training herumschicken.</p>
           ${list([
-            html`<b>Die Trainings deines Vereins</b>, jedes mit Datum, Uhrzeit, Treffpunkt (GPS-Koordinaten, ein Routenlink), Anmeldefrist und der Liste derer, die kommen, mit ihrem Verein.`,
+            html`<b>Die Trainings, für die du dich anmelden kannst</b>: die deines Vereins, die, deren Link du bekommen hast, und die für alle offenen. Jedes mit Datum, Uhrzeit, Treffpunkt (GPS-Koordinaten, Routenlink), Anmeldefrist und der Liste derer, die kommen, mit ihrem Verein.`,
             html`<b>Anmelden</b>: „Meinen Namen eintragen“. Du kannst auch eine weitere Person anmelden (ein Kind, eine Freundin) und die von dir eingetragenen Namen jederzeit entfernen.`,
-            html`<b>Der Link des Vereins</b>: ein einziger Link für alle Trainings, den die Organisatoren per E-Mail verschicken. Er öffnet die Trainings für alle, die ihn erhalten, ohne Konto, und sie können Namen und Verein eintragen.`,
-            html`<b>Die Organisatoren des Vereins</b> (Verantwortliche und Organisatoren unter „Mein Verein“) legen Trainings an, bearbeiten, duplizieren und löschen sie, tragen beliebige Teilnehmer ein oder aus und legen für jedes Training fest, wer es sieht: Verein und Link, nur Verein, nur Link oder alle.`,
+            html`<b>Der Link eines Trainings</b>, den seine Organisatoren verschicken, öffnet es allen, die ihn erhalten, ohne Konto: Sie tragen Namen und Verein ein.`,
+            html`<b>Die Organisatoren</b> legen das Training in Orga an (eine Veranstaltung „Vereinstraining“) und öffnen die Anmeldung im Reiter „Anmeldung“: Uhrzeit, Ort, wer das Training sieht (Verein und Link, nur Verein, nur Link oder alle), der Link zum Verschicken und die Liste, in der sie beliebige Personen ein- oder austragen.`,
             html`Die Anmeldefrist steht in Worten da („bis Dienstagabend“): Ozimut schließt die Anmeldung nicht.`,
           ])}`)}`,
       cartes: () => html`
