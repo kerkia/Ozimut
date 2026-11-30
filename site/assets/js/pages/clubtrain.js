@@ -36,7 +36,7 @@ function visitorKey() {
 export async function api(path = "", opts = {}, again = true) {
   const { method = "GET", body } = opts;
   const headers = body ? { "Content-Type": "application/json" } : {};
-  const codes = Object.entries(read(LS.codes, {})).slice(-40).map(([ev, code]) => (ev.startsWith("s.") ? `s:${code}` : `${ev}:${code}`)).join(",");
+  const codes = Object.entries(read(LS.codes, {})).slice(-40).map(([ev, code]) => (ev.startsWith("s.") ? `s:${code}` : ev.startsWith("k.") ? `k:${code}` : `${ev}:${code}`)).join(",");
   if (codes) headers["X-Training-Codes"] = codes;
   if (!auth.session()) headers["X-Training-Key"] = visitorKey();
   const r = await fetch(`api/trainings${path}`, { method, credentials: "same-origin", cache: "no-store", headers, body: body ? JSON.stringify(body) : undefined });
@@ -128,6 +128,9 @@ export const whenText = (s) => (s.time ? t("ct.when", { day: longDay(s.date), ti
 /** A club's own link, always the same: its trainings, whichever are open. */
 export const clubLinkOf = (c) => (c.slug ? `${location.origin}/e/${c.slug}` : `${location.origin}${location.pathname}${BASE}?club=${c.org}&code=${c.code}`);
 export const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
+/** A club's code, typed by those outside the club to open its trainings (the address alone lists them). */
+export const PASS = /^[a-z0-9]{4,12}$/;
+export const ACCESS = ["clubcode", "club", "code", "public"];
 /** The link of a training's sign-up, as its organisers hand it out. */
 export const linkOf = (ev, code) => `${location.origin}${location.pathname}${BASE}?e=${ev}&code=${code}`;
 
@@ -295,10 +298,10 @@ export async function render(main, r) {
   function listHtml() {
     const D = S.data, next = D.sessions.filter((s) => s.date >= D.today), past = D.sessions.filter((s) => s.date < D.today).reverse();
     const day = (s) => `${dateFormat({ weekday: "short", day: "numeric", month: "short" }).format(dayDate(s.date))}${s.time ? ` · ${s.time}` : ""}`;
-    const count = (s) => (s.people ? s.people.length : s.n || 0);
+    const count = (s) => (s.people && !s.locked ? s.people.length : s.n || 0);
     const item = (s) => html`<button type="button" class="ct-item ${s.id === S.sel ? "on" : ""} ${s.date < D.today ? "ct-old" : ""}" data-pick="${s.id}" aria-current="${s.id === S.sel ? "true" : "false"}">
       <span class="ct-i-day">${day(s)}</span><b>${s.title}</b>
-      <span class="muted">${[count(s) ? tn("ct.count", count(s)) : "", s.open || s.date < D.today ? "" : t("ct.closedTag"), s.analysis ? t("ct.analysis.tag") : ""].filter(Boolean).join(" · ")}</span></button>`;
+      <span class="muted">${[s.locked ? "🔒" : "", count(s) ? tn("ct.count", count(s)) : "", s.open || s.date < D.today ? "" : t("ct.closedTag"), s.analysis ? t("ct.analysis.tag") : ""].filter(Boolean).join(" · ")}</span></button>`;
     const opt = (s) => html`<option value="${s.id}" ${raw(s.id === S.sel ? "selected" : "")}>${day(s)} — ${s.title}</option>`;
     return html`<select class="ct-pick-sel" id="ct-pick" aria-label="${t("ct.pick")}">
         ${next.length ? html`<optgroup label="${t("ct.list.next")}">${next.map(opt)}</optgroup>` : ""}
@@ -314,7 +317,8 @@ export async function render(main, r) {
           <h2>${s.title} ${past ? html`<span class="tag">${t("ct.pastTag")}</span>` : !s.open ? html`<span class="tag tag-warn">${t("ct.closedTag")}</span>` : ""} ${!past && (s.manage || s.access === "public") ? html`<span class="tag" title="${t(`ct.acc.${s.access}.tip`)}">${t(`ct.acc.${s.access}`)}</span>` : ""}</h2>
           <p class="ct-when">${whenText(s)}${s.club ? html` <span class="ct-club">· ${s.club}</span>` : ""}</p>
           ${s.place || coords(s) ? html`<p class="ct-place"><b>${t("ct.place")}</b> ${s.place}${coords(s) ? html` <span class="muted">${coords(s)}</span>` : ""}</p>` : ""}
-          ${nav.length || s.analysis ? html`<p class="ct-nav">${nav.length ? html`<b class="ct-nav-l">${t("ct.nav.label")}</b>` : ""}${nav}${s.analysis ? html`<a class="btn btn-sm btn-primary" href="#/analyses?id=${s.analysis}">${t("ct.analysis")}</a>` : ""}</p>` : ""}
+          ${nav.length || s.analysis || s.analysisLocked ? html`<p class="ct-nav">${nav.length ? html`<b class="ct-nav-l">${t("ct.nav.label")}</b>` : ""}${nav}${s.analysis ? html`<a class="btn btn-sm btn-primary" href="#/analyses?id=${s.analysis}">${t("ct.analysis")}</a>`
+            : s.analysisLocked ? html`<span class="btn btn-sm ct-an-off" aria-disabled="true" title="${t(s.access === "club" ? "ct.analysis.lockedClub" : "ct.analysis.locked")}">🔒 ${t("ct.analysis")}</span>` : ""}</p>` : ""}
           ${s.deadline ? html`<p class="ct-deadline"><b>${t("ct.deadline")}</b> ${s.deadline}</p>` : ""}
           ${s.note ? html`<p class="ct-note">${s.note}</p>` : ""}
         </div>
@@ -328,7 +332,13 @@ export async function render(main, r) {
     const mode = S.open[s.id] || (!own.length && !past && s.open ? "self" : null);
     return html`<section class="card ct-s ${past ? "ct-past" : ""}" id="ct-s-${s.id}" data-s="${s.id}">
       ${top(s, managing)}
-      ${managing ? html`<div class="ct-manage" data-manage="${s.id}"></div>` : s.noreg && !s.manage ? "" : html`<div class="card-body ct-body">
+      ${s.locked ? html`<div class="card-body ct-body ct-lock">
+        ${s.n ? html`<h3>${tn("ct.count", s.n)}</h3>` : ""}
+        ${s.access === "club" ? html`<p class="ct-lock-msg">🔒 ${t(me ? "ct.lock.club" : "ct.lock.club.guest")}</p>`
+          : html`<form class="ct-unlock"><p class="ct-lock-msg">🔒 ${t("ct.lock.code")}</p>
+            <span class="row"><label class="field"><span>${t("ct.lock.label")}</span><input name="code" maxlength="12" autocapitalize="none" autocomplete="off" spellcheck="false" required></label>
+              <button class="btn btn-primary" type="submit">${t("ct.lock.btn")}</button><span class="muted ct-msg" role="status"></span></span></form>`}
+      </div>` : managing ? html`<div class="ct-manage" data-manage="${s.id}"></div>` : s.noreg && !s.manage ? "" : html`<div class="card-body ct-body">
         ${s.noreg ? "" : plist(s, s.manage)}
         ${own.length && !mode ? html`<p class="ct-in">${t("ct.in", { names: own.map((p) => p.name).join(", ") })}</p>` : ""}
         ${mode ? joinForm(mode, mode === "self" ? selfWho() : { name: "", club: s.clubCode ? "" : selfWho().club }, { code: s.clubCode, name: s.club }) : ""}
@@ -377,7 +387,7 @@ export async function render(main, r) {
   async function refresh(force) {
     if (!S.data || !main.isConnected || document.hidden) return;
     const s = current();
-    if (!force && s && s.date < S.data.today) return;          // (a past training's list no longer moves)
+    if (!force && s && (s.date < S.data.today || s.locked)) return;          // (a past training's list no longer moves; a locked one shows none)
     if (!force && s) {
       try { if ((await api(`/${s.id}/stamp`)).v === s.v) return; } catch (e) { /* gone, or closed: the list says */ }
     }
@@ -412,6 +422,7 @@ export async function render(main, r) {
         <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160"></label>
         <label class="field"><span>${t("ct.d.gps")}</span><input name="gps" maxlength="60"></label>
         <label class="field"><span>${t("ct.d.url")}</span><input name="url" maxlength="600" inputmode="url"></label>
+        <label class="field ct-wide"><span>${t("ct.d.access")}</span><select name="access">${ACCESS.map((a) => html`<option value="${a}">${t(`ct.acc.${a}.tip`)}</option>`)}</select></label>
       </div>
       <div class="mg-sec row" style="justify-content:flex-end;gap:8px"><span class="muted" id="ct-dlg-msg" role="status"></span>
         <button type="button" class="btn btn-sm" id="ct-dlg-cancel">${t("dlg.cancel")}</button>
@@ -440,7 +451,7 @@ export async function render(main, r) {
           body: JSON.stringify({ kind: "training", form: "individual", country: cc, name: f("title").value.trim(), date: f("date").value, club: S.data?.me?.club || "" }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.event) throw Object.assign(new Error(j.error || String(r.status)), { code: j.error || String(r.status) });
-        await api(`/${j.event.id}`, { method: "PUT", body: { time, place: f("place").value, lat: pt.lat, lon: pt.lon, url: pt.url } });
+        await api(`/${j.event.id}`, { method: "PUT", body: { access: f("access").value, time, place: f("place").value, lat: pt.lat, lon: pt.lon, url: pt.url } });
         dlg.close();
         S.managing[j.event.id] = true;
         S.sel = j.event.id;
@@ -455,6 +466,21 @@ export async function render(main, r) {
   const sessionOf = (el) => S.data?.sessions.find((x) => x.id === el.closest("[data-s]")?.dataset.s);
   main.onchange = (e) => { if (e.target.id === "ct-pick") pick(e.target.value); };
   main.onsubmit = async (e) => {
+    // the club's code typed: kept in this browser once it is the right one, and everything read again
+    const lock = e.target.closest("form.ct-unlock");
+    if (lock) {
+      e.preventDefault();
+      const s = sessionOf(lock), code = lock.elements.code.value.trim().toLowerCase(), msg = $(".ct-msg", lock);
+      if (!s) return;
+      if (!PASS.test(code)) { msg.textContent = t("ct.err.code"); return; }
+      msg.textContent = "";
+      try {
+        await api(`/${s.id}/unlock`, { method: "POST", body: { code } });
+        write(LS.codes, { ...read(LS.codes, {}), [`k.${code}`]: code });
+        if (await load()) draw();
+      } catch (err) { msg.textContent = errText(err); }
+      return;
+    }
     const form = e.target.closest("form.ct-join");
     if (!form || form.closest(".ct-manage")) return;       // (the organisers' panel handles its own)
     e.preventDefault();

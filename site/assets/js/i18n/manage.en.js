@@ -217,4 +217,9 @@ export default {
   "mg.chip.entered.other": "{n} entrants",
   "mg.side.next": "Coming",
   "mg.side.past": "Past",
+  "mg.f.access": "Who sees who signed up, signs up and opens the analysis",
+  "mg.acc.clubcode": "The club's members, and anyone who has the club's code",
+  "mg.acc.club": "The club's members only (signed in to Ozimut)",
+  "mg.acc.code": "Only those who have the club's code, members included",
+  "mg.acc.public": "Everyone, with no code and no account",
 };

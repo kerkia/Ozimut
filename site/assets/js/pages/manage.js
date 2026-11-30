@@ -390,6 +390,8 @@ async function createPage(main, q) {
     const training = st.kind === "training", line = $(".mg-train-club");
     $("#mg-next").hidden = !!x?.holder;
     showFields($("#mg-desc"), training);
+    // a club training: who may see who signed up, sign up and open its analysis, said from the start (owner, 2026-11-30)
+    $$(".mg-acc", $("#mg-desc")).forEach((el) => { el.hidden = !training; });
     line.hidden = !(training && st.myClub);
     line.textContent = st.myClub ? t("mg.new.trainingClub", { club: st.myClub }) : "";
     if (x) {
@@ -415,6 +417,8 @@ async function createPage(main, q) {
       ...(st.kind === "training" ? { club: st.myClub || "" } : {}) };
     try {
       const r = await api("", { method: "POST", body }), e = r.event;
+      if (st.kind === "training") await fetch(`api/trainings/${e.id}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ access: $("[data-acc]", $("#mg-desc"))?.value || "clubcode", hold: true }) }).catch(() => {});
       const next = $("input[name=mg-next]:checked")?.value || "equipe";
       // straight to the next step chosen (owner, 2026-11-16), the course setting in the Tracer; a link waiting for an
       // administrator: the event's tab chosen all the same, which says the tools wait (owner, 2026-11-21: not the team instead)
@@ -443,6 +447,8 @@ function formFields(v) {
     <label class="field mg-comp"><span>${t("mg.f.format")}</span><select data-f="epreuve"><option value=""></option>
       ${FORMATS.map((x) => html`<option value="${x}" ${raw(v.epreuve === x ? "selected" : "")}>${t(`mg.format.${x}`)}</option>`)}</select></label>
     <label class="field mg-comp" style="flex:2;min-width:240px"><span>${t("mg.f.site")}</span><input data-f="site" type="url" value="${v.site || ""}" placeholder="https://"></label>
+    <label class="field mg-acc" style="flex:2;min-width:260px" hidden><span>${t("mg.f.access")}</span><select data-acc>
+      ${["clubcode", "club", "code", "public"].map((a) => html`<option value="${a}">${t(`mg.acc.${a}`)}</option>`)}</select></label>
   </div>
   <p class="muted mg-train-club" hidden></p>`;
 }

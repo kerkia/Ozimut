@@ -217,4 +217,9 @@ export default {
   "mg.chip.entered.other": "{n} Gemeldete",
   "mg.side.next": "Demnächst",
   "mg.side.past": "Vergangen",
+  "mg.f.access": "Wer die Angemeldeten sieht, sich anmeldet und die Analyse öffnet",
+  "mg.acc.clubcode": "Die Vereinsmitglieder und alle, die den Code des Vereins haben",
+  "mg.acc.club": "Nur die Vereinsmitglieder (bei Ozimut angemeldet)",
+  "mg.acc.code": "Nur wer den Code des Vereins hat, Mitglieder eingeschlossen",
+  "mg.acc.public": "Alle, ohne Code und ohne Konto",
 };

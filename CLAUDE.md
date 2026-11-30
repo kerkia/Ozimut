@@ -2164,6 +2164,20 @@ Every multiple-choice game was played through to its score page at phone size, w
   /api/trainings/<event>/view`); the analyses online come from one listing of `analyses-meta/`. **To come and past are told
   apart**: two headed groups in the list (the coming ones on the forest's wash, the past ones dashed and greyed under a
   rule, with their number), a « passé » tag on the card; Orga's side list likewise (`mg.side.next` / `.past`).
+  **The club's code** (owner, 2026-11-30, night: someone outside the club who gets the address must not see who signed up nor
+  open the analyses): **the club's address only lists** its trainings — title, day, time, meeting point, how many signed up
+  (`_lib/trainings.js lockedView`, `locked`; no name, no sign-up, « Voir l'analyse » greyed, `analysisLocked`) —, and **the
+  club's code opens** those whose access takes a code: one code a club (the club's record's `pass`, six characters made at
+  the first need, which the team changes in the link card, `POST …/pass`), typed in the locked card (`POST …/unlock`, 30 tries
+  an hour), kept in the browser and sent as « k:<code> » (`who.typed` → `prime` → `who.pass`). The four accesses now read
+  « club et code », « club seulement », « code seulement », « ouverte à tous »: a member opens club / club et code without a
+  code, a code-only training asks members for it too, a club-only one stays locked to anyone else (said in the card). A
+  training's own link of before (`?e=&code=`) still opens it. **The access is said when the training is created** (Orga's
+  creation form for a club training, Coach's « Nouvel entraînement »): `PUT { access, hold: true }` keeps it in the sign-up
+  record with `never` (sign-up not opened: the team's GET reads it as no list, `access` beside), which the opening keeps. The
+  e-mail's text gives the code when the access takes one. **Not tied yet**: the analysis's own access (its page's « Publication
+  et accès ») is still set apart; Coach only greys its button by the training's access. A signed-out visitor opening the
+  club's address enters as a guest (`app.route_`: `?c=` / `?club=` as `?e=`).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

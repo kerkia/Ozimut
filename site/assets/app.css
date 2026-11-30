@@ -5667,3 +5667,8 @@ table.bl-inv td { vertical-align: top; }
 .ct-go:hover svg, .ct-go:hover span, .ct-go:focus-visible svg, .ct-go:focus-visible span { color: #fff; }
 .ct-go:active { transform: translateY(1px); box-shadow: none; }
 @media (max-width: 760px) { .ct-go { padding: 9px 14px; } }
+.ct-lock-msg { margin: 0 0 10px; font-weight: 600; }
+.ct-unlock .row { gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.ct-unlock input { width: 160px; font-family: ui-monospace, Consolas, monospace; font-size: 16px; }
+.ct-an-off { opacity: .55; cursor: not-allowed; }
+.ct-slug label[for="ct-pass"] { font-family: inherit; }

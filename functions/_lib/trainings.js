@@ -27,7 +27,7 @@ export const accessOf = (r) => (ACCESS.includes(r?.access) ? r.access : "clubcod
 
 const metaOf = (r) => {
   const uids = [...new Set((r.people || []).map((p) => p.uid).filter(Boolean))].join(",");
-  return { o: String(r.org || 0), a: accessOf(r), op: r.open ? "1" : "0", n: String((r.people || []).length), b: String(r.by || 0), u: uids.length > 1200 ? "*" : uids };
+  return { o: String(r.org || 0), a: accessOf(r), op: r.open ? "1" : "0", nv: r.never ? "1" : "", n: String((r.people || []).length), b: String(r.by || 0), u: uids.length > 1200 ? "*" : uids };
 };
 
 /** Every sign-up list's summary: [{ ev, org, access, open, n }] (the list's metadata alone). */
@@ -38,7 +38,7 @@ export async function summaries(env) {
     const r = await env.BUCKET.list({ prefix: PREFIX, cursor, limit: 1000, include: ["customMetadata"] });
     for (const o of r.objects) {
       const m = o.customMetadata || {};
-      out.push({ ev: o.key.slice(PREFIX.length).replace(/\.json$/, ""), org: Number(m.o) || 0, access: m.a || "clubcode", open: m.op === "1", n: Number(m.n) || 0 });
+      out.push({ ev: o.key.slice(PREFIX.length).replace(/\.json$/, ""), org: Number(m.o) || 0, access: m.a || "clubcode", open: m.op === "1", never: m.nv === "1", n: Number(m.n) || 0 });
     }
     cursor = r.truncated ? r.cursor : undefined;
   } while (cursor);
@@ -103,6 +103,25 @@ export async function setClubSlug(env, org, slug) {
   return {};
 }
 
+// A club's code (owner, 2026-11-30): what someone outside the club types to see who signed up, sign up and open the analyses
+// of the trainings whose access takes a code; one a club (the club's record's `pass`), short enough to say or type, which the
+// trainings' teams may change. The club's address alone lists the trainings and nothing more.
+export const PASS = /^[a-z0-9]{4,12}$/;
+export async function clubPass(env, org, create = false) {
+  if (!(Number(org) > 0)) return "";
+  const rec = await clubRec(env, org);
+  if (rec.pass || !create) return rec.pass || "";
+  const pass = randomId(6);
+  await env.BUCKET.put(clubKey(org), JSON.stringify({ ...rec, pass, at: nowIso() }), JSON_TYPE);
+  return pass;
+}
+export async function setClubPass(env, org, pass) {
+  pass = String(pass || "").trim().toLowerCase();
+  if (!PASS.test(pass) || !(Number(org) > 0)) return { error: "pass" };
+  await env.BUCKET.put(clubKey(org), JSON.stringify({ ...(await clubRec(env, org)), pass, at: nowIso() }), JSON_TYPE);
+  return {};
+}
+
 export async function getReg(env, ev) {
   if (!EVENT.test(String(ev || ""))) return null;
   const o = await env.BUCKET.get(keyOf(ev));
@@ -143,6 +162,14 @@ export function view(e, r, { uid = 0, kh = null, manage = false, club = "" } = {
     v: r.updated || "", lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: r.note || "", byName: r.byName || "", manage,
     people: (r.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", org: !!p.org, ...(manage ? { at: p.at || "" } : {}),
       mine: (!!uid && p.uid === uid && !p.org) || (!!kh && p.kh === kh) })) };
+}
+
+/** A training to someone who may list it but not open it (the club's address without its code, owner 2026-11-30): what its
+ *  head says and how many signed up — no name, no analysis. */
+export function lockedView(e, r, club) {
+  r = r || {};
+  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: r.time || "", place: r.place || "", v: "",
+    lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: "", manage: false, people: [], n: (r.people || []).length, locked: true };
 }
 
 /** An account deleted: its names leave every list; the lists it opened stay with their events, without its name. */

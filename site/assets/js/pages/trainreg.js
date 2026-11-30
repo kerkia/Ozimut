@@ -9,7 +9,7 @@
 import { html, raw, $ } from "../util.js";
 import { t, loadArea } from "../i18n.js";
 import { confirmBox, alertBox } from "../askbox.js";
-import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, SLUG, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave } from "./clubtrain.js";
+import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, SLUG, PASS, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave } from "./clubtrain.js";
 
 const ACCESS = ["clubcode", "club", "code", "public"];
 const mailto = (subject, lines) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter((x) => x != null).join("\r\n"))}`;
@@ -24,7 +24,7 @@ export async function render(panel, ev, { compact = false } = {}) {
   let saved = "", linkMsg = "", addOpen = false, setOpen = !D.reg || !(D.reg.place || D.reg.url || D.reg.lat != null);
 
   function draw() {
-    const r = D.reg, v = r || { open: true, access: "clubcode", time: "", place: "", lat: null, lon: null, url: "", deadline: "", note: "", people: [] };
+    const r = D.reg, v = r || { open: true, access: D.access || "clubcode", time: "", place: "", lat: null, lon: null, url: "", deadline: "", note: "", people: [] };
     // the link handed out: the club's own, always the same; a training without a club has its own
     const url = r ? (D.clubLink ? clubLinkOf(D.clubLink) : linkOf(ev.id, r.code)) : "", lk = D.clubLink ? "ct.link.club" : "ct.link";
     const s = r ? { ...r, title: D.event.name, date: D.event.date } : null;
@@ -46,11 +46,14 @@ export async function render(panel, ev, { compact = false } = {}) {
       </form>`;
     // the club's address, which the team may rename (ozimut.com/e/<name>)
     const slugRow = r && D.clubLink?.slug ? html`<div class="row ct-slug"><label for="ct-slug">${location.host}/e/</label><input id="ct-slug" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" value="${D.clubLink.slug}">
-        <button class="btn btn-sm" type="button" id="ct-slug-save">${t("ct.slug.save")}</button></div>` : "";
+        <button class="btn btn-sm" type="button" id="ct-slug-save">${t("ct.slug.save")}</button></div>
+      <div class="row ct-slug"><label for="ct-pass" title="${t("ct.pass.tip")}">${t("ct.pass.label")}</label><input id="ct-pass" maxlength="12" autocapitalize="none" autocomplete="off" spellcheck="false" value="${D.clubLink.pass || ""}" title="${t("ct.pass.tip")}">
+        <button class="btn btn-sm" type="button" id="ct-pass-save">${t("ct.pass.save")}</button></div>` : "";
     const linkBtns = r ? html`<button class="btn ${compact ? "btn-primary" : "btn-sm"}" type="button" id="ct-copy">${t("ct.link.copy")}</button>
         <a class="btn ${compact ? "" : "btn-sm"}" id="ct-mail" title="${t("ct.mail.tip")}" href="${mailto(t("ct.mail.subject", { title: s.title, day: whenText(s) }), [t("ct.mail.hello"), "", s.title, whenText(s),
           s.place || coords(s) ? `${t("ct.place")} ${[s.place, coords(s)].filter(Boolean).join(" · ")}` : null, routeHref(s) || null,
-          s.deadline ? `${t("ct.deadline")} ${s.deadline}` : null, s.note ? "" : null, s.note || null, "", t("ct.mail.join"), url])}">${t("ct.mail")}</a>` : "";
+          s.deadline ? `${t("ct.deadline")} ${s.deadline}` : null, s.note ? "" : null, s.note || null, "", t("ct.mail.join"), url,
+          D.clubLink?.pass && (s.access === "code" || s.access === "clubcode") ? t("ct.mail.code", { code: D.clubLink.pass }) : null])}">${t("ct.mail")}</a>` : "";
     panel.innerHTML = compact ? html`<div class="ct-m" data-s="${ev.id}">
         ${r ? html`<div class="row ct-m-link"><input id="ct-url" type="hidden" value="${url}">${linkBtns}<span class="muted" id="ct-link-msg" role="status">${linkMsg || (r.open ? "" : t("ct.closedTag"))}</span></div>
           ${plist(s, true)}
@@ -115,8 +118,17 @@ export async function render(panel, ev, { compact = false } = {}) {
     if (next) { D.reg = { ...D.reg, ...next }; draw(); $("form.ct-join input[name=name]", panel)?.focus(); }
   };
   panel.onclick = async (e) => {
-    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-mail, #ct-renew, #ct-slug-save");
+    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-mail, #ct-renew, #ct-slug-save, #ct-pass-save");
     if (!b || !D.reg) return;
+    if (b.id === "ct-pass-save") {
+      const pass = $("#ct-pass", panel).value.trim().toLowerCase();
+      if (pass === D.clubLink.pass) return;
+      if (!PASS.test(pass)) { alertBox(t("ct.err.pass")); return; }
+      if (!(await confirmBox(t("ct.pass.q", { old: D.clubLink.pass, pass }), { ok: t("ct.pass.save") }))) return;
+      try { D.clubLink = (await api(`/${ev.id}/pass`, { method: "POST", body: { pass } })).clubLink; linkMsg = t("ct.pass.saved"); draw(); }
+      catch (err) { alertBox(errText(err)); }
+      return;
+    }
     // a new address typed and not yet saved (owner, 2026-11-30: « Copier le lien » gave the old one): saved first, after its
     // question; given up, nothing is copied or mailed
     if (b.id === "ct-mail") {
