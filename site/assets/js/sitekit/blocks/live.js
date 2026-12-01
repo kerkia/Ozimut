@@ -229,7 +229,8 @@ function whoLine(tr, ctx) {
   return `<span class="lv-cnt">${esc(tn(ctx, "lv.going", n))}</span>${faces(names)}${names.length ? `<span class="lv-names">${esc(list)}</span>` : ""}`;
 }
 const joinBtn = (tr, ctx, key = "lv.join") => `<button class="lv-btn lv-btn-sm lv-join" type="button" data-lv-join="${esc(tr.id)}" data-label="${esc(t(ctx, key))}" aria-pressed="${!!tr.mine}">${tr.mine ? icon("check", { size: 16 }) + esc(t(ctx, "lv.joined")) : esc(t(ctx, key))}</button>`;
-const whoBox = (tr, ctx, tag = "div") => `<${tag} class="lv-who" data-lv-who data-count="${+tr.count || arr(tr.going).length}" data-names="${json(arr(tr.going))}">${whoLine(tr, ctx)}</${tag}>`;
+// a training without a sign-up list says nothing of who comes
+const whoBox = (tr, ctx, tag = "div") => tr.noreg ? "" : `<${tag} class="lv-who" data-lv-who data-count="${+tr.count || arr(tr.going).length}" data-names="${json(arr(tr.going))}">${whoLine(tr, ctx)}</${tag}>`;
 export function trainingRow(tr, ctx, o = {}) {
   const lang = ctx.lang || "fr", past = tr.past || days(today(ctx), tr.date) < 0;
   const canJoin = o.signup && tr.open && !past;
@@ -478,11 +479,12 @@ function courses(block, ctx) {
 const TABS = ["annonce", "inscriptions", "departs", "direct", "resultats", "splits", "analyse", "photos"];
 function organisations(block, ctx) {
   const p = props(block), lang = ctx.lang || "fr";
-  const list = arr(dataOf(ctx, "events")).slice().sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  // `archive` false: the coming ones only (none featured from the past either)
+  const list = arr(dataOf(ctx, "events")).filter((e) => p.archive !== false || e.state !== "done").sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   if (!list.length) return quiet(block, ctx, "lv.org.empty");
   const coming = list.filter((e) => e.state !== "done");
   const done = list.filter((e) => e.state === "done").reverse();
-  const feat = coming.find((e) => e.featured) || coming[0] || done[0];
+  const feat = coming.find((e) => e.featured) || coming[0];        // never a past one: those are the archive's
   const urlOf = (e) => (e.sub ? href(e.sub, ctx) : e.href ? href(e.href, ctx) : "");
   const state = (e) => `<span class="lv-state st-${esc(e.state || "coming")}">${e.state === "live" ? icon("live", { size: 14 }) : ""}${esc(t(ctx, `lv.org.st.${e.state || "coming"}`))}</span>`;
   const tabsOf = (e) => arr(e.tabs).filter((x) => TABS.includes(x)).map((x) => (e.links && e.links[x] && href(e.links[x], ctx)
@@ -490,7 +492,8 @@ function organisations(block, ctx) {
   const big = feat ? `<article class="lv-feat">${imgTag(feat.image, ctx, { alt: feat.name, ratio: "16/9", motif: "contours", seed: hashN(feat.id) })}<div class="lv-feat-b">`
     + `<span class="lv-eyebrow">${esc([fmtDate(feat.date, lang, "long"), feat.level].filter(Boolean).join(" · "))}</span><h3>${esc(feat.name)}</h3>`
     + (feat.place ? `<p class="lv-place">${icon("pin", { size: 16 })}${esc(feat.place)}</p>` : "") + (feat.text ? `<p>${esc(feat.text)}</p>` : "")
-    + `<p class="lv-tags">${state(feat)}${tabsOf(feat)}</p>${urlOf(feat) ? `<p class="lv-acts">${btn(urlOf(feat), t(ctx, feat.sub ? "lv.org.site" : "lv.org.open"), "lv-btn-accent", "arrow")}${feat.sub ? `<span class="lv-url">${esc(`ozimut.com${urlOf(feat).split("?")[0]}`)}</span>` : ""}</p>` : ""}</div></article>` : "";
+    + `<p class="lv-tags">${state(feat)}${tabsOf(feat)}</p>${urlOf(feat) ? `<p class="lv-acts">${btn(urlOf(feat), t(ctx, feat.sub ? "lv.org.site" : "lv.org.open"), "lv-btn-accent", "arrow")}${feat.sub ? `<span class="lv-url">${esc(`ozimut.com${urlOf(feat).split("?")[0]}`)}</span>` : ""}</p>` : ""}</div></article>`
+    : `<p class="lv-none">${esc(t(ctx, "lv.org.empty"))}</p>`;
   const row = (e) => `<li class="lv-org"><span class="lv-y">${esc(fmtDate(e.date, lang, "shorty"))}</span><span class="lv-org-n"><b>${esc(e.name)}</b>${e.place || e.text ? `<span class="lv-small lv-muted">${esc([e.place, e.text].filter(Boolean).join(" · "))}</span>` : ""}</span><span class="lv-tags">${state(e)}${e.links ? tabsOf(e) : ""}</span>${urlOf(e) ? btn(urlOf(e), t(ctx, e.state === "done" ? "lv.org.see" : "lv.org.open"), "lv-btn-ghost lv-btn-sm") : "<span></span>"}</li>`;
   const others = coming.filter((e) => e !== feat);
   const past = done.filter((e) => e !== feat);
@@ -511,12 +514,16 @@ function routeArt(seed) {
   for (let k = 1; k <= 5; k++) cont += `<ellipse class="lv-art-c" cx="${(90 + r() * 140).toFixed(0)}" cy="${(70 + r() * 40).toFixed(0)}" rx="${k * 26}" ry="${k * 15}"/>`;
   return `<svg class="lv-art" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect class="lv-art-bg" width="320" height="180"/>${cont}<g class="lv-art-course">${legs}${pts.map((q) => `<circle cx="${q[0].toFixed(0)}" cy="${q[1].toFixed(0)}" r="9"/>`).join("")}</g>${route}</svg>`;
 }
+// an analysis open to visitors says its tracks; the others who may open it (Ozimut's page asks them to sign in or for the code)
+const AN_ACCESS = { account: "lv.an.acc.account", club: "lv.an.acc.club", locked: "lv.an.acc.locked" };
+const anAccess = (a, ctx) => (AN_ACCESS[a.access] ? `<span class="lv-tags"><span class="lv-tag">${icon("lock", { size: 14 })}${esc(t(ctx, AN_ACCESS[a.access]))}</span></span>`
+  : `<span class="lv-small lv-muted">${icon("route", { size: 15 })}${esc(tn(ctx, "lv.an.runners", +a.runners || 0))}</span>`);
 function analyses(block, ctx) {
   const p = props(block), list = arr(dataOf(ctx, "analyses")).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   if (!list.length) return quiet(block, ctx, "lv.an.empty");
   return heading(p.title) + `<div class="lv-cards">${list.slice(0, +p.count > 0 ? +p.count : 6).map((a) => `<a class="lv-card" href="${esc(href(a.href, ctx))}">`
     + `<span class="lv-card-th">${a.thumb ? imgTag(a.thumb, ctx, { alt: a.title, ratio: "16/9" }) : routeArt(hashN(a.id))}</span><span class="lv-card-b"><span class="lv-eyebrow">${esc(fmtDate(a.date, ctx.lang, "full"))}</span>`
-    + `<b>${esc(a.title)}</b><span class="lv-small lv-muted">${icon("route", { size: 15 })}${esc(tn(ctx, "lv.an.runners", +a.runners || 0))}</span></span></a>`).join("")}</div>`
+    + `<b>${esc(a.title)}</b>${anAccess(a, ctx)}</span></a>`).join("")}</div>`
     + ozFoot(ctx, "ozimut:analyses", "lk.see.analyses");
 }
 function virtual(block, ctx) {

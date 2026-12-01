@@ -102,5 +102,24 @@ const tr = live.trainings({ id: "t", type: "trainings", props: { signup: true, p
 ok(tr.includes('data-lv-join="t1"') && tr.includes("J&#39;y serai") && tr.includes("1 séance passée"), "trainings: join buttons, mine, past");
 const ve = ev.volunteers({ id: "v", type: "volunteers", props: {} }, ctx);
 ok(ve.includes("data-lv-missing"), "volunteers: missing count");
+// the club's data of 2026-12-01: a training without a sign-up list, analyses by access, organisations past and coming
+const cx = (data) => ({ lang: "fr", now: sample.now, base: "/hautvernay", data, site: sample.site });
+const day = String(sample.now).slice(0, 10);
+const trn = live.trainings({ id: "t", type: "trainings", props: { past: true } }, cx({ trainings: [
+  { id: "n1", date: "2099-01-05", title: "Sans liste", count: 0, open: false, noreg: true, going: [], time: "", place: "", href: "ozimut:training:n1" }] }));
+ok(trn.includes("Sans liste") && !trn.includes("lv-who"), "trainings: one without a sign-up list says nothing of who comes");
+const an = live.analyses({ id: "a", type: "analyses", props: {} }, cx({ analyses: [
+  { id: "x1", date: "2026-10-01", title: "Ouverte", access: "open", runners: 3, href: "ozimut:analysis:x1" },
+  { id: "x2", date: "2026-09-01", title: "Du club", access: "club", href: "ozimut:analysis:x2" },
+  { id: "x3", date: "2026-08-01", title: "À code", access: "locked", href: "ozimut:analysis:x3" },
+  { id: "x4", date: "2026-07-01", title: "Comptes", access: "account", href: "ozimut:analysis:x4" }] }));
+ok(an.includes("3 traces") && an.includes("Membres du club") && an.includes("Avec un code") && an.includes("Avec un compte Ozimut"), "analyses: the access said, tracks only when open");
+const evs = { events: [{ id: "e1", date: "2099-03-01", name: "À venir", place: "", state: "coming", tabs: ["annonce"], links: { annonce: "ozimut:agenda:1" }, href: "ozimut:agenda:1" },
+  { id: "c9", date: "2025-03-01", name: "Passée fédé", place: "Bois", state: "done", tabs: ["resultats", "splits"], links: { resultats: "ozimut:race:9", splits: "ozimut:splits:a9" }, href: "ozimut:race:9" }] };
+const og = live.organisations({ id: "o", type: "organisations", props: {} }, cx(evs));
+ok(og.includes("Passée fédé") && og.includes("Temps intermédiaires") && og.includes("courses?id=9"), "organisations: a past one with its results and splits");
+const og2 = live.organisations({ id: "o", type: "organisations", props: { archive: false } }, cx(evs));
+ok(og2.includes("À venir") && !og2.includes("Passée fédé"), "organisations: archive off, the coming ones only");
+ok(day.length === 10, "sample.now is a day");
 console.log(`${renders} renders, ${checks} checks, ${fails} failed`);
 process.exit(fails ? 1 : 0);

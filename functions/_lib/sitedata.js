@@ -4,18 +4,24 @@
 //   liveData(env, site, need, user, opts?) -> { <key>: value } for every key of `need` (a Set of schema.BLOCKS[type].data);
 //   opts (the serving Function's): { org (the site's org id, when the document does not carry it), member (whether the visitor
 //   is a signed-in member of the club, when the caller knows), event (an event sub-site's Orga event id), albums (the album ids
-//   the page shows, for « album ») }
+//   the page shows, for « album »), preview (a private preview: the org of its reference code is looked up, read only) }
 //
 // Only what is already public, or the club's own, leaves the login:
 //   - the agenda (site/data/<cc>/agenda.json, the club as organiser; a committee: its clubs), the club's Orga events (D1
 //     `events` by org_id) and their open entry forms;
-//   - the trainings (R2 trainreg/, _lib/trainings.js): a « public » one in full (first names only), the others as their name,
-//     day and count unless the visitor is a signed-in member of the club;
+//   - the trainings (the club's Orga training events — by org id, or before that tie by the club's number, as Coach ›
+//     Entraînements lists them —, their sign-up lists in R2 trainreg/, _lib/trainings.js): a « public » one in full (first
+//     names only), the others as their name, day and count unless the visitor is a signed-in member of the club; one without
+//     a sign-up list as its name and day (and its analysis once held);
 //   - the club's digest (site/data/<cc>/clubsite/p<n>.json, written by site_clubsite.py from the public period's results and
 //     the organisers' public lists): results, weekend, records off when site.settings.publicData.results is false; the ranking
 //     to the club's members only unless publicData.ranking is "public" ("off": never); minors (H/D 10-16, or a category not
 //     known) as « Prénom N. » unless publicData.minors is "full"; a runner in settings.hidden left out of every block;
-//   - the club's maps whose rights give a public thumbnail (_lib/orgmaps.js), the map analyses its organisers opened to visitors,
+//   - « events » (« organisations »): the club's Orga events, the agenda's coming competitions it organises and the digest's
+//     `organised` (the federation's competitions it organised, the organisers' lists not published by the federation yet),
+//     one line a competition;
+//   - the club's maps whose rights give a public thumbnail (_lib/orgmaps.js), the club's published map analyses (each with
+//     its access: only those open to visitors count their runners; Ozimut's page asks the others to sign in or for the code),
 //     whether one of its races is live now (the provisional index), and an event sub-site's public entrants, published start list
 //     and results. Nothing personal for « join »: never clubdir_contacts.json;
 //   - « doma »: the maps of « Mes cartes » their owners chose to share with the club (_lib/clubdoma.js), the members' ones to members.
@@ -81,6 +87,15 @@ const firstName = (name) => String(name || "").trim().split(/\s+/)[0] || "";
 const siteLang = (site) => (["fr", "en", "de", "es"].includes(site?.lang) ? site.lang : "fr");
 const ccOf = (site) => String(site?.cc || site?.identity?.cc || "fr").toLowerCase().replace(/[^a-z]/g, "").slice(0, 2) || "fr";
 const draftNow = (m) => m.draft === "1" && !(m.openAt && Date.now() >= Date.parse(m.openAt));
+const fold = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+/** Nearly the same competition name: most of the shorter one's words in the other. */
+function sameName(a, b) {
+  const w = (x) => new Set(fold(x).split(/[^a-z0-9]+/).filter((t) => t.length >= 3));
+  const A = w(a), B = w(b);
+  if (!A.size || !B.size) return fold(a).trim() === fold(b).trim();
+  const [s, l] = A.size <= B.size ? [A, B] : [B, A];
+  return [...s].filter((t) => l.has(t)).length / s.size >= 0.6;
+}
 async function d1(env, sql, ...args) {
   if (!env.DB) return [];
   try { return (await env.DB.prepare(sql).bind(...args).all()).results || []; }
@@ -93,6 +108,31 @@ function whoOf(site) {
   const kind = site?.kind === "committee" ? (/^[A-Z]{2,3}$/.test(raw) && !/^\d/.test(raw) && !/^2[AB]$/.test(raw) ? "league" : "committee") : "club";
   const code = kind === "club" ? clubCode(raw) : raw.replace(/^CD(CO)?\s*/, "");
   return { cc: ccOf(site), kind, code, org: Number(site?.org) || 0 };
+}
+
+/** A private preview's reference org (its code's row, never made here): its id, else 0. */
+async function refOrg(env, who) {
+  if (!env.DB || !who.code) return 0;
+  return cached(`ref:${who.cc}:${who.kind}:${who.code}`, FILE_TTL, async () => {
+    try {
+      const row = await env.DB.prepare("SELECT id FROM orgs WHERE UPPER(cc) = ? AND kind = ? AND code = ?").bind(who.cc.toUpperCase(), who.kind, who.code).first();
+      return Number(row?.id) || 0;
+    } catch (e) { return 0; }                     // migration 0030 not there
+  });
+}
+
+/** A private preview's org from its reference code (meta.ref, « 7707 », « 77 », « IF »), read only: its pictures' routes
+ *  (albums, shop, members' maps) look up the same org as its live blocks. 0 when none. */
+export const previewOrg = (env, ref) => refOrg(env, whoOf({ kind: /^\d{4}/.test(String(ref || "").trim()) ? "club" : "committee", identity: { org: ref } }));
+
+/** The club's Orga events (`training`: its trainings, else the others): those tied to the club by org id, and — as Coach ›
+ *  Entraînements lists them — the events of before that tie which carry a French club's number (org_id NULL, `club` « 7707 … »). */
+async function clubEvents(env, who, { training, since, cols, limit = 120 }) {
+  const fr = who.cc === "fr" && who.kind === "club" && /^\d{4}$/.test(who.code);
+  if (!who.org && !fr) return [];
+  const conds = [who.org ? "org_id = ?" : "", fr ? "(org_id IS NULL AND club LIKE ?)" : ""].filter(Boolean);
+  return d1(env, `SELECT ${cols} FROM events WHERE status = 'active' AND type ${training ? "" : "NOT "}LIKE 'training%' AND date >= ?
+    AND (${conds.join(" OR ")}) ORDER BY date DESC LIMIT ${limit}`, since, ...(who.org ? [who.org] : []), ...(fr ? [`${who.code}%`] : []));
 }
 
 /** Is the visitor a signed-in member of the club (administrators too)? `user.member` when the caller knows it. */
@@ -329,38 +369,36 @@ async function agendaItems(env, who, { committee = false } = {}) {
 
 // ---- trainings (_lib/trainings.js's storage, read here as its list does) ---------------------------------------------------
 async function trainingsOf(env, who, member) {
-  if (!who.org) return [];
   const today = parisToday();
-  const sums = new Map((await listing(env, "trainreg/")).map((o) => [o.key.slice("trainreg/".length).replace(/\.json$/, ""), o.customMetadata || {}])
-    .filter(([, m]) => Number(m.o) === who.org));
-  const rows = await d1(env, `SELECT id, name, date, type, analysis FROM events WHERE org_id = ? AND status = 'active' AND type LIKE 'training%'
-    AND date >= ? ORDER BY date LIMIT 80`, who.org, dayPlus(today, -60));
-  const listed = rows.filter((e) => sums.has(String(e.id)));       // no sign-up list: nothing to show of it
-  const pastShown = new Set(listed.filter((e) => e.date < today).slice(-10).map((e) => e.id));
-  return Promise.all(listed.map(async (e) => {
-    const m = sums.get(String(e.id));
-    const past = e.date < today, access = ["clubcode", "club", "code", "public"].includes(m.a) ? m.a : "clubcode";
+  const rows = (await clubEvents(env, who, { training: true, since: dayPlus(today, -400), cols: "id, name, date, type, analysis" })).reverse();
+  if (!rows.length) return [];
+  const sums = new Map((await listing(env, "trainreg/")).map((o) => [o.key.slice("trainreg/".length).replace(/\.json$/, ""), o.customMetadata || {}]));
+  const online = rows.some((e) => e.analysis) ? await onlineAnalyses(env) : new Set();
+  // those to come, and the last ten held
+  const shown = [...rows.filter((e) => e.date >= today), ...rows.filter((e) => e.date < today).slice(-10)];
+  return Promise.all(shown.map(async (e) => {
+    const m = sums.get(String(e.id)), past = e.date < today;
+    const analysis = past && e.analysis && online.has(String(e.analysis)) ? { analysis: `ozimut:analysis:${e.analysis}` } : {};
+    // no sign-up list (or one never opened): its name and day, and its analysis once held
+    if (!m || m.nv === "1") return { id: String(e.id), date: e.date, title: e.name || "", count: 0, open: false, past, href: `ozimut:training:${e.id}`,
+      public: false, noreg: true, going: [], time: "", place: "", ...analysis };
+    const access = ["clubcode", "club", "code", "public"].includes(m.a) ? m.a : "clubcode";
     const base = { id: String(e.id), date: e.date, title: e.name || "", count: Number(m.n) || 0, open: m.op === "1" && !past, past,
       href: `ozimut:training:${e.id}`, public: access === "public" };
     if (access !== "public" && !member) return { ...base, locked: true, going: [], time: "", place: "" };
-    let r = null;
-    if (!past || pastShown.has(e.id)) {
-      const o = await env.BUCKET.get(`trainreg/${e.id}.json`).catch(() => null);
-      r = o ? await o.json().catch(() => null) : null;
-    }
+    const o = await env.BUCKET.get(`trainreg/${e.id}.json`).catch(() => null);
+    const r = o ? await o.json().catch(() => null) : null;
     const people = arr(r?.people);
     return { ...base, time: r?.time || "", place: r?.place || "", ...(r?.lat != null && r?.lon != null ? { lat: r.lat, lon: r.lon } : {}),
       ...(r?.note ? { theme: String(r.note).split("\n")[0].slice(0, 120) } : {}), going: people.map((p) => firstName(p.name)).filter(Boolean),
-      count: people.length || base.count, ...(e.analysis && past ? { analysis: `ozimut:analysis:${e.analysis}` } : {}) };
+      count: people.length || base.count, ...analysis };
   }));
 }
 
 // ---- the club's Orga events (« organisations ») ----------------------------------------------------------------------------
-async function eventsOf(env, who) {
-  if (!who.org) return [];
+async function orgaEvents(env, who) {
   const today = parisToday();
-  const rows = await d1(env, `SELECT id, name, date, place, type, race_key, analysis FROM events WHERE org_id = ? AND status = 'active'
-    AND type NOT LIKE 'training%' AND date >= ? ORDER BY date DESC LIMIT 40`, who.org, dayPlus(today, -400));
+  const rows = await clubEvents(env, who, { training: false, since: dayPlus(today, -400), cols: "id, name, date, place, type, race_key, analysis", limit: 40 });
   if (!rows.length) return [];
   const forms = new Map((await d1(env, `SELECT event_id, state, opens, closes, late_until, published_at FROM entry_forms WHERE event_id IN (${rows.map(() => "?").join(",")})`,
     ...rows.map((r) => r.id))).map((f) => [String(f.event_id), f]));
@@ -378,28 +416,82 @@ async function eventsOf(env, who) {
     const links = { ...(entries ? { inscriptions: `ozimut:entry:${e.id}` } : {}), ...(e.race_key ? { departs: `ozimut:results:${e.race_key}` } : {}),
       ...(e.date === today ? { direct: "ozimut:live" } : {}), ...(results ? { resultats: `ozimut:results:${e.race_key}`, splits: `ozimut:splits:${e.race_key}` } : {}),
       ...(analysis ? { analyse: `ozimut:analysis:${e.analysis}` } : {}) };
-    return { id: String(e.id), date: e.date, name: e.name || "", place: e.place || "", state, tabs, links, ...(href ? { href } : {}) };
+    return { id: String(e.id), date: e.date, name: e.name || "", place: e.place || "", state, tabs, links, ...(href ? { href } : {}),
+      _keys: [e.race_key].filter(Boolean).map(String) };
   });
+}
+/** « organisations »: the club's Orga events, the agenda's coming competitions it organises and the federation's / organisers'
+ *  ones the digest holds (site_clubsite.py `organised`), one line a competition — the same race key (a provisional race key
+ *  and its agenda id are one), or the same day and nearly the same name, is one, the first source's line completed by the
+ *  others' tabs and links. Coming ones soonest first, then the past ones newest first. */
+async function eventsOf(env, who) {
+  const today = parisToday();
+  const club = who.kind === "club" && !!who.code;
+  const [orga, ag, dg, prov] = await Promise.all([
+    orgaEvents(env, who).catch(() => []),
+    club ? agendaItems(env, who).catch(() => []) : [],
+    club ? cached(`dg:${who.cc}:${who.code}`, TTL, () => digestOf(env, who)).catch(() => null) : null,
+    asset(env, "/data/prov/pub/index.json").catch(() => null),
+  ]);
+  const agendaOf = new Map(arr(prov?.races).filter((r) => r.agenda_id).map((r) => [String(r.key), `a${r.agenda_id}`]));
+  const keysOf = (list) => [...new Set(list.flatMap((k) => [k, agendaOf.get(k)]).filter(Boolean))];
+  const out = orga.map((x) => ({ ...x, _keys: keysOf(x._keys) }));
+  const add = (it) => {
+    const keys = keysOf(it._keys);
+    const dup = out.find((x) => x._keys.some((k) => keys.includes(k)) || (x.date === it.date && sameName(x.name, it.name)));
+    if (!dup) { out.push({ ...it, _keys: keys }); return; }
+    for (const t of it.tabs) if (!dup.tabs.includes(t)) dup.tabs.push(t);
+    dup.links = { ...it.links, ...dup.links };
+    if (!dup.href && it.href) dup.href = it.href;
+    if (!dup.place && it.place) dup.place = it.place;
+    if (!dup.level && it.level) dup.level = it.level;
+    dup._keys.push(...keys);
+  };
+  for (const a of ag) {
+    if (!a.organised || a.kind !== "race" || !/^a\d+$/.test(a.id)) continue;
+    const state = a.date === today ? "live" : a.entriesOpen ? "open" : "coming";
+    const links = { ...(a.oz ? { annonce: a.oz } : {}), ...(a.entriesOpen && a.href ? { inscriptions: a.href } : {}), ...(state === "live" ? { direct: "ozimut:live" } : {}) };
+    add({ id: a.id, date: a.date, name: a.name, place: a.place || "", ...(a.level ? { level: a.level } : {}), state,
+      tabs: Object.keys(links), links, ...(a.href || a.oz ? { href: a.href || a.oz } : {}), _keys: [a.id] });
+  }
+  for (const c of arr(dg?.organised)) {
+    if (!c?.date || !c.href) continue;
+    const links = { resultats: c.href, ...(c.splits ? { splits: c.splits } : {}) };
+    add({ id: String(c.id), date: c.date, name: c.name || "", place: c.place || "", ...(c.level ? { level: c.level } : {}),
+      state: c.date === today ? "live" : c.date > today ? "coming" : "done", tabs: Object.keys(links), links, href: c.href,
+      _keys: [c.id, c.key].filter(Boolean).map(String) });
+  }
+  const coming = out.filter((x) => x.state !== "done").sort((a, b) => a.date.localeCompare(b.date));
+  const done = out.filter((x) => x.state === "done").sort((a, b) => b.date.localeCompare(a.date));
+  return [...coming, ...done].map(({ _keys, ...x }) => x);
 }
 /** The published map analyses (not drafts): Set of ids. */
 async function onlineAnalyses(env) {
   return new Set((await listing(env, "analyses-meta/")).map((o) => o.customMetadata || {}).filter((m) => m.id && !draftNow(m)).map((m) => String(m.id)));
 }
 
-// ---- map analyses open to visitors, by the club ------------------------------------------------------------------------------
+// ---- the club's published map analyses -----------------------------------------------------------------------------------------
+/** An analysis's access as Coach › Analyses lists it to a visitor: open (to visitors), account, club, locked (a password). */
+const accessOf = (m) => (m.vis === "public" ? (m.visitors === "1" ? "open" : "account") : m.vis === "club" ? "club" : "locked");
 async function analysesOf(env, who) {
-  if (!who.code) return [];
+  if (!who.code && !who.org) return [];
+  // those its organisers opened for the club (a competition's organising club, a training's club), and its events' own
+  const tied = new Set((await Promise.all([true, false].map((training) => clubEvents(env, who, { training, since: "2000-01-01",
+    cols: "analysis", limit: 400 }).catch(() => [])))).flat().map((e) => e.analysis).filter(Boolean).map(String));
   const metas = (await listing(env, "analyses-meta/")).map((o) => o.customMetadata || {})
-    .filter((m) => m.id && m.vis === "public" && m.visitors === "1" && !draftNow(m) && (m.orgClub === who.code || orgCode(m.orgName) === who.code))
+    .filter((m) => m.id && !draftNow(m) && ((who.code && (m.orgClub === who.code || orgCode(m.orgName) === who.code)) || tied.has(String(m.id))))
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).slice(0, 12);
   return Promise.all(metas.map(async (m) => {
+    const access = accessOf(m);
+    const base = { id: String(m.id), date: m.date || "", title: m.title || "", access, href: `ozimut:analysis:${m.id}` };
+    if (access !== "open") return base;                 // its traces counted only where anyone may look at them
     let runners = 0;
     try {
       const objs = await listAll(env, `analyses/${m.id}/trace-`, 2000);
-      runners = new Set(objs.filter((o) => o.customMetadata?.vis === "1" && o.customMetadata?.test !== "1")
+      runners = new Set(objs.filter((o) => o.customMetadata?.vis === "1" && o.customMetadata?.test !== "1" && o.customMetadata?.only !== "coach")
         .map((o) => /trace-\d+-(\d+)\.json$/.exec(o.key)?.[1]).filter(Boolean)).size;
     } catch (e) { /* the count is a nicety */ }
-    return { id: String(m.id), date: m.date || "", title: m.title || "", runners, href: `ozimut:analysis:${m.id}` };
+    return { ...base, runners };
   }));
 }
 
@@ -595,7 +687,9 @@ const PROVIDERS = {
 export async function liveData(env, site, need, user, opts = {}) {
   const keys = [...new Set(need || [])].filter(Boolean).map(String);
   if (!keys.length) return {};
-  const org = Number(site?.org) || Number(opts?.org) || 0;
+  let org = Number(site?.org) || Number(opts?.org) || 0;
+  // a private preview: its reference code's org, read only, so that its public blocks (trainings, organisations, maps…) show
+  if (!org && opts?.preview) org = await refOrg(env, whoOf({ ...site, org: 0 })).catch(() => 0);
   const ev = String(site?.event?.id || opts?.event || "");
   site = { ...site, org, event: { ...(site?.event || {}), ...(ev ? { id: ev } : {}) } };
   const who = whoOf(site);

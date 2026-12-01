@@ -34,6 +34,9 @@ const digest = {
     { year: 2015, what: "champ.fld", cat: "H21", medal: 3, who: "Hugo Petit", minor: false, id: "fr333" }],
     relays: [{ year: 2024, what: "relay.cfc2", place: 3, team: "Balise 1" }, { year: 2023, what: "relay.rcH21", place: 5, team: "Balise" }] },
   figures: { members: 40, juniors: 9, women: 0.4, ranked: 30, seasons: [{ year: 2025, members: 38 }], pyramid: [{ band: "10-19", w: 3, m: 4 }] },
+  organised: [{ id: "c500", key: "a9005", date: plus(-5), name: "Passée", place: "Bois", n: 120, format: "MD", discipline: "For", href: "ozimut:race:500", splits: "ozimut:splits:a9005" },
+    { id: "pv77", key: "pv77", date: plus(-3), name: "Course provisoire", place: "Parc", n: 60, format: "Sprint", discipline: "Spr", href: "ozimut:results:pv77" },
+    { id: "c501", date: plus(-40), name: "Nationale du club", place: "Forêt", n: 400, format: "LD", discipline: "For", level: "Nat.", href: "ozimut:race:501" }],
   records: [{ label: "rec.races", value: 21, who: "Hugo Petit", minor: false, id: "fr333", cat: "H45" },
     { label: "rec.podiums", value: 6, who: "Léo Durand", short: "Léo D.", minor: true, id: "fr222", cat: "H14" }],
 };
@@ -45,7 +48,8 @@ const agenda = { events: [
   { kind: "c", id: 9004, date: plus(15), name: "Régionale ailleurs", place: "Ailleurs", org: "6901 - AILLEURS", spec: "Pédestre", groupe: "Groupe D", dep: "69" },
   { kind: "c", id: 9005, date: plus(-5), name: "Passée", place: "Bois", org: `${CODE} - BALISE EXEMPLE`, spec: "Pédestre", groupe: "Groupe D", dep: "77" },
 ] };
-const provIndex = { races: [{ key: "a1", date_iso: today, name: "Course du jour", org: `${CODE} - BALISE EXEMPLE`, ongoing: 5, runners: 80, results: true }] };
+const provIndex = { races: [{ key: "a1", date_iso: today, name: "Course du jour", org: `${CODE} - BALISE EXEMPLE`, ongoing: 5, runners: 80, results: true },
+  { key: "a9005", agenda_id: 9005, date_iso: plus(-5), name: "Passée", org: `${CODE} - BALISE EXEMPLE`, results: false }] };
 const clubdir = { ligues: [{ code: "IF", name: "Île-de-France", depts: [{ code: "77", name: "Seine-et-Marne", cdco: true,
   clubs: [{ code: CODE, name: "BALISE EXEMPLE", site: "https://example.org/" }, { code: "7798", name: "VOISIN" }] }] }] };
 
@@ -66,6 +70,10 @@ function fakeR2({ fail = false } = {}) {
     ["trainreg/trother01.json", { body: { open: true, access: "public", people: [] }, meta: { o: "7", a: "public", op: "1", n: "0" } }],
     ["analyses-meta/an1.json", { body: {}, meta: { id: "an1", vis: "public", visitors: "1", orgClub: CODE, date: plus(-3), title: "Entraînement bois" } }],
     ["analyses-meta/an2.json", { body: {}, meta: { id: "an2", vis: "club", visitors: "", orgClub: CODE, date: plus(-4), title: "Réservée" } }],
+    ["analyses-meta/an3.json", { body: {}, meta: { id: "an3", vis: "password", visitors: "", orgClub: "1301", date: plus(-6), title: "Entraînement à code" } }],
+    ["analyses-meta/an4.json", { body: {}, meta: { id: "an4", vis: "public", visitors: "1", orgClub: CODE, draft: "1", date: plus(-1), title: "Brouillon" } }],
+    ["analyses-meta/an5.json", { body: {}, meta: { id: "an5", vis: "public", visitors: "1", orgClub: "1301", date: plus(-2), title: "Autre club" } }],
+    ["analyses-meta/an6.json", { body: {}, meta: { id: "an6", vis: "public", visitors: "", orgName: `${CODE} - BALISE EXEMPLE`, date: plus(-7), title: "Pour les comptes" } }],
     ["analyses/an1/trace-0-5.json", { body: {}, meta: { vis: "1" } }], ["analyses/an1/trace-0-6.json", { body: {}, meta: { vis: "" } }],
   ]);
   return {
@@ -79,15 +87,27 @@ function fakeD1({ fail = false } = {}) {
     { id: "trclub001", name: "Sortie club", date: plus(5), type: "training", org_id: 42, analysis: null },
     { id: "compet001", name: "Régionale du club", date: plus(10), type: "individual", org_id: 42, race_key: "a9001", place: "Bois", analysis: null },
     { id: "compet002", name: "Course du jour", date: today, type: "individual", org_id: 42, race_key: "a1", place: "Bois", analysis: "an1" },
+    { id: "compet003", name: "Passée du club", date: plus(-5), type: "individual", org_id: 42, race_key: "a9005", place: "", analysis: null },
+    // trainings without a sign-up list: one past with its analysis (published), one of before the org tie (org_id NULL, the club's number)
+    { id: "trnolist1", name: "Séance du mardi", date: plus(-8), type: "training", org_id: 42, analysis: "an3" },
+    { id: "trold0001", name: "Ancienne séance", date: plus(7), type: "training", org_id: null, club: `${CODE} - BALISE EXEMPLE` },
+    { id: "trother02", name: "Séance voisine", date: plus(7), type: "training", org_id: null, club: "7798 - VOISIN" },
   ];
+  // the club's events as sitedata's clubEvents asks them: since, then the org id and / or the club's number « 7799% »
+  const clubEv = (sql, args) => {
+    const training = !/NOT LIKE 'training%'/.test(sql), since = args[0];
+    const orgs = args.filter((a) => typeof a === "number"), likes = args.filter((a) => typeof a === "string" && a.endsWith("%")).map((a) => a.slice(0, -1));
+    return events.filter((e) => /^training/.test(e.type) === training && e.date >= since
+      && (orgs.includes(e.org_id) || (e.org_id == null && likes.some((l) => String(e.club || "").startsWith(l))))).sort((a, b) => b.date.localeCompare(a.date));
+  };
   return { prepare(sql) {
     let args = [];
     const run = () => {
       if (fail) throw new Error("no such table: events");
       if (/FROM entry_forms f\s+JOIN events/.test(sql)) return [{ event_id: "compet001", state: "open", opens: null, closes: null, late_until: null, race_key: "a9001", date: plus(10) }];
       if (/FROM entry_forms WHERE event_id IN/.test(sql)) return [{ event_id: "compet001", state: "open", published_at: null }];
-      if (/type LIKE 'training%'/.test(sql) && !/NOT LIKE/.test(sql)) return events.filter((e) => e.org_id === args[0] && /^training/.test(e.type));
-      if (/NOT LIKE 'training%'/.test(sql)) return events.filter((e) => e.org_id === args[0] && !/^training/.test(e.type));
+      if (/FROM orgs WHERE UPPER\(cc\)/.test(sql)) return args[0] === "FR" && args[1] === "club" && args[2] === CODE ? [{ id: 42 }] : [];
+      if (/LIKE 'training%' AND date >= \?/.test(sql)) return clubEv(sql, args);
       if (/FROM events WHERE org_id = \?/.test(sql)) return events.filter((e) => e.org_id === args[0]);
       if (/FROM org_maps/.test(sql)) return [{ id: 1, name: "Bois public", scale: 10000, standard: "ISOM2017-2", revised: "2024", rights: '{"thumb":{"by":1}}', state: "current" },
         { id: 2, name: "Bois privé", scale: 10000, rights: "{}", state: "current" }];
@@ -131,8 +151,26 @@ ok(pub.time === "18:30" && pub.place === "Parc", "a public training whole");
 ok(club.locked && !club.going.length && !club.place && club.count === 1, "a club training: its name, day and count only");
 ok(!d.trainings.some((x) => x.id === "trother01"), "another club's training never");
 eq(d.tryouts.map((x) => x.id), ["trpub0001"], "tryouts: the public ones to come");
+const nolist = d.trainings.find((x) => x.id === "trnolist1"), oldOne = d.trainings.find((x) => x.id === "trold0001");
+ok(nolist && nolist.noreg && nolist.past && nolist.count === 0 && !nolist.open && !nolist.place && !nolist.going.length, "a training without a list: its name and day");
+eq(nolist?.analysis, "ozimut:analysis:an3", "a past training without a list: its published analysis");
+ok(oldOne && oldOne.noreg && oldOne.href === "ozimut:training:trold0001", "a training of before the org tie, by the club's number");
+ok(!d.trainings.some((x) => x.id === "trother02"), "another club's number never");
 d = await liveData(env(), site(), ["trainings"], { id: 5, member: true });
 eq(d.trainings.find((x) => x.id === "trclub001").going, ["Inès"], "a member sees the club's training");
+
+// ---- a private preview: its reference club's org, read only --------------------------------------------------------------------
+_clear();
+const pvSite = { ...site(), org: 0 };
+d = await liveData(env(), pvSite, ["trainings", "events"], null, { org: 0, member: false });
+ok(!d.trainings.some((x) => x.id === "trpub0001") && d.trainings.some((x) => x.id === "trold0001"), "no org: only the trainings carrying the club's number");
+_clear();
+d = await liveData(env(), pvSite, ["trainings", "events"], null, { org: 0, member: false, preview: true });
+ok(d.trainings.some((x) => x.id === "trpub0001") && d.trainings.find((x) => x.id === "trclub001")?.locked, "preview: the club's trainings, as a visitor");
+ok(d.events.some((x) => x.id === "compet001"), "preview: the club's Orga events");
+_clear();
+d = await liveData(env(), { ...pvSite, identity: { org: "1301" } }, ["trainings"], null, { org: 0, preview: true });
+eq(d.trainings, [], "preview: an org not on Ozimut gives nothing org-only (never made)");
 
 // ---- the digest's privacy rules --------------------------------------------------------------------------------------------------
 _clear();
@@ -172,11 +210,26 @@ ok(d.figures && d.figures.members === 40, "figures stay (aggregates)");
 _clear();
 d = await liveData(env(), site(), ["maps", "analyses", "events", "live", "join"], null);
 eq(d.maps.map((x) => x.name), ["Bois public"], "maps: those with a public thumbnail only");
-eq(d.analyses.map((x) => [x.id, x.runners, x.href]), [["an1", 1, "ozimut:analysis:an1"]], "analyses: opened to visitors, runners who agreed");
+eq(d.analyses.map((x) => [x.id, x.access, x.runners]), [["an1", "open", 1], ["an2", "club", undefined], ["an3", "locked", undefined], ["an6", "account", undefined]],
+  "analyses: every published one of the club (its events' too), newest first, its access; runners counted only when open");
+ok(d.analyses.every((x) => x.href === `ozimut:analysis:${x.id}`), "analyses: Ozimut's page for each");
 const ev1 = d.events.find((x) => x.id === "compet001"), ev2 = d.events.find((x) => x.id === "compet002");
 ok(ev1.state === "open" && ev1.tabs.includes("inscriptions"), "events: entries open");
 ok(ev2.state === "live" && ev2.tabs.includes("resultats") && ev2.tabs.includes("analyse"), "events: today's, with results and analysis");
 ok(!d.events.some((x) => /^tr/.test(x.id)), "events: no training");
+ok(!d.events.some((x) => x.id === "a9001"), "events: the agenda's competition the Orga event holds is one line");
+const passed = d.events.find((x) => x.id === "compet003");
+ok(passed && passed.state === "done" && passed.links.resultats === "ozimut:race:500" && passed.links.splits === "ozimut:splits:a9005" && passed.tabs.includes("splits"),
+  "events: an Orga event completed by the federation's results (same race key)");
+ok(!d.events.some((x) => x.id === "c500"), "events: the digest's line merged, not repeated");
+const prov = d.events.find((x) => x.id === "pv77"), natl = d.events.find((x) => x.id === "c501");
+ok(prov && prov.state === "done" && prov.href === "ozimut:results:pv77" && natl && natl.level === "Nat." && natl.href === "ozimut:race:501", "events: the digest's organisations");
+const order = d.events.map((x) => x.id);
+ok(order.indexOf("compet002") < order.indexOf("compet001") && order.indexOf("compet001") < order.indexOf("pv77") && order.indexOf("pv77") < order.indexOf("compet003")
+  && order.indexOf("compet003") < order.indexOf("c501"), "events: coming soonest first, then past newest first");
+const dn = await liveData(env({ d1: { fail: true } }), { ...site(), org: 1 }, ["events"], null);
+ok(dn.events.some((x) => x.id === "a9001" && x.state === "open" && x.links.inscriptions) && dn.events.some((x) => x.id === "c500"),
+  "events: a club with no org, no Orga: the agenda's and the federation's organisations");
 ok(d.live.on && d.live.race === "Course du jour" && d.live.out === 5, "live: a race of the club under way");
 ok(d.join.online === false && Object.keys(d.join).every((k) => ["online", "season"].includes(k)), "join: nothing personal");
 

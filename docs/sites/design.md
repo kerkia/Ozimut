@@ -132,8 +132,36 @@ club digest `data/<cc>/clubsite/p<n>.json` written by `site_clubsite.py` — las
 federation publish them (public period only, anonymised runners never, minors per `publicData.minors`), palmarès from
 `champs.json` / `relays.json` / `cfc.json` (club-level lines), figures (aggregates), ranking lines (served only to
 signed-in members of the club unless `publicData.ranking` is "public") —, the club's maps whose rights say public
-(`orgmaps`), the map analyses open to visitors, Orga events of the club. Only the keys a page's blocks need are loaded.
+(`orgmaps`), the club's map analyses, its organisations. Only the keys a page's blocks need are loaded.
 A runner listed in `settings.hidden` is left out of every block.
+
+**The club's events** are its Orga events tied by `org_id`, and — as Coach › Entraînements lists them — those of before that
+tie which carry a French club's number (`org_id` NULL, `events.club` « 7707 … »; `sitedata.js clubEvents`).
+
+- **`trainings`**: the club's training events of the last 400 days and to come (the coming ones and the last ten held). One with
+  a sign-up list (`trainreg/`) as before — a « public » one in full (first names only), the others as name, day and count
+  (`locked`) unless the visitor is a signed-in member —; one without a list, or whose list never opened, as its name and day
+  (`noreg: true`, no names, place, time or count, never open), and once held its analysis when published (`events.analysis`
+  among the published analyses). The renderer says nothing of who comes for a `noreg` one.
+- **`analyses`**: every published map analysis (not a draft) of the club — by its organising club (`orgClub`, `orgName`) or
+  tied to one of the club's events (`events.analysis`) —, newest first, 12 at most, each with its `access` as Coach ›
+  Analyses gives it to a visitor: `open` (public and open to visitors), `account` (public), `club` (club), `locked` (a
+  password). Only an `open` one counts its runners (traces shared with visitors, tests and coach-only ones apart); the others
+  carry a tag (« Avec un compte Ozimut », « Membres du club », « Avec un code ») and the same link, `ozimut:analysis:<id>`:
+  Ozimut's own page asks for the sign-in or the code.
+- **`events`** (« organisations »): one line a competition, from three sources — the club's Orga events (not trainings, the
+  last 400 days and to come), the agenda's coming competitions it organises (`agendaItems`' `organised`, an `a<id>` line with
+  its announcement and entries) and the digest's `organised` (below). The same race key (a provisional key and its agenda
+  id are one, by the provisional index's `agenda_id`), or the same day and nearly the same name (60 % of the shorter name's
+  words), is one line: the first source's, completed by the others' tabs and links. `state` coming | open | live | done; the
+  coming ones soonest first, then the past ones newest first. A club site without an org (only its code) still gets the
+  agenda's and the federation's. The renderer never features a past one (the archive lists them), and `archive: false` shows
+  the coming ones only.
+- **The digest's `organised`** (`site_clubsite.py organised`): the competitions the club organised — the federation's of the
+  last 3 seasons from the public copy (`pub/competitions.json`, organizer « 7707 - NAME »; `href` `ozimut:race:<id>`, its
+  provisional `key` and `splits` when the provisional results hold split times), then the organisers' lists of the last 60
+  days whose federation id the public copy does not hold (`href` `ozimut:results:<key>`, `splits`) —, newest first, 30 at
+  most: `[{ id, key?, date, name, place, n, format, discipline, level?, href, splits? }]`.
 
 ## Roles and rights (`functions/_lib/orgs.js`)
 
@@ -178,8 +206,11 @@ association and without anything appearing publicly under its name**.
 - **Key** `pv-<10 lowercase base36 characters>` (crypto random). A preview belongs to no org: `meta.org` 0, `meta.preview`
   true, `meta.ref` an optional club or committee code it shows (« 7707 », « 77 »). The client copies `ref` into
   `doc.identity.org` (the server does so too when the document names none), so the live blocks show that association's
-  **public** data exactly as on its real site; `site.org` stays 0, so nothing org-only is read (trainings by org id, the
-  members' area, Orga events: empty — that is fine).
+  **public** data exactly as on its real site. The site's `meta.org` stays 0, but the serving Function passes `preview: true`
+  and `liveData` looks up the reference code's org **read only** (`SELECT id FROM orgs WHERE UPPER(cc) = ? AND kind = ? AND
+  code = ?`; never a row made, 0 on any error), so the trainings, organisations, club maps, albums, members' maps and shop show
+  that club's public data; the pictures' routes (`_photo`, `_shop`, `_map`) look up the same org (`sitedata.previewOrg`). The
+  visitor is never a member there (no user is passed, the members' area stays empty).
 - **Address** `<name>-<8 random base36 characters>` (« opamontigny-7kq2m9xw »), registered in `site-slug/` like any name (so it
   never collides; the plain `<name>` stays free for the association's real site). « Changer le lien » takes a new suffix and
   **deletes** the old name (404, never a 301: a revoked link must die).

@@ -999,6 +999,12 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   raced for the club in 12 months, said so, and takes the club's own `licensed` / `youngLicensed` (the federation's licence counts
   are not public); the season's records are the most races and the most podiums of women and men, 21 and over and under 21 apart
   (`rec.podiums_w21|wy|m21|my`; no weekends in a row).
+- **More live data** (2026-12-01): the club's events are those tied by `org_id` and those of before carrying its number
+  (`events.club` « 7707 … », as Coach › Entraînements; `sitedata.js clubEvents`); trainings without a sign-up list listed as
+  name and day (`noreg`); every published map analysis of the club with its `access` (open | account | club | locked: only open
+  ones count runners); « organisations » merges the Orga events, the agenda's coming competitions and the digest's `organised`
+  (the federation's competitions of 3 seasons, the organisers' recent lists; `site_clubsite.py organised`), one line a race; a
+  private preview looks up its `ref`'s org read only (`opts.preview`, `previewOrg`), so its public blocks and pictures show.
 - **Members' area** (`functions/_lib/clubhub.js`, `functions/api/clubhub/[[path]].js`, R2 `clubhub/<org>/`): the race
   **collection** that replaces clubs' password pages — members enter themselves, « Mes coureurs » or a club-mate with circuit, card
   and car-share / lodging / meal options; one entry a person; late, after-sent, changed and cancelled entries flagged; the officer

@@ -195,7 +195,10 @@ export default {
   "lv.org.see": "Look back",
   "lv.org.archive": "Our past events",
 
-  "lv.an.empty": "No analysis open to the public.",
+  "lv.an.empty": "No map analysis published.",
+  "lv.an.acc.account": "With an Ozimut account",
+  "lv.an.acc.club": "Club members",
+  "lv.an.acc.locked": "With a code",
   "lv.an.runners.one": "{n} track",
   "lv.an.runners.other": "{n} tracks",
   "lv.virt.play": "Play in Virtuoz",

@@ -20,7 +20,7 @@
 // its sitemap empty, a thin bar saying it is a proposal not to pass on (ctx.privatePreview).
 
 import * as kit from "../../site/assets/js/sitekit/render.js";
-import { liveData } from "../_lib/sitedata.js";
+import { liveData, previewOrg } from "../_lib/sitedata.js";
 import { searchSite } from "../_lib/sitesearch.js";
 import { currentUser } from "../_lib/api.js";
 import { turnstileOn } from "../_lib/turnstile.js";
@@ -149,16 +149,19 @@ export async function onRequest(context) {
   let user = null;
   if (hasSession && env.DB) { try { user = await currentUser(request, env); } catch (e) { user = null; } }
   const pv = !loc.demo && !!loc.meta.preview;          // a private preview (secret address, no org)
+  // a preview's pictures: those of its reference club as anyone sees them (its live blocks read the same org; never a member)
+  const pvOrg = pv ? async () => previewOrg(env, loc.meta.ref || "").catch(() => 0) : null;
   const preview = !loc.demo && q.get("apercu") === "1" && !!user && await canSite(env, user, pv ? loc.key : loc.meta.org, "write");
   const pre = classify(loc.rest), build = await buildStamp(env, origin);
   const live = loc.demo || loc.meta.state === "published";
 
   // a member's map shared with the club (docs/sites/design.md « Members' maps (DOMA) »): its thumbnail, only while shared with this
-  // site's club; a members' share to a signed-in member only (kept private then). Never a demo's or a private preview's (no org).
+  // site's club; a members' share to a signed-in member only (kept private then). Never a demo's; a private preview's: its
+  // reference club's public ones.
   if (loc.rest[0] === "_map") {
-    const m = loc.rest.length === 2 && !loc.demo && !pv ? /^([a-z2-9]{8,40})\.t$/.exec(loc.rest[1]) : null;
-    const org = Number(loc.meta.org) || 0;
-    const got = m && org ? await clubMapThumb(env, org, m[1], async () => !!user && await isMember(env, user, org)).catch(() => null) : null;
+    const m = loc.rest.length === 2 && !loc.demo ? /^([a-z2-9]{8,40})\.t$/.exec(loc.rest[1]) : null;
+    const org = pv ? await pvOrg() : Number(loc.meta.org) || 0;
+    const got = m && org ? await clubMapThumb(env, org, m[1], async () => !pv && !!user && await isMember(env, user, org)).catch(() => null) : null;
     if (!got) return notFound(request, langOfRequest(request), method);
     const h = headers("img", { cache: got.scope === "public" ? "public, max-age=60" : "private, max-age=60", type: got.obj.httpMetadata?.contentType || "image/webp" });
     return new Response(method === "HEAD" ? null : got.obj.body, { headers: h });
@@ -166,8 +169,8 @@ export async function onRequest(context) {
 
   // a product's picture of the club's shop (docs/sites/design.md « Shop »; _lib/clubshop.js), named by its hash: kept a year
   if (loc.rest[0] === "_shop") {
-    const org = Number(loc.meta.org) || 0;
-    const o = loc.rest.length === 2 && !loc.demo && !pv && org && loc.meta.state !== "suspended" ? await shopImage(env, org, loc.rest[1]).catch(() => null) : null;
+    const org = pv ? await pvOrg() : Number(loc.meta.org) || 0;
+    const o = loc.rest.length === 2 && !loc.demo && org && loc.meta.state !== "suspended" ? await shopImage(env, org, loc.rest[1]).catch(() => null) : null;
     if (!o) return notFound(request, langOfRequest(request), method);
     return new Response(method === "HEAD" ? null : o.body, { headers: headers("img", { cache: "public, max-age=31536000, immutable", type: o.type }) });
   }
@@ -201,9 +204,9 @@ export async function onRequest(context) {
   // an album's photo (docs/sites/design.md « Albums »): published, its minors' authorisation checked, the album public — or
   // members-only to a signed-in member of the club (kept private then)
   if (r.kind === "photo") {
-    const org = pv ? 0 : Number(r.meta.org) || 0;
+    const org = pv ? await pvOrg() : Number(r.meta.org) || 0;
     let o = await sitePhoto(env, org, r.album, r.sha, r.variant, false);
-    if (!o && user) o = await sitePhoto(env, org, r.album, r.sha, r.variant, await isMember(env, user, org));
+    if (!o && user && !pv) o = await sitePhoto(env, org, r.album, r.sha, r.variant, await isMember(env, user, org));
     if (!o) return notFound(request, langOfRequest(request), method);
     const h = headers("img", { cache: o.pub ? "public, max-age=604800" : "private, max-age=3600", type: o.type });
     if (o.etag) h.set("ETag", o.etag);
@@ -224,7 +227,7 @@ export async function onRequest(context) {
   if (!r.demo && need.length) {
     // the albums the page shows by id: the album page's, the « clubalbum » blocks' (docs/sites/design.md « Albums »)
     const albums = [r.album, ...(r.page?.blocks || []).filter((b) => b.type === "clubalbum").map((b) => b.props?.album)].filter(Boolean);
-    try { data = (await liveData(env, site, need, pv ? null : user, { org: pv ? 0 : r.meta.org, key: r.key, member, origin, request, albums })) || {}; }
+    try { data = (await liveData(env, site, need, pv ? null : user, { org: pv ? 0 : r.meta.org, key: r.key, member, origin, request, albums, preview: pv })) || {}; }
     catch (e) { data = {}; }
   }
 

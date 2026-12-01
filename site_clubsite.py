@@ -3,7 +3,7 @@ shows by itself — its runners' last results, its ranking lines, its palmarès,
 from the files build_site and site_extras have just published, so that the serving Function reads one small file a club.
 
     <country folder>/clubsite/p<n>.json = { "<club code>": { name, asOf, publicFrom, weekend, results, ranking, palmares,
-                                                           figures, records } }
+                                                           figures, records, organised } }
 
 `n` = site_io.club_pack(code, PACKS) (functions/_lib/sitedata.js computes the same); the shapes are those of
 site/assets/js/sitekit/schema.js LIVE, with these additions the server reads and never sends as they are:
@@ -13,7 +13,12 @@ site/assets/js/sitekit/schema.js LIVE, with these additions the server reads and
   - `ranking` is { asOf, members: true, byTerrain: { For: { asOf, terrain, ranked, rows, progress, cup? }, Spr: … } }: the
     server picks the block's terrain, and serves it only to the club's signed-in members unless the site says "public";
   - palmarès `what` is a key (« champ.fmd », « relay.cfc1 »: the championship or relay competition, champs.py / relays.py
-    keys) the site's texts name; a title of a season before the public period (`publicFrom`) keeps its name for members only.
+    keys) the site's texts name; a title of a season before the public period (`publicFrom`) keeps its name for members only;
+  - `organised` (the « organisations » block, merged by sitedata.js with the club's Orga events and the agenda): the
+    competitions the club organised — the federation's of the last ORG_SEASONS seasons (public copy), then the organisers'
+    lists of the last WINDOW_DAYS days the federation has not published yet —, newest first, ORG_MAX at most:
+    [{ id, key?, date, name, place, n, format, discipline, level?, href, splits? }] (`key`: the provisional results' key, which
+    sitedata.js matches with an Orga event's race key).
 
 What may be used: the federation's results of the PUBLIC period only (France: the public copy <country>/pub/, the seasons FFCO
 shows without a login; a country whose data is all public: its own folder), the organisers' lists as their public copy
@@ -49,6 +54,9 @@ RANK_ROWS = 400                 # a club's ranking lines kept per discipline (th
 FROM_YEAR = 2011                # palmarès: from the archive's first complete season
 METHOD = "top6w"                # the published method (« méthode Ozimut »)
 TERRAINS = ("For", "Spr", "VTT", "Ski")
+ORG_SEASONS = 3                 # organised: the federation's competitions of the last 3 seasons…
+ORG_MAX = 30                    # … and the organisers' recent lists, 30 at most
+PROV_TERRAIN = {"Forêt": "For", "Sprint": "Spr", "VTT": "VTT", "Ski": "Ski"}
 R_CIRCID, R_COMP, R_CIRCUIT, R_DATE, R_TERRAIN, R_EPREUVE, R_GROUPE, R_CAT, R_CLUB, R_PLACE, R_NCIRC, R_TIME, R_STATUS = \
     0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
 R_SCORE = 22                    # data.js R.t6Score
@@ -531,6 +539,53 @@ def records(d: Data, stats: dict, latest_week: tuple[int, int]) -> dict:
     return out
 
 
+# ---- the competitions a club organised ----------------------------------------------------------------------------------------
+def organised(d: Data, since: str, prov_key_of: dict[str, str]) -> dict[str, list]:
+    """Per club: the competitions it organised (the module's docstring, `organised`). The federation's from the public copy's
+    competitions.json (organizer « 7707 - NAME »), the organisers' lists of the provisional index whose federation id is not
+    published (yet), each with its split analysis when the provisional results hold split times."""
+    out: dict[str, list] = defaultdict(list)
+    splits = {str(r["key"]) for r in (d.prov_index or {}).get("races") or [] if r.get("splits")}
+    first = int(d.as_of[:4]) - ORG_SEASONS + 1
+    for cid, c in d.comps.items():
+        if len(c) < 9:
+            continue
+        day, title, where, organizer, groupe, epreuve, terrain, season, n = c[:9]
+        code = club_code(str(organizer or "").split(" - ")[0])
+        if not code or str(day) > d.as_of or int(season or str(day)[:4]) < first:
+            continue
+        key = prov_key_of.get(str(cid))
+        it = {"id": f"c{cid}", "date": day, "name": title or "", "place": where or "", "n": n or 0, "format": epreuve or "",
+              "discipline": terrain or "", "href": f"ozimut:race:{cid}"}
+        if key:
+            it["key"] = key
+            if key in splits:
+                it["splits"] = f"ozimut:splits:{key}"
+        lv = level_of(groupe, title)
+        if lv:
+            it["level"] = lv
+        out[code].append(it)
+    for race in (d.prov_index or {}).get("races") or []:
+        cc = (race.get("country") or "FR").upper()
+        day, key = str(race.get("date_iso") or ""), str(race.get("key") or "")
+        if cc != d.cc or not key or not race.get("results") or not (since <= day <= d.as_of):
+            continue
+        if race.get("ffco_id") is not None and str(race["ffco_id"]) in d.comps:
+            continue                                  # the federation's line says it
+        code = club_code(str(race.get("org") or "").split(" - ")[0])
+        if not code:
+            continue
+        it = {"id": key, "key": key, "date": day, "name": race.get("name") or "", "place": race.get("place") or "",
+              "n": race.get("runners") or 0, "format": race.get("epreuve") or "",
+              "discipline": PROV_TERRAIN.get(str(race.get("terrain") or ""), ""), "href": f"ozimut:results:{key}"}
+        if race.get("splits"):
+            it["splits"] = f"ozimut:splits:{key}"
+        out[code].append(it)
+    for code in out:
+        out[code] = sorted(out[code], key=lambda x: (x["date"], x["id"]), reverse=True)[:ORG_MAX]
+    return out
+
+
 # ---- the build --------------------------------------------------------------------------------------------------------------
 def build(out: Path, prov: Path | None = None, dest: Path | None = None, verbose: bool = True) -> dict:
     """Write <dest or out>/clubsite/p<n>.json from a country's published folder `out`; -> what was written."""
@@ -557,7 +612,8 @@ def build(out: Path, prov: Path | None = None, dest: Path | None = None, verbose
     weeks = [iso_week(r[R_DATE]) for per in recent.values() for items in per.values() for _lic, r in items]
     latest_week = max(weeks) if weeks else iso_week(d.as_of)
     recs = records(d, stats, latest_week)
-    codes = sorted(set(recent) | set(organisers) | set(ranks) | set(palm) | set(figs) | set(recs))
+    orgd = organised(d, since, prov_key_of)
+    codes = sorted(set(recent) | set(organisers) | set(ranks) | set(palm) | set(figs) | set(recs) | set(orgd))
     packs = defaultdict(dict)
     for code in codes:
         races = [official_race(d, cid, items, prov_key_of.get(str(cid))) for cid, items in recent.get(code, {}).items()]
@@ -574,7 +630,7 @@ def build(out: Path, prov: Path | None = None, dest: Path | None = None, verbose
             "ranking": {"members": True, "asOf": max((v["asOf"] for v in terr.values()), default=None), "byTerrain": terr},
             "palmares": palm.get(code) or {"titles": [], "relays": []},
             "figures": figs.get(code) or {"members": 0, "juniors": 0, "women": 0, "ranked": 0, "seasons": [], "pyramid": []},
-            "records": recs.get(code) or []}
+            "records": recs.get(code) or [], "organised": orgd.get(code) or []}
     folder = dest / "clubsite"
     size = 0
     for n, body in sorted(packs.items()):
@@ -631,6 +687,7 @@ def selftest(folder: Path) -> int:
     need["rankRow"] = _keys(live["ranking"].split("rows:", 1)[1])
     need["title"] = _keys(live["palmares"].split("titles:", 1)[1])
     need["relay"] = _keys(live["palmares"].split("relays:", 1)[1])
+    need["organised"] = {"id", "date", "name", "place", "n", "format", "discipline", "href"}     # the digest's own (docstring)
     # optional in the shapes (« key? ») or added by the server (sitedata.js: `byTerrain` is the digest's own ranking layout)
     optional = {"end", "level", "href", "theme", "note", "score", "status", "circuit", "delta", "cup", "who", "cat", "team", "byTerrain"}
     optional |= set(re.findall(r"(\w+)\?:", "".join(live.values())))
@@ -646,7 +703,7 @@ def selftest(folder: Path) -> int:
             clubs += 1
             if club_pack(code, PACKS) != int(f.stem[1:]):
                 bad.append(f"{code}: in {f.name}")
-            for k in ("name", "asOf", "weekend", "results", "ranking", "palmares", "figures", "records"):
+            for k in ("name", "asOf", "weekend", "results", "ranking", "palmares", "figures", "records", "organised"):
                 if k not in c:
                     bad.append(f"{code}: no {k}")
             if c["weekend"]:
@@ -668,6 +725,12 @@ def selftest(folder: Path) -> int:
             check(f"{code} figures", c["figures"], need["figures"])
             for x in c["records"]:
                 check(f"{code} record", x, need["records"])
+            for x in c["organised"]:
+                check(f"{code} organised", x, need["organised"])
+                if not re.match(r"^ozimut:(race|results):", x["href"]) or ("splits" in x and not x["splits"].startswith("ozimut:splits:")):
+                    bad.append(f"{code}: organised links {x['href']}")
+            if len(c["organised"]) > ORG_MAX or [x["date"] for x in c["organised"]] != sorted((x["date"] for x in c["organised"]), reverse=True):
+                bad.append(f"{code}: organised not newest first, {ORG_MAX} at most")
             for x in [y for r in c["results"] for y in r["rows"]] + c["records"]:
                 if x.get("minor") and not x.get("short"):
                     bad.append(f"{code}: a minor without a short name")

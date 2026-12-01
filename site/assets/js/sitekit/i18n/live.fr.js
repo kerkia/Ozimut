@@ -195,7 +195,10 @@ export default {
   "lv.org.see": "Revoir",
   "lv.org.archive": "Nos organisations passées",
 
-  "lv.an.empty": "Aucune analyse ouverte au public.",
+  "lv.an.empty": "Aucune analyse de carte publiée.",
+  "lv.an.acc.account": "Avec un compte Ozimut",
+  "lv.an.acc.club": "Membres du club",
+  "lv.an.acc.locked": "Avec un code",
   "lv.an.runners.one": "{n} trace",
   "lv.an.runners.other": "{n} traces",
   "lv.virt.play": "Jouer dans Virtuoz",
