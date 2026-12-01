@@ -5574,6 +5574,11 @@ table.bl-inv td { vertical-align: top; }
 .ct-phead h3 { margin: 0; }
 .ct-export { display: inline-flex; align-items: center; gap: 7px; }
 .ct-people .ct-by { display: block; }
+.ct-masked td { position: relative; height: 38px; }
+.ct-mask { display: block; height: 13px; border-radius: 4px; opacity: 0.55;
+  background: repeating-linear-gradient(-45deg, var(--ink-3) 0 6px, transparent 6px 11px); }
+.ct-mask-tag { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); padding: 1px 8px; border-radius: 10px;
+  background: var(--surface-2); color: var(--ink-2); font-size: 12px; }
 .ct-people { margin-bottom: 10px; max-height: 420px; }
 .ct-people td.ct-x { text-align: right; width: 1%; white-space: nowrap; }
 .ct-people .ct-pnote { color: var(--ink-2); font-style: italic; }

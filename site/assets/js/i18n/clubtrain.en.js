@@ -158,4 +158,8 @@ export default {
   "ct.by.teamNamed": "{name} (team)",
   "ct.by.visitor": "a visitor without an account",
   "ct.err.fullname": "Give the first name and the surname.",
+  "ct.masked": "Name hidden",
+  "ct.lock.code.more": "The other names are hidden. Enter the club's code to see the time, the place and who signed up, and to open the analysis.",
+  "ct.lock.account.more": "The other names are hidden. To see the time, the place and who signed up and to open the analysis, you need an Ozimut account and the club's code: {a}sign in{b} or {c}create an account{d}.",
+  "ct.lock.account.more.app": "The other names are hidden. To see the time, the place and who signed up and to open the analysis, you need an Ozimut account and the club's code: {a}sign in{b}.",
 };

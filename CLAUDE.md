@@ -2204,6 +2204,14 @@ Every multiple-choice game was played through to its score page at phone size, w
   Coach). **Every event deleted is kept** (`api/events` `keepDeletion`: R2 `events-deleted/<id>.json` — name, date, the account that
   deleted it and as what, team member, club organiser or administrator —, the time, how many signed up and whether an analysis went
   with it; `GET /api/events/deleted`, the administrators', shown in Administration › Événements; the privacy page says so).
+  **Anyone with the club's link signs up, blind** (owner, 2026-12-01: « allow anyone, including unregistered users, to register
+  to a training from the link; they should not see others »): a training the reader only lists (`lockedView`, the club's address
+  without its code, a visitor without an account included) whose sign-up is open and whose access is not « club seulement »
+  carries `canJoin`; its `people` are the reader's own names alone (by account or browser key), `n` all of them, and the page
+  draws a row a name, the others covered (« 🔒 Nom masqué », `clubtrain.js blindList`: no other name is in the page); `join` and
+  `leave` accept such a reader (`blind`, `lists`) and answer with that view. Time, place and the analysis stay hidden to them, as
+  before. Each name keeps who added it (`byName`, `self`), which the team reads as « inscrit par … » and in the export; a runner's
+  or a visitor's name needs a first name and a surname (`fullname`).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

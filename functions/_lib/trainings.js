@@ -168,11 +168,17 @@ export function view(e, r, { uid = 0, kh = null, manage = false, club = "" } = {
 }
 
 /** A training to someone who may list it but not open it (the club's address without its code, owner 2026-11-30): what its
- *  name and day are and how many signed up — neither its time nor its meeting point, no name, no analysis. */
-export function lockedView(e, r, club) {
+ *  name and day are and how many signed up — neither its time nor its meeting point, no analysis. Since 2026-12-01 (owner:
+ *  « allow anyone, including unregistered users, to register to a training from the link; they should not see others ») such
+ *  a reader may sign up while its list is open (`canJoin`, not a « club seulement » training): the names they added come back
+ *  whole (to take back), the others are only counted. */
+export function lockedView(e, r, club, { uid = 0, kh = null } = {}) {
   r = r || {};
-  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: "", place: "", v: "",
-    lat: null, lon: null, url: "", deadline: "", note: "", manage: false, people: [], n: (r.people || []).length, locked: true };
+  const mineOf = (p) => (!!uid && p.uid === uid && !p.org) || (!!kh && p.kh === kh);
+  const own = (r.people || []).filter(mineOf).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", org: false, mine: true }));
+  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: "", place: "", v: r.updated || "",
+    lat: null, lon: null, url: "", deadline: "", note: "", manage: false, people: own, n: (r.people || []).length, locked: true,
+    canJoin: !!r.open && accessOf(r) !== "club" };
 }
 
 /** An account deleted: its names leave every list; the lists it opened stay with their events, without its name. */

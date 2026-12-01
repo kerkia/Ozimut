@@ -159,6 +159,18 @@ function byText(p) {
   if (p.visitor) return t("ct.by.visitor");
   return who;
 }
+/** The list as someone signing up from the club's link sees it (owner, 2026-12-01: « showing the rows but with something on
+ *  top that hides them »): a row for everyone signed up, only their own names written, the others covered — no other name is in
+ *  the page at all. */
+function blindList(s) {
+  const own = s.people.filter((p) => p.mine), hidden = Math.max(0, (s.n || 0) - own.length);
+  return html`<div class="ct-plist"><h3>${s.n ? tn("ct.count", s.n) : t("ct.count.none")}</h3>
+    ${s.n ? html`<div class="table-wrap ct-people"><table class="data"><thead><tr><th>${t("ct.col.name")}</th><th>${t("ct.col.club")}</th><th>${t("ct.col.note")}</th><th></th></tr></thead><tbody>
+      ${own.map((p) => html`<tr class="ct-mine"><td><b>${p.name}</b></td><td>${p.club}</td><td class="ct-pnote">${p.note}</td>
+        <td class="ct-x"><button class="btn btn-sm" type="button" data-act="leave" data-p="${p.id}" title="${t("ct.leave.tip", { name: p.name })}">${t("ct.leave")}</button></td></tr>`)}
+      ${Array.from({ length: hidden }, (_, i) => html`<tr class="ct-masked" aria-label="${t("ct.masked")}"><td colspan="4"><span class="ct-mask" style="width:${[62, 48, 70, 55, 66, 44][i % 6]}%" aria-hidden="true"></span><span class="ct-mask-tag">🔒 ${t("ct.masked")}</span></td></tr>`)}
+    </tbody></table></div>` : ""}</div>`;
+}
 /** How many are coming, and their names: the part of a training that others change (swapPlist puts a fresh one in its place). */
 export const plist = (s, all) => html`<div class="ct-plist"><div class="row ct-phead"><h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
     ${all && s.people.length ? html`<button class="btn btn-primary ct-export" type="button" data-act="export" title="${t("ct.export.tip")}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${t("ct.export")}</button>` : ""}</div>${peopleTable(s, all)}</div>`;
@@ -430,10 +442,14 @@ export async function render(main, r) {
     return html`<section class="card ct-s ${past ? "ct-past" : ""}" id="ct-s-${s.id}" data-s="${s.id}">
       ${top(s, managing)}
       ${s.locked ? html`<div class="card-body ct-body ct-lock">
-        ${s.n ? html`<h3>${tn("ct.count", s.n)}</h3>` : ""}
+        ${s.canJoin ? html`${blindList(s)}
+          ${own.length && !mode ? html`<p class="ct-in">${t("ct.in", { names: own.map((p) => p.name).join(", ") })}</p>` : ""}
+          ${mode ? joinForm(mode, mode === "self" ? selfWho() : { name: "", club: "" }, null) : ""}
+          ${mode !== "other" && !past && (own.length || mode === "self") ? html`<p class="ct-more"><button class="btn btn-sm" type="button" data-act="other">${t("ct.addOther")}</button></p>` : ""}`
+          : s.n ? html`<h3>${tn("ct.count", s.n)}</h3>` : ""}
         ${s.access === "club" ? html`<p class="ct-lock-msg">🔒 ${t(me ? "ct.lock.club" : "ct.lock.club.guest")}</p>`
-          : !me ? html`<p class="ct-lock-msg">🔒 ${raw(t(appKey("ct.lock.account"), { a: `<a href="#/?s=login">`, b: "</a>", c: `<a href="#/compte/inscription">`, d: "</a>" }))}</p>`
-          : html`<form class="ct-unlock"><p class="ct-lock-msg">🔒 ${t("ct.lock.code")}</p>
+          : !me ? html`<p class="ct-lock-msg">🔒 ${raw(t(appKey(s.canJoin ? "ct.lock.account.more" : "ct.lock.account"), { a: `<a href="#/?s=login">`, b: "</a>", c: `<a href="#/compte/inscription">`, d: "</a>" }))}</p>`
+          : html`<form class="ct-unlock"><p class="ct-lock-msg">🔒 ${t(s.canJoin ? "ct.lock.code.more" : "ct.lock.code")}</p>
             <span class="row"><label class="field"><span>${t("ct.lock.label")}</span><input name="code" maxlength="12" autocapitalize="none" autocomplete="off" spellcheck="false" required></label>
               <button class="btn btn-primary" type="submit">${t("ct.lock.btn")}</button><span class="muted ct-msg" role="status"></span></span></form>`}
       </div>` : managing ? html`<div class="ct-manage" data-manage="${s.id}"></div>` : s.noreg && !s.manage ? "" : html`<div class="card-body ct-body">

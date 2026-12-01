@@ -158,4 +158,8 @@ export default {
   "ct.by.teamNamed": "{name} (equipo)",
   "ct.by.visitor": "un visitante sin cuenta",
   "ct.err.fullname": "Indica el nombre y el apellido.",
+  "ct.masked": "Nombre oculto",
+  "ct.lock.code.more": "Los nombres de los demás inscritos están ocultos. Introduce el código del club para ver la hora, el lugar y los inscritos, y abrir el análisis.",
+  "ct.lock.account.more": "Los nombres de los demás inscritos están ocultos. Para ver la hora, el lugar y los inscritos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b} o {c}crea una cuenta{d}.",
+  "ct.lock.account.more.app": "Los nombres de los demás inscritos están ocultos. Para ver la hora, el lugar y los inscritos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b}.",
 };

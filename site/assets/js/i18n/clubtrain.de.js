@@ -158,4 +158,8 @@ export default {
   "ct.by.teamNamed": "{name} (Team)",
   "ct.by.visitor": "ein Besucher ohne Konto",
   "ct.err.fullname": "Gib Vor- und Nachnamen an.",
+  "ct.masked": "Name verborgen",
+  "ct.lock.code.more": "Die Namen der anderen Angemeldeten sind verborgen. Gib den Code des Vereins ein, um Uhrzeit, Ort und Angemeldete zu sehen und die Analyse zu öffnen.",
+  "ct.lock.account.more": "Die Namen der anderen Angemeldeten sind verborgen. Um Uhrzeit, Ort und Angemeldete zu sehen und die Analyse zu öffnen, brauchst du ein Ozimut-Konto und den Code des Vereins: {a}Melde dich an{b} oder {c}erstelle ein Konto{d}.",
+  "ct.lock.account.more.app": "Die Namen der anderen Angemeldeten sind verborgen. Um Uhrzeit, Ort und Angemeldete zu sehen und die Analyse zu öffnen, brauchst du ein Ozimut-Konto und den Code des Vereins: {a}Melde dich an{b}.",
 };

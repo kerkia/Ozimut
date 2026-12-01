@@ -203,7 +203,7 @@ export async function onRequest(ctx) {
       if (who.codes.get(ev.id) === r.code) opened.add(ev.id);
       if (!manage && !sees(r, who)) {
         // listed and not opened: the club's address without its code, a member before a training open by code only
-        if (r.open && lists(who, r.org)) sessions.push(T.lockedView(ev, r, clubName(ev)));
+        if (r.open && lists(who, r.org)) sessions.push(T.lockedView(ev, r, clubName(ev), mine));
         continue;
       }
       sessions.push({ ...T.view(ev, r, { ...mine, manage, club: clubName(ev) }), analysis: online.has(ev.analysis) ? ev.analysis : "", _org: manage || who.orgs.has(r.org) ? r.org || 0 : 0 });
@@ -263,7 +263,7 @@ export async function onRequest(ctx) {
     if (full) return json({ session: { ...T.view(ev, r || { people: [], open: false, access: "clubcode" }, { ...mine, manage, club: clubName(ev) }), analysis: an, noreg } });
     // listed and not opened: no name, no analysis
     if (!lists(who, org) || !(past || r?.open)) return json({ error: "not found" }, 404);
-    return json({ session: { ...T.lockedView(ev, r, clubName(ev)), analysisLocked: !!an, noreg } });
+    return json({ session: { ...T.lockedView(ev, r, clubName(ev), mine), analysisLocked: !!an, noreg } });
   }
 
   // ---- has the list changed? (the pages ask every few seconds, and read it again when it has) --------------------------------
@@ -365,7 +365,10 @@ export async function onRequest(ctx) {
   if (!limit) return json({ error: "rate" }, 429);
   const who = { orgs: await orgIds(env, user), ...(await codesOf(env, request, user)) };
   await prime(env, who, [(await T.getReg(env, ev.id))?.org]);
-  const shown = (r) => T.view(ev, r, { ...mine, manage, club: clubName(ev) });
+  // the list as the asker may see it: whole, or — someone who signs up from the club's link without opening the training — their
+  // own names alone (owner, 2026-12-01)
+  const blind = (r) => !manage && !sees(r, who) && lists(who, r.org) && !!r.open && T.accessOf(r) !== "club";
+  const shown = (r) => (!manage && !sees(r, who) ? T.lockedView(ev, r, clubName(ev), mine) : T.view(ev, r, { ...mine, manage, club: clubName(ev) }));
   const status = (e) => (e === "not found" ? 404 : e === "forbidden" ? 403 : e === "already" || e === "busy" ? 409 : 400);
   if (parts[1] === "join") {
     const asOrg = b.as === "org" && manage;
@@ -378,7 +381,7 @@ export async function onRequest(ctx) {
     if (!user && !kh) return json({ error: "key" }, 400);
     const same = `${nameKey(name)}|${nameKey(club)}`;
     const res = await T.mutate(env, ev.id, (r) => {
-      if (!manage && !sees(r, who)) return { error: "forbidden" };
+      if (!manage && !sees(r, who) && !blind(r)) return { error: "forbidden" };
       if (ev.date < today && !manage) return { error: "past" };
       if (r.people.length >= T.MAX_PEOPLE) return { error: "full" };
       if (r.people.some((p) => `${nameKey(p.name)}|${nameKey(p.club)}` === same)) return { error: "already" };
@@ -391,7 +394,7 @@ export async function onRequest(ctx) {
   // (the team takes several back at once: { pids })
   const pids = new Set(Array.isArray(b.pids) && manage ? b.pids.slice(0, T.MAX_PEOPLE).map(String) : [String(b.pid || "")]);
   const res = await T.mutate(env, ev.id, (r) => {
-    const gone = manage || sees(r, who) ? r.people.filter((x) => pids.has(x.id)) : [];
+    const gone = manage || sees(r, who) || lists(who, r.org) ? r.people.filter((x) => pids.has(x.id)) : [];
     if (!gone.length) return { error: "not found" };
     if (!manage && !gone.every((p) => (user && p.uid === user.id && !p.org) || (!!kh && p.kh === kh))) return { error: "forbidden" };
     r.people = r.people.filter((x) => !pids.has(x.id));
