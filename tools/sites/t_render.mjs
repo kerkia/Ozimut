@@ -53,10 +53,14 @@ const site = {
 };
 const ctxBase = { lang: "fr", base: "/test", site, data: {}, posts: [], now: new Date("2027-04-01T10:00:00Z") };
 const TABLES = { ed, live, com, ev };
+// the blocks of 2026-12-01: one module each, any family (render.js looks them up by type after the family's)
+const EXTRA = Object.assign({}, ...(await Promise.all(["links", "albums", "newsletter", "doma", "shop"].map((m) =>
+  import(`../../site/assets/js/sitekit/blocks/${m}.js`).then((x) => x.render || {}).catch(() => ({}))))));
+
 
 // ---- every block type -----------------------------------------------------------------------------------------------------
 for (const [type, def] of Object.entries(BLOCKS)) {
-  const fn = TABLES[def.family] && TABLES[def.family][type];
+  const fn = (TABLES[def.family] && TABLES[def.family][type]) || EXTRA[type];
   if (!fn) { (def.family === "ed" ? (fail++, console.log(`✗ ${type}: no renderer`)) : warn.push(`${type} (${def.family})`)); continue; }
   for (const [label, props] of [["empty", {}], ["full", Object.fromEntries(def.fields.map((f) => [f[0], sample(f)]))]]) {
     let html;

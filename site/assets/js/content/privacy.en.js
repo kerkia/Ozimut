@@ -112,6 +112,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         DOMA is a message sent to the Ozimut team, like those of “Contact us”.</p>
       <p>If you tick “Save the analysis” beside “View the race” in “Solo analysis” (ticked by default), the map and your race — positions and times only, nothing else from the watch — are kept in your “My maps” library (since 24 November 2026; the analyses kept before were moved there): you alone see them, unless you share your library, in “My maps” and in “Analysis”, where you replay, rename or delete the analysis. A map is kept there once. When you add your track to an organiser's map analysis that allows it, your race and its map go there by themselves too, positions and times only; the box “Keep my race in My maps automatically” in the “Export” tab stops it on that device.</p>
       <p>A “My maps” library holds 1 GB at most (the original maps and the runs). The site's administrators may see the maps sent to Ozimut — in “My maps”, “Solo analysis”, the organisers' analyses and course setting — and keep a copy of them, except those you mark “Private map” when sending them in “My maps”, “Solo analysis” or course setting; never your runs, your comments or the courses, nor an encrypted event's map. These maps stay when the account is deleted, without your name.</p>
+      <p>Share with my club (1 December 2026): you can show a map of “My maps”, with or without your routes, in the « Members' maps » block of the website of a club you are a member of — to the club's signed-in members, or to every visitor of its public site, as you choose, map by map. The site then shows its title, date, place, thumbnail, the number of routes and your first and last name (your first name and the initial of your last name if you ask, and always for a minor); a click opens the map in Ozimut through a link of that share's own. Never your private maps unless you share them, nor your personal data (heart rate, altitude, cadence). You withdraw that share whenever you like: the link stops working at once and the map leaves the site's list within a minute or so; it also stops if you delete the map, leave the club or delete your account.</p>
       <h2 style="font-size:16px">GPS tracking and My tracks</h2>
       <p>GPS tracking (on trial, for now open only to the site's administrators, a few testers and the children's accounts they create) records an account's position during a run, one position a second, with the Ozimut app on a phone, an Apple Watch or Garmin watch, or the Traccar Client app. Nothing is recorded outside a run started by the person (or by their parent on their device). Kept: the positions, their time and accuracy, the altitude when the device gives it, the device's battery; for each device, its kind, model, app version, the date it was last seen, and its system's notification token (Google or Apple) to send it the alerts. Positions are sent in batches and kept in the site's storage (Cloudflare, European Union and United States); a run is kept 30 days in « My tracks », longer only if you open it in an analysis or keep it in « My maps ».</p>
       <p>Only the accounts the person, or their parent, has explicitly allowed by an invitation see a run live and receive its alerts (start, finish, call for help, no position, not moving, low battery, leaving the area); that permission can be withdrawn at any time. A run marked private is seen by nobody else. Imported tracks (a file, Apple Health, Polar) stay private. Linking Polar gives Ozimut access to your Polar workouts until you withdraw it; Ozimut keeps only each one's GPS route.</p>
@@ -220,6 +221,40 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         in every club, its entries to coming races, its ads and its seat requests are erased; the entries it made for others stay,
         without its name; its messages stay, signed “former member”. The members' area of a demonstration site runs in the browser,
         with invented people: nothing is sent.</p>
+      <h2 style="font-size:16px">Clubs' newsletters</h2>
+      <p>A club's website may offer its newsletter (since 1 December 2026). For each subscriber the site's storage (Cloudflare) keeps:
+        the e-mail address, the topics chosen, the language, when they subscribed and confirmed, how (the form, or a signed-in member's
+        account), and a random code used by the unsubscribe link. An address typed into the form is kept only once the link of the
+        confirmation message is clicked (an unconfirmed address is erased after 7 days). Nothing else: no opens, no clicks, no tracking
+        pixel. The newsletters go through the same services as the site's other messages (Resend, then Scaleway beyond its quota); they
+        carry the club's address and a link that unsubscribes in one click, which <b>erases the address</b>. Only the club's managers and
+        webmasters see the list of subscribers, and the club uses it for its newsletter only. The issues sent stay readable on the club's
+        site (without any address). Deleting the site erases its subscribers and its issues.</p>
+      <h2 style="font-size:16px">Clubs' photo albums</h2>
+      <p>A club may keep photo albums (« My club › Photos », since 1 December 2026): each album has a title, a date, a place, the event it
+        is of, a text, and says whether it is for the club's members only or public. The club's members add their photos to it, from
+        ${SITE} or the members' area of the club's website; each photo is made smaller on their device before it is sent (3,200 pixels
+        at most, with a viewing copy and a thumbnail) and saved again without its shooting data, GPS location included. A photo keeps
+        who sent it and when, its caption, its credit, and whether it shows minors; it stays « waiting » until the club's
+        photographer, webmaster or a manager publishes it, or rejects it (it is then deleted). Before it is published only its sender
+        and they see it; once published, the club's members see it.</p>
+      <p>The club's website shows only the published photos of the public albums (members-only albums to signed-in members alone);
+        <b>a photo showing minors never appears there until the club has ticked « permission checked »</b>, meaning it holds their
+        parents' written permission. The club keeps those permissions itself: ${SITE} does not receive them. Legal basis: the service
+        the club gives its members and, for the published photos, the consent the club collected. Anyone who recognises themselves on a
+        photo may ask the club to remove it. When an account is deleted, its photos still waiting are deleted; those already published
+        stay in the club's albums, credited « former member ». An album deleted goes with all its photos.</p>
+      <h2 style="font-size:16px">Clubs' shops</h2>
+      <p>A club may sell its goods (jerseys, cards, stickers…) through the « Shop » block of its website (« My club › Shop », since
+        1 December 2026). An order keeps its number, its date, the items and their prices, the way of handing it over chosen, the
+        buyer's message, and their name, e-mail address and, if they give it, phone number — their account's when signed in. No payment
+        goes through ${SITE}: the buyer pays the club directly, and the club writes on the order how it was paid. Only the club's shop
+        officers (its managers, treasurers and shopkeepers) see the orders; each gets an e-mail for every order, without seeing the
+        others' addresses. The buyer gets a confirmation, then an e-mail when the club tells them of a change; signed in, they find
+        their orders under « My orders ». An order without an account asks for an anti-robot check (Cloudflare Turnstile), and the IP
+        address only serves to limit the number of orders an hour. Legal basis: the performance of the sale between the buyer and the
+        club. The orders are kept by the club for its accounts; when an account is deleted, its orders stay with the club but are no
+        longer tied to the account. On a demonstration site or a private preview, nothing is sent or kept.</p>
       <h2 style="font-size:16px">From your phone</h2>
       <p>“From my phone” takes a photo of the map or a file (a trace) from your phone to your computer: the file waits in the site's storage (Cloudflare) under a one-time link, valid for 15 minutes, and is deleted as soon as the computer has received it or you close the code's window; a file never received is deleted the next day at the latest. Neither the link nor the file carries your name, and no account is needed on the phone.</p>
       <h2 style="font-size:16px">Health: articles and copyright</h2>

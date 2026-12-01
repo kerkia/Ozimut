@@ -7,6 +7,9 @@
 //   /<name>                     the home page        /<name>/<page>          a page          /<name>/a/<post>   an article
 //   /<name>/<sub>[/<page>]      an event sub-site    /<name>/membres[/…]     the members' area (never cached, noindex)
 //   /<name>/_img/<sha>[.t]      an upload (or its thumbnail), cached a year
+//   /<name>/albums[/<album>]    the club's albums, one album        /<name>/_photo/<album>/<sha>[.v|.t]   an album's photo
+//   /<name>/_map/<token>.t      a member's map shared with the club: its thumbnail (the « doma » block; _lib/clubdoma.js)
+//   /<name>/_shop/<file>        a product's picture of the club's shop (the « shop » block; _lib/clubshop.js)
 //   /<name>/sitemap.xml, /feed.xml, /agenda.ics, /mentions-legales
 // A first segment that is no site's name (the app's own: /api, /data, /assets…) goes on to the static files (next()); a name
 // nobody holds, a site not published or suspended: a small 404 page of our own — never the app. A renamed site's old name: 301.
@@ -18,11 +21,16 @@
 
 import * as kit from "../../site/assets/js/sitekit/render.js";
 import { liveData } from "../_lib/sitedata.js";
+import { searchSite } from "../_lib/sitesearch.js";
 import { currentUser } from "../_lib/api.js";
 import { turnstileOn } from "../_lib/turnstile.js";
 import { siteName } from "../_lib/sitenames.js";
 import { cacheKey, canSite, classify, countVisit, imageObject, isMember, locate, resolve } from "../_lib/sites.js";
+import { sitePhoto } from "../_lib/clubalbums.js";
+import { thumbFor as clubMapThumb } from "../_lib/clubdoma.js";
+import { imageObject as shopImage } from "../_lib/clubshop.js";
 import { COOKIE } from "../_middleware.js";
+import { letterCtx } from "../_lib/newsletter.js";
 
 const STATE_WORD = { avant: "before", pendant: "during", apres: "after" };
 const LANGS = ["fr", "en", "de", "es"];
@@ -145,6 +153,25 @@ export async function onRequest(context) {
   const pre = classify(loc.rest), build = await buildStamp(env, origin);
   const live = loc.demo || loc.meta.state === "published";
 
+  // a member's map shared with the club (docs/sites/design.md « Members' maps (DOMA) »): its thumbnail, only while shared with this
+  // site's club; a members' share to a signed-in member only (kept private then). Never a demo's or a private preview's (no org).
+  if (loc.rest[0] === "_map") {
+    const m = loc.rest.length === 2 && !loc.demo && !pv ? /^([a-z2-9]{8,40})\.t$/.exec(loc.rest[1]) : null;
+    const org = Number(loc.meta.org) || 0;
+    const got = m && org ? await clubMapThumb(env, org, m[1], async () => !!user && await isMember(env, user, org)).catch(() => null) : null;
+    if (!got) return notFound(request, langOfRequest(request), method);
+    const h = headers("img", { cache: got.scope === "public" ? "public, max-age=60" : "private, max-age=60", type: got.obj.httpMetadata?.contentType || "image/webp" });
+    return new Response(method === "HEAD" ? null : got.obj.body, { headers: h });
+  }
+
+  // a product's picture of the club's shop (docs/sites/design.md « Shop »; _lib/clubshop.js), named by its hash: kept a year
+  if (loc.rest[0] === "_shop") {
+    const org = Number(loc.meta.org) || 0;
+    const o = loc.rest.length === 2 && !loc.demo && !pv && org && loc.meta.state !== "suspended" ? await shopImage(env, org, loc.rest[1]).catch(() => null) : null;
+    if (!o) return notFound(request, langOfRequest(request), method);
+    return new Response(method === "HEAD" ? null : o.body, { headers: headers("img", { cache: "public, max-age=31536000, immutable", type: o.type }) });
+  }
+
   // visits: counted (never a preview, a demo, a robot)
   if (["page", "post"].includes(pre.kind) && live && !preview && !loc.demo && !pv && !BOT.test(request.headers.get("User-Agent") || "")) {
     const p = countVisit(env, loc.key, pre.kind === "post" ? `a/${pre.slug}` : pre.slug || "/", request.headers.get("Referer") || "", url.hostname);
@@ -171,6 +198,17 @@ export async function onRequest(context) {
     if (o.etag) h.set("ETag", o.etag);
     return new Response(method === "HEAD" ? null : o.body, { headers: h });
   }
+  // an album's photo (docs/sites/design.md « Albums »): published, its minors' authorisation checked, the album public — or
+  // members-only to a signed-in member of the club (kept private then)
+  if (r.kind === "photo") {
+    const org = pv ? 0 : Number(r.meta.org) || 0;
+    let o = await sitePhoto(env, org, r.album, r.sha, r.variant, false);
+    if (!o && user) o = await sitePhoto(env, org, r.album, r.sha, r.variant, await isMember(env, user, org));
+    if (!o) return notFound(request, langOfRequest(request), method);
+    const h = headers("img", { cache: o.pub ? "public, max-age=604800" : "private, max-age=3600", type: o.type });
+    if (o.etag) h.set("ETag", o.etag);
+    return new Response(method === "HEAD" ? null : o.body, { headers: h });
+  }
 
   const site = r.site;
   const langs = Array.isArray(site.langs) && site.langs.length ? site.langs : [site.lang || "fr"];
@@ -181,9 +219,12 @@ export async function onRequest(context) {
 
   // the live data the page's blocks read (a demo: its own); a failure leaves the blocks to their empty states
   let data = site.demoData || {};
-  const need = r.need || [];
+  // a live page also gets « club » (its code, départements, trainings' address): the links into Ozimut (docs/sites/design.md)
+  const need = r.need && r.need.length ? [...new Set([...r.need, "club"])] : [];
   if (!r.demo && need.length) {
-    try { data = (await liveData(env, site, need, pv ? null : user, { org: pv ? 0 : r.meta.org, key: r.key, member, origin, request })) || {}; }
+    // the albums the page shows by id: the album page's, the « clubalbum » blocks' (docs/sites/design.md « Albums »)
+    const albums = [r.album, ...(r.page?.blocks || []).filter((b) => b.type === "clubalbum").map((b) => b.props?.album)].filter(Boolean);
+    try { data = (await liveData(env, site, need, pv ? null : user, { org: pv ? 0 : r.meta.org, key: r.key, member, origin, request, albums })) || {}; }
     catch (e) { data = {}; }
   }
 
@@ -201,8 +242,14 @@ export async function onRequest(context) {
       { headers: headers("ics", { type: "text/calendar; charset=utf-8", cache: "public, max-age=900", secret: pv }) });
   }
 
+  // the site's search: the words asked, the results (functions/_lib/sitesearch.js; members-only content is never indexed)
+  const sq = r.kind === "search" ? String(q.get("q") || "").trim().slice(0, 200) : "";
+  const found = sq ? await searchSite(env, r, sq, lang, { draft: preview }).catch(() => null) : null;
+  // the newsletter's page /lettre[/<n>]: its issues, or a link's confirmation / unsubscription (_lib/newsletter.js)
+  const letter = r.kind === "letter" ? await letterCtx(env, r, q).catch(() => ({ mode: "list", issues: [] })) : null;
   const ctx = {
-    lang, state, stateForced, member, ...(user && !pv ? { user: { name: user.display_name || `${user.first_name || ""} ${user.last_name || ""}`.trim() } } : {}),
+    ...(letter ? { letter } : {}),
+    lang, state, stateForced, member, ...(r.kind === "search" ? { q: sq, ...(found ? { search: found } : {}) } : {}), ...(user && !pv ? { user: { name: user.display_name || `${user.first_name || ""} ${user.last_name || ""}`.trim() } } : {}),
     data, posts: r.posts || [], ...(r.post ? { post: r.post } : {}), base: r.base, assets: "/assets/sitekit", build, now: new Date(),
     preview, origin, org: pv ? 0 : r.meta.org || 0, ...(pv ? { privatePreview: true } : {}), ...(r.parent ? { parentBase: `/${r.name}` } : {}),
     ...(turnstileOn(env) ? { turnstile: env.TURNSTILE_SITE_KEY } : {}),

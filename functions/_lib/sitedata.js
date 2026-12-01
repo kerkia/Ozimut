@@ -3,7 +3,8 @@
 //
 //   liveData(env, site, need, user, opts?) -> { <key>: value } for every key of `need` (a Set of schema.BLOCKS[type].data);
 //   opts (the serving Function's): { org (the site's org id, when the document does not carry it), member (whether the visitor
-//   is a signed-in member of the club, when the caller knows), event (an event sub-site's Orga event id) }
+//   is a signed-in member of the club, when the caller knows), event (an event sub-site's Orga event id), albums (the album ids
+//   the page shows, for « album ») }
 //
 // Only what is already public, or the club's own, leaves the login:
 //   - the agenda (site/data/<cc>/agenda.json, the club as organiser; a committee: its clubs), the club's Orga events (D1
@@ -16,11 +17,20 @@
 //     known) as « Prénom N. » unless publicData.minors is "full"; a runner in settings.hidden left out of every block;
 //   - the club's maps whose rights give a public thumbnail (_lib/orgmaps.js), the map analyses its organisers opened to visitors,
 //     whether one of its races is live now (the provisional index), and an event sub-site's public entrants, published start list
-//     and results. Nothing personal for « join »: never clubdir_contacts.json.
+//     and results. Nothing personal for « join »: never clubdir_contacts.json;
+//   - « doma »: the maps of « Mes cartes » their owners chose to share with the club (_lib/clubdoma.js), the members' ones to members.
+//   - « albums » / « album »: the club's photo albums (_lib/clubalbums.js): published photos only, never one showing minors
+//     whose authorisation was not checked, members-only albums to members; « album » is { [id]: album } for opts.albums.
+//   - « club » (the links into Ozimut, docs/sites/design.md): the club's code, its départements, its trainings' address name
+//     (R2 trainclub/<org>.json, never made here); « regionagenda »: the coming competitions of those départements.
+// A result line keeps its runner's id as `rid` (their page on Ozimut) unless the runner is a minor shown shortened or hidden.
 // Every provider is wrapped: one that fails gives its empty value, never an error. Results are kept a few minutes per isolate.
 
+import { albumsForSite, albumsById } from "./clubalbums.js";
 import { isAdmin, parisToday } from "./api.js";
 import { can, inForce } from "./orgs.js";
+import { listFor as clubMaps } from "./clubdoma.js";
+import { shopData } from "./clubshop.js";
 
 export const PACKS = 67;                       // site_clubsite.PACKS: keep them equal
 const TTL = 4 * 60e3;                          // a provider's result, per site and audience
@@ -133,12 +143,32 @@ const LABELS = {
       crs: "Campeonato de Francia de relevos sprint", rc: "Campeonato de Francia de relevos por categoría" },
   },
   rec: {
-    fr: { races: "Le plus de courses cette saison", streak: "Week-ends de course d'affilée", podiums: "Le plus de podiums cette saison" },
-    en: { races: "Most races this season", streak: "Race weekends in a row", podiums: "Most podiums this season" },
-    de: { races: "Die meisten Läufe dieser Saison", streak: "Laufwochenenden in Folge", podiums: "Die meisten Podestplätze dieser Saison" },
-    es: { races: "Más carreras esta temporada", streak: "Fines de semana de carrera seguidos", podiums: "Más podios esta temporada" },
+    fr: { races: "Le plus de courses cette saison", streak: "Week-ends de course d'affilée", podiums: "Le plus de podiums cette saison",
+      podiums_w21: "Le plus de podiums · femmes, 21 ans et plus", podiums_wy: "Le plus de podiums · filles, moins de 21 ans",
+      podiums_m21: "Le plus de podiums · hommes, 21 ans et plus", podiums_my: "Le plus de podiums · garçons, moins de 21 ans" },
+    en: { races: "Most races this season", streak: "Race weekends in a row", podiums: "Most podiums this season",
+      podiums_w21: "Most podiums · women, 21 and over", podiums_wy: "Most podiums · girls, under 21",
+      podiums_m21: "Most podiums · men, 21 and over", podiums_my: "Most podiums · boys, under 21" },
+    de: { races: "Die meisten Läufe dieser Saison", streak: "Laufwochenenden in Folge", podiums: "Die meisten Podestplätze dieser Saison",
+      podiums_w21: "Die meisten Podestplätze · Damen ab 21", podiums_wy: "Die meisten Podestplätze · Mädchen unter 21",
+      podiums_m21: "Die meisten Podestplätze · Herren ab 21", podiums_my: "Die meisten Podestplätze · Jungen unter 21" },
+    es: { races: "Más carreras esta temporada", streak: "Fines de semana de carrera seguidos", podiums: "Más podios esta temporada",
+      podiums_w21: "Más podios · mujeres, 21 años o más", podiums_wy: "Más podios · chicas, menos de 21 años",
+      podiums_m21: "Más podios · hombres, 21 años o más", podiums_my: "Más podios · chicos, menos de 21 años" },
   },
 };
+/** « relay.cfc2 » -> « CFC N2 », « relay.rcH21 » -> « CFRC H21 »: the short names orienteers use, the same in every language
+ * (the palmarès' compact relay lines; the long name stays the tooltip). */
+export function shortOf(key) {
+  const k = String(key || "").split(".")[1] || "";
+  let m = /^cfc(\d)$/.exec(k);
+  if (m) return `CFC N${m[1]}`;
+  m = /^rc([HD]\d+)$/.exec(k);
+  if (m) return `CFRC ${m[1]}`;
+  m = /^cne([HDJM])$/.exec(k);
+  if (m) return `CNE ${{ H: "H", D: "D", J: "J", M: "mini" }[m[1]]}`;
+  return { crs: "CFRS", ttg: "TTG" }[k] || k;
+}
 /** « champ.fmd », « relay.cfc2 », « relay.rcH21 », « rec.races » -> the words, in the site's language. */
 export function labelOf(key, lang = "fr") {
   const [kind, k = ""] = String(key || "").split(".");
@@ -163,6 +193,7 @@ function personLine(x, R, nameKey = "name") {
   if (x.id && R.hidden.has(String(x.id))) return null;
   const { id, minor, short, catPlace, src, ...rest } = x;
   if (minor && !R.full && short) rest[nameKey] = short;
+  if (!minor && /^[a-z]{2}\d{1,9}$/.test(String(id || ""))) rest.rid = String(id);     // their page on Ozimut (a minor's never linked)
   return rest;
 }
 const keep = (list, R, nameKey) => arr(list).map((x) => personLine(x, R, nameKey)).filter(Boolean);
@@ -198,7 +229,7 @@ function fromDigest(key, dg, site, member) {
   if (key === "palmares") {
     const p = dg.palmares || {}, pf = Number(dg.publicFrom) || 0;
     const titles = keep(p.titles, R, "who").map((x) => ({ ...x, what: labelOf(x.what, lang), ...(!member && pf && x.year < pf ? { who: "" } : {}) }));
-    return { titles, relays: arr(p.relays).map((x) => ({ ...x, what: labelOf(x.what, lang) })) };
+    return { titles, relays: arr(p.relays).map((x) => ({ ...x, short: shortOf(x.what), what: labelOf(x.what, lang) })) };
   }
   if (key === "figures") {
     const f = dg.figures;
@@ -272,7 +303,7 @@ async function agendaItems(env, who, { committee = false } = {}) {
     const reg = e.reg || null;
     const it = { id: key || `e${e.date}-${(e.name || "").length}-${org}`, date: e.date, ...(e.end && e.end !== e.date ? { end: e.end } : {}),
       name: e.name || "", place: e.place || "", kind: e.kind === "e" ? "training" : "race", discipline: DISC(e), organised,
-      ...(levelOf(e) ? { level: levelOf(e) } : {}), ...(e.cancelled ? { cancelled: true } : {}) };
+      ...(levelOf(e) ? { level: levelOf(e) } : {}), ...(e.cancelled ? { cancelled: true } : {}), ...(e.id ? { oz: `ozimut:agenda:${e.id}` } : {}) };
     if (ev) Object.assign(it, { entriesOpen: true, href: `ozimut:entry:${ev}` });
     else if (reg) Object.assign(it, { deadline: reg.close || undefined, entriesOpen: !reg.closed, ...(reg.url ? { href: reg.url } : {}) });
     else if (/^https:\/\//.test(e.site || "")) it.href = e.site;
@@ -344,7 +375,10 @@ async function eventsOf(env, who) {
       ...(results ? ["resultats"] : []), ...(analysis ? ["analyse"] : [])];
     const state = e.date === today ? "live" : e.date < today ? "done" : entries ? "open" : "coming";
     const href = entries ? `ozimut:entry:${e.id}` : results ? `ozimut:results:${e.race_key}` : analysis ? `ozimut:analysis:${e.analysis}` : undefined;
-    return { id: String(e.id), date: e.date, name: e.name || "", place: e.place || "", state, tabs, ...(href ? { href } : {}) };
+    const links = { ...(entries ? { inscriptions: `ozimut:entry:${e.id}` } : {}), ...(e.race_key ? { departs: `ozimut:results:${e.race_key}` } : {}),
+      ...(e.date === today ? { direct: "ozimut:live" } : {}), ...(results ? { resultats: `ozimut:results:${e.race_key}`, splits: `ozimut:splits:${e.race_key}` } : {}),
+      ...(analysis ? { analyse: `ozimut:analysis:${e.analysis}` } : {}) };
+    return { id: String(e.id), date: e.date, name: e.name || "", place: e.place || "", state, tabs, links, ...(href ? { href } : {}) };
   });
 }
 /** The published map analyses (not drafts): Set of ids. */
@@ -388,7 +422,9 @@ async function liveOf(env, who, committee) {
   const today = parisToday(), mine = committee ? await clubsOfCommittee(env, who) : new Map([[who.code, ""]]);
   const r = arr(prov?.races).find((x) => x.date_iso === today && mine.has(orgCode(x.org)) && (x.ongoing || x.live));
   if (!r) return emptyOf("live");
-  return { on: true, race: r.name || "", out: Number(r.ongoing) || 0, done: Number(r.runners) || 0, rows: [], passes: [], href: `ozimut:results:${r.key}` };
+  const lid = Array.isArray(r.live) ? r.live[0] : r.live;
+  return { on: true, race: r.name || "", out: Number(r.ongoing) || 0, done: Number(r.runners) || 0, rows: [], passes: [],
+    href: lid && /^[A-Za-z0-9./_-]{1,60}$/.test(String(lid)) ? `ozimut:live:${lid}` : `ozimut:results:${r.key}` };
 }
 
 // ---- a committee's clubs -------------------------------------------------------------------------------------------------------
@@ -432,8 +468,9 @@ async function entriesOf(env, site) {
   const list = rows.map((r) => ({ name: `${r.first_name || ""} ${r.last_name || ""}`.trim(), club: r.club_name || r.club_code || "",
     cat: cls(r.class_id)?.name || r.class_id || "", ...(r.course || cls(r.class_id)?.course ? { circuit: r.course || cls(r.class_id)?.course } : {}),
     ...(r.club_country ? { nation: r.club_country } : {}) }));
+  const open = (await openForms(env).catch(() => new Map())).has(String(ev.id));
   return { total: list.length, clubs: new Set(list.map((x) => x.club).filter(Boolean)).size, nations: new Set(list.map((x) => x.nation).filter(Boolean)).size,
-    tiers: [], rows: list };
+    tiers: [], rows: list, open, href: open ? `ozimut:entry:${ev.id}` : ev.race_key ? `ozimut:results:${ev.race_key}` : undefined };
 }
 const hms = (s) => { s = Math.round(Number(s) || 0); const h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60; return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
 async function provRace(env, key) {
@@ -447,7 +484,7 @@ async function startlistOf(env, site) {
     const rows = await d1(env, `SELECT first_name, last_name, club_name, club_code, class_id, course, start_s FROM entries
       WHERE event_id = ? AND state = 'entered' AND start_s IS NOT NULL ORDER BY start_s LIMIT 3000`, ev.id);
     const cls = (id) => form.classes.find((c) => c.id === id) || null;
-    return { published: true, at: form.published_at, days: [{ label: ev.date, rows: rows.map((r) => ({ time: hms(r.start_s),
+    return { published: true, at: form.published_at, ...(ev.race_key ? { href: `ozimut:results:${ev.race_key}` } : {}), days: [{ label: ev.date, rows: rows.map((r) => ({ time: hms(r.start_s),
       name: `${r.first_name || ""} ${r.last_name || ""}`.trim(), club: r.club_name || r.club_code || "", cat: cls(r.class_id)?.name || r.class_id || "",
       circuit: r.course || cls(r.class_id)?.course || "" })) }] };
   }
@@ -457,7 +494,7 @@ async function startlistOf(env, site) {
   const rows = arr(doc.classes).flatMap((k) => arr(k.runners).map((r) => ({ time: r.start_s != null ? hms(r.start_s) : "", name: r.name || "",
     club: r.club || "", cat: r.category || (doc.by === "category" ? k.name : "") || "", circuit: doc.by === "category" ? "" : k.name || "" })))
     .sort((a, b) => a.time.localeCompare(b.time));
-  return { published: true, days: [{ label: ev.date, rows }] };
+  return { published: true, href: `ozimut:results:${ev.race_key}`, days: [{ label: ev.date, rows }] };
 }
 const NOT_RESULTS = new Set(["startlist", "startfile", "registration", "announcement", "coursedata", "unparsed", "empty", "refused", "platform"]);
 async function evresultsOf(env, site) {
@@ -474,6 +511,52 @@ async function evresultsOf(env, site) {
 }
 
 // ---- the providers ------------------------------------------------------------------------------------------------------------
+// ---- links into Ozimut: the club's facts, the département's competitions -----------------------------------------------------
+/** The départements of the site: a club's (its code's first two digits), a committee's own, a league's (clubdir.json). */
+async function depsOf(env, who) {
+  if (who.kind === "club") return who.code ? [who.code.slice(0, 2)] : [];
+  if (who.kind === "committee") return /^(\d{2,3}|2[AB])$/.test(who.code) ? [who.code] : [];
+  const dir = await asset(env, `/data/${who.cc}/clubdir.json`);
+  const l = arr(dir?.ligues).find((x) => String(x.code || "").toUpperCase() === who.code);
+  return arr(l?.depts).map((d) => String(d.code || "").toUpperCase()).filter(Boolean);
+}
+async function clubOf(env, who) {
+  let trainSlug = "";
+  if (who.org && env.BUCKET) {
+    const o = await env.BUCKET.get(`trainclub/${who.org}.json`).catch(() => null);
+    const rec = o ? await o.json().catch(() => null) : null;
+    if (/^[a-z0-9][a-z0-9-]{2,39}$/.test(String(rec?.slug || ""))) trainSlug = rec.slug;
+  }
+  return { cc: who.cc, ...(who.kind === "club" && who.code ? { code: who.code } : {}), deps: await depsOf(env, who).catch(() => []), ...(trainSlug ? { trainSlug } : {}) };
+}
+/** The coming competitions of the site's départements (the agenda's « c » events), the organiser named. */
+async function regionAgenda(env, who) {
+  const deps = new Set(await depsOf(env, who));
+  if (!deps.size) return [];
+  const ag = await asset(env, `/data/${who.cc}/agenda.json`);
+  const today = parisToday(), forms = await openForms(env).catch(() => new Map());
+  const out = [];
+  for (const e of arr(ag?.events)) {
+    if (e.kind !== "c" || (e.end || e.date) < today || !deps.has(String(e.dep || "").toUpperCase())) continue;
+    const key = e.id ? `a${e.id}` : "", ev = key ? forms.get(key) : null, reg = e.reg || null, org = orgCode(e.org);
+    const it = { id: key || `r${e.date}-${(e.name || "").length}`, date: e.date, ...(e.end && e.end !== e.date ? { end: e.end } : {}), name: e.name || "",
+      place: e.place || "", kind: "race", discipline: DISC(e), organised: who.kind === "club" && !!org && org === who.code,
+      ...(levelOf(e) ? { level: levelOf(e) } : {}), ...(e.id ? { oz: `ozimut:agenda:${e.id}` } : {}), ...(e.org ? { club: String(e.org).replace(/^\s*\d{3,4}\s*-\s*/, "") } : {}) };
+    if (ev) Object.assign(it, { entriesOpen: true, href: `ozimut:entry:${ev}` });
+    else if (reg) Object.assign(it, { deadline: reg.close || undefined, entriesOpen: !reg.closed, ...(reg.url ? { href: reg.url } : {}) });
+    else if (e.id) it.href = `ozimut:agenda:${e.id}`;
+    out.push(it);
+  }
+  return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name)).slice(0, 120);
+}
+/** A club's results with their split analyses (the provisional index's `splits`). */
+async function withSplits(env, races) {
+  if (!races.length) return races;
+  const prov = await asset(env, "/data/prov/pub/index.json").catch(() => null);
+  const sp = new Set(arr(prov?.races).filter((r) => r.splits).map((r) => r.key));
+  return races.map((r) => { const k = /^ozimut:results:(.+)$/.exec(String(r.href || ""))?.[1]; return k && sp.has(k) ? { ...r, splits: `ozimut:splits:${k}` } : r; });
+}
+
 const DIGEST_KEYS = new Set(["weekend", "results", "ranking", "palmares", "figures", "records"]);
 const PROVIDERS = {
   agenda: (env, site, who) => agendaItems(env, who),
@@ -494,6 +577,14 @@ const PROVIDERS = {
   entries: (env, site) => entriesOf(env, site),
   startlist: (env, site) => startlistOf(env, site),
   evresults: (env, site) => evresultsOf(env, site),
+  club: (env, site, who) => clubOf(env, who),
+  regionagenda: (env, site, who) => regionAgenda(env, who),
+  // the maps members shared with the club (_lib/clubdoma.js): the public ones, the members' ones too for a member
+  doma: (env, site, who, member) => clubMaps(env, who.org, { member }),
+  // the club's albums (_lib/clubalbums.js): those holding a photo the site may show; members-only ones to a member
+  albums: (env, site, who, member) => albumsForSite(env, who.org, member),
+  // the club's shop (_lib/clubshop.js): its public catalogue, a members' product flagged; null when it sells nothing yet
+  shop: (env, site, who, member) => shopData(env, who.org, member),
 };
 
 /**
@@ -516,11 +607,14 @@ export async function liveData(env, site, need, user, opts = {}) {
       if (DIGEST_KEYS.has(key)) {
         const dg = await cached(`dg:${who.cc}:${who.code}`, TTL, () => digestOf(env, who));
         out[key] = fromDigest(key, dg, site, member);
+        if (key === "results") out.results = await withSplits(env, out.results).catch(() => out.results);
         return;
       }
+      // one or more albums by id (the album page, the « clubalbum » blocks): read fresh, a photo withdrawn goes at once
+      if (key === "album") { out.album = await albumsById(env, who.org, opts?.albums || [], member); return; }
       const fn = PROVIDERS[key];
       if (!fn) { out[key] = emptyOf(key); return; }
-      const v = await cached(`p:${key}:${siteKey}:${member ? 1 : 0}`, TTL, () => fn(env, site, who, member));
+      const v = await cached(`p:${key}:${siteKey}:${member ? 1 : 0}`, key === "doma" ? 30e3 : TTL, () => fn(env, site, who, member));   // a share withdrawn: soon gone
       out[key] = v ?? emptyOf(key);
     } catch (e) {
       out[key] = emptyOf(key);

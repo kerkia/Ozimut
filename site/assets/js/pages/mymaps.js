@@ -33,6 +33,7 @@ import * as MI from "../trace/mymapsimport.js";
 import { bar, setBar } from "../waitbar.js";
 import * as phone from "../phonelink.js";
 import { alertBox, confirmBox } from "../askbox.js";
+import { clubDialog, sharedClubs } from "../trace/mymapsclub.js";
 
 await loadArea("mymaps");
 
@@ -63,6 +64,7 @@ const PATHS = {
   import: '<path d="M3 6h6l2 2h10v11H3z"/><path d="M12 11v6M9 14l3 3 3-3"/>',
   share: '<circle cx="6" cy="12" r="2.2"/><circle cx="17" cy="6" r="2.2"/><circle cx="17" cy="18" r="2.2"/><path d="M8 11l7-4M8 13l7 4"/>',
   export: '<path d="M12 4v11M8 11l4 4 4-4M5 19h14"/>',
+  club: '<path d="M4 21V4"/><path d="M4 4h12l-2.5 4L16 12H4"/><circle cx="17" cy="18" r="2.5"/><path d="M13 21c.5-1.8 2-2.5 4-2.5s3.5.7 4 2.5"/>',
 };
 const icon = (k) => raw(`<svg class="mm-ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${PATHS[k]}</svg>`);
 
@@ -124,6 +126,10 @@ export async function render(main, { query = {} } = {}) {
   }
   await enrich(st.maps);
   const mine = !token && !all;
+  // the maps shared with one's clubs' websites (owner, 2026-12-01: « Partager avec mon club », trace/mymapsclub.js)
+  let clubSt = null;
+  const clubDlg = (maps) => clubDialog(maps, { dialog, dlgHead, done: (s) => { clubSt = s; } });
+  if (mine) MM.clubShares().then((s) => { clubSt = s; }).catch(() => {});
   const traces = all || !token || st.traces !== false;
   const byId = (id) => st.maps.find((m) => m.id === id);
   let viewer = null, mapCtl = null, mapEl = null, mapCc = "", mapGen = 0, mapWorld = false;
@@ -214,6 +220,7 @@ export async function render(main, { query = {} } = {}) {
         ${mine ? html`<div class="mm-selbar" id="mm-selbar" role="toolbar" aria-label="${t("mm.sel.bar")}" hidden><b id="mm-sel-n"></b>
           <button type="button" class="btn btn-sm btn-primary" id="mm-sel-export">${icon("export")} ${t("mm.sel.export")}</button>
           <button type="button" class="btn btn-sm" id="mm-sel-share">${icon("share")} ${t("mm.sel.share")}</button>
+          <button type="button" class="btn btn-sm" id="mm-sel-club" title="${t("mm.club.tip")}">${icon("club")} ${t("mm.club.button")}</button>
           <button type="button" class="btn btn-sm mm-danger" id="mm-sel-del">${icon("delete")} ${t("mm.sel.delete")}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="mm-sel-none">${t("mm.sel.none")}</button></div>` : ""}
         <div class="mm-lib" id="mm-lib"><div class="mm-lib-main" id="mm-main"></div>
@@ -231,6 +238,7 @@ export async function render(main, { query = {} } = {}) {
       $("#mm-sel-none")?.addEventListener("click", () => { sel.clear(); marks(); });
       $("#mm-sel-export")?.addEventListener("click", () => exportDialog(st.maps.filter((m) => sel.has(m.id))));
       $("#mm-sel-share")?.addEventListener("click", () => shareDialog(sel.size === 1 ? { map: byId([...sel][0]) } : { ids: [...sel] }));
+      $("#mm-sel-club")?.addEventListener("click", () => clubDlg([...sel].map(byId).filter(Boolean)));
       $("#mm-sel-del")?.addEventListener("click", deleteSelection);
       $("#mm-files").addEventListener("change", (e) => { const f = [...e.target.files]; e.target.value = ""; if (f.length) importFiles(f); });
       // a photo or a file from the phone (phonelink.js): the new map's dialog takes it
@@ -572,7 +580,8 @@ export async function render(main, { query = {} } = {}) {
           <button type="button" class="btn btn-sm" id="mm-note">${icon("note")} ${t("mm.note.map")}</button>
           <button type="button" class="btn btn-sm" id="mm-edit">${icon("edit")} ${t("mm.edit")}</button>
           <label class="btn btn-sm" for="mm-addtrack" title="${t("mm.addTrack.tip")}">${icon("track")} ${t("mm.addTrack")}</label><input type="file" id="mm-addtrack" hidden accept="${fileAccept(MI.ACCEPT_TRACK)}">
-          <button type="button" class="btn btn-sm" id="mm-mshare">${icon("share")} ${st.links.maps[m.id] ? t("mm.shared.on") : t("mm.shareMap")}</button>` : ""}
+          <button type="button" class="btn btn-sm" id="mm-mshare">${icon("share")} ${st.links.maps[m.id] ? t("mm.shared.on") : t("mm.shareMap")}</button>
+          <button type="button" class="btn btn-sm" id="mm-mclub" title="${t("mm.club.tip")}">${icon("club")} ${sharedClubs(clubSt, m.id).length ? t("mm.club.on") : t("mm.club.button")}</button>` : ""}
           ${all ? "" : html`<button type="button" class="btn btn-sm" id="mm-mexport">${icon("export")} ${t("mm.exportMap")}</button>`}
           ${mine ? html`<button type="button" class="btn btn-sm mm-danger" id="mm-del">${icon("delete")} ${t("mm.delete")}</button>` : ""}</div></div>
       ${m.notes ? html`<p class="mm-notes">${m.notes}</p>` : ""}
@@ -752,6 +761,7 @@ export async function render(main, { query = {} } = {}) {
       $("#mm-note").addEventListener("click", () => noteDialog(m, () => openMap(m)));
       $("#mm-edit").addEventListener("click", () => editDialog(m));
       $("#mm-mshare").addEventListener("click", () => shareDialog({ map: m }));
+      $("#mm-mclub").addEventListener("click", () => clubDlg([m]));
       $("#mm-del").addEventListener("click", () => deleteMap(m, back));
       $("#mm-addtrack").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) addTrack(m, f); });
     }

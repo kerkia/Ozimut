@@ -13,10 +13,10 @@ import { ic, toast } from "../clubsite/ui.js";
 import { diffs } from "../clubsite/model.js";
 
 const SECTIONS = [["tableau", "dash"], ["pages", "pages"], ["apparence", "palette"], ["actualites", "news"], ["medias", "media"],
-  ["equipe", "team"], ["reglages", "gear"], ["publication", "publish"]];
+  ["lettre", "mail"], ["equipe", "team"], ["reglages", "gear"], ["publication", "publish"]];
 const LOAD = {
   tableau: () => import("../clubsite/dash.js"), pages: () => import("../clubsite/pages.js"), apparence: () => import("../clubsite/appearance.js"),
-  actualites: () => import("../clubsite/posts.js"), medias: () => import("../clubsite/media.js"), equipe: () => import("../clubsite/team.js"),
+  actualites: () => import("../clubsite/posts.js"), lettre: () => import("../clubsite/newsletter.js"), medias: () => import("../clubsite/media.js"), equipe: () => import("../clubsite/team.js"),
   reglages: () => import("../clubsite/settings.js"), publication: () => import("../clubsite/publish.js"),
 };
 /** Sections a writer (an editor without the « site » right) may open. */

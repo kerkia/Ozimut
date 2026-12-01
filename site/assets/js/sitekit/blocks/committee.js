@@ -3,7 +3,7 @@
 // export const render = { <type>: (block, ctx) => html } — pure functions, the interactions in site/assets/sitekit/live.js.
 import { esc, t, tn, fmtDate, heading, paras, icon, href } from "../util.js";
 import { drawMap, mapOf, place } from "./mapsvg.js";
-import { arr, props, dataOf, quiet, agendaBlock, locator, scroll, num, btn, today } from "./live.js";
+import { arr, props, dataOf, quiet, agendaBlock, locator, scroll, num, btn, today, ozClub } from "./live.js";
 
 const initials = (s) => String(s || "").split(/[\s'-]+/).filter((w) => /^[A-ZÀ-Ý]/.test(w)).map((w) => w[0]).join("").slice(0, 4) || String(s || "?").slice(0, 2).toUpperCase();
 const ext = (u) => (/^https?:\/\//i.test(u || "") ? u : "");
@@ -20,7 +20,7 @@ function clubs(block, ctx) {
       + `<div class="lv-club-h"><span class="lv-club-logo">${esc(c.id && String(c.id).length <= 4 ? c.id : initials(c.name))}</span><div><h3>${esc(c.name)}</h3><span class="lv-small lv-muted">${icon("pin", { size: 14 })}${esc(c.town || "")}</span></div></div>`
       + `<dl class="lv-specs">${c.members ? `<div><dt>${esc(t(ctx, "lv.clubs.members"))}</dt><dd>${esc(num(c.members, ctx))}</dd></div>` : ""}<div><dt>${esc(t(ctx, "lv.clubs.school"))}</dt><dd>${c.school ? `<span class="lv-state s-ok">${esc(t(ctx, "lv.yes"))}</span>` : esc(t(ctx, "lv.no"))}</dd></div>${c.days ? `<div class="wide"><dt>${esc(t(ctx, "lv.clubs.days"))}</dt><dd>${esc(c.days)}</dd></div>` : ""}</dl>`
       + (c.text ? `<p class="lv-small">${esc(c.text)}</p>` : "")
-      + (c.site ? `<p class="lv-acts">${btn(href(c.site, ctx), t(ctx, "lv.clubs.site"), "lv-btn-ghost lv-btn-sm", "external")}</p>` : "") + `</article>`;
+      + (c.site || /^\d{4}$/.test(String(c.id || "")) ? `<p class="lv-acts">${c.site ? btn(href(c.site, ctx), t(ctx, "lv.clubs.site"), "lv-btn-ghost lv-btn-sm", "external") : ""}${/^\d{4}$/.test(String(c.id || "")) ? btn(href(`ozimut:club:${c.id}`, ctx), t(ctx, "lk.clubPage"), "lv-btn-ghost lv-btn-sm", "flag") : ""}</p>` : "") + `</article>`;
   };
   const towns = [...new Map([...arr(m.towns).map((tw) => [tw.name, [tw.x, tw.y]]), ...list.map((c) => [c.town, place(m, c.x, c.y)])].filter(([n, pt]) => n && pt)).entries()]
     .sort((a, b) => a[0].localeCompare(b[0], ctx.lang || "fr"));
@@ -34,7 +34,10 @@ function clubs(block, ctx) {
     + `<div class="lv-clubcards">${list.map(card).join("")}</div></div></div>`;
 }
 
-function calendar(block, ctx) { return agendaBlock(block, ctx, dataOf(ctx, "calendar"), { clubs: true }); }
+function calendar(block, ctx) {
+  const deps = ozClub(ctx).deps;
+  return agendaBlock(block, ctx, dataOf(ctx, "calendar"), { clubs: true, ozLink: deps.length ? `ozimut:region:${deps.join(",")}` : "ozimut:agenda", ozKey: "lk.see.region" });
+}
 
 function challenge(block, ctx) {
   const p = props(block), d = dataOf(ctx, "challenge");

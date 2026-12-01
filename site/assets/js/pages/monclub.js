@@ -18,7 +18,7 @@ import * as offers from "../offers.js";
 const BASE = "#/monclub";
 const ROLES = ["manager", "organiser", "mapper", "treasurer", "coach"];
 // the website's roles (docs/sites/design.md « Roles and rights »): offered while the builder is the administrators' (SITES_OPEN)
-const rolesShown = () => (auth.session()?.admin ? [...ROLES, "webmaster", "editor"] : ROLES);
+const rolesShown = () => (auth.session()?.admin ? [...ROLES, "webmaster", "editor", "photographer", "shopkeeper"] : ROLES);
 const MODES = ["self", "champ", "all", "case"];
 
 async function api(path = "", { method = "GET", body } = {}) {
@@ -140,6 +140,8 @@ async function clubPage(main, pick, shown, mine, q) {
   const tabs = [["membres", t("mc.tab.membres")], ["evenements", t("mc.tab.evenements")], ["cartes", t("mc.tab.cartes")], ["comptes", t("mc.tab.comptes")]];
   // « Site web » (docs/sites/design.md): the administrators' only for now, on a club that has a manager
   if (auth.session()?.admin && org.state === "claimed") tabs.push(["site", t("mc.tab.site")]);
+  // the club's albums and shop (docs/sites/design.md « Albums », « Shop »): with the site, the administrators' only for now
+  if (auth.session()?.admin && org.state === "claimed") tabs.push(["photos", t("mc.tab.photos")], ["boutique", t("mc.tab.boutique")]);
   if (R.manage || R.treasure) tabs.push(["reglages", t("mc.tab.reglages")]);
   // « Formule » (docs/billing/design.md §6, §9): the purchase gate's tab, to the managers and treasurers, when billing is on
   if (R.manage || R.treasure) { await offers.ready(); const name = offers.clubTab(); if (name) tabs.push(["formule", name]); }
@@ -173,6 +175,8 @@ async function clubPage(main, pick, shown, mine, q) {
     else if (k === "cartes") otherModule(panel, ctx, () => import("./clubmaps.js"));
     else if (k === "comptes") otherModule(panel, ctx, () => import("./clubaccounts.js"));
     else if (k === "site") otherModule(panel, ctx, () => import("./clubsite.js"));
+    else if (k === "photos") otherModule(panel, ctx, () => import("./clubalbums.js"));
+    else if (k === "boutique") otherModule(panel, ctx, () => import("./clubshop.js"));
     else if (k === "reglages") settingsTab(panel, ctx);
     else if (k === "formule") { panel.innerHTML = offers.clubSection(org); offers.bindClub(panel, org).catch(() => {}); }
   };

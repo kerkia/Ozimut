@@ -123,6 +123,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         mensaje enviado al equipo de Ozimut, como los de «Contacto».</p>
       <p>Si marcas «Guardar el análisis» junto a «Ver la carrera» en «Análisis individual» (marcado por defecto), el mapa y tu carrera — solo posiciones y horas, nada más del reloj — se guardan en tu biblioteca «Mis mapas» (desde el 24 de noviembre de 2026; los análisis guardados antes se trasladaron allí): solo tú los ves, salvo que compartas tu biblioteca, en «Mis mapas» y en «Análisis», donde vuelves a reproducir, renombras o borras el análisis. Un mapa se guarda allí una sola vez. Cuando añades tu track al análisis de mapa de un organizador que lo permite, tu carrera y su mapa van allí también por sí solos, solo posiciones y horas; la casilla «Guardar mi carrera en Mis mapas automáticamente» de la pestaña «Exportar» lo detiene en ese dispositivo.</p>
       <p>Una biblioteca de «Mis mapas» guarda 1 GB como máximo (los mapas originales y las carreras). Los administradores del sitio pueden ver los mapas enviados a Ozimut — en «Mis mapas», «Análisis individual», los análisis de los organizadores y el trazado — y guardar una copia, salvo los que marques como «Mapa privado» al enviarlos en «Mis mapas», «Análisis individual» o el trazado; nunca tus carreras, tus comentarios ni los recorridos, ni el mapa de un evento cifrado. Estos mapas se quedan cuando se borra la cuenta, sin tu nombre.</p>
+      <p>Compartir con mi club (1 de diciembre de 2026): puedes mostrar un mapa de «Mis mapas», con o sin tus recorridos, en el bloque « Mapas de los socios » del sitio web de un club del que eres socio — a los socios del club que han iniciado sesión, o a todos los visitantes de su sitio público, según elijas, mapa por mapa. El sitio muestra entonces su título, su fecha, su lugar, su miniatura, el número de recorridos y tu nombre y apellido (tu nombre y la inicial de tu apellido si lo pides, y siempre para un menor); un clic abre el mapa en Ozimut mediante un enlace propio de ese uso compartido. Nunca tus mapas privados sin que los compartas, ni tus datos personales (frecuencia cardíaca, altitud, cadencia). Retiras ese uso compartido cuando quieras: el enlace deja de funcionar al instante y el mapa sale de la lista del sitio en un minuto aproximadamente; también si borras el mapa, dejas el club o borras tu cuenta.</p>
       <h2 style="font-size:16px">Seguimiento GPS y Mis trazas</h2>
       <p>El seguimiento GPS (en pruebas, abierto por ahora solo a los administradores del sitio, a algunos probadores y a las cuentas de niños que crean) registra la posición de una cuenta durante una carrera, una posición por segundo, con la aplicación Ozimut en un teléfono, un Apple Watch o un reloj Garmin, o la aplicación Traccar Client. No se registra nada fuera de una carrera iniciada por la persona (o por su padre o madre en su dispositivo). Se guardan: las posiciones, su hora y su precisión, la altitud cuando el dispositivo la da, la batería del dispositivo; para cada dispositivo, su tipo, su modelo, la versión de la aplicación, la fecha en que se vio por última vez y el identificador de notificaciones de su sistema (Google o Apple) para enviarle las alertas. Las posiciones se transmiten por paquetes y se guardan en el almacenamiento del sitio (Cloudflare, Unión Europea y Estados Unidos); una carrera se guarda 30 días en « Mis trazas », más tiempo solo si la abres en un análisis o la guardas en « Mis mapas ».</p>
       <p>Solo ven una carrera en directo y reciben sus alertas (salida, llegada, petición de ayuda, sin posición, inmóvil, batería baja, salida de la zona) las cuentas que la persona, o su padre o madre, ha autorizado expresamente mediante una invitación; esa autorización puede retirarse en cualquier momento. Una carrera marcada como privada no la ve nadie más. Las trazas importadas (archivo, Salud de Apple, Polar) siguen siendo privadas. Vincular Polar da a Ozimut acceso a tus entrenamientos de Polar hasta que lo retires; Ozimut solo guarda el recorrido GPS de cada uno.</p>
@@ -236,6 +237,43 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         sus inscripciones a carreras futuras, sus anuncios y sus peticiones de plaza se borran; las inscripciones que hizo para otros
         quedan, sin su nombre; sus mensajes quedan, firmados «antiguo socio». El área de socios de un sitio de demostración funciona en el
         navegador, con personas inventadas: no se envía nada.</p>
+      <h2 style="font-size:16px">Boletines de los clubes</h2>
+      <p>El sitio web de un club puede ofrecer su boletín (desde el 1 de diciembre de 2026). De cada suscriptor se guarda, en el
+        almacenamiento del sitio (Cloudflare): su dirección de correo, los temas elegidos, el idioma, la fecha de la suscripción y de su
+        confirmación, la vía (el formulario o la cuenta de un socio conectado) y un código aleatorio para el enlace de baja. Una dirección
+        escrita en el formulario solo se guarda tras pulsar el enlace del mensaje de confirmación (una dirección sin confirmar se borra a
+        los 7 días). Nada más: ni aperturas, ni clics, ni píxel de seguimiento. Los boletines salen por los mismos servicios que los demás
+        mensajes del sitio (Resend y, más allá de su cuota, Scaleway); llevan la dirección del club y un enlace que da de baja con un clic,
+        lo que <b>borra la dirección</b>. Solo los responsables y webmasters del club ven la lista de suscriptores, y el club solo la usa
+        para su boletín. Los boletines enviados siguen legibles en el sitio del club (sin ninguna dirección). Al borrar el sitio se borran
+        sus suscriptores y sus boletines.</p>
+      <h2 style="font-size:16px">Álbumes de fotos de los clubes</h2>
+      <p>Un club puede llevar álbumes de fotos (« Mi club › Fotos », desde el 1 de diciembre de 2026): cada álbum tiene un título, una
+        fecha, un lugar, el evento al que pertenece, un texto, y dice si es solo para los socios del club o público. Los socios del club
+        añaden sus fotos, desde ${SITE} o desde el área de socios del sitio web del club; cada foto se reduce en su dispositivo antes del
+        envío (3 200 píxeles como máximo, con una copia de visualización y una miniatura) y se vuelve a guardar sin sus datos de la toma,
+        lugar GPS incluido. Una foto guarda quién la envió y cuándo, su pie, su crédito y si en ella se ven menores; queda « en espera »
+        hasta que el fotógrafo, el webmaster o un responsable del club la publica, o la rechaza (entonces se borra). Antes de publicarse
+        solo la ven quien la envió y ellos; una vez publicada, la ven los socios del club.</p>
+      <p>En el sitio web del club solo aparecen las fotos publicadas de los álbumes públicos (los álbumes solo para socios, únicamente a
+        los socios conectados); <b>una foto en la que se ven menores nunca aparece mientras el club no haya marcado « autorización
+        comprobada »</b>, es decir, mientras no tenga la autorización escrita de sus padres. El club guarda esas autorizaciones él
+        mismo: ${SITE} no las recibe. Base jurídica: el servicio que el club presta a sus socios y, para las fotos publicadas, el
+        consentimiento que el club ha recogido. Quien se reconozca en una foto puede pedir al club que la retire. Al borrar una cuenta,
+        sus fotos en espera se borran; las ya publicadas se quedan en los álbumes del club, con el crédito « antiguo socio ». Un álbum
+        borrado se borra con todas sus fotos.</p>
+      <h2 style="font-size:16px">Tiendas de los clubes</h2>
+      <p>Un club puede vender sus artículos (camisetas, pinzas, pegatinas…) con el bloque « Tienda » de su sitio web (« Mi club ›
+        Tienda », desde el 1 de diciembre de 2026). Un pedido guarda su número, su fecha, los artículos y sus precios, la forma de
+        entrega elegida, el mensaje del comprador y su nombre, su dirección de correo y, si lo da, su teléfono — los de su cuenta cuando
+        ha iniciado sesión. Ningún pago pasa por ${SITE}: el comprador paga directamente al club, y el club anota en el pedido cómo se
+        pagó. Solo los responsables de la tienda del club (la dirección, la tesorería y los responsables de tienda) ven los pedidos;
+        cada uno recibe un correo por cada pedido, sin ver las direcciones de los demás. El comprador recibe una confirmación y luego un
+        correo cuando el club le avisa de un cambio; con su sesión iniciada, encuentra sus pedidos en « Mis pedidos ». Un pedido sin
+        cuenta pide una comprobación anti-robot (Cloudflare Turnstile), y la dirección IP solo sirve para limitar el número de pedidos
+        por hora. Base jurídica: la ejecución de la venta entre el comprador y el club. El club conserva los pedidos para su
+        contabilidad; al eliminar una cuenta, sus pedidos se quedan en el club pero ya no están ligados a la cuenta. En un sitio de
+        demostración o una vista previa privada, no se envía ni se guarda nada.</p>
       <h2 style="font-size:16px">Desde tu móvil</h2>
       <p>«Desde mi móvil» lleva una foto del mapa o un archivo (un track) de tu móvil a tu ordenador: el archivo espera en el almacenamiento del sitio (Cloudflare) con un enlace de un solo uso, válido 15 minutos, y se borra en cuanto el ordenador lo ha recibido o cierras la ventana del código; un archivo nunca recibido se borra como muy tarde al día siguiente. Ni el enlace ni el archivo llevan tu nombre, y no hace falta cuenta en el móvil.</p>
       <h2 style="font-size:16px">Salud: artículos y derechos de autor</h2>

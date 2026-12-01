@@ -128,6 +128,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         „Kontakt“.</p>
       <p>Wenn du in der „Einzelanalyse“ neben „Lauf ansehen“ das Häkchen bei „Analyse speichern“ setzt (standardmäßig gesetzt), werden die Karte und dein Lauf — nur Positionen und Zeiten, sonst nichts von der Uhr — in deiner Bibliothek „Meine Karten“ behalten (seit dem 24. November 2026; die vorher gespeicherten Analysen wurden dorthin verschoben): nur du siehst sie, es sei denn, du teilst deine Bibliothek, in „Meine Karten“ und in der „Analyse“, wo du die Analyse erneut abspielst, umbenennst oder löschst. Eine Karte wird dort nur einmal behalten. Wenn du deinen Track zur Kartenanalyse eines Veranstalters hinzufügst, der es erlaubt, kommen dein Lauf und seine Karte von selbst ebenfalls dorthin, nur Positionen und Zeiten; das Kästchen „Meinen Lauf automatisch in Meine Karten aufbewahren“ im Reiter „Export“ stellt das auf diesem Gerät ab.</p>
       <p>Eine Bibliothek in „Meine Karten“ fasst höchstens 1 GB (die Originalkarten und die Läufe). Die Administratoren der Website können die an Ozimut gesendeten Karten sehen — in „Meine Karten“, der „Einzelanalyse“, den Analysen der Veranstalter und der Bahnlegung — und eine Kopie davon behalten, außer denen, die du beim Senden in „Meine Karten“, der „Einzelanalyse“ oder der Bahnlegung als „Private Karte“ markierst; nie deine Läufe, deine Kommentare oder die Bahnen, noch die Karte einer verschlüsselten Veranstaltung. Diese Karten bleiben, wenn das Konto gelöscht wird, ohne deinen Namen.</p>
+      <p>Mit meinem Verein teilen (1. Dezember 2026): Du kannst eine Karte aus „Meine Karten“, mit oder ohne deine Routen, im Block « Karten der Mitglieder » der Website eines Vereins zeigen, dessen Mitglied du bist — den angemeldeten Mitgliedern des Vereins oder allen Besuchern seiner öffentlichen Website, wie du es wählst, Karte für Karte. Die Website zeigt dann ihren Titel, ihr Datum, ihren Ort, ihre Miniatur, die Zahl der Routen und deinen Vor- und Nachnamen (deinen Vornamen und den Anfangsbuchstaben deines Nachnamens, wenn du es wünschst, und immer bei Minderjährigen); ein Klick öffnet die Karte in Ozimut über einen eigenen Link dieses Teilens. Nie deine privaten Karten, ohne dass du sie teilst, und nie deine persönlichen Daten (Herzfrequenz, Höhe, Schrittfrequenz). Du nimmst dieses Teilen zurück, wann du willst: Der Link funktioniert sofort nicht mehr, und die Karte verschwindet in etwa einer Minute aus der Liste der Website; das gilt auch, wenn du die Karte löschst, den Verein verlässt oder dein Konto löschst.</p>
       <h2 style="font-size:16px">GPS-Verfolgung und Meine Spuren</h2>
       <p>Die GPS-Verfolgung (im Test, vorerst nur für die Administratoren der Website, einige Tester und die Kinderkonten, die sie anlegen) zeichnet die Position eines Kontos während eines Laufs auf, eine Position pro Sekunde, mit der Ozimut-App auf einem Telefon, einer Apple Watch oder Garmin-Uhr oder der App Traccar Client. Außerhalb eines Laufs, den die Person (oder ihr Elternteil auf ihrem Gerät) gestartet hat, wird nichts aufgezeichnet. Gespeichert werden: die Positionen, ihre Uhrzeit und Genauigkeit, die Höhe, wenn das Gerät sie liefert, der Akkustand des Geräts; für jedes Gerät sein Typ, sein Modell, die App-Version, das Datum, an dem es zuletzt gesehen wurde, und das Benachrichtigungs-Token seines Systems (Google oder Apple), um ihm die Warnungen zu senden. Die Positionen werden in Paketen übertragen und im Speicher der Website gespeichert (Cloudflare, Europäische Union und Vereinigte Staaten); ein Lauf wird 30 Tage in « Meine Spuren » behalten, länger nur, wenn du ihn in einer Analyse öffnest oder in « Meine Karten » behältst.</p>
       <p>Einen Lauf live sehen und seine Warnungen erhalten (Start, Ziel, Hilferuf, keine Position, keine Bewegung, schwacher Akku, Verlassen des Gebiets) nur die Konten, die die Person oder ihr Elternteil ausdrücklich per Einladung erlaubt hat; diese Erlaubnis kann jederzeit zurückgezogen werden. Ein als privat markierter Lauf ist für niemanden sonst sichtbar. Importierte Spuren (Datei, Apple Health, Polar) bleiben privat. Die Verbindung mit Polar gibt Ozimut Zugriff auf deine Polar-Trainings, bis du sie aufhebst; Ozimut behält von jedem nur die GPS-Route.</p>
@@ -247,6 +248,46 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         Platzanfragen gelöscht; die Anmeldungen, die es für andere gemacht hat, bleiben, ohne seinen Namen; seine Nachrichten bleiben,
         gezeichnet „ehemaliges Mitglied“. Der Mitgliederbereich einer Demo-Website läuft im Browser, mit erfundenen Personen: Es wird
         nichts gesendet.</p>
+      <h2 style="font-size:16px">Newsletter der Vereine</h2>
+      <p>Die Website eines Vereins kann ihren Newsletter anbieten (seit dem 1. Dezember 2026). Für jede abonnierende Person werden im
+        Speicher der Website (Cloudflare) aufbewahrt: die E-Mail-Adresse, die gewählten Themen, die Sprache, Datum des Abonnements und
+        seiner Bestätigung, der Weg (das Formular oder das Konto eines angemeldeten Mitglieds) und ein Zufallscode für den
+        Abmeldelink. Eine im Formular eingegebene Adresse wird erst nach einem Klick auf den Link der Bestätigungsnachricht behalten
+        (eine unbestätigte Adresse wird nach 7 Tagen gelöscht). Sonst nichts: keine Öffnungen, keine Klicks, kein Zählpixel. Die
+        Newsletter gehen über dieselben Dienste wie die anderen Nachrichten der Website (Resend, über dessen Kontingent hinaus Scaleway);
+        sie tragen die Adresse des Vereins und einen Link, der mit einem Klick abmeldet und <b>die Adresse löscht</b>. Nur die
+        Verantwortlichen und Webmaster des Vereins sehen die Liste, und der Verein nutzt sie nur für seinen Newsletter. Die versandten
+        Ausgaben bleiben auf der Website des Vereins lesbar (ohne jede Adresse). Wird die Website gelöscht, werden ihre Abonnements und
+        Ausgaben gelöscht.</p>
+      <h2 style="font-size:16px">Fotoalben der Vereine</h2>
+      <p>Ein Verein kann Fotoalben führen (« Mein Verein › Fotos », seit dem 1. Dezember 2026): Jedes Album hat einen Titel, ein Datum,
+        einen Ort, die Veranstaltung, zu der es gehört, einen Text, und es ist entweder nur für die Mitglieder des Vereins oder
+        öffentlich. Die Mitglieder des Vereins fügen ihre Fotos hinzu, über ${SITE} oder den Mitgliederbereich der Vereinswebsite; jedes
+        Foto wird vor dem Senden auf ihrem Gerät verkleinert (höchstens 3 200 Pixel, mit einer Anzeigekopie und einem Vorschaubild) und
+        ohne seine Aufnahmedaten, einschließlich des GPS-Orts, neu gespeichert. Ein Foto behält, wer es gesendet hat und wann, seine
+        Bildunterschrift, seinen Bildnachweis und ob darauf Minderjährige zu sehen sind; es bleibt « wartend », bis der Fotograf, der
+        Webmaster oder ein Verantwortlicher des Vereins es veröffentlicht oder ablehnt (es wird dann gelöscht). Vor der
+        Veröffentlichung sehen es nur sein Absender und sie; danach sehen es die Mitglieder des Vereins.</p>
+      <p>Auf der Website des Vereins erscheinen nur die veröffentlichten Fotos der öffentlichen Alben (Alben nur für Mitglieder nur
+        angemeldeten Mitgliedern); <b>ein Foto, auf dem Minderjährige zu sehen sind, erscheint dort nie, solange der Verein nicht
+        « Erlaubnis geprüft » angehakt hat</b>, also die schriftliche Erlaubnis ihrer Eltern hat. Der Verein verwahrt diese
+        Erlaubnisse selbst: ${SITE} erhält sie nicht. Rechtsgrundlage: der Dienst, den der Verein seinen Mitgliedern leistet, und für
+        die veröffentlichten Fotos die Einwilligung, die der Verein eingeholt hat. Wer sich auf einem Foto erkennt, kann den Verein
+        bitten, es zu entfernen. Wird ein Konto gelöscht, werden seine wartenden Fotos gelöscht; bereits veröffentlichte bleiben in den
+        Alben des Vereins, mit dem Nachweis « ehemaliges Mitglied ». Ein gelöschtes Album wird mit all seinen Fotos gelöscht.</p>
+      <h2 style="font-size:16px">Shops der Vereine</h2>
+      <p>Ein Verein kann seine Artikel (Trikots, Chips, Aufkleber …) über den Baustein « Shop » seiner Website verkaufen (« Mein Verein ›
+        Shop », seit dem 1. Dezember 2026). Eine Bestellung behält ihre Nummer, ihr Datum, die Artikel und ihre Preise, die gewählte
+        Art der Übergabe, die Nachricht des Käufers sowie seinen Namen, seine E-Mail-Adresse und, wenn er sie angibt, seine
+        Telefonnummer — die seines Kontos, wenn er angemeldet ist. Keine Zahlung läuft über ${SITE}: Der Käufer bezahlt den Verein
+        direkt, und der Verein notiert bei der Bestellung, wie sie bezahlt wurde. Nur die Verantwortlichen des Vereinsshops (Vorstand,
+        Kasse und Shopbetreuer) sehen die Bestellungen; jeder erhält bei jeder Bestellung eine E-Mail, ohne die Adressen der anderen
+        zu sehen. Der Käufer erhält eine Bestätigung, dann eine E-Mail, wenn der Verein ihn über eine Änderung benachrichtigt;
+        angemeldet findet er seine Bestellungen unter « Meine Bestellungen ». Eine Bestellung ohne Konto verlangt eine
+        Anti-Roboter-Prüfung (Cloudflare Turnstile), und die IP-Adresse dient nur dazu, die Zahl der Bestellungen pro Stunde zu
+        begrenzen. Rechtsgrundlage: die Durchführung des Kaufs zwischen Käufer und Verein. Die Bestellungen bewahrt der Verein für seine
+        Buchhaltung auf; wird ein Konto gelöscht, bleiben seine Bestellungen beim Verein, sind aber nicht mehr mit dem Konto verbunden.
+        Auf einer Demo-Seite oder in einer privaten Vorschau wird nichts gesendet oder gespeichert.</p>
       <h2 style="font-size:16px">Von deinem Handy</h2>
       <p>„Vom Handy“ bringt ein Foto der Karte oder eine Datei (einen Track) von deinem Handy auf deinen Computer: Die Datei wartet im Speicher der Website (Cloudflare) unter einem Einmal-Link, 15 Minuten gültig, und wird gelöscht, sobald der Computer sie empfangen hat oder du das Fenster mit dem Code schließt; eine nie empfangene Datei wird spätestens am nächsten Tag gelöscht. Weder der Link noch die Datei tragen deinen Namen, und auf dem Handy ist kein Konto nötig.</p>
       <h2 style="font-size:16px">Gesundheit: Artikel und Urheberrecht</h2>

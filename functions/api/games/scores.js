@@ -10,7 +10,7 @@
 import { allow, json, nowIso, readBody, withUser } from "../../_lib/api.js";
 
 const KEEP = 20;
-const GAME = /^(contour|coursechoice|gaffle|forestroute|learntest|matching|photomemory|spot|trailo|updown|(learntest|mapmemory|maze|rapid|virtually)-[a-z]{1,12})$/;   // virtually-<race>: « Virtually »'s times (smaller is better)
+const GAME = /^(contour|coursechoice|gaffle|forestroute|learntest|matching|photomemory|scale|spot|trailo|updown|(brevet|colour|learntest|mapmemory|maze|puzzle|rapid|virtually)-[a-z]{1,12})$/;   // virtually-<race>: « Virtually »'s times (smaller is better); colour-<level>|rules, brevet-<level>, puzzle-<level> (2026-12-01)
 const TOP = (g) => `games/${g}/top.json`, MINE = (g, uid) => `games/${g}/u/${uid}.json`;
 
 async function read(env, key) {

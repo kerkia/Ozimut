@@ -1,0 +1,61 @@
+/* « Mon club › Photos » (pages/clubalbums.js; docs/sites/design.md « Albums »): the club's photo albums — loaded by the page
+   itself. The app's tokens only (app.css). */
+.ca-quota { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.ca-quota progress { width: 180px; height: 8px; }
+.ca-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.ca-card { display: flex; flex-direction: column; gap: 3px; padding: 8px; text-align: left; font: inherit; cursor: pointer;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+.ca-card:hover, .ca-card:focus-visible { border-color: var(--grp, var(--accent)); }
+.ca-card b { font-size: 14.5px; line-height: 1.3; }
+.ca-card .muted { font-size: 12.5px; }
+.ca-cover { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: calc(var(--radius) - 2px); margin-bottom: 4px;
+  background: repeating-radial-gradient(circle at 30% 60%, transparent 0 9px, color-mix(in srgb, var(--contour, #b5651d) 30%, transparent) 9px 10px), var(--surface-2); }
+.ca-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ca-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.ca-vis-public { background: color-mix(in srgb, var(--forest, #2f7d3a) 18%, transparent); }
+.ca-vis-members { background: color-mix(in srgb, var(--water, #2b7bb9) 16%, transparent); }
+.ca-closed { background: color-mix(in srgb, var(--ink-3) 18%, transparent); }
+.ca-pending { background: color-mix(in srgb, var(--flag) 22%, transparent); }
+.ca-held { background: var(--warn-bg); color: var(--warn-ink); }
+.ca-ok { background: color-mix(in srgb, var(--good) 18%, transparent); }
+.ca-back { margin-bottom: 6px; }
+.ca-form { margin-bottom: 4px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.ca-form h3 { margin: 0; font-size: 15px; }
+.ca-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 12px; }
+.ca-fields .ca-wide { grid-column: 1 / -1; }
+.ca-fields .field input, .ca-fields .field select, .ca-fields .field textarea { width: 100%; }
+.ca-siteid code { padding: 1px 6px; border-radius: 4px; background: var(--surface-2); user-select: all; }
+.ca-drop { padding: 14px; border: 2px dashed var(--border-strong); border-radius: var(--radius); background: var(--surface-2); text-align: center; }
+.ca-drop.over { border-color: var(--flag); background: var(--flag-wash); }
+.ca-drop p { margin: 0 0 6px; }
+.ca-drop-opts { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 8px 16px; margin-top: 6px; text-align: left; }
+.ca-up { padding: 10px 12px; }
+.ca-up-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ca-up-head .wait-bar { flex: 1 1 160px; }
+.ca-up-list { list-style: none; margin: 6px 0 0; padding: 0; max-height: 180px; overflow: auto; font-size: 12.5px; }
+.ca-up-list li { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px solid var(--border); }
+.ca-up-list li.ok [data-st] { color: var(--good); }
+.ca-up-list li.bad [data-st] { color: var(--bad); }
+.ca-up-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.ca-ph { position: relative; padding: 0; border: 2px solid transparent; border-radius: calc(var(--radius) - 2px); overflow: hidden; cursor: pointer;
+  background: var(--surface-2); aspect-ratio: 1; }
+.ca-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ca-ph.on { border-color: var(--flag); }
+.ca-ph.drag { opacity: .4; }
+.ca-ph[draggable="true"] { cursor: grab; }
+.ca-bs { position: absolute; left: 4px; top: 4px; display: flex; gap: 3px; flex-wrap: wrap; }
+.ca-b { font-size: 11px; line-height: 1; padding: 3px 5px; border-radius: 999px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.ca-b-wait { background: var(--flag); color: #fff; }
+.ca-b-held { background: var(--warn-bg); color: var(--warn-ink); }
+.ca-edit { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 14px; padding: 12px; }
+.ca-edit-pic img { width: 100%; max-height: 440px; object-fit: contain; display: block; border-radius: calc(var(--radius) - 2px); background: var(--surface-2); }
+.ca-edit .field input { width: 100%; }
+.ca-queue { display: flex; flex-direction: column; gap: 10px; }
+.ca-q { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); }
+.ca-q img { width: 160px; height: 120px; object-fit: cover; border-radius: calc(var(--radius) - 2px); }
+@media (max-width: 700px) {
+  .ca-edit { grid-template-columns: 1fr; }
+  .ca-q { grid-template-columns: 96px minmax(0, 1fr); } .ca-q img { width: 96px; height: 72px; }
+  .ca-photos { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+}

@@ -20,6 +20,10 @@ export const RIGHTS = { manage: ["manager"], organise: ["manager", "organiser"],
 // articles; the club's entries officer collects the members' race sign-ups
 ROLES.push("webmaster", "editor");
 Object.assign(RIGHTS, { site: ["manager", "webmaster"], write: ["manager", "webmaster", "editor"], entries: ["manager", "organiser"] });
+// the club's photo albums (members contribute, a photographer or the webmaster publishes) and its shop (a shopkeeper takes the
+// orders; payment stays outside Ozimut) — owner, 2026-12-01
+ROLES.push("photographer", "shopkeeper");
+Object.assign(RIGHTS, { albums: ["manager", "webmaster", "photographer"], shop: ["manager", "treasurer", "shopkeeper"] });
 export const KINDS = ["club", "committee", "league", "federation"];
 export const POLICIES = ["self", "champ", "all", "case"];
 export const DEFAULTS = () => ({ events_by: "organisers", default_team: true,

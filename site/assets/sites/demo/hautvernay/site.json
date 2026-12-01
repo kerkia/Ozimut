@@ -65,6 +65,12 @@
    "page": "organisations"
   },
   {
+   "page": "photos"
+  },
+  {
+   "page": "boutique"
+  },
+  {
    "page": "actualites"
   },
   {
@@ -430,30 +436,15 @@
     },
     {
      "id": "sho18",
-     "type": "shop",
+     "type": "cta",
      "props": {
       "title": "La boutique du club",
-      "intro": "Tenues aux couleurs d'HVO, commandées deux fois par an. Prochaine commande groupée : 15 janvier 2027, depuis l'espace membres.",
-      "items": [
-       {
-        "name": "Maillot de course HVO",
-        "price": "38 €",
-        "image": "/assets/sites/demo/hautvernay/shop-kit.svg",
-        "note": "Tissu respirant, vert sous-bois et bande orange. Du 8 ans au XXL."
-       },
-       {
-        "name": "Veste coupe-vent",
-        "price": "52 €",
-        "image": "/assets/sites/demo/hautvernay/shop-jacket.svg",
-        "note": "Brodée, déperlante, pour les arènes d'hiver."
-       },
-       {
-        "name": "Guêtres anti-ronces",
-        "price": "19 €",
-        "image": "/assets/sites/demo/hautvernay/shop-gaiters.svg",
-        "note": "Indispensables en Combe-Noire."
-       }
-      ]
+      "text": "Maillot, haut de sprint, chaussettes, boussole et puce : commandez en ligne, retirez à l'entraînement.",
+      "cta": {
+       "label": "Voir la boutique",
+       "href": "boutique"
+      },
+      "tone": "plain"
      }
     },
     {
@@ -530,6 +521,25 @@
         "note": "PDF · 350 Ko"
        }
       ]
+     }
+    },
+    {
+     "id": "rag21",
+     "type": "regionagenda",
+     "props": {
+      "title": "Les courses près de chez nous",
+      "intro": "Toutes les compétitions du département dans les trois mois qui viennent, celles du club comprises. On s'y retrouve en covoiturage.",
+      "count": 6,
+      "view": "list",
+      "filters": true
+     }
+    },
+    {
+     "id": "ozi22",
+     "type": "ozimut",
+     "props": {
+      "title": "Ozimut pour les membres du club",
+      "intro": "Le club utilise Ozimut pour ses entraînements, ses inscriptions et ses résultats. Ces outils sont aussi les vôtres, pour progresser entre deux courses."
      }
     }
    ]
@@ -1280,6 +1290,16 @@
      }
     },
     {
+     "id": "dom90",
+     "type": "doma",
+     "props": {
+      "title": "Cartes des membres",
+      "intro": "Les cartes que les adhérents ont choisi de partager depuis « Mes cartes » sur Ozimut, avec leurs itinéraires : de quoi revoir ses choix et comparer. Chacun retire les siennes quand il veut.",
+      "count": 12,
+      "filters": true
+     }
+    },
+    {
      "id": "cou57",
      "type": "courses",
      "props": {
@@ -1476,6 +1496,50 @@
    ]
   },
   {
+   "id": "pg-photos",
+   "slug": "photos",
+   "title": "Photos",
+   "description": "Les albums photo du club : courses, nuits, stages et école de CO.",
+   "blocks": [
+    {
+     "id": "phalb",
+     "type": "clubalbums",
+     "props": {
+      "title": "Les albums du club",
+      "intro": "Les photos des membres, publiées par le photographe du club. Un album réservé aux membres n'apparaît qu'une fois connecté à l'espace membres.",
+      "years": true
+     }
+    },
+    {
+     "id": "phlast",
+     "type": "clubalbum",
+     "props": {
+      "title": "Le dernier album : championnat de ligue MD",
+      "album": "hvchampsud",
+      "layout": "mosaic",
+      "count": 6,
+      "link": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "pboutiq1",
+   "slug": "boutique",
+   "title": "Boutique",
+   "description": "Les tenues et le matériel aux couleurs du club, à commander en ligne et à retirer à l'entraînement.",
+   "blocks": [
+    {
+     "id": "shp40",
+     "type": "shop",
+     "props": {
+      "title": "La boutique du club",
+      "intro": "Choisissez, mettez au panier, envoyez votre commande : Claire, notre responsable boutique, la prépare et vous la remet à l'entraînement ou à la permanence. Rien n'est payé en ligne."
+     }
+    }
+   ]
+  },
+  {
    "id": "p-actualites",
    "slug": "actualites",
    "title": "Actualités",
@@ -1496,6 +1560,18 @@
      "type": "posts",
      "props": {
       "layout": "featured"
+     }
+    },
+    {
+     "id": "act-lettre",
+     "type": "newsletter",
+     "props": {
+      "title": "La lettre du club",
+      "text": "Une lettre par mois : les nouvelles du club, les prochaines courses, les photos. Désinscription en un clic.",
+      "topicNews": true,
+      "topicEvents": true,
+      "topicResults": true,
+      "showArchive": true
      }
     },
     {
@@ -7852,7 +7928,692 @@
       "at": "2026-11-30T19:00:00Z"
      }
     ]
+   },
+   "albums": [
+    {
+     "id": "hvchampsud",
+     "title": "Championnat de ligue moyenne distance",
+     "date": "2026-11-15",
+     "state": "open",
+     "visibility": "public",
+     "published": 6,
+     "cover": "/assets/sites/demo/hautvernay/album-1.svg"
+    },
+    {
+     "id": "hvnoeltrail",
+     "title": "Course du Père Noël",
+     "date": "2026-12-13",
+     "state": "open",
+     "visibility": "members",
+     "published": 0,
+     "cover": ""
+    },
+    {
+     "id": "hvnuitcrete",
+     "title": "Nuit de la crête",
+     "date": "2026-10-24",
+     "state": "closed",
+     "visibility": "public",
+     "published": 4,
+     "cover": "/assets/sites/demo/hautvernay/night.svg"
+    }
+   ]
+  },
+  "albums": [
+   {
+    "id": "hvchampsud",
+    "title": "Championnat de ligue moyenne distance",
+    "date": "2026-11-15",
+    "place": "Forêt du Fayard",
+    "count": 6,
+    "cover": "/assets/sites/demo/hautvernay/album-1.svg"
+   },
+   {
+    "id": "hvnuitcrete",
+    "title": "Nuit de la crête",
+    "date": "2026-10-24",
+    "place": "Bois de la Jarrie",
+    "count": 4,
+    "cover": "/assets/sites/demo/hautvernay/night.svg"
+   },
+   {
+    "id": "hvecoleete",
+    "title": "École de CO — sortie de fin de saison",
+    "date": "2026-06-27",
+    "place": "Parc du Prieuré",
+    "count": 4,
+    "cover": "/assets/sites/demo/hautvernay/kids.svg",
+    "members": true
+   },
+   {
+    "id": "hvrelaisclubs",
+    "title": "Relais des clubs",
+    "date": "2026-05-10",
+    "place": "Les Sagnes",
+    "count": 5,
+    "cover": "/assets/sites/demo/hautvernay/relay.svg"
+   },
+   {
+    "id": "hvstagehiver",
+    "title": "Stage d'hiver",
+    "date": "2025-02-22",
+    "place": "Massif de la Roche",
+    "count": 4,
+    "cover": "/assets/sites/demo/hautvernay/stage-hiver.svg"
    }
+  ],
+  "album": {
+   "hvchampsud": {
+    "id": "hvchampsud",
+    "title": "Championnat de ligue moyenne distance",
+    "date": "2026-11-15",
+    "place": "Forêt du Fayard",
+    "text": "Une matinée fraîche et des postes bien cachés dans les combes du Fayard : vingt-trois coureurs du club au départ, trois podiums.",
+    "event": {
+     "kind": "event",
+     "name": "Championnat de ligue MD"
+    },
+    "photos": [
+     {
+      "view": "/assets/sites/demo/hautvernay/album-1.svg",
+      "thumb": "/assets/sites/demo/hautvernay/album-1.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Poste 7, dans le vallon de la source",
+      "credit": "dessin d'après Camille Rozan"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/arena.svg",
+      "thumb": "/assets/sites/demo/hautvernay/arena.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "L'arène au lever du jour",
+      "credit": "dessin d'après Camille Rozan"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/punch.svg",
+      "thumb": "/assets/sites/demo/hautvernay/punch.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Le dernier poste avant l'arrivée",
+      "credit": "dessin d'après Hugo Tessandier"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/forest-2.svg",
+      "thumb": "/assets/sites/demo/hautvernay/forest-2.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "La hêtraie au-dessus du ruisseau",
+      "credit": "dessin d'après Camille Rozan"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/album-2.svg",
+      "thumb": "/assets/sites/demo/hautvernay/album-2.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Le podium H45",
+      "credit": "dessin d'après Hugo Tessandier"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/arena-2.svg",
+      "thumb": "/assets/sites/demo/hautvernay/arena-2.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Résultats affichés sous la tente",
+      "former": true
+     }
+    ]
+   },
+   "hvnuitcrete": {
+    "id": "hvnuitcrete",
+    "title": "Nuit de la crête",
+    "date": "2026-10-24",
+    "place": "Bois de la Jarrie",
+    "text": "Frontales réglées, réflecteurs aux postes : la première course de nuit de la saison.",
+    "photos": [
+     {
+      "view": "/assets/sites/demo/hautvernay/night.svg",
+      "thumb": "/assets/sites/demo/hautvernay/night.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Départ en masse à 19 h 30",
+      "credit": "dessin d'après Pauline Ardouin"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/album-3.svg",
+      "thumb": "/assets/sites/demo/hautvernay/album-3.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Le poste 12 au fond de la combe",
+      "credit": "dessin d'après Pauline Ardouin"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/punch.svg",
+      "thumb": "/assets/sites/demo/hautvernay/punch.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Poinçon dans la nuit",
+      "credit": "dessin d'après Pauline Ardouin"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/album-4.svg",
+      "thumb": "/assets/sites/demo/hautvernay/album-4.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Soupe chaude à l'arrivée",
+      "credit": "dessin d'après Maxime Fayolle"
+     }
+    ]
+   },
+   "hvecoleete": {
+    "id": "hvecoleete",
+    "title": "École de CO — sortie de fin de saison",
+    "date": "2026-06-27",
+    "place": "Parc du Prieuré",
+    "members": true,
+    "text": "Les jeunes de l'école de CO et leurs parents, pour la dernière séance avant l'été. Album réservé aux membres.",
+    "photos": [
+     {
+      "view": "/assets/sites/demo/hautvernay/kids.svg",
+      "thumb": "/assets/sites/demo/hautvernay/kids.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Jeu des balises dans le parc",
+      "credit": "dessin d'après Nadia Bellerive"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/kids-2.svg",
+      "thumb": "/assets/sites/demo/hautvernay/kids-2.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Lecture de carte à l'ombre",
+      "credit": "dessin d'après Nadia Bellerive"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/lvl-vert.svg",
+      "thumb": "/assets/sites/demo/hautvernay/lvl-vert.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Le parcours vert",
+      "credit": "dessin d'après Nadia Bellerive"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/volunteers.svg",
+      "thumb": "/assets/sites/demo/hautvernay/volunteers.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Le goûter des parents",
+      "credit": "dessin d'après Antoine Brissac"
+     }
+    ]
+   },
+   "hvrelaisclubs": {
+    "id": "hvrelaisclubs",
+    "title": "Relais des clubs",
+    "date": "2026-05-10",
+    "place": "Les Sagnes",
+    "photos": [
+     {
+      "view": "/assets/sites/demo/hautvernay/relay.svg",
+      "thumb": "/assets/sites/demo/hautvernay/relay.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Le passage de relais",
+      "credit": "dessin d'après Julien Castérot"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/arena-2.svg",
+      "thumb": "/assets/sites/demo/hautvernay/arena-2.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "L'arène des Sagnes",
+      "credit": "dessin d'après Julien Castérot"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/album-2.svg",
+      "thumb": "/assets/sites/demo/hautvernay/album-2.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "La première équipe en tête",
+      "credit": "dessin d'après Julien Castérot"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/volunteers.svg",
+      "thumb": "/assets/sites/demo/hautvernay/volunteers.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Les bénévoles de l'organisation",
+      "credit": "dessin d'après Sébastien Malvoisin"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/album-4.svg",
+      "thumb": "/assets/sites/demo/hautvernay/album-4.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "La remise des prix",
+      "credit": "dessin d'après Julien Castérot"
+     }
+    ]
+   },
+   "hvstagehiver": {
+    "id": "hvstagehiver",
+    "title": "Stage d'hiver",
+    "date": "2025-02-22",
+    "place": "Massif de la Roche",
+    "photos": [
+     {
+      "view": "/assets/sites/demo/hautvernay/stage-hiver.svg",
+      "thumb": "/assets/sites/demo/hautvernay/stage-hiver.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Exercice de couloir dans la neige",
+      "credit": "dessin d'après Claire Tessandier"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/stage-printemps.svg",
+      "thumb": "/assets/sites/demo/hautvernay/stage-printemps.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Analyse des itinéraires le soir",
+      "credit": "dessin d'après Claire Tessandier"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/forest-2.svg",
+      "thumb": "/assets/sites/demo/hautvernay/forest-2.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "La sapinière du versant nord",
+      "credit": "dessin d'après Claire Tessandier"
+     },
+     {
+      "view": "/assets/sites/demo/hautvernay/stage-toussaint.svg",
+      "thumb": "/assets/sites/demo/hautvernay/stage-toussaint.svg",
+      "w": 800,
+      "h": 500,
+      "caption": "Photo de groupe au refuge",
+      "credit": "dessin d'après Claire Tessandier"
+     }
+    ]
+   }
+  },
+  "doma": [
+   {
+    "id": "dm1",
+    "title": "Combe-Noire Nord — régionale",
+    "date": "2026-11-15",
+    "place": "Combe-Noire",
+    "region": "Haute-Vernaie",
+    "runner": "Claire Tessandier",
+    "runs": 2,
+    "traces": true,
+    "scope": "public",
+    "thumb": "/assets/sites/demo/hautvernay/doma-1.svg",
+    "href": "/assets/sites/demo/hautvernay/doma-1.svg"
+   },
+   {
+    "id": "dm2",
+    "title": "Bois des Moines — entraînement azimut",
+    "date": "2026-11-05",
+    "place": "Bois des Moines",
+    "region": "Haute-Vernaie",
+    "runner": "Julien Casterot",
+    "runs": 1,
+    "traces": true,
+    "scope": "public",
+    "thumb": "/assets/sites/demo/hautvernay/doma-2.svg",
+    "href": "/assets/sites/demo/hautvernay/doma-2.svg"
+   },
+   {
+    "id": "dm3",
+    "title": "Sprint de Vernay-la-Ville",
+    "date": "2026-10-18",
+    "place": "Vernay-la-Ville",
+    "region": "Haute-Vernaie",
+    "discipline": "Spr",
+    "runner": "Hugo T.",
+    "runs": 1,
+    "traces": true,
+    "scope": "public",
+    "thumb": "/assets/sites/demo/hautvernay/doma-3.svg",
+    "href": "/assets/sites/demo/hautvernay/doma-3.svg"
+   },
+   {
+    "id": "dm4",
+    "title": "Forêt du Fayard — longue distance",
+    "date": "2026-09-27",
+    "place": "Le Fayard",
+    "region": "Haute-Vernaie",
+    "runner": "Nadia Bellerive",
+    "runs": 3,
+    "traces": true,
+    "scope": "members",
+    "thumb": "/assets/sites/demo/hautvernay/doma-4.svg",
+    "href": "/assets/sites/demo/hautvernay/doma-4.svg"
+   },
+   {
+    "id": "dm5",
+    "title": "Sprint du Prieuré",
+    "date": "2025-06-14",
+    "place": "Le Prieuré",
+    "region": "Haute-Vernaie",
+    "discipline": "Spr",
+    "runner": "Claire Tessandier",
+    "runs": 1,
+    "traces": true,
+    "scope": "public",
+    "thumb": "/assets/sites/demo/hautvernay/doma-5.svg",
+    "href": "/assets/sites/demo/hautvernay/doma-5.svg"
+   },
+   {
+    "id": "dm6",
+    "title": "Les Sagnes — nuit",
+    "date": "2025-02-08",
+    "place": "Les Sagnes",
+    "region": "Haute-Vernaie",
+    "runner": "Maxime Fayolle",
+    "runs": 0,
+    "traces": false,
+    "scope": "public",
+    "thumb": "/assets/sites/demo/hautvernay/doma-6.svg",
+    "href": "/assets/sites/demo/hautvernay/doma-6.svg"
+   }
+  ],
+  "club": {
+   "cc": "fr",
+   "code": "9604",
+   "deps": [
+    "96"
+   ],
+   "trainSlug": "hautvernay"
+  },
+  "regionagenda": [
+   {
+    "id": "a96001",
+    "date": "2026-12-05",
+    "name": "Régionale de Noël du Val-d'Ange",
+    "place": "Bois de Saint-Ours, Val-d'Ange",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "club": "Val-d'Ange CO",
+    "deadline": "2026-12-02",
+    "entriesOpen": true,
+    "oz": "ozimut:agenda:96001",
+    "href": "ozimut:entry:e1"
+   },
+   {
+    "id": "a96002",
+    "date": "2026-12-13",
+    "name": "Sprint des remparts",
+    "place": "Vieille ville, Port-Clément",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Dép.",
+    "club": "Port-Clément Orientation",
+    "oz": "ozimut:agenda:96002",
+    "href": "ozimut:agenda:96002"
+   },
+   {
+    "id": "a96003",
+    "date": "2027-01-17",
+    "name": "Départementale d'hiver du Fayard",
+    "place": "Forêt du Fayard",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Haut-Vernay Orientation",
+    "organised": true,
+    "oz": "ozimut:agenda:96003",
+    "href": "ozimut:agenda:96003"
+   },
+   {
+    "id": "a96004",
+    "date": "2027-02-07",
+    "name": "Nocturne de la Combe-Noire",
+    "place": "Combe-Noire",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "club": "ASCO Combe-Noire",
+    "oz": "ozimut:agenda:96004",
+    "href": "ozimut:agenda:96004"
+   },
+   {
+    "id": "a96005",
+    "date": "2027-03-14",
+    "name": "VTT-O des Grands Essarts",
+    "place": "Plateau des Grands Essarts",
+    "kind": "race",
+    "discipline": "VTT",
+    "level": "Rég.",
+    "club": "Val-d'Ange CO",
+    "oz": "ozimut:agenda:96005",
+    "href": "ozimut:agenda:96005"
+   }
+  ],
+  "shop": {
+   "org": 0,
+   "open": true,
+   "members": false,
+   "guests": true,
+   "other": true,
+   "currency": "EUR",
+   "message": "Règlement à la remise, en espèces ou par chèque à l'ordre de Haut-Vernay Orientation, ou par virement (IBAN dans l'espace membres). Les tenues sont commandées deux fois par an : prochaine commande groupée le 15 janvier 2027.",
+   "delivery": [
+    {
+     "id": "dlprieu1",
+     "label": "Entraînement du mercredi au Parc du Prieuré",
+     "note": "Auprès de Claire, au départ des groupes"
+    },
+    {
+     "id": "dlmaison",
+     "label": "Permanence à la Maison des associations",
+     "note": "Samedi de 10 h à 12 h"
+    },
+    {
+     "id": "dlnoel27",
+     "label": "Course de Noël du club",
+     "date": "2026-12-20"
+    }
+   ],
+   "products": [
+    {
+     "id": "maillot1",
+     "name": "Maillot de course HVO",
+     "cat": "Tenues",
+     "price": 3800,
+     "images": [
+      "/assets/sites/demo/hautvernay/shop-maillot.svg"
+     ],
+     "desc": "Tissu respirant et léger, vert sous-bois et bande orange, logo brodé.\n\nTailles enfant 8 et 12 ans à 32 €.",
+     "variants": [
+      {
+       "id": "mai08ans",
+       "label": "8 ans",
+       "price": 3200
+      },
+      {
+       "id": "mai12ans",
+       "label": "12 ans",
+       "price": 3200
+      },
+      {
+       "id": "maixsxsx",
+       "label": "XS",
+       "price": 3800,
+       "left": 2
+      },
+      {
+       "id": "maismsms",
+       "label": "S",
+       "price": 3800
+      },
+      {
+       "id": "maimmmmm",
+       "label": "M",
+       "price": 3800
+      },
+      {
+       "id": "maillll1",
+       "label": "L",
+       "price": 3800,
+       "left": 4
+      },
+      {
+       "id": "maixlxl1",
+       "label": "XL",
+       "price": 3800,
+       "left": 0
+      },
+      {
+       "id": "maixxl11",
+       "label": "XXL",
+       "price": 3800,
+       "left": 1
+      }
+     ]
+    },
+    {
+     "id": "sprint01",
+     "name": "Haut de sprint",
+     "cat": "Tenues",
+     "price": 3400,
+     "images": [
+      "/assets/sites/demo/hautvernay/shop-sprint.svg"
+     ],
+     "desc": "Coupe ajustée pour les sprints urbains, dos ajouré. Aux couleurs du club, orange devant.",
+     "variants": [
+      {
+       "id": "spsssss1",
+       "label": "S",
+       "price": 3400
+      },
+      {
+       "id": "spmmmmm1",
+       "label": "M",
+       "price": 3400
+      },
+      {
+       "id": "splllll1",
+       "label": "L",
+       "price": 3400
+      },
+      {
+       "id": "spxlxlx1",
+       "label": "XL",
+       "price": 3400,
+       "left": 3
+      }
+     ]
+    },
+    {
+     "id": "chauss01",
+     "name": "Chaussettes hautes d'orientation",
+     "cat": "Tenues",
+     "price": 1200,
+     "images": [
+      "/assets/sites/demo/hautvernay/shop-socks.svg"
+     ],
+     "desc": "Montantes jusqu'au genou, renforcées contre les ronces de Combe-Noire.",
+     "variants": [
+      {
+       "id": "ch353801",
+       "label": "35-38",
+       "price": 1200
+      },
+      {
+       "id": "ch394201",
+       "label": "39-42",
+       "price": 1200
+      },
+      {
+       "id": "ch434601",
+       "label": "43-46",
+       "price": 1200,
+       "left": 5
+      }
+     ]
+    },
+    {
+     "id": "bouss001",
+     "name": "Boussole de pouce",
+     "cat": "Matériel",
+     "price": 4500,
+     "images": [
+      "/assets/sites/demo/hautvernay/shop-compass.svg"
+     ],
+     "desc": "Aiguille stable, plaque transparente. Prix négocié par le club avec le fabricant.",
+     "variants": [
+      {
+       "id": "bodroit1",
+       "label": "Main gauche (droitiers)",
+       "price": 4500
+      },
+      {
+       "id": "bogauch1",
+       "label": "Main droite (gauchers)",
+       "price": 4500,
+       "left": 2
+      }
+     ]
+    },
+    {
+     "id": "puce0001",
+     "name": "Puce électronique",
+     "cat": "Matériel",
+     "price": 3900,
+     "images": [
+      "/assets/sites/demo/hautvernay/shop-si.svg"
+     ],
+     "members": true,
+     "left": 3,
+     "desc": "Puce de chronométrage achetée en lot par le club, réservée aux adhérents de la saison."
+    },
+    {
+     "id": "autoc001",
+     "name": "Autocollant HVO",
+     "cat": "Goodies",
+     "price": 200,
+     "images": [
+      "/assets/sites/demo/hautvernay/shop-sticker.svg"
+     ],
+     "desc": "Rond, 8 cm, résiste à la pluie : pour la voiture, le vélo ou la gourde."
+    }
+   ],
+   "cats": [
+    "Tenues",
+    "Matériel",
+    "Goodies"
+   ],
+   "demoMe": {
+    "name": "Claire Tessandier",
+    "email": "claire.tessandier@hautvernay.example"
+   }
+  },
+  "newsletter": {
+   "issues": [
+    {
+     "n": 2,
+     "title": "Lettre de novembre",
+     "sentAt": "2026-11-03T18:00:00Z",
+     "intro": "<p>Bonjour à toutes et à tous,</p><p>L'automne a été riche : le raid du Vernay, deux podiums au championnat de ligue et une école d'orientation qui affiche complet.</p>",
+     "closing": "<p>À bientôt sur les cartes !<br>Le bureau</p>",
+     "snap": {
+      "posts": [],
+      "agenda": []
+     }
+    },
+    {
+     "n": 1,
+     "title": "Lettre d'octobre",
+     "sentAt": "2026-10-02T18:00:00Z",
+     "intro": "<p>Bonjour à toutes et à tous,</p><p>La saison reprend : voici le programme des entraînements et des premières courses.</p>",
+     "snap": {
+      "posts": [],
+      "agenda": []
+     }
+    }
+   ]
   }
  }
 }

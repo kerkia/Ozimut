@@ -187,6 +187,13 @@ export async function render(main, { query }) {
     groups: new Set(returning.f.groups) } : {}) });
   if (carried) Object.assign(st, { when: new Set(carried.when), kinds: new Set(carried.f.kinds), cnOnly: carried.f.cnOnly,
     from: carried.f.from, to: carried.f.to, spec: carried.f.spec, groups: new Set(carried.f.groups) });
+  // ?dep=77,91 (a club site's « Voir sur Ozimut », docs/sites/design.md « Links into Ozimut »): those départements and their
+  // regions only, the others unticked
+  const askedDeps = String(query.dep || "").toUpperCase().split(",").filter((d) => allDepts.includes(d));
+  if (!returning && askedDeps.length) {
+    st.depts = new Set(askedDeps);
+    st.regions = new Set(askedDeps.map((d) => regionOfDept.get(d)).filter(Boolean));
+  }
   const groupsPresent = [...new Set(events.map(groupOf).filter(Boolean))]
     .sort((a, b) => (GROUP_ORDER.indexOf(a) + 1 || 99) - (GROUP_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
 

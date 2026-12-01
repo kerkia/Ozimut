@@ -64,6 +64,13 @@
 // personal channels only when the invitation said so.
 //   GET    /api/mymaps/a/<run>                  { name, archive: false, traces: true, maps: [its map, with that run alone] }
 //   GET    /api/mymaps/a/<run>/maps/<id>/map | /thumb | /view,  GET /api/mymaps/a/<run>/runs/<run>
+//
+// Maps shared with one's club, for its website's « doma » block (owner, 2026-12-01; _lib/clubdoma.js, docs/sites/design.md « Members'
+// maps (DOMA) »): each a link of its own (map_id « club:<org>:<map> », the shared-map page as any link), its summary in R2 clubdoma/.
+//   GET    /api/mymaps/clubs                    { clubs: [{ id, name, kind }] (one's clubs, in force), shares: [{ map, org, token, traces,
+//                                               scope, short, at }] }
+//   POST   /api/mymaps/clubs                    { maps: [ids], org, on: true, traces, scope: "members"|"public", short } | { maps, org?, on: false }
+//                                               -> as GET (403 « club »: not a member of that club)
 
 import { allow, currentUser, isAdmin, json, nowIso, readBody } from "../../_lib/api.js";
 import { clubLabel } from "../../_lib/club.js";
@@ -71,6 +78,7 @@ import { newToken, randomBytes, sha256hex } from "../../_lib/crypto.js";
 import { key, origKey, getOrig, used } from "../../_lib/mymaps.js";
 import { bytesOf, capOf, needOf } from "../../_lib/plans.js";
 import { drop as dropShare, sharedWith } from "../../_lib/shares.js";
+import * as clubdoma from "../../_lib/clubdoma.js";
 
 const MAX_MAP = 80 * 1024 * 1024;                     // as the shared analyses' maps (Cloudflare takes 100 MB a request)
 const MAX_THUMB = 600 * 1024;
@@ -127,7 +135,10 @@ const runOut = (r, shared = false) => ({ id: r.id, map: r.map_id, title: r.title
 // A link's maps (mymap_links.map_id): NULL every map of the account; a map's id that map; « set:<id>,<id>… » a selection (owner,
 // 2026-11-01: « Partager la sélection »), its ids sorted, so that the same selection again finds the same link.
 const SET = "set:";
-const scopeOf = (mapId) => (!mapId ? null : mapId.startsWith(SET) ? mapId.slice(SET.length).split(",").filter((x) => ID.test(x)) : [mapId]);
+// (« club:<org>:<id> »: that map shared with a club's website, _lib/clubdoma.js)
+const CLUB = /^club:\d+:([a-z2-9]+)$/;
+const scopeOf = (mapId) => (!mapId ? null : mapId.startsWith(SET) ? mapId.slice(SET.length).split(",").filter((x) => ID.test(x))
+  : CLUB.test(mapId) ? [CLUB.exec(mapId)[1]] : [mapId]);
 const inScope = (mapId, id) => { const s = scopeOf(mapId); return !s || s.includes(id); };
 async function mapsOf(env, uid, only = null) {
   const q = only ? env.DB.prepare(`SELECT * FROM mymaps WHERE user_id = ? AND id IN (${only.map(() => "?").join(",") || "''"}) ORDER BY day DESC, created_at DESC`).bind(uid, ...only)
@@ -458,6 +469,7 @@ export async function onRequest(ctx) {
       const out = { archive: null, maps: {}, sets: [] };
       for (const l of links) {
         const v = { token: l.token, traces: l.traces !== 0 };
+        if (l.map_id && CLUB.test(l.map_id)) continue;           // a club's (GET /clubs lists them)
         if (!l.map_id) out.archive = v;
         else if (l.map_id.startsWith(SET)) out.sets.push({ ...v, maps: scopeOf(l.map_id) });
         else out.maps[l.map_id] = v;
@@ -467,13 +479,29 @@ export async function onRequest(ctx) {
       return json({ maps: listed(maps, runs), links: out, name: nameOf(user), quota: { used: await used(env, uid), limit: await quotaOf() }, privateReady });
     }
 
+    if (parts[0] === "clubs" && parts.length === 1) {
+      const out = async () => json({ clubs: await clubdoma.clubsFor(env, uid), shares: await clubdoma.sharesOf(env, uid) });
+      if (method === "GET") return out();
+      if (method !== "POST") return json({ error: "method" }, 405);
+      const b = await readBody(request);
+      if (!b || !Array.isArray(b.maps) || !b.maps.length) return json({ error: "fields" }, 400);
+      if (user.demo_until) return json({ error: "demo" }, 403);
+      if (!(await allow(env, `mmclub:${uid}`, 400, 3600))) return json({ error: "rate" }, 429);
+      if (!b.on) await clubdoma.unshare(env, uid, { maps: b.maps, org: b.org == null ? null : Number(b.org) });
+      else {
+        const r = await clubdoma.share(env, user, { maps: b.maps, org: b.org, traces: b.traces !== false, scope: b.scope, short: !!b.short });
+        if (r.error) return json({ error: r.error }, 403);
+      }
+      return out();
+    }
+
     if (parts[0] === "link" && parts.length === 1 && method === "POST") {
       const b = await readBody(request);
       if (!b) return json({ error: "fields" }, 400);
       let mid = null;                                         // the link's map_id: null (every map), a map's id, a selection
       if (b.token) {
         const l = await env.DB.prepare("SELECT map_id FROM mymap_links WHERE token = ? AND user_id = ?").bind(String(b.token), uid).first();
-        if (!l) return json({ error: "not found" }, 404);
+        if (!l || (l.map_id && CLUB.test(l.map_id))) return json({ error: "not found" }, 404);
         mid = l.map_id;
       } else {
         const ids = [...new Set(Array.isArray(b.maps) ? b.maps.map(String) : b.map ? [String(b.map)] : [])];
@@ -551,6 +579,7 @@ export async function onRequest(ctx) {
       if (parts.length === 2 && method === "DELETE") {
         // its runs shared with people: no longer
         for (const x of (await env.DB.prepare("SELECT id FROM mymap_runs WHERE map_id = ?").bind(id).all()).results || []) await dropShare(env, "run", x.id).catch(() => {});
+        await clubdoma.unshare(env, uid, { maps: [id] });           // its club shares: withdrawn
         await dropPrefix(env, `mymaps/${uid}/${id}/`);
         await env.BUCKET.delete(origKey(uid, id));
         await env.DB.batch([env.DB.prepare("DELETE FROM mymap_runs WHERE map_id = ?").bind(id),

@@ -17,6 +17,11 @@
 //  * A link in a queued message (reset, confirmation) starts counting down when the message is sent, not when it was
 //    requested: the token's expiry is reset at that moment (m.token = { hash, ttl }).
 //  * mail_log records each e-mail sent with its provider (migration 0021; NULL before: Resend's).
+//  * Bulk mail (BULK: a club site's newsletter, kind « nl:<site key>:<issue> », docs/sites/design.md « Newsletter »; owner,
+//    2026-12-01) is queued at priority -1 (queueBulk), after every other mail. It takes Resend only while the day keeps
+//    ACCOUNT_EMAIL_RESERVE more besides the usual reserve (the day's digests and alerts keep their share), and then Scaleway
+//    at once rather than after RESEND_WAIT_HOURS. A message may carry headers (List-Unsubscribe, List-Unsubscribe-Post: RFC
+//    8058): sent as they are, and through the queue in a comment at the head of its html (no column for them: packHeaders).
 //
 // Needs RESEND_API_KEY; Scaleway needs SCW_SECRET_KEY (a Pages secret: an IAM API key allowed to send) and SCW_PROJECT_ID.
 // A provider without its key is skipped. DEV_ECHO=1 (local .dev.vars only) prints messages to the console instead, under
@@ -34,6 +39,18 @@ const waitMs = (env) => num(env.RESEND_WAIT_HOURS, 48) * 3600e3;
 const GIVE_UP_MS = 30 * 86400e3;
 /** The mails that never wait for Resend's quota: the registration's and the password's. */
 export const URGENT = new Set(["verify", "reset"]);
+/** Bulk mail: a club site's newsletter (« nl:<site key>:<issue> »). */
+export const isBulk = (kind) => String(kind || "").startsWith("nl:");
+// A message's own headers through the queue: a comment at the head of its html, taken off before sending
+const HDR = /^<!--oz-headers ([A-Za-z0-9+/=]*)-->/;
+const b64 = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
+export const packHeaders = (html, headers) => (headers && Object.keys(headers).length ? `<!--oz-headers ${b64(JSON.stringify(headers))}-->${html}` : html);
+export function unpackHeaders(html) {
+  const m = HDR.exec(String(html || ""));
+  if (!m) return { html, headers: null };
+  try { return { html: html.slice(m[0].length), headers: JSON.parse(unb64(m[1])) }; } catch (e) { return { html: html.slice(m[0].length), headers: null }; }
+}
 
 const echo = (env) => env.DEV_ECHO === "1";
 const hasResend = (env) => echo(env) || !!env.RESEND_API_KEY;
@@ -76,6 +93,7 @@ async function viaResend(env, m) {
         from: `${env.MAIL_FROM_NAME || "Ozimut"} <${m.from || env.MAIL_FROM}>`,
         to: [m.to], subject: m.subject, html: m.html, text: m.text,
         ...(m.replyTo ? { reply_to: m.replyTo } : {}),
+        ...(m.headers ? { headers: m.headers } : {}),
         ...(m.attachments?.length ? { attachments: m.attachments } : {}),   // [{ filename, content: base64 }]
       }),
     });
@@ -126,7 +144,8 @@ async function viaTem(env, m) {
       body: JSON.stringify({
         from: { email: m.from || env.MAIL_FROM, name: env.MAIL_FROM_NAME || "Ozimut" },
         to: [{ email: m.to }], subject: m.subject, html: m.html, text: m.text, project_id: env.SCW_PROJECT_ID,
-        ...(m.replyTo ? { additional_headers: [{ key: "Reply-To", value: m.replyTo }] } : {}),
+        ...(m.replyTo || m.headers ? { additional_headers: [...(m.replyTo ? [{ key: "Reply-To", value: m.replyTo }] : []),
+          ...Object.entries(m.headers || {}).map(([key, value]) => ({ key, value: String(value) }))] } : {}),
         ...(attachments.length ? { attachments } : {}),
       }),
     });
@@ -146,15 +165,16 @@ async function viaTem(env, m) {
 async function route(env, m, b, { now = false, age = 0 } = {}) {
   m = withReplyTo(env, m);
   const account = (m.priority ?? 0) >= 1 || now;
+  const bulk = isBulk(m.kind);
   let tried = false;
-  if (!b.resendStop && (account ? b.r1 : b.r0) > 0) {
+  if (!b.resendStop && (account ? b.r1 : bulk ? b.r0 - reserve(env) : b.r0) > 0) {
     tried = true;
     const r = await viaResend(env, m);
     if (r.ok) { b.r1--; b.r0 = Math.max(0, b.r0 - 1); return { ok: true, provider: RESEND }; }
     if (r.permanent) return { ok: false, permanent: true, tried };
     if (r.rateLimited) b.resendStop = true;
   }
-  const mayWait = !now && !URGENT.has(m.kind) && age < waitMs(env);
+  const mayWait = !now && !bulk && !URGENT.has(m.kind) && age < waitMs(env);
   if (mayWait || b.temStop || b.tem <= 0) return { ok: false, tried };
   const r = await viaTem(env, m);
   if (r.ok) { b.tem--; return { ok: true, provider: TEM }; }
@@ -170,9 +190,25 @@ const tokenStatement = (env, hash, ttl) => (hash && ttl
 
 const queue = (env, m) => env.DB.prepare(
   "INSERT INTO mail_queue (to_email, subject, html, text, kind, priority, created_at, token_hash, token_ttl) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-).bind(m.to, m.subject, m.html, m.text, m.kind, m.priority ?? 0, Date.now(), m.token?.hash ?? null, m.token?.ttl ?? null);
+).bind(m.to, m.subject, packHeaders(m.html, m.headers), m.text, m.kind, m.priority ?? 0, Date.now(), m.token?.hash ?? null, m.token?.ttl ?? null);
 
 export const queueStatement = queue;
+
+/**
+ * Many messages into the queue at once, never sent here (a club's newsletter: one message a subscriber). Ten rows a statement
+ * (D1 takes 100 bound values), fifty statements a batch. -> how many were queued.
+ */
+export async function queueBulk(env, list, { priority = -1 } = {}) {
+  const t = Date.now();
+  const stmts = [];
+  for (let i = 0; i < list.length; i += 10) {
+    const part = list.slice(i, i + 10);
+    stmts.push(env.DB.prepare(`INSERT INTO mail_queue (to_email, subject, html, text, kind, priority, created_at) VALUES ${part.map(() => "(?, ?, ?, ?, ?, ?, ?)").join(", ")}`)
+      .bind(...part.flatMap((m) => [m.to, m.subject, packHeaders(m.html, m.headers), m.text, m.kind, m.priority ?? priority, t])));
+  }
+  for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+  return list.length;
+}
 
 /**
  * Send at once or fail - never queued (the queue keeps no attachments). For messages to the administrator:
@@ -216,18 +252,20 @@ export async function sendOrQueue(env, m) {
  * Send up to `max` queued messages that a provider may take now: the urgent ones first, then those that waited long enough
  * for Scaleway, then by priority and age. -> { sent, remaining, budget } (budget: Resend's room left today).
  */
-export async function flushQueue(env, max = 25) {
+export async function flushQueue(env, max = 25, { bulkOnly = false } = {}) {
   const b = await budgets(env);
   const t = Date.now(), ripe = t - waitMs(env);
   let sent = 0;
   const stmts = [];
   const urgent = [...URGENT].map(() => "?").join(", ");
+  // bulkOnly: the newsletters alone (their own hook, so that a backlog of waiting digests never holds them up)
   const { results } = await env.DB.prepare(
-    `SELECT * FROM mail_queue ORDER BY kind IN (${urgent}) DESC, created_at <= ? DESC, priority DESC, id LIMIT ?`)
+    `SELECT * FROM mail_queue ${bulkOnly ? "WHERE kind LIKE 'nl:%' " : ""}ORDER BY kind IN (${urgent}) DESC, created_at <= ? DESC, priority DESC, id LIMIT ?`)
     .bind(...URGENT, ripe, max).all();
   for (const m of results) {
     if ((b.resendStop || b.r1 <= 0) && (b.temStop || b.tem <= 0)) break;    // nobody may take anything more today
-    const r = await route(env, { to: m.to_email, subject: m.subject, html: m.html, text: m.text, kind: m.kind, priority: m.priority },
+    const { html, headers } = unpackHeaders(m.html);
+    const r = await route(env, { to: m.to_email, subject: m.subject, html, text: m.text, kind: m.kind, priority: m.priority, ...(headers ? { headers } : {}) },
       b, { age: t - m.created_at });
     if (r.ok) {
       stmts.push(logStatement(env, m.kind, r.provider), env.DB.prepare("DELETE FROM mail_queue WHERE id = ?").bind(m.id),

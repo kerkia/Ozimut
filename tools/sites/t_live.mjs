@@ -17,13 +17,17 @@ import es from "../../site/assets/js/sitekit/i18n/live.es.js";
 const here = dirname(fileURLToPath(import.meta.url));
 const sample = JSON.parse(readFileSync(join(here, "sample", "live-data.json"), "utf8"));
 const R = { live, com, ev };
+// the blocks of 2026-12-01: one module each, any family (render.js looks them up by type after the family's)
+const EXTRA = Object.assign({}, ...(await Promise.all(["links", "albums", "newsletter", "doma", "shop"].map((m) =>
+  import(`../../site/assets/js/sitekit/blocks/${m}.js`).then((x) => x.render || {}).catch(() => ({}))))));
+
 let fails = 0, checks = 0;
 const ok = (c, msg) => { checks++; if (!c) { fails++; console.error("FAIL " + msg); } };
 
 // every live / committee / event block type has its renderer, and nothing more
 for (const [type, def] of Object.entries(BLOCKS)) {
   if (def.family === "ed") continue;
-  ok(typeof R[def.family][type] === "function", `${type}: no renderer in ${def.family}`);
+  ok(typeof (R[def.family][type] || EXTRA[type]) === "function", `${type}: no renderer in ${def.family}`);
 }
 for (const [fam, r] of Object.entries(R)) for (const type of Object.keys(r)) ok(BLOCKS[type] && BLOCKS[type].family === fam, `${fam}.${type}: not in schema.BLOCKS`);
 

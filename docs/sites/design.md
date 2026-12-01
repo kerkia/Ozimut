@@ -22,6 +22,7 @@ members' directory, each member's card, reserved documents, car-sharing and smal
 - `/<name>` the home page; `/<name>/<page>` a page; `/<name>/a/<post>` an article; `/<name>/<sub>` an event sub-site
   (and `/<name>/<sub>/<page>`); `/<name>/membres[/<section>]` the members' area; `/<name>/_img/<sha>` an uploaded image;
   `/<name>/sitemap.xml`, `/<name>/feed.xml` (articles), `/<name>/agenda.ics`; `/<name>/mentions-legales`.
+  `/<name>/lettre` the newsletter's archive and its confirmation / unsubscribe pages, `/<name>/lettre/<n>` an issue sent.
 - A name: `schema.SLUG`, not in `schema.RESERVED`, unique (R2 `site-slug/<name>.json` = `{ key }`, written with
   `onlyIf etagDoesNotMatch "*"`; the trainings' names `trainclub-slug/` are checked too so one club holds one name).
   A renamed site keeps `site-slug/<old>.json` = `{ key, moved: "<new>" }` (a 301).
@@ -202,6 +203,202 @@ association and without anything appearing publicly under its name**.
   « Ouvrir », « Changer le lien », « Publier » / « Dépublier », « Supprimer » (in-page confirmations). Texts: area clubsite
   (`cs.pv.*`), the tab's label and lede in the main catalogues.
 - Account deletion: as any site (`forgetSiteUser` walks every key, previews included).
+
+## Members' maps (DOMA) (owner, 2026-12-01)
+
+« A DOMA-like block to show members' maps, for members who wish to share, of course. » Nothing is shown unless its owner shares it.
+
+- **Opt-in, map by map**: « Mes cartes › Partager avec mon club » (a map's page, or a selection's bar; `site/assets/js/trace/mymapsclub.js`)
+  — the club (one's orgs in force, `orgs.orgsOf`), who sees it (`scope` « members »: the club's signed-in members; « public »:
+  every visitor of its site), with or without the routes, one's name in full or shortened (« Prénom N. »: always for a minor —
+  `users.child`, or `birth_year` under 18 years ago). Withdrawn at any time (« Retirer le partage »), and with the map, the account.
+- **Storage, no migration** (`functions/_lib/clubdoma.js`): each share is a `mymap_links` row whose `map_id` is
+  `club:<org>:<map>` (one per map and club; `api/mymaps` `scopeOf` reads it as that map; the library's own links list leaves it
+  out), so the viewer is « Mes cartes »' shared-map page, `/#/mes-cartes?partage=<token>&carte=<map>` (a visitor enters as a guest:
+  `app.route_`, the guest pass); and R2 `clubdoma/<org>/<uid>-<map>.json` (the summary at sharing — runner's name, scope, traces,
+  title, day, place —, custom metadata `t` token, `s` scope, `u`, `m`, `at`, `sh`). API: `GET|POST /api/mymaps/clubs`.
+- **Live data** `doma` (`sitedata.js` → `clubdoma.listFor`, kept 30 s an isolate): the public shares, the members' ones too for a
+  signed-in member; a share is listed only while its link row exists, its map exists and its owner is a member in force of the club;
+  title, date and place read from the map as it is now. Shape: `schema.LIVE.doma`.
+- **Block** `doma` (family live, `sitekit/blocks/doma.js`, texts `sitekit/i18n/doma.<lang>.js`): a grid of thumbnails — title, date,
+  place, runner, routes, « Membres » on a members' share —, a search (place, map, runner), year and runner selects, a sort
+  (`[data-lv-sort]`, `sitekit/live.js sortRows`), « Ouvrir la carte ». In the page model `maps`.
+- **Thumbnails** from the site's own address, `/<name>/_map/<token>.t` (`functions/[site]/[[path]].js`, before `resolve`; `_map`
+  in `PAGE_RESERVED`): `clubdoma.thumbFor` — the link must be this site's org's, a members' share needs a signed-in member (then
+  `private`), the owner still a member; the thumbnail, else the viewing copy; 60 s of cache. Never on a demo or a private preview.
+- **Withdrawn = gone at once** from the map's address and its thumbnail (the link row deleted); the site's list follows within the
+  data cache (30 s) and an anonymous page's cache (5 min).
+- Demo: `hautvernay`'s « Cartes » page, `demoData.doma` (invented maps `doma-1..6.svg`, drawn by `mapart.js` with a route over).
+- Tests: `node tools/sites/t_doma.mjs` (node:sqlite for D1).
+
+## Links into Ozimut (owner, 2026-12-01)
+
+« Properly link to Ozimut pages wherever relevant. » A site's links into the app are written `ozimut:<what>[:<arg>]` and turned
+into the app's own hash addresses by `site/assets/js/sitekit/ozlinks.js` (`ozPath`, called by `util.href`; its header lists every
+kind): `entry:<event>`, `training:<event>`, `trainings[:<address name>]` (the club's trainings list, `#/entrainements?c=`),
+`results:<race>`, `race:<federation id>`, `splits:<race>`, `analysis:<id>`, `analyses`, `live[:<id>]`, `agenda[:<id>]`,
+`region:<dep,…>` (Arena's competitions of those départements: the Agenda reads `?dep=`), `past`, `club:<code>`, `ranking[:<code>]`,
+`runner:<id>`, `palmares`, `games[:<tab>]`, `learn[:<view>]`, `vma`, `mymaps`, `virtuoz`, `orga`, `coach`, `arena`, `stats`;
+`join` stays the site's members' area. A kind or argument not understood leads to Ozimut's home page, never to a broken address.
+
+- **Every live block says where to see more** (`live.js` `ozFoot`, `ozSmall`): the agenda (each item's page in Arena, the whole
+  agenda), the trainings (each one's sign-up, the club's list), the results (each race's page, its split analysis when the
+  provisional index has split times, the club's page in Stats), the weekend, the ranking (the club's ranking), the palmarès, the
+  figures, the organisations (each tab — entries, start list, live, results, splits, analysis — a link of its own), the analyses,
+  Virtuoz, the live block; the committee's calendar (the département's competitions) and its clubs (each club's page); an event
+  site's entrants, counter and start list (its entries or its race on Ozimut).
+- **A runner's name links to their page** where a result line carries `rid` (sitedata keeps the digest's `id` as `rid`), never
+  for a minor (shortened or not) nor a runner in `settings.hidden` (already left out), nor an anonymised one (never in the digest).
+- **Data** (`sitedata.js`): key `club` — `{ cc, code, deps, trainSlug }` (the trainings' address name read from R2
+  `trainclub/<org>.json`, never made here) — which the serving Function adds to every page holding a live block, so any block can
+  link the club's trainings list; key `regionagenda` — the coming « c » events of the club's département(s) (a committee's own, a
+  league's from `clubdir.json`) as AgendaItems with the organiser's name in `club`. Agenda items carry `oz` (their Arena page), the
+  results `splits`, the events `links` by tab, entries and start lists `href`.
+- **Blocks** (`blocks/links.js`): `ozimut` (« Ozimut pour les membres du club »: a card each for the club's trainings, the
+  département's races, the club's page and its ranking in Stats, map analyses, Mes cartes, games, Apprendre, VMA, Virtuoz — each on
+  unless its prop `oz<Name>` is false; the club's code and départements from `ctx.data.club`, else `identity.org`) and
+  `regionagenda` (the agenda block on `ctx.data.regionagenda`, with the clubs' filter and « Toutes les courses du département sur
+  Ozimut »).
+
+## Search (owner, 2026-12-01)
+
+`/<name>/recherche?q=` (« recherche » in `schema.PAGE_RESERVED`; `sites.classify` kind « search »; noindex, never cached): the
+site's own search, the kit's `sitekit/search.js` — `buildIndex(site, posts, { lang })` walks every string of every block's props
+(merged with `tr[lang]`; rich fields as plain text; addresses, image refs and choices left out; a documents block's members-only
+lines left out), page titles and descriptions, and the published articles (title, summary, body, themes); **members-only pages and
+blocks, hidden pages and blocks, drafts are never indexed**, nor live data. `searchIndex(index, q)`: accents and ligatures folded,
+a final s / x dropped from words of 4 letters or more, every term found (the last may be a word's beginning), ranked by the
+field's weight (page title 8, a block's title 4, short labels 2, text 1, a phrase found whole twice), snippets with the terms in
+`<mark>`, grouped Pages / Articles. **Stored with each publication** (`functions/_lib/sitesearch.js` `indexOnPublish`, called by
+`sites.publish`: R2 `sites/<key>/search.json`, one index a language of the site); the serving Function (`searchSite`) reads it,
+leaves out the articles withdrawn since and adds those published since by title and summary; a demo site, a preview of the
+draft or a site published before the search existed is indexed on the fly (kept 10 minutes an isolate). The page is drawn by
+`links.js renderSearch`; a search box in every header (a button opening the field, `render.js searchBox`; on phones the field in
+the menu) and a `search` block (a large field).
+
+## Albums (owner, 2026-12-01)
+
+« Club albums that club-specific profiles can enrich, and which the club's web site can tap into. » The albums are the club's,
+not a site's: they live beside the site (« Mon club › Photos ») and any of the club's sites shows them.
+
+- **Storage** (R2 only, `functions/_lib/clubalbums.js`): `clubalbums/<org>/<album>.json` — the card (title, date, place, `event`
+  `{ kind: "event", id, name }` | `{ kind: "race", key }`, text, cover, `visibility` members | public, `state` open | closed), the
+  order and every photo's record (`by`, `byName`, `at`, caption, credit, `minors`, `consent` « autorisation vérifiée », `status`
+  pending | published, size, w, h, `former`); its summary in custom metadata (one list gives the albums). The photo
+  `clubalbums/<org>/<album>/<sha>` as the browser made it (≤ 3 200 px JPEG, EXIF gone), `.v` its viewing copy (≤ 2 000 px), `.t` its
+  thumbnail (480 px); `{ by, at }` in the objects' metadata. Quota `ALBUMS_QUOTA_MB` (2 000) a club, every photo and copy.
+- **Rights** (`orgs.js` right `albums`: manager, webmaster, photographer — « moderators »): any member in force sees the albums,
+  their published photos and its own pending ones, adds photos to an open album (pending; a moderator's arrive published), changes
+  or deletes its own pending photos; a moderator creates, changes, closes, deletes albums, publishes, rejects (deletes) and changes
+  any photo, ticks « autorisation vérifiée », sets the cover and the order. A demo account reads only.
+- **API** `functions/api/clubalbums/[[path]].js` (its header lists the routes): the club's albums, one album, the photos waiting,
+  the club's Orga events, photos sent as the body (headers X-Caption, X-Credit, X-Minors, X-Width, X-Height), their copies, edits,
+  deletion.
+- **What a site shows**: a photo published and, when it shows minors, authorised (`siteVisible`) — never one marked « mineurs »
+  without « autorisation vérifiée »; a public album to anyone, a members-only one to a signed-in member of the club. Served from the
+  site's own origin at `/<name>/_photo/<album>/<sha>[.v|.t]` (`functions/[site]`: `sitePhoto`; public cached a week, members'
+  private), never for a private preview (no org) or a demo. Live data (`sitedata.js`): `albums` (the list, cached as the other
+  providers) and `album` (`{ [id]: album }` for `opts.albums`: the album page's id and the `clubalbum` blocks' `props.album`, read
+  fresh). Shapes in `schema.LIVE`.
+- **Blocks** (`sitekit/blocks/albums.js`, texts `sitekit/i18n/albums.<lang>.js`): `clubalbums` (cards newest first, a filter by year
+  with site.js's `data-filter` chips, `count`, a link to all) and `clubalbum` (one album, `album` its id, as a gallery with
+  site.js's lightbox). Pages `/<name>/albums` (every album) and `/<name>/albums/<id>` (render.js `pageOf` kind « album »,
+  `albumPage`; a members' album never cached nor indexed); `albums` and `_photo` are in `PAGE_RESERVED`. The editorial `albums` block
+  (links typed by hand) stays.
+- **« Mon club › Photos »** (`pages/clubalbums.js`, `clubalbums.css`, area `clubalbums`, keys `ca.*`; the administrators' only for
+  now, as « Site web »): the albums, an album's card and settings, many photos at once (dropped or chosen, made in the browser two at a
+  time, a progress bar), each photo's caption, credit, minors, authorisation, publish, reject, cover, download, the order by
+  dragging, the photos waiting, the quota, and the album's id for the `clubalbum` block.
+- **Members' area** « Photos » (`/<name>/membres/photos`, `site/assets/sitekit/memberphotos.js`, loaded by members.js the first time;
+  texts `mem.ph.*`): add photos to an open album from a phone (the camera too), one's photos waiting (removable), the albums. Demo:
+  `demoData.members.albums`, nothing sent.
+- **Demo**: `tools/sites/sample/albums-demo.json` merged into hautvernay by `tools/sites/albums_demo.mjs` (its page « Photos »,
+  `demoData.albums`, `demoData.album`, `demoData.members.albums`).
+- **Account deletion** (`forgetUser`): its pending photos go, its published ones stay, « ancien membre ».
+- Tests: `node tools/sites/t_albums.mjs`.
+
+## Shop (owner, 2026-12-01)
+
+« A proper shop block is needed. Payments don't need to be managed there initially, but selecting items, managing a basket and a
+checkout process to send orders to a shop admin (new role in Mon club) is needed. » The shop is the club's (« Mon club › Boutique »),
+any of its sites shows it with the `shop` block. **No payment goes through Ozimut**: the buyer pays the club (transfer, cheque, cash
+at the hand-over), the shopkeeper writes how on the order. A club's own shop sells the club's goods to its members and friends — a
+real-world sale between people and the club, as race entries — so it is allowed by `tools/offer_check.mjs`, which keeps Ozimut's
+own selling inside the purchase gate.
+
+- **Rights** (`orgs.js`): role `shopkeeper`, right `shop` [manager, treasurer, shopkeeper]; administrators always. A demo account
+  reads only.
+- **Storage** (R2 only, `functions/_lib/clubshop.js`): `clubshop/<org>/settings.json` (open, members only, guests, a buyer's own
+  hand-over text allowed, the hand-over occasions `delivery` [{ id, label, date?, note? }] — a past date drops out —, the checkout's
+  message, a reply-to address, the numbers' prefix), `products.json` (`{ rev, products }`: id, name, desc, cat, price in cents,
+  images, variants [{ id, label, price | null, stock | null }], stock | null — null: not counted —, members, available; a save names the
+  revision read, 409 « conflict » otherwise, and each stock the editor read (`stock0`) so a sale made meanwhile is never undone),
+  `img/<sha24>.<ext>` (pictures made ≤ 1 200 px in the browser, named by their hash; unused ones swept an hour after), `orders/<id>.json`
+  (summary in custom metadata: one list gives the orders) and `seq/<year>.json` (the numbers: « <prefix>-<year>-<nnnn> », the prefix
+  the setting else the club's initials, written with `onlyIf` so two orders never share one).
+- **An order**: the basket priced by the server from the catalogue (the browser's prices are never read; `expect`, the total it
+  showed, gives 409 « changed » when they differ), the counted stock taken in the same conditional write (409 « stock » with what is
+  left), states new → confirmed → ready → delivered, or cancelled (the stock given back; taking a cancelled order back takes it again).
+  Who may order: a signed-in account (a member of the club when the shop is « members only », and always for a members' product),
+  else a visitor with name, e-mail and the Turnstile check when the club accepts guests (a consent box either way); 30 orders an hour an address (10 without an account),
+  300 a day a club. Mails (`templates.js` `shopStaffMail`, `shopBuyerMail`, `shopStateMail`, four languages): each holder of the
+  right `shop` gets its own (no address shown to another; reply-to the buyer), the buyer a confirmation with the club's message and,
+  when the shopkeeper ticks « prévenir l'acheteur », each change of state. **A demo site or a private preview never stores or mails**
+  (the server answers `{ ok, demo: true }`; the browser keeps a demo order in localStorage).
+- **API** `functions/api/clubshop/[[path]].js` (its header lists the routes): public `GET /<org>/catalogue`, `POST /<org>/order`,
+  `GET /<org>/img/<file>` (in `_middleware.js` PUBLIC); a signed-in buyer's `/mine` and `/mine/<id>/cancel` (while « new »); the
+  shop's `GET /<org>`, `PUT settings`, `PUT products`, `POST img`, `GET|PATCH orders[/<id>]`.
+- **Block** `shop` (family « live », live data `shop` by `sitedata.js`: the public catalogue; `sitekit/blocks/shop.js`, texts
+  `sitekit/i18n/shop.<lang>.js`; `site/assets/sitekit/shop.js` + `shop.css`, loaded by render.js only on a page holding the block):
+  the products as cards (categories as `data-filter` chips), a product's window (pictures, variant, quantity, stock left), the basket
+  (a drawer, kept in localStorage `ozshop.<site>`), the checkout (hand-over, contact, message, consent, Turnstile for a visitor),
+  the confirmation with the number, « Mes commandes ». Pictures from the site's own origin `/<name>/_shop/<file>` (cached a year;
+  `_shop` in `PAGE_RESERVED`). An older document's `items` (typed by hand) still render when the club has no catalogue.
+- **« Mon club › Boutique »** (`pages/clubshop.js`, `clubshop.css`, area `clubshop`, keys `shp.*`; the administrators' only for
+  now, as « Site web »): the orders (filters, search, detail, state, payment, internal note, a word to the buyer, CSV), the preparation
+  (quantities by item and variant over the open orders, by hand-over occasion, printed or CSV), the items (edited in place, pictures,
+  variants, stock, order by drag) and the settings. A mail's link `#/monclub?…&onglet=boutique&commande=<id>` opens the order.
+- **Demo**: hautvernay's page « Boutique » and `demoData.shop` (six invented items, drawn SVGs `shop-*.svg`, `demoMe`).
+- **Account deletion** (`forgetShopUser`): its orders stay with the club, no longer tied to the account.
+- Tests: `node tools/sites/t_shop.mjs`.
+
+## Newsletter (owner, 2026-12-01)
+
+« A newsletter of some form is needed, enabled by photo album and email subscription ». `functions/_lib/newsletter.js` (storage,
+routes, sending), `sitekit/letter.js` (the mail, its plain text, the archive pages — one renderer for the builder's preview, the
+test, the issue and the site), `sitekit/blocks/newsletter.js` + `site/assets/sitekit/newsletter.js|css` (the form), the builder's
+section « Lettre d'information » (`clubsite/newsletter.js`, texts `cs.nl.*`), the kit's texts `sitekit/i18n/newsletter.<lang>.js`.
+
+- **The block** `newsletter` (title, text, topics offered — news, events, results —, a link to the archive): an e-mail, the topics,
+  a consent line linking the site's legal page, Turnstile, a hidden robots' field. A signed-in member of the club (`ctx.member`)
+  also gets « M'abonner avec l'adresse de mon compte », subscribed at once (`via: "account"`).
+- **Double opt-in**: `POST /api/sites/subscribe` (public: `_middleware.js` PUBLIC) `{ site, mail, topics, lang, token }` keeps a
+  `pending` record and mails a link `/<name>/lettre?confirmer=<h>.<exp>.<sig>` (HMAC with `SESSION_SECRET|sitesub`, 7 days); the
+  page confirms (`state: "ok"`). A pending record older than 7 days is dropped when the list is read; the same address again within
+  10 minutes sends nothing (no duplicate record ever: the record's name is the address's hash). Limits: 6 an hour an address, 100 a
+  day a site, 600 a day in all. A demo or a private preview answers `{ demo | preview }` and stores and sends nothing.
+- **Unsubscribe**: every mail carries `/<name>/lettre?desabonner=<h>.<tok>` (a page with one button — a GET erases nothing, mail
+  scanners follow links) and RFC 8058's `List-Unsubscribe` / `List-Unsubscribe-Post` headers pointing at
+  `POST /api/sites/unsubscribe?site=<name>&t=<h>.<tok>` (one click). Unsubscribing **erases the record**.
+- **Storage** (R2): `sitesub/<key>/s/<h>.json` (h = SHA-256 of key and address, 40 hex: `{ mail, state, topics, lang, tok, at,
+  okAt, via }`, the same in custom metadata so one list gives the subscribers), `sitesub/<key>/i/<nnnnnn>.json` (an issue `{ n,
+  title, intro, closing, posts, album, agenda, topics, state: draft|scheduled|sending|sent, sendAt, sentAt, total, snap }`, `snap`
+  what it showed, for the archive), `sitesub-due/<ms>-<key>-<n>` (a scheduled issue). Deleted with the site. No tracking of any kind.
+- **The builder** (right `site`; `GET|DELETE /api/sites/<key>/letter[/subs/<h>]`, `…/letter/albums|agenda`, `POST …/letter/issues`,
+  `GET|PUT|DELETE …/letter/issues/<n>`, `POST …/issues/<n>/test|send|cancel`, `GET …/issues/<n>/progress`): the subscribers
+  (counted, listed, CSV, one removed), an issue — title, intro and closing (rich text), the site's published articles, one public
+  album (its cover and photos from `_lib/clubalbums.js`), the coming dates of the agenda, the topics it is for —, its preview as
+  the mail (computer and phone widths), a test to oneself (20 a day), send now or at a time (≤ 90 days), the progress.
+- **Sending**: the site published; one message a subscriber (those of its topics; a subscriber without topics gets every issue)
+  into `mail_queue`, kind `nl:<key>:<n>`, priority −1, headers packed in the html (`mail.packHeaders`); `mail.isBulk` keeps
+  `ACCOUNT_EMAIL_RESERVE` free on Resend's day and goes to Scaleway without waiting 48 h; flushed in bulk by `/api/track`'s hook
+  (`newsletterSoon`, every 5 min an isolate, scheduled issues too) and by the progress route. Caps: `NEWSLETTER_MAX` (500)
+  recipients an issue (413 `cap`), `NEWSLETTER_MONTH` (2 000) a site a month (429 `month`). An issue goes once.
+- **The mail**: tables 600 px wide, the theme's colours, a phone's layout by `@media`, every link and image absolute https, a
+  preheader, a plain-text part, the club's name and address, « why you get it », the unsubscribe link, « Lire cette lettre sur le
+  site ».
+- **Demo**: hautvernay's page « Actualités » has the block; `demoData.newsletter.issues` feeds its archive.
+- Tests: `node tools/sites/t_newsletter.mjs`.
 
 ## Not in this version
 

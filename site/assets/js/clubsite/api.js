@@ -76,6 +76,19 @@ export const sites = {
   addPreview: (body) => call("/previews", { method: "POST", body }),
   /** A new secret address for a preview (the old one dies): → { meta, url }. */
   relink: (key) => call(`${k(key)}/relink`, { method: "POST", body: {} }),
+  // the newsletter (functions/_lib/newsletter.js letterRoute): subscribers, issues, sending
+  /** { subscribers, issues, offered, open, limits: { perIssue, perMonth, monthUsed }, mail: { daily, reserve, scaleway } }. */
+  letter: (key) => call(`${k(key)}/letter`),
+  letterUnsub: (key, h) => call(`${k(key)}/letter/subs/${encodeURIComponent(h)}`, { method: "DELETE" }),
+  letterAlbums: (key) => call(`${k(key)}/letter/albums`),
+  letterAgenda: (key) => call(`${k(key)}/letter/agenda`),
+  letterNew: (key, body = {}) => call(`${k(key)}/letter/issues`, { method: "POST", body }),
+  letterIssue: (key, n) => call(`${k(key)}/letter/issues/${n}`),
+  letterSave: (key, n, body) => call(`${k(key)}/letter/issues/${n}`, { method: "PUT", body }),
+  letterDel: (key, n) => call(`${k(key)}/letter/issues/${n}`, { method: "DELETE" }),
+  /** act: test | send (body { at? }: a time to come schedules it) | cancel. */
+  letterAct: (key, n, act, body = {}) => call(`${k(key)}/letter/issues/${n}/${act}`, { method: "POST", body }),
+  letterProgress: (key, n) => call(`${k(key)}/letter/issues/${n}/progress`),
 };
 
 /** An image's address for the builder: an upload is served at <site's base>/_img/<sha> (".t" its thumbnail). */

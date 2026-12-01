@@ -56,6 +56,25 @@ window.fetch = async (url, opt = {}) => {
   if (what === "posts" && rest.length === 2) { const x = db.posts.find((y) => y.id === rest[0]); x.state = rest[1] === "publish" ? "published" : rest[1] === "propose" ? "proposed" : "draft"; return json({ post: x }); }
   if (what === "stats") { const months = {}; const d = new Date(); for (let i = 0; i < 40; i++) { const x = new Date(d - i * 864e5); const ym = x.toISOString().slice(0, 7), dd = x.toISOString().slice(8, 10); (months[ym] ||= { days: {}, refs: { "google.com": 120, "ozimut.com": 80 } }).days[dd] = { "": 20 + (i % 7) * 4, resultats: 8 + (i % 5) }; } return json({ months }); }
   if (what === "log") return json({ log: [{ at: "2026-11-26T20:14:00Z", name: "Camille Rozan", what: "publish", ref: "2", note: "Tarifs 2027" }, { at: "2026-11-19T17:02:00Z", name: "Hugo Tessandier", what: "post-propose", ref: "stage" }] });
+  if (what === "letter") {   // the newsletter (clubsite/newsletter.js), answered from db.nl
+    const L = (db.nl ||= { subs: ["anne.martin", "b.leroy", "chloe.dupont", "d.moreau", "elise.roux", "fabien.petit", "g.lambert"].map((u, i) => ({ h: (i + 1).toString(16).padStart(40, "a"), mail: `${u}@example.org`, state: i === 6 ? "pending" : "ok", topics: i % 3 ? ["news"] : [], via: i % 2 ? "account" : "form", at: `2026-1${i % 2}-0${i + 1}T10:00:00Z`, okAt: i === 6 ? "" : `2026-1${i % 2}-0${i + 1}T10:05:00Z` })),
+      issues: [{ n: 1, title: "Lettre d'octobre", state: "sent", sentAt: "2026-10-02T18:00:00Z", total: 6, at: "2026-10-01T09:00:00Z" }, { n: 2, title: "Lettre de novembre", state: "draft", at: "2026-11-28T09:00:00Z", intro: "<p>Bonjour à toutes et à tous,</p><p>L'automne a été riche : le raid du Vernay et deux podiums au championnat de ligue.</p>", closing: "<p>À bientôt sur les cartes !</p>", posts: db.posts.slice(0, 2).map((x) => x.id), album: "raidvernay", agenda: true, topics: [] }] });
+    const [sub, id, act] = rest;
+    if (!sub) return json({ subscribers: L.subs, issues: L.issues.slice().sort((a, b) => b.n - a.n), offered: ["news", "events", "results"], open: true, limits: { perIssue: 500, perMonth: 2000, monthUsed: 6 }, mail: { daily: 90, reserve: 20, scaleway: true } });
+    if (sub === "subs" && m === "DELETE") { L.subs = L.subs.filter((x) => x.h !== id); return json({ ok: true }); }
+    if (sub === "albums") return json({ albums: [{ id: "raidvernay", title: "Raid du Vernay", date: "2026-10-18", count: 24, cover: "", href: "/hautvernay/albums/raidvernay" }] });
+    if (sub === "agenda") return json({ agenda: (sample.demoData?.agenda || []).slice(0, 4) });
+    if (sub === "issues" && !id && m === "POST") { const x = { n: L.issues.length + 1, title: body.title || "", state: "draft", at: new Date().toISOString(), intro: "", closing: "", posts: [], album: "", agenda: true, topics: [] }; L.issues.push(x); return json({ issue: x }, 201); }
+    const x = L.issues.find((y) => y.n === Number(id));
+    if (!x) return json({ error: "not found" }, 404);
+    if (!act && m === "GET") return json({ issue: x });
+    if (!act && m === "PUT") { Object.assign(x, body); return json({ issue: x }); }
+    if (!act && m === "DELETE") { L.issues = L.issues.filter((y) => y !== x); return json({ ok: true }); }
+    if (act === "test") return json({ ok: true, to: "camille@example.org" });
+    if (act === "send") { if (body?.at) { x.state = "scheduled"; x.sendAt = body.at; } else { x.state = "sent"; x.sentAt = new Date().toISOString(); x.total = 6; } return json({ issue: x, queued: 6 }); }
+    if (act === "cancel") { x.state = "draft"; delete x.sendAt; return json({ issue: x }); }
+    if (act === "progress") return json({ total: x.total || 6, queued: 2, sent: 4, failed: 0 });
+  }
   return json({ error: "not found" }, 404);
 };
 localStorage.setItem("cnx.session", JSON.stringify({ uid: 1, nom: "Camille Rozan", admin: true, lic: "", until: Date.now() + 864e5 }));

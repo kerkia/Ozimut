@@ -78,6 +78,11 @@ NUTRITION_OPEN = "0"
 SITES_OPEN = "0"
 # a club site's quota: its uploaded images and articles, in MB
 SITES_QUOTA_MB = "500"
+# a club's photo albums (docs/sites/design.md « Albums »): every photo and its copies, in MB
+ALBUMS_QUOTA_MB = "2000"
+# A club site's newsletter (docs/sites/design.md « Newsletter »): recipients an issue at most, and a site a month (_lib/newsletter.js)
+NEWSLETTER_MAX = "500"
+NEWSLETTER_MONTH = "2000"
 # "1": registration without France (the countries, migration 0014); "0" until the site's access follows the countries
 WORLD_OPEN = "1"
 # Ozimut's own plans (docs/billing/design.md §1): "off" nothing shows to anyone (the limits are still enforced, as today),

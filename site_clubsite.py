@@ -274,10 +274,8 @@ def official_race(d: Data, cid, items, prov_key: str | None) -> dict:
     for lic, r in items:
         p = person(d.runners[lic]["name"], lic, r[R_CAT], d.prefix)
         cp = cats.get(str(lic))
-        if cp:
-            podium = r[R_STATUS] == "ok" and cp[0] <= 3 and cp[1] >= 4
-        else:
-            podium = r[R_STATUS] == "ok" and bool(r[R_PLACE]) and r[R_PLACE] <= 3 and (r[R_NCIRC] or 0) >= 4
+        # a podium is a place on the circuit (owner, 2026-12-01: « only on circuits, not per category »), 4 finishers at least
+        podium = r[R_STATUS] == "ok" and bool(r[R_PLACE]) and r[R_PLACE] <= 3 and (r[R_NCIRC] or 0) >= 4
         row = {**p, "place": r[R_PLACE] if r[R_STATUS] == "ok" else None, "cat": r[R_CAT] or "", "circuit": r[R_CIRCUIT] or "",
                "time": r[R_TIME] if r[R_STATUS] == "ok" else None, "status": r[R_STATUS]}
         if cp:
@@ -342,7 +340,7 @@ def prov_results(d: Data, since: str, aliases: dict, official_ids: set) -> dict:
                 row = {**person(name, lic, cat, d.prefix), "place": place, "cat": cat or "",
                        "circuit": k.get("name") if doc.get("by") != "category" else "",
                        "time": r.get("time_s") if status == "ok" else None, "status": status}
-                if place and place <= 3 and n_ok >= 4:
+                if place and place <= 3 and n_ok >= 4 and doc.get("by") != "category":     # circuit places only
                     row["podium"] = True
                 per[code].append(row)
         for code, rows in per.items():
@@ -368,7 +366,7 @@ def weekend_of(races: list[dict]) -> dict | None:
             people.add(x.get("id") or x["name"])
             podiums += bool(x.get("podium"))
             line = {k: x[k] for k in ("name", "short", "minor", "id", "cat", "podium", "status", "time") if k in x}
-            line["place"] = x.get("catPlace") or x.get("place")
+            line["place"] = x.get("place")
             line["race"] = r["race"]
             lines.append(line)
     lines.sort(key=lambda x: (not x.get("podium"), x["place"] is None, x["place"] or 0, x["name"]))
@@ -506,8 +504,8 @@ def records(d: Data, stats: dict, latest_week: tuple[int, int]) -> dict:
     for code, per in stats.items():
         recs = []
 
-        def top(key, value_of, label):
-            vals = [(value_of(s), lic) for lic, s in per.items()]
+        def top(key, value_of, label, keep=lambda lic: True):
+            vals = [(value_of(s), lic) for lic, s in per.items() if keep(lic)]
             vals = [x for x in vals if x[0] > 0]
             if not vals:
                 return
@@ -517,18 +515,17 @@ def records(d: Data, stats: dict, latest_week: tuple[int, int]) -> dict:
                 recs.append({"label": label, "value": v, **{("who" if k == "name" else k): x
                                                             for k, x in person(r["name"], lic, r["cat"], d.prefix).items()}})
 
-        def streak(s):
-            wk, n = latest_week, 0
-            if wk not in s["weeks"]:
-                wk = _week_before(wk)
-            while wk in s["weeks"]:
-                n += 1
-                wk = _week_before(wk)
-            return n
+        def group(lic):
+            r = d.runners[lic]
+            cat = str(r.get("cat") or "")
+            sex = "w" if (r.get("sex") or cat[:1]) in ("D", "F", "W") else "m"
+            age = cat_age(cat)
+            return f"{sex}{'21' if age is None or age >= 21 else 'y'}"
 
+        # owner, 2026-12-01: no « weekends in a row »; the most podiums for women and men, 21 and over and under 21, apart
         top("races", lambda s: s["races"], "rec.races")
-        top("streak", streak, "rec.streak")
-        top("podiums", lambda s: s["podiums"], "rec.podiums")
+        for g in ("w21", "wy", "m21", "my"):
+            top(g, lambda s: s["podiums"], f"rec.podiums_{g}", keep=lambda lic, g=g: group(lic) == g)
         if recs:
             out[code] = recs
     return out

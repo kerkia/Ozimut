@@ -1,5 +1,5 @@
-// docs/sites/design.md — the kit's own texts, put together: core (sitekit/i18n/core.*), live blocks (live.*) and the
-// members' area (members.*). A key is looked up in the reader's language, then English, then French.
+// docs/sites/design.md — the kit's own texts, put together: core (sitekit/i18n/core.*), live blocks (live.*) the
+// members' area (members.*) and the blocks of 2026-12-01 (links, albums, newsletter, doma, shop). A key is looked up in the reader's language, then English, then French.
 import coreFr from "./i18n/core.fr.js";
 import coreEn from "./i18n/core.en.js";
 import coreDe from "./i18n/core.de.js";
@@ -13,13 +13,34 @@ import memEn from "./i18n/members.en.js";
 import memDe from "./i18n/members.de.js";
 import memEs from "./i18n/members.es.js";
 
+import linksFr from "./i18n/links.fr.js";
+import linksEn from "./i18n/links.en.js";
+import linksDe from "./i18n/links.de.js";
+import linksEs from "./i18n/links.es.js";
+import albumsFr from "./i18n/albums.fr.js";
+import albumsEn from "./i18n/albums.en.js";
+import albumsDe from "./i18n/albums.de.js";
+import albumsEs from "./i18n/albums.es.js";
+import newsFr from "./i18n/newsletter.fr.js";
+import newsEn from "./i18n/newsletter.en.js";
+import newsDe from "./i18n/newsletter.de.js";
+import newsEs from "./i18n/newsletter.es.js";
+import domaFr from "./i18n/doma.fr.js";
+import domaEn from "./i18n/doma.en.js";
+import domaDe from "./i18n/doma.de.js";
+import domaEs from "./i18n/doma.es.js";
+import shopFr from "./i18n/shop.fr.js";
+import shopEn from "./i18n/shop.en.js";
+import shopDe from "./i18n/shop.de.js";
+import shopEs from "./i18n/shop.es.js";
+
 export const LANGS = ["fr", "en", "de", "es"];
 
 export const TEXTS = {
-  fr: { ...coreFr, ...liveFr, ...memFr },
-  en: { ...coreEn, ...liveEn, ...memEn },
-  de: { ...coreDe, ...liveDe, ...memDe },
-  es: { ...coreEs, ...liveEs, ...memEs },
+  fr: { ...coreFr, ...liveFr, ...memFr, ...linksFr, ...albumsFr, ...newsFr, ...domaFr, ...shopFr },
+  en: { ...coreEn, ...liveEn, ...memEn, ...linksEn, ...albumsEn, ...newsEn, ...domaEn, ...shopEn },
+  de: { ...coreDe, ...liveDe, ...memDe, ...linksDe, ...albumsDe, ...newsDe, ...domaDe, ...shopDe },
+  es: { ...coreEs, ...liveEs, ...memEs, ...linksEs, ...albumsEs, ...newsEs, ...domaEs, ...shopEs },
 };
 
 // The text of `key` in `lang` (English, then French, then the key itself).

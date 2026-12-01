@@ -1,6 +1,7 @@
 // docs/sites/design.md — the kit's small helpers. Pure string functions: no DOM, no browser API at module level (the kit
 // runs in Cloudflare Workers, in Node and in the browser), nothing imported from outside sitekit/.
 import { text } from "./texts.js";
+import { ozPath, ozSplit } from "./ozlinks.js";
 
 // ---- escaping ----------------------------------------------------------------------------------------------------------
 const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -186,8 +187,8 @@ export function img(ref, site, opts = {}) {
 }
 
 // href(link, ctx) → an address. link: a string or { label, href }. A page slug ("agenda", "" the home page, "a/<post>")
-// → "<base>/<slug>"; "#x" as is; http(s) and mailto as is; "/…" as is; "ozimut:entry:<ev>", "ozimut:training:<ev>",
-// "ozimut:results:<race>" → the app's pages; "ozimut:join" → the members' area. ctx.keep (a query string such as
+// → "<base>/<slug>"; "#x" as is; http(s) and mailto as is; "/…" as is; "ozimut:<what>[:<arg>]" → the app's pages
+// (ozlinks.js lists them); "ozimut:join" → the members' area. ctx.keep (a query string such as
 // "lang=en&etat=pendant") is added to the site's own addresses.
 export function href(link, ctx = {}) {
   const h = link && typeof link === "object" ? link.href : link;
@@ -196,14 +197,9 @@ export function href(link, ctx = {}) {
   if (s.startsWith("#")) return s;
   if (/^(https?:|mailto:|tel:)/i.test(s)) return s;
   if (s.startsWith("ozimut:")) {
-    const [, what, id = ""] = s.split(":");
-    const e = encodeURIComponent(id);
-    if (what === "entry") return `/#/inscription?ev=${e}`;
-    if (what === "training") return `/#/entrainements?e=${e}`;
-    if (what === "results") return `/#/resultats?course=${e}`;
-    if (what === "analysis") return `/#/analyses?id=${e}`;
+    const [what, arg] = ozSplit(s);                                  // the app's addresses: sitekit/ozlinks.js
     if (what === "join") return keep(`${ctx.base || ""}/membres`, ctx);
-    return "/";
+    return ozPath(what, arg);
   }
   if (s.startsWith("/")) return s;
   if (/^[a-z]+:/i.test(s)) return "";                               // javascript:, data: … never

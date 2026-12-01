@@ -347,7 +347,7 @@
   }
 
   // ---- state and navigation -------------------------------------------------------------------------------------------------
-  const SECTIONS = ["", "inscriptions", "entrainements", "annuaire", "profil", "documents", "annonces", "messages"];
+  const SECTIONS = ["", "inscriptions", "entrainements", "annuaire", "profil", "documents", "annonces", "messages", "photos"];
   const S = { sec: SECTIONS.includes(D.section) ? D.section : "", me: null, rights: {}, org: null, groups: [], collects: null, past: [], today: parisToday(),
     runners: null, dir: null, card: null, sel: store.get("sel") || "", circF: "", officer: store.get("officer") === "1", annQ: "", annCat: "", annF: "all", chan: "all" };
   const officer = () => !!(S.rights.entries && S.officer);
@@ -399,7 +399,23 @@
       else if (sec === "documents") await drawDocs();
       else if (sec === "annonces") await drawBoard();
       else if (sec === "messages") await drawMessages();
+      else if (sec === "photos") await drawPhotos();
     } catch (e) { if (sec === S.sec) main.innerHTML = errBox(e); }
+  }
+  // « Photos » (docs/sites/design.md « Albums »): its own script, memberphotos.js beside this one, loaded the first time
+  let photosMod = null;
+  async function drawPhotos() {
+    if (!photosMod) photosMod = new Promise((res, rej) => {
+      if (window.OzMemberPhotos) { res(window.OzMemberPhotos); return; }
+      const me = $('script[src*="/members.js"]');
+      const s = document.createElement("script");
+      s.src = me ? me.src.replace("/members.js", "/memberphotos.js") : "/assets/sitekit/memberphotos.js";
+      s.onload = () => (window.OzMemberPhotos ? res(window.OzMemberPhotos) : rej(new Error("load")));
+      s.onerror = () => { photosMod = null; rej(new Error("load")); };
+      document.head.appendChild(s);
+    });
+    const mod = await photosMod;
+    if (S.sec === "photos") await mod.draw(main, { D, t, tn, esc, ic, head, empty, errBox, toast, fdate, isCurrent: () => S.sec === "photos" });
   }
 
   // ---- dashboard ------------------------------------------------------------------------------------------------------------

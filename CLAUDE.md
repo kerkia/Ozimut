@@ -993,6 +993,12 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   `functions/_lib/sitedata.js` `liveData(env, site, need, user, opts)` loads only what a page's blocks need and applies the rules:
   minors « Prénom N. », anonymised runners never, the ranking to the club's signed-in members unless the club makes it public,
   `settings.hidden` runners dropped, never `clubdir_contacts.json`.
+  **The owner's review of OPA Montigny's preview** (2026-12-01): a podium is a place on the **circuit** (3 at most, 4 finishers),
+  never a category's; the `results` block's `podiums` shows one line a race with its podiums only; the palmarès' relays one line a
+  year of short chips (`sitedata.shortOf`: « CFC N1 », « CNE H », « CFRC H21 », « CFRS »); `clubfigures` counts the runners who
+  raced for the club in 12 months, said so, and takes the club's own `licensed` / `youngLicensed` (the federation's licence counts
+  are not public); the season's records are the most races and the most podiums of women and men, 21 and over and under 21 apart
+  (`rec.podiums_w21|wy|m21|my`; no weekends in a row).
 - **Members' area** (`functions/_lib/clubhub.js`, `functions/api/clubhub/[[path]].js`, R2 `clubhub/<org>/`): the race
   **collection** that replaces clubs' password pages — members enter themselves, « Mes coureurs » or a club-mate with circuit, card
   and car-share / lodging / meal options; one entry a person; late, after-sent, changed and cancelled entries flagged; the officer
@@ -1013,6 +1019,12 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   `pages/adminsites.js`): new preview, copy the link, « Importer un site » (replaces its articles, publishes at once), open,
   « Changer le lien » (the old address 404s), publish / unpublish, delete. API `GET|POST /api/sites/previews`, `POST
   /api/sites/<pv-key>/relink`; the builder's per-key routes take a `pv-` key for administrators.
+- **Albums** (owner, 2026-12-01; contract `docs/sites/design.md` « Albums »): the club's photo albums, R2 `clubalbums/<org>/` (`_lib/clubalbums.js`, `api/clubalbums`), « Mon club › Photos » (`pages/clubalbums.js`, right `albums`: manager, webmaster, photographer) and the members' area's « Photos » (`sitekit/memberphotos.js`); members' photos wait to be published, photos made
+  small in the browser without EXIF; a site shows them (`clubalbums` / `clubalbum` blocks, `/<name>/albums[/<id>]`, served at `/<name>/_photo/…`) only published, a minors' photo never without « autorisation vérifiée »; quota `ALBUMS_QUOTA_MB`; `t_albums.mjs`.
+- **Shop** (owner, 2026-12-01; contract `docs/sites/design.md` « Shop »): the club's shop, R2 `clubshop/<org>/` (`_lib/clubshop.js`, `api/clubshop`), the site block `shop` (basket, checkout, « Mes commandes »; `sitekit/blocks/shop.js`, `site/assets/sitekit/shop.js`) and « Mon club › Boutique » (`pages/clubshop.js`, right `shop`: manager, treasurer, shopkeeper):
+  orders priced by the server, stock taken in one conditional write, numbers « <prefix>-<year>-<nnnn> », mails to the shopkeepers and the buyer; **no payment through Ozimut** (the shopkeeper notes how it was paid), allowed by `offer_check.mjs` as a sale between people and the club. Tests `node tools/sites/t_shop.mjs`.
+- **Newsletter** (owner, 2026-12-01; contract `docs/sites/design.md` « Newsletter »): the site block `newsletter` (double opt-in, a member's one click; `POST /api/sites/subscribe`, public; demos and previews store nothing), the builder's section « Lettre d'information » (`clubsite/newsletter.js`, right `site`), R2 `sitesub/<key>/` (`_lib/newsletter.js`), the mail by `sitekit/letter.js`, archive `/<name>/lettre[/<n>]`;
+  one message a subscriber through `mail_queue` (kind `nl:<key>:<n>`, priority −1, RFC 8058 unsubscribe headers, which erase the address), caps `NEWSLETTER_MAX` (500) an issue and `NEWSLETTER_MONTH` (2 000) a month; no tracking. Tests `node tools/sites/t_newsletter.mjs`.
 - **Demo sites** (invented): `hautvernay` (complete club with the members' area in demo mode — `demoData.members`, nothing
   sent), `hautvernay/3jours` (event, three states `?etat=avant|pendant|apres`, French and English), `portclement` (small sprint
   club), `cdco96` (committee): files of the repository `site/assets/sites/demo/<name>/site.json` (+ `posts.json`, SVG pictures),
@@ -1021,6 +1033,18 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   7707) and the CDCO 77 (committee 77). Their documents and the clubs' photos live outside the repository,
   `C:\Kerkia\Ozimut\work\study\club-sites\real\<name>\` (`build.py` rebuilds them; `import_local.mjs` loads one into a local dev
   server); on the live site an administrator loads them with « Importer un site » and publishes when the owner says so.
+- **Members' maps (DOMA)** (owner, 2026-12-01; `docs/sites/design.md` « Members' maps (DOMA) »): « Mes cartes › Partager avec mon club »
+  (`trace/mymapsclub.js`, `GET|POST /api/mymaps/clubs`, `_lib/clubdoma.js`) shares a map, by its owner's choice only, with a club the owner is a member
+  of — members only or the public site, with or without the routes, « Prénom N. » for a minor —, as a `mymap_links` row `club:<org>:<map>` and R2
+  `clubdoma/<org>/<uid>-<map>.json`; the block `doma` (`sitekit/blocks/doma.js`, data `doma`) lists them, thumbnails at `/<name>/_map/<token>.t`;
+  withdrawn, the link and the thumbnail die at once. Test `tools/sites/t_doma.mjs`.
+- **Links into Ozimut and the site's search** (owner, 2026-12-01; `docs/sites/design.md` « Links into Ozimut », « Search »): every
+  `ozimut:<what>[:<arg>]` link resolved by `sitekit/ozlinks.js` (results, splits, trainings list `#/entrainements?c=`, Arena's
+  `#/agenda?dep=`, the club's page and ranking, a runner — never a minor —, games, Apprendre, VMA, Virtuoz…), « see it on Ozimut »
+  lines under every live block, the blocks `ozimut` and `regionagenda` (`blocks/links.js`, data keys `club`, `regionagenda`);
+  `/<name>/recherche?q=`: `sitekit/search.js` (accent-folded, light plural, ranked, snippets; members-only content never indexed),
+  the index kept with each publication (`_lib/sitesearch.js`, R2 `sites/<key>/search.json`), a search box in every header and a
+  `search` block. Test: `node tools/sites/t_links.mjs`.
 - **Local test**: launch config `pages-dev-sites` (8749, the worktree's copy of the `partd` state, `.wrangler/state-sites`, the
   local test account an administrator). Not done: own domain names, online membership payment, import of an existing WordPress
   site, widgets for other sites, packaging; equipment booking, training-course and volunteer sign-ups on real sites only show
@@ -1223,6 +1247,25 @@ in multi-pick games), the answers and the result stay at the screen's bottom (st
 the Labyrinthe's view is nearly square on a narrow screen, hedge height tied to the lens (`WALL`), the start facing an open way, the
 buttons a pad, the view itself tapped (left/right third turns, middle steps, a swipe down steps back), its map as large as the view.
 Every multiple-choice game was played through to its score page at phone size, without errors. Local test: the dev config `pages-dev-games` (port 8790) passes `--binding ADMIN_EMAILS=<the local test account>` so the games show.
+**Three more games after the clubs' sites** (owner, 2026-12-01: « enrich Ozimut games with those found online on club sites » — the
+colour-level theory quizzes, map puzzles and distance exercises clubs publish; **none of their questions, texts or images used**:
+everything written for Ozimut or drawn here; texts in the area catalogue `i18n/games.<lang>.js`, `loadArea("games")` in games.js):
+**« Balises de couleur »** (`games/colourquiz.js`): five levels (vert → violet, `LEVELS`) and three modes, a second row of choices
+in games.js (`MODES`) — « Quiz » (15 questions), « Brevet » (20, 16 to pass: a signed-in account gets a certificate on screen,
+« Brevet balise jaune — name — date », said not to be a federation's award) and « Vrai ou faux des règles » (15 of 30 statements,
+the level row hidden); each answer followed by its explanation (the engine's `info`). Written questions in
+`games/colourbank.<lang>.js` (26 a level, 130 in all, and the 30 statements; the same ids in the four languages, checked by the
+harness), plus questions made from Ozimut's own drawings (`FAMILIES`, a third of a run): a map colour, an ISOM symbol (`isom.js`,
+its name `ms.s.<code>`), a control description symbol (Purple Pen's, any column at the top levels), a direction or a bearing on a
+drawn rose (north lines turned from blue on), scale arithmetic (1:4 000-1:15 000), pace counts, climb from contours.
+**« Puzzle de carte »** (`games/mappuzzle.js`): a forest or sprint map with a looping course cut into 9, 16 or 25 pieces, swapped
+by a drag or two taps until whole; time, smaller is better. **« Échelle et distances »** (`games/scale.js`): 10 rounds — a leg's
+length judged on the scale bar and its double paces (typed, right within 15 %), where to stop after n double paces along a line
+(A-D), map-to-ground arithmetic. Palmarès keys `colour-<level>`, `colour-rules`, `brevet-<level>`, `puzzle-<level>`, `scale`
+(`functions/api/games/scores.js` GAME). Checked 2026-12-01 in headless Edge through a harness serving the site's files to the page
+by request interception (no server; `site/data/_trtest/games.html` with `?selftest=` — every level, mode and language, 3 750
+questions made, none with a duplicate or missing answer — and `?page=1`), the puzzle solved by real clicks and drags, at 1400 and
+390 px wide; the script `shoot.mjs` kept in `C:\Kerkia\Ozimut\work\scratch-scripts\games-2026-12-01`. Not tried on a real phone.
 - **Virtually** (Coach › Virtually, `#/virtually`, route `virtually`, `pages/virtually.js`; the game `games/virtually.js` +
   `games/vworld.js`; owner, 2026-11-10, after Catching Features and Virtual-O — a tab of « Jeux » that day, a Coach page of its own
   since 2026-11-11, `#/jeux?onglet=virtually` leading there; administrators only until 2026-11-12, then every account for its

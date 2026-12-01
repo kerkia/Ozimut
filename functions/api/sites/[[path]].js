@@ -73,8 +73,15 @@
 // Every per-key route above takes a « pv-… » key too (draft, img, media, posts, publish, unpublish, versions, restore, log,
 // stats, DELETE…), for administrators; « name » and « sub » answer 400 { error: "preview" }. GET /api/sites/all gives the
 // previews apart: { sites, previews }.
+//
+// The newsletter (docs/sites/design.md « Newsletter »; functions/_lib/newsletter.js, whose header lists the routes):
+//   POST   /api/sites/subscribe                 PUBLIC: { site, mail, topics, lang, token } (double opt-in) or { site, account: true }
+//                                                  (a signed-in member of the club) -> { ok, … }
+//   POST   /api/sites/unsubscribe               PUBLIC: RFC 8058's one-click (?site=&t=), the archive page's button (303), JSON
+//   *      /api/sites/<key>/letter[/…]          site: the subscribers, the issues (write, test, send or schedule, progress)
 
 import { allow, clientIp, isAdmin, json, readBody, userLang, validEmail, cleanEmail, currentUser } from "../../_lib/api.js";
+import * as NL from "../../_lib/newsletter.js";
 import { notReady, orgById, orgsOf, ready, rightsOf, roleSet, inForce } from "../../_lib/orgs.js";
 import { turnstileOk } from "../../_lib/turnstile.js";
 import { sendNow } from "../../_lib/mail.js";
@@ -93,6 +100,8 @@ export async function onRequest(ctx) {
   const parts = [].concat(params.path || []).map(String).filter(Boolean);
   if (!env.BUCKET || !env.DB) return json({ error: "server not configured" }, 500);
   if (parts[0] === "contact" && parts.length === 1) return request.method === "POST" ? contact(ctx) : json({ error: "method" }, 405);
+  if (parts[0] === "subscribe" && parts.length === 1) return request.method === "POST" ? NL.subscribeRoute(ctx) : json({ error: "method" }, 405);
+  if (parts[0] === "unsubscribe" && parts.length === 1) return request.method === "POST" ? NL.unsubscribeRoute(ctx) : json({ error: "method" }, 405);
   const user = await currentUser(request, env);
   if (!user) return json({ error: "login required" }, 401);
   if (!S.sitesAllowed(env, user)) return json({ error: "forbidden" }, 403);
@@ -101,7 +110,7 @@ export async function onRequest(ctx) {
   catch (e) { if (notReady(e)) return json({ error: "not ready" }, 503); throw e; }
 }
 
-async function route({ request, env }, user, parts) {
+async function route({ request, env, waitUntil }, user, parts) {
   const method = request.method, url = new URL(request.url), origin = url.origin;
   const admin = isAdmin(env, user);
   if (method !== "GET" && method !== "HEAD") {
@@ -242,6 +251,7 @@ async function route({ request, env }, user, parts) {
       return json({ images: (await S.media(env, key)).map(withUrl), quota: { used: await S.usedBytes(env, key), limit: S.quota(env) } });
     }
     case "posts": return posts(request, env, key, meta, user, R, rest);
+    case "letter": return NL.letterRoute({ request, env, waitUntil }, { key, meta, user, R, rest, base });   // the newsletter (_lib/newsletter.js)
     case "stats": {
       if (method !== "GET") break;
       return need("site") || json({ months: await S.readStats(env, key, Number(url.searchParams.get("months")) || 3) });

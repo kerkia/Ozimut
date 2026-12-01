@@ -11,6 +11,9 @@ import { forgetUser as forgetTrainings } from "../../_lib/trainings.js";
 import { forgetUser as forgetShares } from "../../_lib/shares.js";
 import { forgetUser as forgetClubhub } from "../../_lib/clubhub.js";
 import { forgetSiteUser } from "../../_lib/sites.js";
+import { forgetUser as forgetAlbums } from "../../_lib/clubalbums.js";
+import { forgetShopUser } from "../../_lib/clubshop.js";
+import { forgetUser as forgetClubMaps } from "../../_lib/clubdoma.js";
 
 export const onRequestPost = withUser(async ({ request, env }, user) => {
   const b = await readBody(request);
@@ -165,6 +168,7 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
       }
       await handOver(env, user.id, list);
     }
+    await forgetClubMaps(env, user.id);                       // its maps shared with clubs' websites (their link rows go just below)
     await env.DB.batch([env.DB.prepare("DELETE FROM mymap_runs WHERE user_id = ?").bind(user.id),
       env.DB.prepare("DELETE FROM mymap_links WHERE user_id = ?").bind(user.id), env.DB.prepare("DELETE FROM mymaps WHERE user_id = ?").bind(user.id)]);
   } catch (e) { /* no tables yet (migration 0019) */ }
@@ -257,6 +261,11 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
   // the clubs' websites (docs/sites/design.md): nothing of a club's site goes; its name and number leave their logs, versions
   // and uploads, its articles lose their `by` (their public byline stays)
   try { await forgetSiteUser(env, user.id); } catch (e) { /* the account goes all the same */ }
+  // the clubs' photo albums (docs/sites/design.md « Albums »): its photos still waiting go, its published ones stay, credited
+  // « ancien membre »
+  try { await forgetAlbums(env, user.id); } catch (e) { /* the account goes all the same */ }
+  // its orders in clubs' shops stay with the clubs (a sale), no longer tied to the account
+  try { await forgetShopUser(env, user.id); } catch (e) { /* the account goes all the same */ }
   // the relay simulator's added runners (a table that may not exist yet: migration 0008)
   try { await env.DB.prepare("DELETE FROM relay_runners WHERE user_id = ?").bind(user.id).run(); } catch (e) {}
   // the entries (migration 0031; docs/clubs/design.md §3): its runners (« Mes coureurs ») go, its entries to come — its own and

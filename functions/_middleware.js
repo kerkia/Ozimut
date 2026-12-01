@@ -33,6 +33,8 @@ const PUBLIC = [/^\/$/, /^\/index\.html$/, /^\/robots\.txt$/, /^\/assets\//, /^\
   // page's figures, which answer 404 « off » until the switch is live (both checked in api/billing)
   /^\/api\/billing\/(webhook|offer)$/,
   /^\/api\/sites\/contact$/,   // a club site's contact form: Turnstile, its limits and the site checked there (api/sites)
+  /^\/api\/sites\/(subscribe|unsubscribe)$/,   // a club site's newsletter: the subscription (Turnstile, limits, double opt-in) and RFC 8058's one-click unsubscription (_lib/newsletter.js)
+  /^\/api\/clubshop\/\d{1,9}\/(catalogue|order|img\/[a-f0-9]{24}\.(webp|jpg|png))$/,   // a club's shop on its site: the catalogue, an order (Turnstile, limits and the club's rules checked there; api/clubshop), a product's picture
   /^\/e\/[A-Za-z0-9-]{1,40}$/,   // /e/<name>: a club's trainings, a redirect to the page (functions/e)
   /^\/t\/[A-Za-z0-9]{0,12}$/, /^\/\.well-known\/(assetlinks\.json|apple-app-site-association)$/];
 const RECHECK_MS = 3600e3;       // how often a session is re-validated against the accounts database

@@ -533,3 +533,49 @@ button.lv-cell.free:hover { border-color: var(--ok); }
 .lv-mk.lv-off { display: none; }
 [data-lv-row][hidden], [data-lv-more][hidden] { display: none !important; }
 .lv-finder-out:empty { display: none; }
+
+/* the members' maps (blocks/doma.js): a DOMA-like archive of thumbnails */
+.lv-doma-n { margin: 0 0 var(--sp-2, .5rem); }
+.lv-doma-g { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
+.lv-doma-c { color: inherit; text-decoration: none; }
+.lv-doma-th { aspect-ratio: 4 / 3; }
+.lv-doma-th .ph, .lv-doma-th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lv-doma-mb { display: inline-flex; align-items: center; gap: .25em; left: auto; right: .6rem; }
+.lv-doma-who { display: flex; flex-wrap: wrap; gap: .25rem .8rem; }
+.lv-doma-who > span { display: inline-flex; align-items: center; gap: .3em; }
+
+/* ---- links into Ozimut (blocks/links.js, the « on Ozimut » lines of every live block) --------------------------------------- */
+.lv-ozfoot { margin-top: var(--sp-4, 1rem); }
+.lv-oz { display: inline-flex; align-items: center; gap: .25em; font-size: var(--fs-xs, .78rem); font-weight: 600; color: var(--primary-ink); text-decoration: none; white-space: nowrap; }
+.lv-oz:hover { text-decoration: underline; }
+.lv-ev-act .lv-oz, .lv-tr-who .lv-oz { margin-top: .35rem; }
+.lv-ev-act { display: flex; flex-direction: column; align-items: flex-end; }
+a.lv-rn { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--line-2); }
+a.lv-rn:hover { color: var(--primary-ink); border-bottom-color: currentColor; }
+a.lv-tag-link { text-decoration: none; color: var(--primary-ink); }
+a.lv-tag-link:hover { border-color: var(--primary-ink); }
+.lk-cards { display: grid; gap: var(--sp-3, .75rem); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.lk-card { display: flex; align-items: center; gap: var(--sp-3, .75rem); padding: var(--sp-3, .75rem) var(--sp-4, 1rem); border: 1px solid var(--line); border-radius: var(--radius, 10px);
+  background: var(--surface); color: var(--ink); text-decoration: none; transition: border-color .15s, transform .15s; }
+.lk-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.lk-ic { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--primary-soft, var(--surface-2)); color: var(--primary-ink); }
+.lk-b { display: grid; gap: .1rem; flex: 1; min-width: 0; }
+.lk-go { flex: none; color: var(--ink-3); }
+.lk-note { margin-top: var(--sp-3, .75rem); }
+
+/* palmarès relays: a line a year, a chip a competition (owner, 2026-12-01) */
+.lv-rlist { display: grid; gap: .35rem; }
+.lv-ryear { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr); gap: .5rem; align-items: start; padding: .3rem 0; border-bottom: 1px solid var(--line); }
+.lv-rchips { display: flex; flex-wrap: wrap; gap: .25rem; }
+.lv-rchip { display: inline-flex; gap: .3rem; align-items: baseline; padding: .1rem .45rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: var(--fs-xs, .76rem); white-space: nowrap; }
+.lv-rchip b { font-family: var(--f-display); }
+.lv-rchip.pod { border-color: var(--bronze); }
+.lv-rchip.gold { background: var(--accent-soft); border-color: var(--gold); }
+/* results, podiums only */
+.lv-rps { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.lv-rp { padding: .6rem .8rem; border-radius: var(--radius-sm, 8px); background: var(--surface); border: 1px solid var(--line); }
+.lv-rp-h { display: flex; flex-wrap: wrap; gap: .2rem .7rem; align-items: baseline; }
+.lv-rp-h a { color: inherit; }
+.lv-rp-p { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .25rem; }
+.lv-rp-p li { display: flex; gap: .6rem; align-items: center; }
+.lv-rp > p { margin: .3rem 0 0; }

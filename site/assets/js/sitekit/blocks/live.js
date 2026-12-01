@@ -5,6 +5,7 @@
 // The small helpers below are shared with committee.js and event.js.
 import { esc, t, tn, fmtDate, fmtTime, toDay, parisDay, href, imgTag, heading, paras, icon } from "../util.js";
 import { drawMap } from "./mapsvg.js";
+import { clubFacts } from "../ozlinks.js";
 
 // ---- shared helpers -----------------------------------------------------------------------------------------------------
 export const arr = (v) => (Array.isArray(v) ? v : []);
@@ -108,6 +109,12 @@ export function chips(list, ctx, attrName = "data-f", label = "") {
     `<button class="lv-chip" type="button" ${attrName}="${esc(k)}" aria-pressed="${i === 0}">${dot ? `<i class="lv-dot ${esc(dot)}"></i>` : ""}${esc(l)}</button>`).join("")}</div>`;
 }
 export const btn = (url, label, cls = "", ic = "") => (url ? `<a class="lv-btn${cls ? " " + cls : ""}" href="${esc(url)}">${ic ? icon(ic, { size: 16 }) : ""}${esc(label)}</a>` : "");
+// Links into Ozimut (docs/sites/design.md; addresses: ozlinks.js): « see it on Ozimut » under a block, a small one beside an item,
+// the club's facts they need (code, départements, trainings' address), a runner's name linked to their page (never a minor's).
+export const ozFoot = (ctx, link, key) => { const u = link ? href(link, ctx) : ""; return u ? `<p class="lv-foot lv-ozfoot"><a class="lv-link" href="${esc(u)}">${icon("external", { size: 15 })}${esc(t(ctx, key))}</a></p>` : ""; };
+export const ozSmall = (ctx, link, key = "lk.onOz") => (link ? `<a class="lv-oz" href="${esc(href(link, ctx))}">${esc(t(ctx, key))}${icon("arrow", { size: 13 })}</a>` : "");
+export const ozClub = (ctx) => clubFacts(ctx && ctx.site, ctx && ctx.data);
+export const runnerName = (x, ctx, key = "name") => (x && x.rid && !x.minor ? `<a class="lv-rn" href="${esc(href(`ozimut:runner:${x.rid}`, ctx))}">${esc(x[key])}</a>` : esc(x && x[key]));
 export const timeOf = (v, ctx) => (v ? fmtTime(v, ctx.lang || "fr") : "");
 export const json = (v) => esc(JSON.stringify(v));
 // Texts the page's script needs, as a data attribute: { name: key } → ` data-texts="{…}"`.
@@ -133,7 +140,8 @@ function evRow(e, ctx, o = {}) {
   if (e.entered) meta.push(`<span>${icon("users", { size: 16 })}${esc(tn(ctx, "lv.entered", +e.entered))}</span>`);
   if (e.seats) meta.push(`<span>${icon("car", { size: 16 })}${esc(tn(ctx, "lv.seats", +e.seats))}</span>`);
   if (e.deadline && open) meta.push(`<span>${icon("clock", { size: 16 })}${esc(t(ctx, "lv.closing", { d: fmtDate(e.deadline, ctx.lang, "short") }))}</span>`);
-  const action = open && url ? btn(url, t(ctx, "lv.enter"), "lv-btn-accent lv-btn-sm") : url ? btn(url, t(ctx, "lv.details"), "lv-btn-ghost lv-btn-sm") : "";
+  const action = (open && url ? btn(url, t(ctx, "lv.enter"), "lv-btn-accent lv-btn-sm") : url ? btn(url, t(ctx, "lv.details"), "lv-btn-ghost lv-btn-sm") : "")
+    + (e.oz && href(e.oz, ctx) !== url ? ozSmall(ctx, e.oz) : "");
   return `<article class="lv-ev k-${k}${o.noTile ? " notile" : ""}"${o.noAttrs ? "" : rowAttrs(e)} data-month="${esc(String(e.date).slice(0, 7))}"${o.hidden ? " hidden" : ""}>`
     + (o.noTile ? "" : dtile(e.date, ctx, k === "own" ? "own" : ""))
     + `<div class="lv-ev-main"><h3 class="lv-ev-name">${esc(e.name)}</h3>`
@@ -209,7 +217,8 @@ export function agendaBlock(block, ctx, items, o = {}) {
     body = `<div class="lv-ag-list" data-lv-list>${m.head}${none}</div>${m.button}`;
   }
   const ics = ctx.base ? `<p class="lv-foot"><a class="lv-link" href="${esc(ctx.base)}/agenda.ics">${icon("calendar", { size: 16 })}${esc(t(ctx, "lv.ics"))}</a></p>` : "";
-  return heading(p.title) + `<div class="lv-agenda" data-lv="agenda" data-view="${view}"${texts(ctx, { day: "lv.cal.day", month: "lv.cal.month" })}>${filters}${body}${o.noIcs ? "" : ics}</div>`;
+  const oz = o.noOz ? "" : ozFoot(ctx, o.ozLink || "ozimut:agenda", o.ozKey || "lk.see.agenda");
+  return heading(p.title) + `<div class="lv-agenda" data-lv="agenda" data-view="${view}"${texts(ctx, { day: "lv.cal.day", month: "lv.cal.month" })}>${filters}${body}${o.noIcs ? "" : ics}${oz}</div>`;
 }
 
 // ---- trainings -------------------------------------------------------------------------------------------------------------
@@ -231,7 +240,7 @@ export function trainingRow(tr, ctx, o = {}) {
     + (tr.text ? `<p class="lv-small lv-tr-text">${esc(tr.text)}</p>` : "")
     + (tr.coach ? `<p class="lv-small lv-muted">${esc(t(ctx, "lv.coach", { name: tr.coach }))}</p>` : "")
     + (past ? (tr.analysis ? `<p>${btn(href(tr.analysis, ctx), t(ctx, "lv.replay"), "lv-btn-ghost lv-btn-sm", "route")}</p>` : "") : navLinks(tr, ctx))
-    + `</div><div class="lv-tr-who">${whoBox(tr, ctx)}${canJoin ? joinBtn(tr, ctx, o.joinKey) : ""}</div></article>`;
+    + `</div><div class="lv-tr-who">${whoBox(tr, ctx)}${canJoin ? joinBtn(tr, ctx, o.joinKey) : ""}${!past && tr.href ? ozSmall(ctx, tr.href, "lk.training") : ""}</div></article>`;
 }
 function trainings(block, ctx) {
   const p = props(block), tday = today(ctx), all = arr(dataOf(ctx, "trainings"));
@@ -241,7 +250,8 @@ function trainings(block, ctx) {
   const m = more(next.map((x) => trainingRow(x, ctx, { signup: p.signup !== false })), p.count, ctx);
   const pastHtml = p.past && past.length
     ? `<details class="lv-past"><summary>${esc(tn(ctx, "lv.tr.past", past.length))}</summary>${past.slice(0, 12).map((x) => trainingRow(x, ctx, {})).join("")}</details>` : "";
-  return heading(p.title) + `<div class="lv-trainings" data-lv="trainings"${texts(ctx, JOIN_TEXTS)}>${next.length ? m.head : `<p class="lv-none">${esc(t(ctx, "lv.tr.empty"))}</p>`}${m.button}${pastHtml}</div>`;
+  return heading(p.title) + `<div class="lv-trainings" data-lv="trainings"${texts(ctx, JOIN_TEXTS)}>${next.length ? m.head : `<p class="lv-none">${esc(t(ctx, "lv.tr.empty"))}</p>`}${m.button}${pastHtml}</div>`
+    + ozFoot(ctx, `ozimut:trainings:${ozClub(ctx).slug}`, "lk.see.trainings");
 }
 
 // ---- next up ---------------------------------------------------------------------------------------------------------------
@@ -254,7 +264,7 @@ function nextup(block, ctx) {
   if (tr) {
     const when = `${fmtDate(tr.date, lang, "dow")} ${fmtDate(tr.date, lang, "short")}${tr.time ? " · " + timeOf(tr.time, ctx) : ""}`;
     h += cell("start", "lv.nu.training", `${esc(when)} — ${esc(tr.title || "")}`, esc(tr.place || ""), whoBox(tr, ctx, "p"),
-      (tr.open ? joinBtn(tr, ctx) : "") + navLinks(tr, ctx, true));
+      (tr.open ? joinBtn(tr, ctx) : "") + navLinks(tr, ctx, true) + (tr.href ? ozSmall(ctx, tr.href, "lk.training") : ""));
   }
   if (race) {
     const when = `${fmtDate(race.date, lang, "dow")} ${fmtDate(race.date, lang, "short")}`;
@@ -270,7 +280,8 @@ function tryouts(block, ctx) {
   const p = props(block), tday = today(ctx);
   const list = arr(dataOf(ctx, "tryouts")).filter((x) => x.date >= tday).sort((a, b) => a.date.localeCompare(b.date));
   if (!list.length) return quiet(block, ctx, "lv.tr.empty");
-  return heading(p.title) + paras(p.text, "lv-lead") + `<div class="lv-trainings lv-tryouts" data-lv="trainings"${texts(ctx, JOIN_TEXTS)}>${list.slice(0, 6).map((x) => trainingRow(x, ctx, { signup: true, joinKey: "lv.try" })).join("")}</div>`;
+  return heading(p.title) + paras(p.text, "lv-lead") + `<div class="lv-trainings lv-tryouts" data-lv="trainings"${texts(ctx, JOIN_TEXTS)}>${list.slice(0, 6).map((x) => trainingRow(x, ctx, { signup: true, joinKey: "lv.try" })).join("")}</div>`
+    + ozFoot(ctx, `ozimut:trainings:${ozClub(ctx).slug}`, "lk.see.trainings");
 }
 function join(block, ctx) {
   const p = props(block), d = dataOf(ctx, "join") || {};
@@ -292,12 +303,12 @@ function weekend(block, ctx) {
   const rest = p.podiumsOnly ? [] : lines.filter((l) => !isPod(l));
   const nP = d.podiums != null ? +d.podiums : pods.length;
   const big = `<b>${esc(tn(ctx, "lv.podiums", nP))}</b>${esc(t(ctx, "lv.wk.big", { r: tn(ctx, "lv.runners", +d.runners || 0), c: tn(ctx, "lv.races", +d.races || 0) }))}`;
-  const line = (l) => `<li>${placeCell(l.place, null, ctx)}<span class="lv-pod-w"><b>${esc(l.name)}</b><span>${esc([l.cat, l.race].filter(Boolean).join(" · "))}</span></span>${l.note ? `<span class="lv-pod-t num">${esc(l.note)}</span>` : ""}</li>`;
+  const line = (l) => `<li>${placeCell(l.place, null, ctx)}<span class="lv-pod-w"><b>${runnerName(l, ctx)}</b><span>${esc([l.cat, l.race].filter(Boolean).join(" · "))}</span></span>${l.note ? `<span class="lv-pod-t num">${esc(l.note)}</span>` : ""}</li>`;
   return heading(p.title) + `<div class="lv-wk" data-lv="weekend">`
     + `<div class="lv-wk-head">${d.label ? `<span class="lv-eyebrow">${icon("finish", { size: 16 })}${esc(d.label)}</span>` : ""}<p class="lv-wk-big">${big}</p>`
     + `<p class="lv-small lv-muted">${esc(t(ctx, "lv.wk.auto"))}</p>${arr(d.links).length ? `<p class="lv-acts">${arr(d.links).map((l) => btn(href(l.href, ctx), l.label || "", "lv-btn-ghost lv-btn-sm", "arrow")).join("")}</p>` : ""}</div>`
     + `<div class="lv-wk-lines">${pods.length ? `<ol class="lv-pods">${pods.map(line).join("")}</ol>` : ""}${rest.length ? `<ul class="lv-pods lv-pods-rest">${rest.map(line).join("")}</ul>` : ""}</div>`
-    + `</div>`;
+    + `</div>` + ozFoot(ctx, ozClub(ctx).code ? `ozimut:club:${ozClub(ctx).code}` : "ozimut:past", "lk.see.results");
 }
 function results(block, ctx) {
   const p = props(block);
@@ -306,17 +317,31 @@ function results(block, ctx) {
   races = races.slice(0, +p.count > 0 ? +p.count : 4);
   if (!races.length) return quiet(block, ctx, "lv.res.empty");
   const lang = ctx.lang || "fr";
+  if (p.podiums) {
+    // podiums only (owner, 2026-12-01): a short line a race, its podiums on their circuit
+    const isPod = (x) => x.podium || (!x.status && +x.place >= 1 && +x.place <= 3 && x.podium !== false && x.circuit);
+    const item = (r) => {
+      const pods = r.rows.filter(isPod).sort((a, b) => a.place - b.place);
+      return `<li class="lv-rp"><div class="lv-rp-h"><span class="lv-eyebrow">${esc([fmtDate(r.date, lang, "long"), r.level, r.place].filter(Boolean).join(" · "))}</span>`
+        + `<b>${r.href ? `<a href="${esc(href(r.href, ctx))}">${esc(r.race)}</a>` : esc(r.race)}</b><span class="lv-small lv-muted">${esc(tn(ctx, "lv.res.club", r.rows.length))}</span></div>`
+        + (pods.length ? `<ol class="lv-rp-p">${pods.map((x) => `<li>${placeCell(x.place, null, ctx)}<span><b>${runnerName(x, ctx)}</b> <span class="lv-small lv-muted">${esc(x.circuit ? (/^(circuit|course|bahn|recorrido)/i.test(x.circuit) ? x.circuit : t(ctx, "lv.res.circuit", { c: x.circuit })) : x.cat || "")}</span></span></li>`).join("")}</ol>`
+          : `<p class="lv-small lv-muted">${esc(t(ctx, "lv.res.noPodium"))}</p>`) + `</li>`;
+    };
+    return heading(p.title) + `<ul class="lv-rps">${races.map(item).join("")}</ul>`
+      + ozFoot(ctx, ozClub(ctx).code ? `ozimut:club:${ozClub(ctx).code}` : "ozimut:past", "lk.see.results");
+  }
   const table = (r) => {
     const sc = r.rows.some((x) => x.score != null && x.score !== "");
     const ci = r.rows.some((x) => x.circuit);
     return scroll(`<table class="lv-t"><thead><tr><th>${esc(t(ctx, "lv.col.place"))}</th><th>${esc(t(ctx, "lv.col.name"))}</th><th>${esc(t(ctx, "lv.col.cat"))}</th>${ci ? `<th>${esc(t(ctx, "lv.col.circuit"))}</th>` : ""}<th class="r">${esc(t(ctx, "lv.col.time"))}</th>${sc ? `<th class="r">${esc(t(ctx, "lv.col.score"))}</th>` : ""}</tr></thead><tbody>`
-      + r.rows.map((x) => `<tr${+x.place === 1 && !x.status ? ' class="hl"' : ""}><td>${placeCell(x.place, x.status, ctx)}</td><td><b>${esc(x.name)}</b></td><td class="mono">${esc(x.cat || "")}</td>${ci ? `<td>${esc(x.circuit || "")}</td>` : ""}<td class="num r">${esc(typeof x.time === "number" ? fmtTime(x.time) : x.time || "—")}</td>${sc ? `<td class="num r">${x.score ? esc(num(x.score, ctx)) : "—"}</td>` : ""}</tr>`).join("")
+      + r.rows.map((x) => `<tr${+x.place === 1 && !x.status ? ' class="hl"' : ""}><td>${placeCell(x.place, x.status, ctx)}</td><td><b>${runnerName(x, ctx)}</b></td><td class="mono">${esc(x.cat || "")}</td>${ci ? `<td>${esc(x.circuit || "")}</td>` : ""}<td class="num r">${esc(typeof x.time === "number" ? fmtTime(x.time) : x.time || "—")}</td>${sc ? `<td class="num r">${x.score ? esc(num(x.score, ctx)) : "—"}</td>` : ""}</tr>`).join("")
       + `</tbody></table>`);
   };
   const panels = races.map((r, i) => panel(i, `<div class="lv-res-h"><div><span class="lv-eyebrow">${esc([fmtDate(r.date, lang, "long"), r.level, r.place].filter(Boolean).join(" · "))}</span><h3>${esc(r.race)}</h3>`
-    + `<span class="lv-small lv-muted">${esc(tn(ctx, "lv.res.club", r.rows.length))}</span></div>${r.href ? btn(href(r.href, ctx), t(ctx, "lv.res.full"), "lv-btn-ghost lv-btn-sm", "arrow") : ""}</div>${table(r)}`
+    + `<span class="lv-small lv-muted">${esc(tn(ctx, "lv.res.club", r.rows.length))}</span></div><p class="lv-acts">${r.href ? btn(href(r.href, ctx), t(ctx, "lv.res.full"), "lv-btn-ghost lv-btn-sm", "arrow") : ""}${r.splits ? btn(href(r.splits, ctx), t(ctx, "lk.splits"), "lv-btn-ghost lv-btn-sm", "clock") : ""}${r.analysis ? btn(href(r.analysis, ctx), t(ctx, "lk.analysis"), "lv-btn-ghost lv-btn-sm", "route") : ""}</p></div>${table(r)}`
     + (r.rows.some((x) => x.status === "mp") ? `<p class="lv-note">${esc(t(ctx, "lv.res.mpNote"))}</p>` : ""))).join("");
-  return heading(p.title) + `<div class="lv-results" data-lv="tabs">${tabs(races.map((r) => r.race), ctx)}${panels}</div>`;
+  return heading(p.title) + `<div class="lv-results" data-lv="tabs">${tabs(races.map((r) => r.race), ctx)}${panels}</div>`
+    + ozFoot(ctx, ozClub(ctx).code ? `ozimut:club:${ozClub(ctx).code}` : "ozimut:past", "lk.see.results");
 }
 function ranking(block, ctx) {
   const p = props(block), raw = dataOf(ctx, "ranking");
@@ -329,7 +354,7 @@ function ranking(block, ctx) {
   if (!d || !arr(d.rows).length) return quiet(block, ctx, "lv.rk.empty");
   const terr = p.terrain || d.terrain || "For";
   const rows = arr(d.rows).map((r) => `<tr data-lv-row data-sex="${catSex(r.cat)}"${isJunior(r.cat) ? " data-jun" : ""}${catAge(r.cat) >= 35 ? " data-vet" : ""}>`
-    + `<td class="num">${esc(r.rank)}</td><td><b>${esc(r.name)}</b></td><td class="mono">${esc(r.cat || "")}</td><td class="num r">${esc(num(r.value, ctx))}</td>`
+    + `<td class="num">${esc(r.rank)}</td><td><b>${runnerName(r, ctx)}</b></td><td class="mono">${esc(r.cat || "")}</td><td class="num r">${esc(num(r.value, ctx))}</td>`
     + `<td class="num r ${+r.delta > 0 ? "up" : +r.delta < 0 ? "down" : ""}">${r.delta == null ? "" : esc((+r.delta > 0 ? "+" : +r.delta < 0 ? "−" : "") + num(Math.abs(+r.delta), ctx))}</td></tr>`);
   const m = more(rows, p.count || 15, ctx);
   const filt = chips([["all", t(ctx, "lv.all")], ["jun", t(ctx, "lv.rk.jun")], ["w", t(ctx, "lv.rk.w")], ["m", t(ctx, "lv.rk.m")], ["vet", t(ctx, "lv.rk.vet")]], ctx, "data-f");
@@ -339,7 +364,8 @@ function ranking(block, ctx) {
   return heading(p.title) + `<div class="lv-ranking" data-lv="ranking">`
     + `<p class="lv-small lv-muted">${esc(t(ctx, "lv.rk.lede", { terr: discLabel(terr, ctx), n: d.ranked || arr(d.rows).length, d: fmtDate(d.asOf, ctx.lang, "full") }))}</p>`
     + prog + filt + scroll(`<table class="lv-t"><thead><tr><th>#</th><th>${esc(t(ctx, "lv.col.name"))}</th><th>${esc(t(ctx, "lv.col.cat"))}</th><th class="r">${esc(t(ctx, "lv.col.index"))}</th><th class="r">${esc(t(ctx, "lv.col.delta"))}</th></tr></thead><tbody data-lv-list>${m.head}</tbody></table>`)
-    + `<p class="lv-none" data-lv-none hidden>${esc(t(ctx, "lv.none"))}</p>` + m.button + cup + `</div>`;
+    + `<p class="lv-none" data-lv-none hidden>${esc(t(ctx, "lv.none"))}</p>` + m.button + cup + `</div>`
+    + ozFoot(ctx, `ozimut:ranking:${ozClub(ctx).code}`, "lk.see.ranking");
 }
 function palmares(block, ctx) {
   const p = props(block), d = dataOf(ctx, "palmares") || {}, from = +p.from || 0;
@@ -347,9 +373,12 @@ function palmares(block, ctx) {
   const relays = p.relays === false ? [] : arr(d.relays).filter((x) => !from || +x.year >= from).sort((a, b) => b.year - a.year);
   if (!titles.length && !relays.length) return quiet(block, ctx, "lv.pal.empty");
   const tl = titles.map((x) => `<li><span class="lv-y">${esc(x.year)}</span><span class="lv-medal m${+x.medal || 0}">${esc(x.medal || "")}</span><span><b>${esc(x.who)}</b>${x.cat ? ` <span class="mono lv-muted">${esc(x.cat)}</span>` : ""}<br><span class="lv-small">${esc(x.what)}</span></span></li>`).join("");
-  const rl = relays.map((x) => `<div class="lv-rcell${+x.place === 1 ? " gold" : +x.place <= 3 ? " pod" : ""}"><span class="lv-y">${esc(x.year)}</span><b>${esc(ordinal(ctx, x.place))}</b><span>${esc(x.what)}${x.team ? " · " + esc(x.team) : ""}</span></div>`).join("");
+  // relays: one line a year, a small chip a competition (owner, 2026-12-01: the tiles took too much scrolling)
+  const years = [...new Set(relays.map((x) => x.year))];
+  const chip = (x) => `<span class="lv-rchip${+x.place === 1 ? " gold" : +x.place <= 3 ? " pod" : ""}" title="${esc(x.what + (x.team ? " · " + x.team : ""))}"><b>${esc(ordinal(ctx, x.place))}</b> ${esc(x.short || x.what)}</span>`;
+  const rl = years.map((y) => `<div class="lv-ryear"><span class="lv-y">${esc(y)}</span><span class="lv-rchips">${relays.filter((x) => x.year === y).sort((a, b) => a.place - b.place).map(chip).join("")}</span></div>`).join("");
   return heading(p.title) + `<div class="lv-pal${titles.length && relays.length ? "" : " one"}">${titles.length ? `<div><h3 class="lv-h3">${esc(t(ctx, "lv.pal.titles"))}</h3><ol class="lv-titles">${tl}</ol></div>` : ""}`
-    + (relays.length ? `<div><h3 class="lv-h3">${esc(t(ctx, "lv.pal.relays"))}</h3><div class="lv-rgrid">${rl}</div></div>` : "") + `</div>`;
+    + (relays.length ? `<div><h3 class="lv-h3">${esc(t(ctx, "lv.pal.relays"))}</h3><div class="lv-rlist">${rl}</div></div>` : "") + `</div>` + ozFoot(ctx, "ozimut:palmares", "lk.see.palmares");
 }
 function bars(seasons, ctx) {
   const W = 560, H = 220, L = 36, T = 16, B = 26, max = Math.max(...seasons.map((s) => +s.members || 0), 1);
@@ -378,12 +407,16 @@ function pyramid(rows, ctx) {
 function clubfigures(block, ctx) {
   const p = props(block), d = dataOf(ctx, "figures");
   if (!d || !d.members) return quiet(block, ctx);
-  const tiles = [[d.members, "lv.fig.members"], [d.juniors, "lv.fig.juniors"], [d.women != null ? pct(d.women, ctx) : null, "lv.fig.women"], [d.ranked, "lv.fig.ranked"]]
+  // the federation's licence counts are not public: the club types its own (licensed, youngLicensed); the others are runners
+  // who raced in the last 12 months (owner, 2026-12-01: « licenciés » was wrong for them)
+  const own = [[+p.licensed || null, "lv.fig.licensed"], [+p.youngLicensed || null, "lv.fig.youngLicensed"]].filter(([v]) => v);
+  const tiles = [...own, [d.members, "lv.fig.members"], [d.juniors, "lv.fig.juniors"], [d.women != null ? pct(d.women, ctx) : null, "lv.fig.women"], [d.ranked, "lv.fig.ranked"]]
     .filter(([v]) => v != null && v !== "").map(([v, k]) => `<div class="lv-fig"><b>${esc(typeof v === "number" ? num(v, ctx) : v)}</b><span>${esc(t(ctx, k))}</span></div>`).join("");
   const charts = [];
   if (p.seasons !== false && arr(d.seasons).length > 1) charts.push(`<figure class="lv-chartc"><figcaption>${esc(t(ctx, "lv.fig.seasons"))}</figcaption>${bars(arr(d.seasons).slice(-12), ctx)}</figure>`);
   if (p.pyramid !== false && arr(d.pyramid).length) charts.push(`<figure class="lv-chartc"><figcaption>${esc(t(ctx, "lv.fig.pyramid"))}</figcaption>${pyramid(arr(d.pyramid), ctx)}</figure>`);
-  return heading(p.title) + `<div class="lv-figs">${tiles}</div>${charts.length ? `<div class="lv-charts${charts.length === 1 ? " one" : ""}">${charts.join("")}</div>` : ""}`;
+  return heading(p.title) + `<div class="lv-figs">${tiles}</div><p class="lv-small lv-muted">${esc(t(ctx, "lv.fig.note"))}</p>${charts.length ? `<div class="lv-charts${charts.length === 1 ? " one" : ""}">${charts.join("")}</div>` : ""}`
+    + (ozClub(ctx).code ? ozFoot(ctx, `ozimut:club:${ozClub(ctx).code}`, "lk.see.club") : "");
 }
 function records(block, ctx) {
   const p = props(block), list = arr(dataOf(ctx, "records"));
@@ -452,12 +485,13 @@ function organisations(block, ctx) {
   const feat = coming.find((e) => e.featured) || coming[0] || done[0];
   const urlOf = (e) => (e.sub ? href(e.sub, ctx) : e.href ? href(e.href, ctx) : "");
   const state = (e) => `<span class="lv-state st-${esc(e.state || "coming")}">${e.state === "live" ? icon("live", { size: 14 }) : ""}${esc(t(ctx, `lv.org.st.${e.state || "coming"}`))}</span>`;
-  const tabsOf = (e) => arr(e.tabs).filter((x) => TABS.includes(x)).map((x) => `<span class="lv-tag">${esc(t(ctx, `lv.org.tab.${x}`))}</span>`).join("");
+  const tabsOf = (e) => arr(e.tabs).filter((x) => TABS.includes(x)).map((x) => (e.links && e.links[x] && href(e.links[x], ctx)
+    ? `<a class="lv-tag lv-tag-link" href="${esc(href(e.links[x], ctx))}">${esc(t(ctx, `lv.org.tab.${x}`))}</a>` : `<span class="lv-tag">${esc(t(ctx, `lv.org.tab.${x}`))}</span>`)).join("");
   const big = feat ? `<article class="lv-feat">${imgTag(feat.image, ctx, { alt: feat.name, ratio: "16/9", motif: "contours", seed: hashN(feat.id) })}<div class="lv-feat-b">`
     + `<span class="lv-eyebrow">${esc([fmtDate(feat.date, lang, "long"), feat.level].filter(Boolean).join(" · "))}</span><h3>${esc(feat.name)}</h3>`
     + (feat.place ? `<p class="lv-place">${icon("pin", { size: 16 })}${esc(feat.place)}</p>` : "") + (feat.text ? `<p>${esc(feat.text)}</p>` : "")
     + `<p class="lv-tags">${state(feat)}${tabsOf(feat)}</p>${urlOf(feat) ? `<p class="lv-acts">${btn(urlOf(feat), t(ctx, feat.sub ? "lv.org.site" : "lv.org.open"), "lv-btn-accent", "arrow")}${feat.sub ? `<span class="lv-url">${esc(`ozimut.com${urlOf(feat).split("?")[0]}`)}</span>` : ""}</p>` : ""}</div></article>` : "";
-  const row = (e) => `<li class="lv-org"><span class="lv-y">${esc(fmtDate(e.date, lang, "shorty"))}</span><span class="lv-org-n"><b>${esc(e.name)}</b>${e.place || e.text ? `<span class="lv-small lv-muted">${esc([e.place, e.text].filter(Boolean).join(" · "))}</span>` : ""}</span><span class="lv-tags">${state(e)}</span>${urlOf(e) ? btn(urlOf(e), t(ctx, e.state === "done" ? "lv.org.see" : "lv.org.open"), "lv-btn-ghost lv-btn-sm") : "<span></span>"}</li>`;
+  const row = (e) => `<li class="lv-org"><span class="lv-y">${esc(fmtDate(e.date, lang, "shorty"))}</span><span class="lv-org-n"><b>${esc(e.name)}</b>${e.place || e.text ? `<span class="lv-small lv-muted">${esc([e.place, e.text].filter(Boolean).join(" · "))}</span>` : ""}</span><span class="lv-tags">${state(e)}${e.links ? tabsOf(e) : ""}</span>${urlOf(e) ? btn(urlOf(e), t(ctx, e.state === "done" ? "lv.org.see" : "lv.org.open"), "lv-btn-ghost lv-btn-sm") : "<span></span>"}</li>`;
   const others = coming.filter((e) => e !== feat);
   const past = done.filter((e) => e !== feat);
   const cnt = +p.count > 0 ? +p.count : 6;
@@ -482,14 +516,16 @@ function analyses(block, ctx) {
   if (!list.length) return quiet(block, ctx, "lv.an.empty");
   return heading(p.title) + `<div class="lv-cards">${list.slice(0, +p.count > 0 ? +p.count : 6).map((a) => `<a class="lv-card" href="${esc(href(a.href, ctx))}">`
     + `<span class="lv-card-th">${a.thumb ? imgTag(a.thumb, ctx, { alt: a.title, ratio: "16/9" }) : routeArt(hashN(a.id))}</span><span class="lv-card-b"><span class="lv-eyebrow">${esc(fmtDate(a.date, ctx.lang, "full"))}</span>`
-    + `<b>${esc(a.title)}</b><span class="lv-small lv-muted">${icon("route", { size: 15 })}${esc(tn(ctx, "lv.an.runners", +a.runners || 0))}</span></span></a>`).join("")}</div>`;
+    + `<b>${esc(a.title)}</b><span class="lv-small lv-muted">${icon("route", { size: 15 })}${esc(tn(ctx, "lv.an.runners", +a.runners || 0))}</span></span></a>`).join("")}</div>`
+    + ozFoot(ctx, "ozimut:analyses", "lk.see.analyses");
 }
 function virtual(block, ctx) {
   const p = props(block), list = arr(dataOf(ctx, "virtual"));
   if (!list.length) return quiet(block, ctx);
   return heading(p.title) + paras(p.text, "lv-lead") + `<div class="lv-cards">${list.map((v) => `<a class="lv-card lv-virt" href="${esc(href(v.href, ctx))}">`
     + `<span class="lv-card-th">${v.thumb ? imgTag(v.thumb, ctx, { alt: v.name, ratio: "16/9" }) : routeArt(hashN(v.id) + 3)}<span class="lv-badge">Virtuoz 3D</span></span>`
-    + `<span class="lv-card-b"><b>${esc(v.name)}</b>${v.km ? `<span class="lv-small lv-muted">${esc(t(ctx, "lv.km", { n: num(v.km, ctx) }))}</span>` : ""}<span class="lv-btn lv-btn-accent lv-btn-sm">${icon("play", { size: 15 })}${esc(t(ctx, "lv.virt.play"))}</span></span></a>`).join("")}</div>`;
+    + `<span class="lv-card-b"><b>${esc(v.name)}</b>${v.km ? `<span class="lv-small lv-muted">${esc(t(ctx, "lv.km", { n: num(v.km, ctx) }))}</span>` : ""}<span class="lv-btn lv-btn-accent lv-btn-sm">${icon("play", { size: 15 })}${esc(t(ctx, "lv.virt.play"))}</span></span></a>`).join("")}</div>`
+    + ozFoot(ctx, "ozimut:virtuoz", "lk.see.virtuoz");
 }
 
 // ---- live ------------------------------------------------------------------------------------------------------------------
@@ -509,7 +545,8 @@ export function liveBlock(block, ctx, d, o = {}) {
     + `<span class="lv-live-k"><span>${esc(t(ctx, "lv.live.outN"))}</span><b class="num" data-lv-out>${esc(d.out ?? 0)}</b></span>`
     + `<span class="lv-live-k"><span>${esc(t(ctx, "lv.live.doneN"))}</span><b class="num" data-lv-done>${esc(d.done ?? 0)}</b></span></div>`
     + `<div class="lv-live-g">${rows ? scroll(`<table class="lv-t"><thead><tr><th>${esc(t(ctx, "lv.col.name"))}</th><th>${esc(t(ctx, "lv.col.cat"))}</th><th>${esc(t(ctx, "lv.col.state"))}</th><th class="r">${esc(t(ctx, "lv.col.time"))}</th><th class="r">${esc(t(ctx, "lv.col.at"))}</th></tr></thead><tbody data-lv-rows>${rows}</tbody></table>`) : ""}`
-    + `<div class="lv-feed"><h3 class="lv-h3">${esc(t(ctx, "lv.live.passes"))}</h3><ol data-lv-feed>${feed || `<li class="lv-muted">—</li>`}</ol></div></div>${track}</div>`;
+    + `<div class="lv-feed"><h3 class="lv-h3">${esc(t(ctx, "lv.live.passes"))}</h3><ol data-lv-feed>${feed || `<li class="lv-muted">—</li>`}</ol></div></div>${track}</div>`
+    + (o.noOz ? "" : ozFoot(ctx, d.href || "ozimut:live", "lk.see.live"));
 }
 const livenow = (block, ctx) => liveBlock(block, ctx, dataOf(ctx, "live"));
 

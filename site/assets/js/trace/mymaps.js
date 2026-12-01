@@ -148,6 +148,11 @@ export const updateMap = (id, fields) => call(`/maps/${id}`, { method: "PUT", bo
 export const deleteMap = (id) => call(`/maps/${id}`, { method: "DELETE" });
 export const updateRun = (id, fields) => call(`/runs/${id}`, { method: "PUT", body: fields });
 export const deleteRun = (id) => call(`/runs/${id}`, { method: "DELETE" });
+/** One's clubs and the maps shared with them for their website's « doma » block (owner, 2026-12-01): { clubs: [{ id, name, kind }],
+ *  shares: [{ map, org, token, traces, scope, short, at }] }. */
+export const clubShares = () => call("/clubs");
+/** Maps shared with a club ({ maps, org, on: true, traces, scope: "members"|"public", short }) or withdrawn ({ maps, org?, on: false }): as clubShares(). */
+export const setClubShare = (body) => call("/clubs", { method: "POST", body });
 /** A link made, changed or deleted: { map | maps | token, on, traces } -> { token | null, traces }. */
 export const setLink = (body) => call("/link", { method: "POST", body });
 /** Where a map's image, a thumbnail or a run is read: one's own, or through a link. */

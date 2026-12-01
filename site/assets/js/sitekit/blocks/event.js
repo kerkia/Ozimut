@@ -2,7 +2,7 @@
 // stage, volunteers, car-sharing. export const render = { <type>: (block, ctx) => html } — pure functions; the
 // interactions in site/assets/sitekit/live.js.
 import { esc, t, tn, fmtDate, heading, paras, icon, href } from "../util.js";
-import { arr, props, dataOf, quiet, scroll, num, btn, today, more, tabs, panel, placeCell, liveBlock, contactHref } from "./live.js";
+import { arr, props, dataOf, quiet, scroll, num, btn, today, more, tabs, panel, placeCell, liveBlock, contactHref, ozFoot } from "./live.js";
 
 const search = (ctx, key = "lv.search") => `<label class="lv-select lv-search"><span>${icon("search", { size: 16 })}${esc(t(ctx, key))}</span><input type="search" data-lv-q autocomplete="off"></label>`;
 const q = (...v) => esc(v.filter(Boolean).join(" ").toLowerCase());
@@ -19,7 +19,8 @@ function evcounter(block, ctx) {
   const mx = Math.max(1, ...arr(d.byStage).map((s) => +s.n || 0));
   const stages = arr(d.byStage).length ? `<div class="lv-hbars">${arr(d.byStage).map((s) => `<div class="lv-hbar"><span>${esc(s.label)}</span><span class="lv-hbar-t"><i style="width:${Math.round((+s.n || 0) / mx * 100)}%"></i></span><b class="num">${esc(num(s.n, ctx))}</b></div>`).join("")}</div>` : "";
   const opts = arr(d.options).length ? `<p class="lv-tags">${arr(d.options).map((o) => `<span class="lv-tag">${esc(o.label)} · <b>${esc(num(o.n, ctx))}</b></span>`).join("")}</p>` : "";
-  return heading(p.title) + `<div class="lv-counter"><div class="lv-figs lv-figs-big">${kpi(d.total, "lv.ent.total")}${kpi(d.clubs, "lv.ent.clubs")}${kpi(d.nations, "lv.ent.nations")}</div>${tierHtml}${stages}${opts}</div>`;
+  return heading(p.title) + `<div class="lv-counter"><div class="lv-figs lv-figs-big">${kpi(d.total, "lv.ent.total")}${kpi(d.clubs, "lv.ent.clubs")}${kpi(d.nations, "lv.ent.nations")}</div>${tierHtml}${stages}${opts}</div>`
+    + (d.href ? ozFoot(ctx, d.href, d.open === false ? "lk.see.event" : "lk.see.entries") : "");
 }
 
 function entrants(block, ctx) {
@@ -32,7 +33,7 @@ function entrants(block, ctx) {
   const m = more(trs, p.count || 50, ctx);
   return heading(p.title) + `<div class="lv-entrants" data-lv="search"><div class="lv-filters">${search(ctx, "lv.ent.find")}<span class="lv-small lv-muted">${esc(tn(ctx, "lv.ent.n", d.total || rows.length))}</span></div>`
     + scroll(`<table class="lv-t"><thead><tr><th>${esc(t(ctx, "lv.col.name"))}</th><th>${esc(t(ctx, "lv.club"))}</th><th>${esc(t(ctx, "lv.col.cat"))}</th>${ci ? `<th>${esc(t(ctx, "lv.col.circuit"))}</th>` : ""}${nat ? `<th>${esc(t(ctx, "lv.col.nation"))}</th>` : ""}</tr></thead><tbody data-lv-list>${m.head}</tbody></table>`)
-    + `<p class="lv-none" data-lv-none hidden>${esc(t(ctx, "lv.none"))}</p>${m.button}</div>`;
+    + `<p class="lv-none" data-lv-none hidden>${esc(t(ctx, "lv.none"))}</p>${m.button}</div>` + (d.href ? ozFoot(ctx, d.href, d.open === false ? "lk.see.event" : "lk.see.entries") : "");
 }
 
 function evstart(block, ctx) {
@@ -46,7 +47,8 @@ function evstart(block, ctx) {
   const table = (x) => scroll(`<table class="lv-t"><thead><tr><th>${esc(t(ctx, "lv.col.start"))}</th><th>${esc(t(ctx, "lv.col.name"))}</th><th>${esc(t(ctx, "lv.club"))}</th><th>${esc(t(ctx, "lv.col.cat"))}</th><th>${esc(t(ctx, "lv.col.circuit"))}</th></tr></thead><tbody data-lv-list>`
     + arr(x.rows).slice().sort((a, b) => String(a.time).localeCompare(String(b.time))).map((r) => `<tr data-lv-row data-q="${q(r.name, r.club, r.cat, r.circuit)}"><td class="num"><b>${esc(r.time)}</b></td><td>${esc(r.name)}</td><td>${esc(r.club || "")}</td><td class="mono">${esc(r.cat || "")}</td><td>${esc(r.circuit || "")}</td></tr>`).join("")
     + `</tbody></table>`);
-  return heading(p.title) + `<div class="lv-start" data-lv="tabs search"><div class="lv-filters">${search(ctx, "lv.ent.find")}</div>${tabs(dd.map((x) => x.label), ctx)}${dd.map((x, i) => panel(i, table(x))).join("")}<p class="lv-none" data-lv-none hidden>${esc(t(ctx, "lv.none"))}</p></div>`;
+  return heading(p.title) + `<div class="lv-start" data-lv="tabs search"><div class="lv-filters">${search(ctx, "lv.ent.find")}</div>${tabs(dd.map((x) => x.label), ctx)}${dd.map((x, i) => panel(i, table(x))).join("")}<p class="lv-none" data-lv-none hidden>${esc(t(ctx, "lv.none"))}</p></div>`
+    + (d.href ? ozFoot(ctx, d.href, "lk.see.startlist") : "");
 }
 
 function evlive(block, ctx) {

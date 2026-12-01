@@ -125,6 +125,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         ceux de « Nous écrire ».</p>
       <p>Si vous cochez « Enregistrer l'analyse » à côté de « Voir la course » dans « Analyse solo » (coché par défaut), la carte et votre course — positions et heures seulement, rien d'autre de la montre — sont gardées dans votre bibliothèque « Mes cartes » (depuis le 24 novembre 2026 ; les analyses gardées avant y ont été déplacées) : vous seul les voyez, sauf si vous partagez votre bibliothèque, dans « Mes cartes » et dans « Analyse », où vous rejouez, renommez ou supprimez l'analyse. Une carte n'y est gardée qu'une fois. Quand vous ajoutez votre trace à l'analyse de carte d'un organisateur qui le permet, votre course et sa carte y vont aussi d'elles-mêmes, positions et heures seulement ; la case « Garder automatiquement ma course dans Mes cartes » de l'onglet « Export » l'arrête sur cet appareil.</p>
       <p>Une bibliothèque « Mes cartes » garde 1 Go au plus (les cartes d'origine et les courses). Les administrateurs du site peuvent voir les cartes envoyées à Ozimut — dans « Mes cartes », « Analyse solo », les analyses des organisateurs et le tracé — et en garder une copie, sauf celles que vous marquez « Carte privée » en les envoyant dans « Mes cartes », « Analyse solo » ou le tracé ; jamais vos courses, vos commentaires ni les circuits, ni la carte d'un événement chiffré. Ces cartes restent quand le compte est supprimé, sans votre nom.</p>
+      <p>Partager avec mon club (1er décembre 2026) : vous pouvez montrer une carte de « Mes cartes », avec ou sans vos itinéraires, dans le bloc « Cartes des membres » du site d'un club dont vous êtes membre — aux membres du club connectés, ou à tous les visiteurs de son site public, selon votre choix, carte par carte. Le site montre alors son titre, sa date, son lieu, sa miniature, le nombre d'itinéraires et votre prénom et votre nom (votre prénom et l'initiale de votre nom si vous le demandez, et toujours pour un mineur) ; un clic ouvre la carte dans Ozimut par un lien propre à ce partage. Jamais vos cartes privées sans que vous les partagiez, ni vos données personnelles (fréquence cardiaque, altitude, cadence). Vous retirez ce partage quand vous voulez : le lien cesse aussitôt de fonctionner et la carte quitte la liste du site en une minute environ ; il cesse aussi si vous supprimez la carte, quittez le club ou supprimez votre compte.</p>
       <h2 style="font-size:16px">Suivi GPS et Mes traces</h2>
       <p>Le suivi GPS (en essai, réservé pour l'instant aux administrateurs du site, à quelques testeurs et aux comptes d'enfants qu'ils créent) enregistre la position d'un compte pendant une course, une position par seconde, avec l'application Ozimut sur un téléphone, une montre Apple Watch ou Garmin, ou l'application Traccar Client. Rien n'est enregistré hors d'une course démarrée par la personne (ou par son parent sur son appareil). Sont gardés : les positions, leur heure et leur précision, l'altitude quand l'appareil la donne, la batterie de l'appareil ; pour chaque appareil, son type, son modèle, la version de l'application, la date où il a été vu, et le jeton de notification de son système (Google ou Apple) pour lui envoyer les alertes. Les positions sont transmises par paquets et gardées dans l'espace de stockage du site (Cloudflare, Union européenne et États-Unis) ; une course est gardée 30 jours dans « Mes traces », plus longtemps seulement si vous l'ouvrez dans une analyse ou la gardez dans « Mes cartes ».</p>
       <p>Ne voient une course en direct et ne reçoivent ses alertes (départ, arrivée, demande d'aide, plus de position, immobilité, batterie faible, sortie de zone) que les comptes que la personne, ou son parent, a explicitement autorisés par une invitation ; elle peut retirer cette autorisation à tout moment. Une course marquée privée n'est vue de personne d'autre. Les traces importées (fichier, Santé d'Apple, Polar) restent privées. Relier Polar donne à Ozimut l'accès à vos séances Polar jusqu'à ce que vous le retiriez ; Ozimut ne garde que le parcours GPS de chacune.</p>
@@ -238,6 +239,43 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         chaque club, ses inscriptions aux courses à venir, ses annonces et ses demandes de place sont effacées ; les inscriptions qu'il a
         faites pour d'autres restent, sans son nom ; ses messages restent, signés « ancien membre ». L'espace d'un site de démonstration
         fonctionne dans le navigateur, avec des personnes inventées : rien n'y est envoyé.</p>
+      <h2 style="font-size:16px">Lettres d'information des clubs</h2>
+      <p>Le site d'un club peut proposer de recevoir sa lettre d'information (depuis le 1er décembre 2026). Pour chaque abonné sont
+        gardés, dans l'espace de stockage du site (Cloudflare) : son adresse e-mail, les sujets choisis, la langue, la date de
+        l'abonnement et de sa confirmation, la façon de s'abonner (le formulaire ou le compte d'un membre connecté), et un code au hasard
+        qui sert au lien de désabonnement. L'adresse saisie dans le formulaire n'est gardée qu'après un clic sur le lien du message de
+        confirmation (une adresse non confirmée est effacée au bout de 7 jours). Rien d'autre : ni ouverture, ni clic, ni pixel de suivi.
+        Les lettres partent par les mêmes services que les autres messages du site (Resend, puis Scaleway au-delà de son quota) ; elles
+        portent l'adresse du club et un lien qui désabonne en un clic, ce qui <b>efface l'adresse</b>. Seuls les responsables et
+        webmasters du club voient la liste des abonnés ; le club ne s'en sert que pour sa lettre. Les lettres envoyées restent lisibles sur
+        le site du club (sans aucune adresse). La suppression du site efface ses abonnés et ses lettres.</p>
+      <h2 style="font-size:16px">Albums photo des clubs</h2>
+      <p>Un club peut tenir des albums photo (« Mon club › Photos », depuis le 1er décembre 2026) : chaque album a un titre, une date,
+        un lieu, l'événement dont il est, un texte, et dit s'il est réservé aux membres du club ou public. Les membres du club y
+        ajoutent leurs photos, depuis ${SITE} ou l'espace membres du site du club ; chaque photo est réduite sur leur appareil avant
+        l'envoi (3 200 pixels au plus, avec une copie d'affichage et une vignette) et réenregistrée sans ses données de prise de vue,
+        lieu GPS compris. Une photo garde qui l'a envoyée et quand, sa légende, son crédit, et si l'on y voit des mineurs ; elle reste
+        « en attente » jusqu'à ce que le photographe, le webmaster ou un responsable du club la publie, ou la refuse (elle est alors
+        effacée). Avant publication, seuls son auteur et eux la voient ; une fois publiée, les membres du club la voient.</p>
+      <p>Sur le site web du club ne paraissent que les photos publiées des albums publics (ceux réservés aux membres, aux seuls membres
+        connectés) ; <b>une photo où l'on voit des mineurs n'y paraît jamais tant que le club n'a pas coché « autorisation vérifiée »</b>,
+        c'est-à-dire qu'il détient l'autorisation écrite de leurs parents. Le club tient ces autorisations lui-même : ${SITE} ne les
+        reçoit pas. Base légale : l'exécution du service que le club rend à ses membres et, pour les photos publiées, le consentement
+        recueilli par le club. Toute personne qui se reconnaît sur une photo peut demander au club de la retirer. À la suppression d'un
+        compte, ses photos en attente sont effacées ; celles déjà publiées restent dans les albums du club, créditées « ancien membre ».
+        Un album supprimé l'est avec toutes ses photos.</p>
+      <h2 style="font-size:16px">Boutique des clubs</h2>
+      <p>Un club peut vendre ses articles (maillots, puces, autocollants…) par le bloc « Boutique » de son site web (« Mon club ›
+        Boutique », depuis le 1er décembre 2026). Une commande garde son numéro, sa date, les articles et leurs prix, la façon de la
+        remettre choisie, le message de l'acheteur, et son nom, son adresse e-mail et, s'il le donne, son téléphone — ceux de son compte
+        quand il est connecté. Aucun paiement ne passe par ${SITE} : l'acheteur règle le club directement, et le club note sur la
+        commande comment elle a été réglée. Seuls les responsables de la boutique du club (la présidence, la trésorerie et les
+        responsables boutique) voient les commandes ; chacun reçoit un e-mail à chaque commande, sans voir les adresses des autres.
+        L'acheteur reçoit une confirmation, puis un e-mail quand le club le prévient d'un changement ; connecté, il retrouve ses
+        commandes sous « Mes commandes ». Une commande sans compte demande une vérification anti-robot (Cloudflare Turnstile) et
+        l'adresse IP sert seulement à limiter le nombre de commandes par heure. Base légale : l'exécution de la vente entre l'acheteur
+        et le club. Les commandes sont gardées par le club pour sa comptabilité ; à la suppression d'un compte, ses commandes restent au
+        club mais ne sont plus liées au compte. Sur un site de démonstration ou un aperçu privé, rien n'est envoyé ni gardé.</p>
       <h2 style="font-size:16px">Depuis votre téléphone</h2>
       <p>« Depuis mon téléphone » fait passer une photo de la carte ou un fichier (une trace) de votre téléphone à votre ordinateur : le fichier attend dans l'espace de stockage du site (Cloudflare) sous un lien à usage unique, valable 15 minutes, et il est effacé dès que l'ordinateur l'a reçu ou que vous fermez la fenêtre du code ; un fichier jamais reçu est effacé au plus tard le lendemain. Ni le lien ni le fichier ne portent votre nom, et aucun compte n'est demandé sur le téléphone.</p>
       <h2 style="font-size:16px">Santé : articles et droits d'auteur</h2>

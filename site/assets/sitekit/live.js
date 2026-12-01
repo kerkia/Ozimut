@@ -132,8 +132,24 @@
   document.addEventListener("change", function (e) {
     var t = e.target;
     if (t.matches("[data-lv-club],[data-lv-cat]")) refresh(boxOf(t));
+    else if (t.matches("[data-lv-sort]")) sortRows(t);
     else if (t.matches("[data-lv-town]")) findClub(t);
   });
+  // a list's order (the members' maps, blocks/doma.js): newest, oldest, by title, by runner — every row shown again
+  function sortRows(sel) {
+    var box = boxOf(sel), list = box.querySelector("[data-lv-sorted]"), k = sel.value;
+    if (!list) return;
+    var rows = $$("[data-lv-row]", list), by = function (r, a) { return r.getAttribute(a) || ""; };
+    rows.sort(function (a, b) {
+      if (k === "old") return by(a, "data-date").localeCompare(by(b, "data-date"));
+      if (k === "title") return by(a, "data-title").localeCompare(by(b, "data-title"), lang);
+      if (k === "runner") return by(a, "data-club").localeCompare(by(b, "data-club"), lang) || by(b, "data-date").localeCompare(by(a, "data-date"));
+      return by(b, "data-date").localeCompare(by(a, "data-date"));
+    });
+    rows.forEach(function (r) { list.appendChild(r); });
+    box.setAttribute("data-expanded", "");
+    refresh(box);
+  }
   document.addEventListener("keydown", function (e) {
     var mk = e.target.closest && e.target.closest(".lv-mk[data-id]");
     if (mk && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); locate(mk.closest("[data-lv='locator']") || boxOf(mk), mk.getAttribute("data-id"), "map"); return; }

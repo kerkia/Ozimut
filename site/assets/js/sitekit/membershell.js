@@ -15,6 +15,7 @@ const CAT = { fr, en, de, es };
 export const SECTIONS = [
   ["", "dash", "grid"], ["inscriptions", "races", "flag"], ["entrainements", "trainings", "compass"], ["annuaire", "directory", "users"],
   ["profil", "profile", "pen"], ["documents", "docs", "file"], ["annonces", "board", "car"], ["messages", "messages", "mail"],
+  ["photos", "photos", "camera"],     // the club's albums (docs/sites/design.md « Albums »; sitekit/memberphotos.js)
 ];
 const CLIENT_ICONS = ["close", "flag", "users", "alert", "control", "arrow", "check", "car", "plus", "pen", "download", "info", "clock", "pin", "lock", "camera", "file"];
 const FEATURES = ["races", "trainings", "directory", "board", "docs", "messages"];

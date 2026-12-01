@@ -18,6 +18,13 @@ export { newsPage, renderPostList };
 import { render as liveRender } from "./blocks/live.js";
 import { render as comRender } from "./blocks/committee.js";
 import { render as evRender } from "./blocks/event.js";
+// the blocks added on 2026-12-01 (owner's second list): one module each, any family (looked up by type after the family's)
+import { render as linksRender, renderSearch, searchForm } from "./blocks/links.js";
+import { render as albumsRender, albumPage } from "./blocks/albums.js";
+import { render as newsletterRender } from "./blocks/newsletter.js";
+import { letterMain } from "./letter.js";
+import { render as domaRender } from "./blocks/doma.js";
+import { render as shopRender } from "./blocks/shop.js";
 import { renderMembers } from "./membershell.js";
 
 // The inline scripts a page carries, all in <head>, so that the serving Function can allow them by their hash
@@ -26,6 +33,7 @@ export const THEME_SCRIPT = "(function(){try{var d=document.documentElement;d.cl
 export const INLINE_SCRIPTS = [THEME_SCRIPT];
 
 const RENDER = { ed: edRender, live: liveRender, com: comRender, ev: evRender };
+const EXTRA = { ...linksRender, ...albumsRender, ...newsletterRender, ...domaRender, ...shopRender };
 const STATE_WORD = { before: "avant", during: "pendant", after: "apres" };
 export const STATE_OF_WORD = { avant: "before", pendant: "during", apres: "after", "après": "after" };   // i18n-ignore (the address's words)
 
@@ -48,7 +56,10 @@ export function pageOf(site, path = "") {
   const [head, ...rest] = p.split("/");
   if (head === "membres") return { kind: "members", section: rest.join("/") };
   if (head === "mentions-legales") return { kind: "legal" };
+  if (head === "recherche" && !rest.length) return { kind: "search" };                             // docs/sites/design.md « Search »
   if (head === "a" && rest.length) return { kind: "post", slug: rest.join("/") };
+  if (head === "albums" && rest.length <= 1) return { kind: "album", album: rest[0] || "" };     // docs/sites/design.md « Albums »
+  if (head === "lettre" && rest.length <= 1) return { kind: "letter", n: Number(rest[0] || 0) };   // docs/sites/design.md « Newsletter »
   if (PAGE_RESERVED.includes(head)) return { kind: "none" };
   const page = pages.find((x, i) => i > 0 && x.slug === p) || pages.find((x) => x.slug === p);
   return page ? { kind: "page", page } : { kind: "none" };
@@ -91,7 +102,7 @@ export function renderBlock(site, block, ctx = {}) {
   const open = (cls = "") => `<section class="b b-${esc(block.type)}${cls}" data-b="${esc(block.type)}" data-fam="${fam}" id="b-${id}" data-label="${esc(label)}">`;
   const flags = (block.hidden ? " is-hidden" : "") + (ctx.state && Array.isArray(block.when) && block.when.length && !block.when.includes(ctx.state) ? " is-off" : "");
   if (block.members && !ctx.member) return `${open(" b-reserved" + flags)}<div class="b-in">${reserved(ctx)}</div></section>`;
-  const fn = def && RENDER[fam] && RENDER[fam][block.type];
+  const fn = def && ((RENDER[fam] && RENDER[fam][block.type]) || EXTRA[block.type]);
   if (!fn) return prev ? `${open(" b-missing" + flags)}<div class="b-in">${placeholderBlock(block.type, ctx)}</div></section>` : "";
   let inner = "";
   try {
@@ -185,6 +196,7 @@ function header(site, ctx, current, path, layout) {
     ? `<a class="hd-members" href="${esc(href("membres", ctx))}">${icon("users", { size: 17 })}<span>${esc(t(ctx, "core.membersArea"))}</span></a>` : "";
   const tools = `<div class="hd-tools">${langSwitch(site, ctx, path)}`
     + `<button class="hd-theme" type="button" data-theme-toggle aria-label="${esc(t(ctx, "core.theme"))}" title="${esc(t(ctx, "core.theme"))}">${icon("moon", { size: 18, cls: "i-moon" })}${icon("sun", { size: 18, cls: "i-sun" })}</button>`
+    + searchBox(ctx)
     + `${cta}<button class="hd-burger" type="button" data-menu aria-expanded="false" aria-controls="site-nav" aria-label="${esc(t(ctx, "core.menu"))}">${icon("menu", { size: 22, cls: "i-open" })}${icon("close", { size: 22, cls: "i-close" })}</button></div>`;
   const parent = ctx.parentBase || (site.event && site.event.parent ? "/" + site.event.parent : "");
   const util = (parent || members || (site.identity && site.identity.org))
@@ -192,8 +204,14 @@ function header(site, ctx, current, path, layout) {
       + (parent ? `<a class="hd-parent" href="${esc(parent)}">${icon("arrow-left", { size: 14 })}${esc(t(ctx, "core.parent"))}</a>` : `<span class="hd-org">${site.identity && site.identity.org ? esc(t(ctx, site.kind === "committee" ? "core.affiliatedCom" : "core.affiliated", { org: site.identity.org })) : ""}</span>`)
       + `${members}</div></div>` : "";
   const navHtml = `<nav class="hd-nav" id="site-nav" aria-label="${esc(t(ctx, "core.nav"))}"><ul>${nav}</ul>`
-    + (members ? `<div class="hd-nav-extra">${members}</div>` : "") + `</nav>`;
+    + `<div class="hd-nav-extra">${searchForm(ctx, { cls: "lk-search hd-search-m", id: "q-menu" })}${members}</div></nav>`;
   return `<header class="hd hd-${esc(layout)}" data-header>${layout === "rail" ? "" : util}<div class="hd-in">${brand(site, ctx)}${navHtml}${tools}</div></header>`;
+}
+// The header's search: a button that opens the field (a <details>, no script needed); the menu holds its own on phones.
+function searchBox(ctx) {
+  if (ctx.noSearch) return "";
+  return `<details class="hd-search"><summary aria-label="${esc(t(ctx, "lk.search.open"))}" title="${esc(t(ctx, "lk.search.open"))}">${icon("search", { size: 18 })}</summary>`
+    + `<div class="hd-search-pop">${searchForm(ctx, { cls: "lk-search", id: "q-head" })}</div></details>`;
 }
 const SOCIAL = { instagram: "Instagram", facebook: "Facebook", strava: "Strava", youtube: "YouTube" };
 export function socialLinks(site, cls = "socials") {
@@ -338,6 +356,21 @@ export function renderPage(site, path = "", ctx0 = {}) {
   } else if (route.kind === "legal") {
     title = `${t(ctx, "core.legal")} — ${site.name}`;
     main = legalMain(site, ctx);
+  } else if (route.kind === "search") {
+    // the site's search (blocks/links.js; ctx.search: the serving Function's results, else searched here; ctx.q: the words)
+    title = `${t(ctx, "lk.search.title")}${ctx.q ? " — " + ctx.q : ""} — ${site.name}`;
+    main = renderSearch(site, ctx, ctx.search || null);
+    noindex = true; cache = false;
+  } else if (route.kind === "album") {
+    // the club's albums, one album (blocks/albums.js; docs/sites/design.md « Albums »)
+    const a = albumPage(site, route.album, ctx);
+    title = `${a.title} — ${site.name}`; desc = a.desc || desc; main = a.main; status = a.status || 200;
+    if (a.ogImage) extra.ogImage = a.ogImage;
+    if (a.members) { noindex = true; cache = false; }
+  } else if (route.kind === "letter") {
+    // the newsletter's issues, or a link's confirmation / unsubscription (letter.js; ctx.letter from the serving Function)
+    const l = letterMain(site, ctx);
+    title = `${l.title} — ${site.name}`; main = l.html; status = l.status || 200; noindex = !!(ctx.letter && ctx.letter.mode === "notice"); cache = false;
   } else status = 404;
   if (status === 404) { title = `${t(ctx, "core.nf.title")} — ${site.name}`; main = notFound(site, ctx); noindex = true; }
   if (site.settings && site.settings.index === false) noindex = true;
@@ -345,6 +378,8 @@ export function renderPage(site, path = "", ctx0 = {}) {
 
   const live = fams.has("live") || fams.has("com") || fams.has("ev");
   const members = fams.has("members");
+  // the newsletter's subscription block, and its page (docs/sites/design.md « Newsletter »)
+  const nl = route.kind === "letter" || !!(page && !(page.members && !ctx.member) && (page.blocks || []).some((b) => b.type === "newsletter" && !b.hidden));
   const layout = ["bar", "centered", "overlay", "rail"].includes(T.header) ? T.header : "bar";
   const firstBlock = page && (page.blocks || []).find((b) => !b.hidden && (!b.when || !ctx.state || b.when.includes(ctx.state)));
   const heroTop = !!(firstBlock && firstBlock.type === "hero");
@@ -391,6 +426,8 @@ export function renderPage(site, path = "", ctx0 = {}) {
     + `<link rel="stylesheet" href="${esc(A)}/site.css${bust}">`
     + (live ? `<link rel="stylesheet" href="${esc(A)}/live.css${bust}">` : "")
     + (members ? `<link rel="stylesheet" href="${esc(A)}/members.css${bust}">` : "")
+    + ((page && !(page.members && !ctx.member) && (page.blocks || []).some((b) => b.type === "shop" && !b.hidden)) ? `<link rel="stylesheet" href="${esc(A)}/shop.css${bust}">` : "")   // the club's shop (docs/sites/design.md « Shop »)
+    + (nl ? `<link rel="stylesheet" href="${esc(A)}/newsletter.css${bust}">` : "")
     + `<link rel="alternate" type="application/rss+xml" title="${esc(site.name || "")}" href="${esc((ctx.base || "") + "/feed.xml")}">`
     + `</head><body class="${bodyCls}">`
     + `<a class="skip" href="#main">${esc(t(ctx, "core.skip"))}</a>`
@@ -402,7 +439,9 @@ export function renderPage(site, path = "", ctx0 = {}) {
     + `<script src="${esc(A)}/site.js${bust}" defer></script>`
     + (live ? `<script src="${esc(A)}/live.js${bust}" defer></script>` : "")
     + (members ? `<script src="${esc(A)}/members.js${bust}" defer></script>` : "")
-    + (ctx.turnstile && page && (page.blocks || []).some((b) => b.type === "contact") ? `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>` : "")
+    + ((page && !(page.members && !ctx.member) && (page.blocks || []).some((b) => b.type === "shop" && !b.hidden)) ? `<script src="${esc(A)}/shop.js${bust}" defer></script>` : "")
+    + (nl && route.kind !== "letter" ? `<script src="${esc(A)}/newsletter.js${bust}" defer></script>` : "")
+    + (ctx.turnstile && page && (page.blocks || []).some((b) => b.type === "contact" || b.type === "shop" || b.type === "newsletter") ? `<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>` : "")
     + `</body></html>`;
   return { status, title, description: desc, html, noindex, cache: cache && !ctx.member && route.kind !== "members" };
 }

@@ -2758,6 +2758,33 @@ dialog.g-palm::backdrop { background: rgba(0, 0, 0, .45); }
 .g-palm-me td { background: var(--accent-wash); font-weight: 600; }
 .g-root { scroll-margin-top: 64px; }
 .g-frame.g-wrong { border-color: var(--bad); }
+/* « Balises de couleur », « Puzzle de carte », « Échelle et distances » (2026-12-01) */
+[data-game="colourquiz"] .g-answers { flex-direction: column; align-items: stretch; max-width: 620px; }
+[data-game="colourquiz"] .g-opt { height: auto; min-height: 40px; padding: 8px 14px; white-space: normal; text-align: left; justify-content: flex-start; line-height: 1.3; }
+.cq-pic { display: flex; justify-content: center; }
+.cq-pic svg { max-width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 6px; background: #fff; }
+.cq-pic .lt-syms svg { border: 0; border-radius: 0; }
+.cq-swatch { display: block; width: 120px; height: 80px; border: 1px solid var(--border-strong); border-radius: 8px; }
+.cq-flag { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; border: 1px solid #333; background: linear-gradient(135deg, #fff 50%, var(--cq) 50%); }
+.cq-cert { position: relative; max-width: 520px; margin: 4px 0 16px; padding: 22px 26px 18px 84px; border: 3px double var(--cq); border-radius: 12px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--cq) 10%, var(--surface)), var(--surface)); }
+.cq-cert-flag { position: absolute; left: 22px; top: 24px; width: 44px; height: 44px; }
+.cq-cert h3 { margin: 2px 0 8px; font-size: 22px; }
+.cq-cert p { margin: 0 0 6px; }
+.cq-cert-k { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+.cq-cert-name { font-size: 20px; font-weight: 650; }
+.cq-cert-note { font-size: 12.5px; color: var(--ink-2); }
+.cq-cert-fail { font-weight: 600; margin: 4px 0 12px; }
+.pz-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.pz-board { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 2px; width: min(480px, 100%); aspect-ratio: 1; background: var(--border-strong);
+  border: 2px solid var(--border-strong); border-radius: 6px; touch-action: none; user-select: none; }
+.pz-cell { padding: 0; border: 0; border-radius: 0; background-color: #fff; background-repeat: no-repeat; cursor: grab; min-width: 0; min-height: 0; }
+.pz-cell.pz-sel { outline: 3px solid var(--flag); outline-offset: -3px; }
+.pz-cell.pz-drag { position: relative; z-index: 2; pointer-events: none; opacity: .85; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); cursor: grabbing; }
+.pz-board.pz-whole { gap: 0; border-color: var(--good); }
+.sc-in { gap: 8px; align-items: center; justify-content: center; width: 100%; }
+.sc-in input { width: 120px; font-size: 17px; }
+@media (max-width: 560px) { .cq-cert { padding-left: 20px; padding-top: 74px; } .cq-cert-flag { top: 18px; } }
 
 /* « Apprendre » (2026-11-10): « Définitions de postes », « Symboles de carte » and the test as one page */
 .learn-lede { margin: 0 0 12px; color: var(--ink-2); }

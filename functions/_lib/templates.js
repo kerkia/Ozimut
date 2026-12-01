@@ -1566,3 +1566,76 @@ ${T.body}
 ${href}`,
   };
 }
+
+// ---- A club's shop (docs/sites/design.md « Shop »; functions/_lib/clubshop.js): the order told to the shop's holders, its
+// confirmation to the buyer, and a change of state the shopkeeper chose to tell. Sent by Ozimut in the club's name; no payment.
+const SHOP = {
+  fr: { c: " : ", staffTitle: (n) => `Nouvelle commande ${n}`, staffIntro: (who, c) => `${who} a passé une commande à la boutique de ${c}.`,
+    buyer: "Acheteur", mail: "Adresse", phone: "Téléphone", total: "Total", delivery: "Remise", note: "Remarque", open: "Ouvrir la commande",
+    buyerTitle: (n) => `Votre commande ${n}`, buyerIntro: (c) => `${c} a bien reçu votre commande. Voici ce que vous avez demandé :`,
+    payNone: "Aucun paiement n'a été fait en ligne : le club vous dira comment régler, ou l'indique ci-dessous.",
+    clubSays: "Le mot du club", by: (c) => `Message envoyé par Ozimut au nom de ${c}.`, other: "Autre",
+    stateTitle: (n, s) => `Votre commande ${n} : ${s}`, stateIntro: (n, c, s) => `Votre commande ${n} à ${c} est maintenant : ${s}.`,
+    states: { new: "reçue", confirmed: "confirmée", ready: "prête", delivered: "remise", cancelled: "annulée" } },
+  en: { c: ": ", staffTitle: (n) => `New order ${n}`, staffIntro: (who, c) => `${who} placed an order at ${c}'s shop.`,
+    buyer: "Buyer", mail: "Address", phone: "Phone", total: "Total", delivery: "Hand-over", note: "Remark", open: "Open the order",
+    buyerTitle: (n) => `Your order ${n}`, buyerIntro: (c) => `${c} has received your order. Here is what you asked for:`,
+    payNone: "Nothing was paid online: the club will tell you how to pay, or says so below.",
+    clubSays: "A word from the club", by: (c) => `Message sent by Ozimut on behalf of ${c}.`, other: "Other",
+    stateTitle: (n, s) => `Your order ${n}: ${s}`, stateIntro: (n, c, s) => `Your order ${n} at ${c} is now: ${s}.`,
+    states: { new: "received", confirmed: "confirmed", ready: "ready", delivered: "handed over", cancelled: "cancelled" } },
+  de: { c: ": ", staffTitle: (n) => `Neue Bestellung ${n}`, staffIntro: (who, c) => `${who} hat im Shop von ${c} bestellt.`,
+    buyer: "Besteller", mail: "Adresse", phone: "Telefon", total: "Summe", delivery: "Übergabe", note: "Bemerkung", open: "Bestellung öffnen",
+    buyerTitle: (n) => `Deine Bestellung ${n}`, buyerIntro: (c) => `${c} hat deine Bestellung erhalten. Das hast du bestellt:`,
+    payNone: "Online wurde nichts bezahlt: Der Verein sagt dir, wie du bezahlst, oder schreibt es unten.",
+    clubSays: "Hinweis des Vereins", by: (c) => `Nachricht von Ozimut im Namen von ${c}.`, other: "Anderes",
+    stateTitle: (n, s) => `Deine Bestellung ${n}: ${s}`, stateIntro: (n, c, s) => `Deine Bestellung ${n} bei ${c} ist jetzt: ${s}.`,
+    states: { new: "eingegangen", confirmed: "bestätigt", ready: "bereit", delivered: "übergeben", cancelled: "storniert" } },
+  es: { c: ": ", staffTitle: (n) => `Nuevo pedido ${n}`, staffIntro: (who, c) => `${who} ha hecho un pedido en la tienda de ${c}.`,
+    buyer: "Comprador", mail: "Dirección", phone: "Teléfono", total: "Total", delivery: "Entrega", note: "Comentario", open: "Abrir el pedido",
+    buyerTitle: (n) => `Tu pedido ${n}`, buyerIntro: (c) => `${c} ha recibido tu pedido. Esto es lo que has pedido:`,
+    payNone: "No se ha pagado nada en línea: el club te dirá cómo pagar, o lo indica a continuación.",
+    clubSays: "Nota del club", by: (c) => `Mensaje enviado por Ozimut en nombre de ${c}.`, other: "Otro",
+    stateTitle: (n, s) => `Tu pedido ${n}: ${s}`, stateIntro: (n, c, s) => `Tu pedido ${n} en ${c} está ahora: ${s}.`,
+    states: { new: "recibido", confirmed: "confirmado", ready: "listo", delivered: "entregado", cancelled: "anulado" } },
+};
+const shopLines = (o, lang) => {
+  const m = (c) => money(c, o.currency || "EUR", lang);
+  const rows = (o.lines || []).map((l) => `<tr><td style="padding:3px 8px 3px 0">${esc(l.qty)} ×</td><td style="padding:3px 8px 3px 0">${esc(l.name)}${l.variantLabel ? ` <span style="color:#5b6675">· ${esc(l.variantLabel)}</span>` : ""}</td><td style="padding:3px 0;text-align:right;white-space:nowrap">${esc(m(l.total))}</td></tr>`).join("");
+  const text = (o.lines || []).map((l) => `- ${l.qty} × ${l.name}${l.variantLabel ? ` · ${l.variantLabel}` : ""} · ${m(l.total)}`).join("\n");
+  return { html: `<table style="border-collapse:collapse;font-size:14px;width:100%">${rows}</table>`, text, total: m(o.total) };
+};
+const shopDelivery = (T, o, lang) => {
+  const d = o.delivery || {};
+  return [d.label, d.date ? longDate(d.date, lang) : "", d.text ? `${d.label ? "" : `${T.other}${T.c}`}${d.text}` : ""].filter(Boolean).join(" · ");
+};
+/** To each holder of the shop's right: the order, who placed it, a link to it in « Mon club › Boutique ». */
+export function shopStaffMail(env, user, o, { club, link }) {
+  const lang = L(user.lang), T = SHOP[lang], X = shopLines(o, lang), dl = shopDelivery(T, o, lang);
+  const facts = [[T.buyer, o.buyer?.name], [T.mail, o.buyer?.email], [T.phone, o.buyer?.phone], [T.delivery, dl], [T.note, o.note]].filter((x) => x[1]);
+  const html = wrap(env, T.staffTitle(o.number), `<p>${esc(T.staffIntro(o.buyer?.name || "", club))}</p>${X.html}
+<p style="margin:10px 0 0">${esc(T.total)}${T.c}<b>${esc(X.total)}</b></p>
+<p style="margin:12px 0 0">${facts.map(([k, v]) => `${esc(k)}${T.c}<b>${esc(v)}</b>`).join("<br>")}</p>${button(link, T.open, lang)}`, lang);
+  const text = `${T.staffIntro(o.buyer?.name || "", club)}\n\n${X.text}\n\n${T.total}${T.c}${X.total}\n\n${facts.map(([k, v]) => `${k}${T.c}${v}`).join("\n")}\n\n${T.open}${T.c}${link}`;
+  return { subject: `${T.staffTitle(o.number)} — ${club}`, html, text };
+}
+/** To the buyer: the order as the club received it, the club's word on how to pay and fetch it. */
+export function shopBuyerMail(env, buyer, o, { club, message = "" }) {
+  const lang = L(buyer.lang), T = SHOP[lang], X = shopLines(o, lang), dl = shopDelivery(T, o, lang);
+  const html = wrap(env, T.buyerTitle(o.number), `<p>${esc(greet(lang, String(buyer.name || "").split(" ")[0]))}</p><p>${esc(T.buyerIntro(club))}</p>${X.html}
+<p style="margin:10px 0 0">${esc(T.total)}${T.c}<b>${esc(X.total)}</b>${dl ? `<br>${esc(T.delivery)}${T.c}<b>${esc(dl)}</b>` : ""}</p>
+${message ? `<p style="margin:14px 0 4px"><b>${esc(T.clubSays)}</b></p><p style="margin:0;white-space:pre-line">${esc(message)}</p>` : ""}
+<p style="font-size:13px;color:#5b6675">${esc(T.payNone)}</p><p style="font-size:12px;color:#5b6675">${esc(T.by(club))}</p>`, lang);
+  const text = `${greet(lang, String(buyer.name || "").split(" ")[0])}\n\n${T.buyerIntro(club)}\n\n${X.text}\n\n${T.total}${T.c}${X.total}${dl ? `\n${T.delivery}${T.c}${dl}` : ""}\n\n`
+    + `${message ? `${T.clubSays}${T.c}\n${message}\n\n` : ""}${T.payNone}\n\n${T.by(club)}`;
+  return { subject: `${T.buyerTitle(o.number)} — ${club}`, html, text };
+}
+/** To the buyer, when the shopkeeper ticks « prévenir l'acheteur »: the order's new state and the shopkeeper's line. */
+export function shopStateMail(env, buyer, o, { club, note = "" }) {
+  const lang = L(buyer.lang), T = SHOP[lang], X = shopLines(o, lang), s = T.states[o.state] || o.state;
+  const html = wrap(env, T.stateTitle(o.number, s), `<p>${esc(greet(lang, String(buyer.name || "").split(" ")[0]))}</p><p>${esc(T.stateIntro(o.number, club, s))}</p>
+${note ? `<p style="white-space:pre-line">${esc(note)}</p>` : ""}${X.html}<p style="margin:10px 0 0">${esc(T.total)}${T.c}<b>${esc(X.total)}</b></p>
+<p style="font-size:12px;color:#5b6675">${esc(T.by(club))}</p>`, lang);
+  const text = `${greet(lang, String(buyer.name || "").split(" ")[0])}\n\n${T.stateIntro(o.number, club, s)}\n${note ? `\n${note}\n` : ""}\n${X.text}\n\n${T.total}${T.c}${X.total}\n\n${T.by(club)}`;
+  return { subject: `${T.stateTitle(o.number, s)} — ${club}`, html, text };
+}

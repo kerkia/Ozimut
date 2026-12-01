@@ -10,7 +10,8 @@
 // An image ref is a string: "/assets/sites/demo/<slug>/<file>" (a file of the repository, demo sites), "img:<sha>" (the
 // site's own upload, served at /<slug>/_img/<sha>) or "" (none: the block draws its themed placeholder).
 // A link href is a page slug of the site ("agenda"), "#<anchor>", an absolute https address, or "ozimut:<what>" (resolved
-// by the renderer: "ozimut:entry:<event>", "ozimut:training:<event>", "ozimut:results:<race>", "ozimut:join").
+// by the renderer: "ozimut:entry:<event>", "ozimut:training:<event>", "ozimut:results:<race>", "ozimut:join", and every kind
+// sitekit/ozlinks.js lists: "ozimut:trainings:<name>", "ozimut:splits:<race>", "ozimut:club:<code>", "ozimut:games"…).
 //
 // family: "ed" written by the club · "live" fed by Ozimut · "com" committees' live blocks · "ev" event sites' live blocks.
 // data: the key of ctx.data the block reads (its shape is in LIVE below). Every live block also takes `title` and, where it
@@ -50,13 +51,19 @@ export const BLOCKS = {
   quote: { family: "ed", fields: [["text", LONG], ["author", T], ["role", T], ["image", IMG]] },
   figures: { family: "ed", fields: [["title", T], ["items", ...L([["value", T], ["label", T]])]] },
   lexicon: { family: "ed", fields: [["title", T], ["items", ...L([["term", T], ["def", LONG]])]] },
-  shop: { family: "ed", fields: [["title", T], ["intro", LONG], ["items", ...L([["name", T], ["price", T], ["image", IMG], ["note", T]])]] },
+  // the club's shop (docs/sites/design.md « Shop »): the catalogue of « Mon club › Boutique », a basket and the order sent to the
+  // shopkeeper; `category` keeps one category of products, `items` (the display-only list of before 2026-12-01) is drawn only
+  // while the club's catalogue is empty
+  shop: { family: "live", data: "shop", fields: [["title", T], ["intro", LONG], ["category", T], ["items", ...L([["name", T], ["price", T], ["image", IMG], ["note", T]])]] },
   notices: { family: "ed", fields: [["title", T], ["items", ...L([["tag", T], ["title", T], ["text", LONG]])]] },   // small ads, « Vie du club »
   posts: { family: "ed", fields: [["title", T], ["count", N], ["layout", ...S("cards", "list", "featured")], ["category", T]] },   // the site's articles
   contact: { family: "ed", fields: [["title", T], ["intro", LONG], ["subjects", ...L([["label", T], ["to", ...S("manager", "webmaster", "organiser", "coach", "treasurer")]])]] },
   location: { family: "ed", fields: [["title", T], ["address", LONG], ["lat", N], ["lon", N], ["access", RICH]] },
   social: { family: "ed", fields: [["title", T]] },                              // the links of site.identity.socials
   alerts: { family: "ed", fields: [["title", T], ["text", LONG]] },              // « follow the club »: its calendar feed and news feed
+  // the club's newsletter (blocks/newsletter.js; docs/sites/design.md « Newsletter »): the subscription form, the topics the club
+  // offers (none ticked: one subscription to everything), a link to the issues sent (/<name>/lettre)
+  newsletter: { family: "ed", fields: [["title", T], ["text", LONG], ["topicNews", B], ["topicEvents", B], ["topicResults", B], ["showArchive", B]] },
   programme: { family: "ed", fields: [["title", T], ["days", ...L([["day", T], ["items", ...L([["time", T], ["title", T], ["text", LONG]])]])]] },
   stages: { family: "ed", fields: [["title", T], ["items", ...L([["tag", T], ["title", T], ["date", T], ["place", T], ["text", LONG], ["image", IMG], ["facts", T /* « ; » separated */], ["tone", ...S("a", "b", "c")]])]] },
   countdown: { family: "ed", fields: [["title", T], ["date", "date"], ["time", "time"], ["done", T]] },
@@ -70,19 +77,29 @@ export const BLOCKS = {
   agenda: { family: "live", data: "agenda", fields: [["title", T], ["count", N], ["view", ...S("list", "month", "timeline")], ["filters", B], ["scope", ...S("all", "organised", "away")]] },
   trainings: { family: "live", data: "trainings", fields: [["title", T], ["count", N], ["signup", B], ["past", B]] },
   weekend: { family: "live", data: "weekend", fields: [["title", T], ["podiumsOnly", B]] },
-  results: { family: "live", data: "results", fields: [["title", T], ["count", N], ["juniors", B]] },
+  results: { family: "live", data: "results", fields: [["title", T], ["count", N], ["juniors", B], ["podiums", B]] },   // podiums: a line a race, its circuit podiums
   ranking: { family: "live", data: "ranking", fields: [["title", T], ["count", N], ["terrain", ...S("For", "Spr", "VTT", "Ski")], ["progress", B]] },
   palmares: { family: "live", data: "palmares", fields: [["title", T], ["relays", B], ["from", N]] },
-  clubfigures: { family: "live", data: "figures", fields: [["title", T], ["pyramid", B], ["seasons", B]] },
+  clubfigures: { family: "live", data: "figures", fields: [["title", T], ["licensed", N], ["youngLicensed", N], ["pyramid", B], ["seasons", B]] },   // licensed: the club's own count
   records: { family: "live", data: "records", fields: [["title", T]] },
   maps: { family: "live", data: "maps", fields: [["title", T], ["intro", LONG], ["map", T /* key of site.maps */], ["request", B]] },
   courses: { family: "live", data: "courses", fields: [["title", T], ["intro", LONG], ["map", T], ["filters", B], ["report", B]] },   // parcours permanents
   organisations: { family: "live", data: "events", fields: [["title", T], ["count", N], ["archive", B]] },
   analyses: { family: "live", data: "analyses", fields: [["title", T], ["count", N]] },
+  doma: { family: "live", data: "doma", fields: [["title", T], ["intro", LONG], ["count", N], ["filters", B]] },   // members' maps they chose to share (blocks/doma.js)
   virtual: { family: "live", data: "virtual", fields: [["title", T], ["text", LONG]] },
   livenow: { family: "live", data: "live", fields: [["title", T]] },
   tryouts: { family: "live", data: "tryouts", fields: [["title", T], ["text", LONG]] },      // « première séance »: the trainings open to newcomers
   join: { family: "live", data: "join", fields: [["title", T], ["text", LONG]] },            // « adhérer en ligne » (shown as a request to the club for now)
+  // the club's photo albums (blocks/albums.js; docs/sites/design.md « Albums »): the albums as cards (/<name>/albums/<id> each),
+  // and one album as a gallery (`album`: its id, « Mon club › Photos » gives it)
+  clubalbums: { family: "live", data: "albums", fields: [["title", T], ["intro", LONG], ["count", N], ["years", B]] },
+  clubalbum: { family: "live", data: "album", fields: [["title", T], ["album", T], ["layout", ...S("grid", "mosaic", "strip")], ["count", N], ["link", B]] },
+  // links into Ozimut (blocks/links.js; docs/sites/design.md « Links into Ozimut »): cards to the app's tools for the club's members
+  ozimut: { family: "live", data: "club", fields: [["title", T], ["intro", LONG], ["ozTrainings", B], ["ozAgenda", B], ["ozClub", B], ["ozRanking", B],
+    ["ozAnalyses", B], ["ozMymaps", B], ["ozGames", B], ["ozLearn", B], ["ozVma", B], ["ozVirtuoz", B]] },
+  regionagenda: { family: "live", data: "regionagenda", fields: [["title", T], ["intro", LONG], ["count", N], ["view", ...S("list", "month", "timeline")], ["filters", B]] },   // the coming competitions of the club's département(s)
+  search: { family: "ed", fields: [["title", T], ["intro", LONG]] },                         // a big search field: the site's search (/<name>/recherche)
 
   // ---- committees ---------------------------------------------------------------------------------------------------
   clubs: { family: "com", data: "clubs", fields: [["title", T], ["intro", LONG], ["map", T], ["finder", B]] },
@@ -121,10 +138,15 @@ export const LIVE = {
   courses: "[{ id, name, place, x, y, levels: [text], km?, kind: 'forêt'|'parc'|'urbain', pmr?: bool, state: 'ok'|'work'|'closed', checked?: date, text?, app?: bool }]",
   events: "[{ id, date, name, place, level?, state: 'coming'|'open'|'live'|'done', tabs: ['annonce','inscriptions','departs','direct','resultats','splits','analyse','photos'], text?, image?, href?, featured?: bool, sub?: site slug }]",
   analyses: "[{ id, date, title, runners: n, thumb?: image, href }]",
+  doma: "[{ id, token?, map?, title, date, place?, country?, region?, discipline?, runner, runs: n, traces: bool, scope: 'members'|'public', thumb: bool|image, href? }] — maps of « Mes cartes » their owners shared with the club (_lib/clubdoma.js): opened at /#/mes-cartes?partage=<token>, the thumbnail at <site>/_map/<token>.t; a demo item gives thumb and href itself",
   virtual: "[{ id, name, thumb?: image, km?, href }]",
   live: "{ on: bool, race?, clock?, out: n, done: n, rows: [{ name, cat, state, time?, at? }], passes: [{ time, name, where }], tracking?: bool } — the page's script keeps a demo one ticking",
   tryouts: "[Training] (those open to newcomers)",
   join: "{ contact?: text, season?, online: bool }",
+  albums: "[{ id, title, date, place?, count: n (photos the site shows), members?: bool (members only), coverSha? (a real club's: served at <site>/_photo/<id>/<sha>.t) | cover?: image (a demo's) }] — newest first; a members-only album to members only",
+  album: "{ [album id]: { id, title, date, place?, text?, event?: { kind, name }, members?: bool, coverSha?, photos: [{ sha? (a real club's: <site>/_photo/<id>/<sha>[.v|.t]) | thumb?, view? (a demo's: images), w?, h?, caption?, credit?, former?: bool }] } } — published photos only, never one showing minors whose authorisation was not checked",
+  club: "{ code? (the club's 4 digits), deps?: [département code], region?: name, trainSlug? (its trainings' address name), cc } — what the links into Ozimut need (blocks/links.js, ozlinks.js); any live page also gets it",
+  regionagenda: "[AgendaItem + { club? (the organiser) }] — the coming competitions of the club's département(s) (a committee: its own; a league: its départements)",
   clubs: "[{ id, name, town, x, y, members, school?: bool, days?: text, site?: href, text? }]",
   calendar: "[AgendaItem + { club }]",
   challenge: "{ season, stages: [{ date, name, state }], rows: [{ rank, name, club, cat, points, stages: [n|null] }], clubs: [{ rank, club, points }] }",
@@ -137,6 +159,7 @@ export const LIVE = {
   evresults: "{ stages: [{ label, classes: [{ name, rows: [{ place, name, club, time, status? }] }] }], overall?: [{ name, rows: [...] }], links: [{ label, href }] }",
   volunteers: "{ tasks: [{ id, name }], slots: [label], need: { [task]: [n per slot] }, have: { [task]: [n per slot] } }",
   rides: "[{ kind: 'offer'|'ask', from, when, seats?, text? }]",
+  shop: "{ org, open: bool, members: bool (orders by members only), guests: bool (visitors without an account may order), other: bool (a hand-over of the buyer's own words), message?, currency: 'EUR', delivery: [{ id, label, date?, note? }], products: [{ id, name, desc?, cat?, price (cents), images: [file of /<name>/_shop/ or a demo's /assets/… path], variants?: [{ id, label, price, left? }], left?, members?: bool }], cats: [text] } — null when the club sells nothing (functions/_lib/clubshop.js)",
 };
 
 // Page models: what « Ajouter une page » and the first-run assistant offer. blocks: [type, …] with the catalogue's defaults.
@@ -148,7 +171,7 @@ export const PAGE_MODELS = {
   trainings: ["schedule", "trainings", "analyses"],
   agenda: ["agenda"],
   results: ["weekend", "results", "ranking", "records"],
-  maps: ["maps", "courses", "virtual"],
+  maps: ["maps", "courses", "virtual", "doma"],
   events: ["organisations", "cta"],
   news: ["posts"],
   partners: ["partners", "cta"],
@@ -183,7 +206,7 @@ export const RESERVED = ("api assets auth push data e t z ws c s u p index offli
   + "blog news actualites shop boutique app apps download status").split(" ");
 
 // A page's own reserved slugs inside a site (the serving Function answers them itself).
-export const PAGE_RESERVED = ["membres", "a", "_img", "_demo", "sitemap.xml", "feed.xml", "agenda.ics", "mentions-legales"];
+export const PAGE_RESERVED = ["membres", "a", "_img", "_map", "_demo", "sitemap.xml", "feed.xml", "agenda.ics", "mentions-legales", "recherche", "albums", "_photo", "_shop", "lettre"];
 
 export const SLUG = /^[a-z0-9][a-z0-9-]{2,39}$/;
 export const blockDef = (type) => BLOCKS[type] || null;

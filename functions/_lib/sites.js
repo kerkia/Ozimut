@@ -23,6 +23,7 @@ import * as SAN from "../../site/assets/js/sitekit/sanitize.js";
 import { isAdmin, nowIso } from "./api.js";
 import { can, inForce, roleSet } from "./orgs.js";
 import { RESERVED_SET, siteName } from "./sitenames.js";
+import { indexOnPublish } from "./sitesearch.js";
 
 export { siteName, RESERVED_SET };
 export const PFX = "sites/";
@@ -642,6 +643,7 @@ export async function publish(env, key, user, note = "") {
     m.by = user?.id || 0; m.byName = who; m.name = doc.name || m.name; m.kind = doc.kind;
   });
   await pruneVersions(env, key);
+  await indexOnPublish(env, key, doc, { listPosts, getPost }).catch(() => {});      // the site's search (docs/sites/design.md « Search »)
   await appendLog(env, key, user, "publish", { note, ref: String(n) });
   return { meta: out, version: n };
 }
@@ -734,7 +736,7 @@ export async function deleteSite(env, key) {
   const keys = [key];
   if (!key.includes("~")) for (const o of await allKeys(env)) if (o.startsWith(`${key}~`)) keys.push(o);
   for (const k of keys) {
-    const objs = await listAll(env, at(k, ""));
+    const objs = [...await listAll(env, at(k, "")), ...await listAll(env, `sitesub/${k}/`)];     // sitesub/: its newsletter (_lib/newsletter.js)
     for (let i = 0; i < objs.length; i += 1000) await env.BUCKET.delete(objs.slice(i, i + 1000).map((o) => o.key));
   }
   if (meta && !meta.sub) {
@@ -1067,12 +1069,21 @@ export function classify(rest) {
     const m = /^([a-f0-9]{64})(\.t)?$/.exec(r[1]);
     return m ? { kind: "img", path, sha: m[1], thumb: !!m[2] } : { kind: "notfound", path };
   }
+  // the club's albums (docs/sites/design.md « Albums »): a photo /_photo/<album>/<sha>[.v|.t], the list /albums, one /albums/<id>
+  if (r[0] === "_photo" && r.length === 3) {
+    const m = /^([a-f0-9]{64})(?:\.([vt]))?$/.exec(r[2]);
+    return m && /^[a-z2-9]{8,16}$/.test(r[1]) ? { kind: "photo", path, album: r[1], sha: m[1], variant: m[2] || "" } : { kind: "notfound", path };
+  }
+  if (r[0] === "albums" && r.length <= 2) return r.length === 1 || /^[a-z2-9]{8,16}$/.test(r[1]) ? { kind: "album", path, album: r[1] || "" } : { kind: "notfound", path };
   if (r[0] === "a" && r.length === 2) return POST_SLUG.test(r[1]) ? { kind: "post", path, slug: r[1] } : { kind: "notfound", path };
   if (r[0] === "membres") return r.length <= 3 && r.slice(1).every((x) => /^[a-z0-9-]{1,40}$/.test(x)) ? { kind: "members", path, section: r[1] || "" } : { kind: "notfound", path };
   if (r.length === 1 && r[0] === "sitemap.xml") return { kind: "sitemap", path };
   if (r.length === 1 && r[0] === "feed.xml") return { kind: "feed", path };
   if (r.length === 1 && r[0] === "agenda.ics") return { kind: "ics", path };
   if (r.length === 1 && r[0] === "mentions-legales") return { kind: "legal", path };
+  if (r.length === 1 && r[0] === "recherche") return { kind: "search", path };          // the site's search (_lib/sitesearch.js)
+  // the newsletter's issues (_lib/newsletter.js): the list /lettre, one /lettre/<n>
+  if (r[0] === "lettre" && r.length <= 2) return r.length === 1 || /^[1-9]\d{0,5}$/.test(r[1]) ? { kind: "letter", path, n: Number(r[1] || 0) } : { kind: "notfound", path };
   if (r.length === 1 && PAGE_SLUG.test(r[0])) return { kind: "page", path, slug: r[0] };
   return { kind: "notfound", path };
 }
@@ -1088,6 +1099,8 @@ export async function resolve(env, origin, segments, { draft = false, loc = null
   const r = { ...loc, ...classify(loc.rest) };
   // an upload is served whatever the site's state (the builder's preview shows them) — not a suspended site's
   if (r.kind === "img") return !loc.demo && loc.meta.state === "suspended" ? { ...r, kind: "suspended" } : r;
+  // an album's photo: a published club site's only (the serving Function checks the photo itself)
+  if (r.kind === "photo") return loc.demo || loc.meta.state !== "published" ? { ...r, kind: "none" } : r;
   if (!loc.demo && !draft) {
     if (loc.meta.state === "suspended") return { ...r, kind: "suspended" };
     if (loc.meta.state !== "published") return { ...r, kind: "unpublished" };
@@ -1107,8 +1120,9 @@ export async function resolve(env, origin, segments, { draft = false, loc = null
     r.post = loc.demo ? (demoPosts || []).find((p) => p.slug === r.slug) || null : await postBySlug(env, loc.key, r.slug);
     if (!r.post) r.kind = "notfound";
     else r.posts = await posts();
-  } else if (["feed", "sitemap"].includes(r.kind) || (r.kind === "page" && hasPosts(r.page))) r.posts = await posts();
+  } else if (["feed", "sitemap", "search"].includes(r.kind) || (r.kind === "page" && hasPosts(r.page))) r.posts = await posts();
   if (r.kind === "ics") r.need = ["agenda"];
+  if (r.kind === "album") r.need = r.album ? ["album"] : ["albums"];
   return r;
 }
 
