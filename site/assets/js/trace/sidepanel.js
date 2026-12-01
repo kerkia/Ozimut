@@ -90,6 +90,15 @@ export const ICONS = {
   // « Carte seule » (owner, 2026-11-10): the map, the panels pushed out to its left, right and bottom — and, pressed, back in
   panelsOut: svg('<rect x="6" y="3" width="8" height="9" rx="1"/><path d="M4 7.5H1.2M2.6 6.1 1.2 7.5l1.4 1.4M16 7.5h2.8M17.4 6.1l1.4 1.4-1.4 1.4M10 14v4.6M8.6 17.2l1.4 1.4 1.4-1.4"/>'),
   panelsIn: svg('<rect x="6" y="3" width="8" height="9" rx="1"/><path d="M1.2 7.5H4M2.6 6.1 4 7.5 2.6 8.9M18.8 7.5H16M17.4 6.1 16 7.5l1.4 1.4M10 18.6V14M8.6 15.4 10 14l1.4 1.4"/>'),
+  // one's own track (owner, 2026-12-01: its three actions together in the top line, as icons): removed, shared with a person
+  remove: svg('<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.5 5.5l.8 11h7.4l.8-11M8.5 8.5v5.5M11.5 8.5v5.5"/>'),
+  share: svg('<circle cx="15" cy="4.5" r="2.2"/><circle cx="5" cy="10" r="2.2"/><circle cx="15" cy="15.5" r="2.2"/><path d="M7 8.9l6-3.3M7 11.1l6 3.3"/>'),
+  // who may open the analysis (owner, 2026-12-01: an icon, its words in the tooltip)
+  "acc-all": svg('<circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.3 2.2 3.3 4.7 3.3 7.5s-1 5.3-3.3 7.5c-2.3-2.2-3.3-4.7-3.3-7.5s1-5.3 3.3-7.5z"/>'),
+  "acc-public": svg('<circle cx="10" cy="6.5" r="3.2"/><path d="M3.5 17.5c.6-3.6 3.2-5.6 6.5-5.6s5.9 2 6.5 5.6"/>'),
+  "acc-club": svg('<circle cx="7" cy="7" r="2.6"/><circle cx="13.8" cy="7.8" r="2.2"/><path d="M1.8 16.5c.5-3 2.5-4.8 5.2-4.8s4.7 1.8 5.2 4.8M12.6 12c2.6-.3 4.9 1.1 5.6 4.5"/>'),
+  "acc-clubCode": svg('<circle cx="7" cy="7" r="2.6"/><path d="M1.8 16.5c.5-3 2.5-4.8 5.2-4.8 1.4 0 2.6.5 3.5 1.4"/><circle cx="14.5" cy="9" r="2.2"/><path d="M14.5 11.2v6.3M14.5 15h2M14.5 17.3h1.6"/>'),
+  "acc-password": svg('<rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.8 9V6.5a3.2 3.2 0 0 1 6.4 0V9M10 12.3v2.2"/>'),
 };
 
 /**

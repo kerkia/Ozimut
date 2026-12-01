@@ -1984,6 +1984,9 @@ label.an-pick { display: flex; justify-content: center; padding: 12px; font-size
 .sh-top3 .sh-top-r > * { flex: none; }
 .sh-top3 .sh-top-r > .sh-access { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-viewtabs button, .ico-btn { display: inline-flex; align-items: center; gap: 6px; }
+/* one's track's actions as icons, and who may open the analysis as an icon (owner, 2026-12-01): their words in the tooltips */
+.sh-top3 .sh-ico { padding: 4px 7px; }
+.sh-top3 .sh-access-ico { display: inline-flex; align-items: center; padding: 0 2px; cursor: help; color: var(--ink-2); }
 .ico { flex: none; display: block; }
 @media (max-width: 900px) {
   .sh-top.sh-top3 { gap: 4px 8px; margin-bottom: 6px; }
@@ -1991,10 +1994,12 @@ label.an-pick { display: flex; justify-content: center; padding: 12px; font-size
   .sh-top3 .sh-top-l > * { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sh-top3 .sh-top-l .muted { font-size: 12px; }
   .sh-top3 .sh-top-r { gap: 4px; }
-  .sh-top3 .sh-access { display: none; }
+  .sh-top3 .sh-access { display: none; }   /* the access icon too: the line stays one line on a phone */
   .sh-top3 .ico-lbl { display: none; }
   .sh-top3 .sh-viewtabs { margin-left: 0; } .sh-top3 .sh-viewtabs button { padding: 5px 12px; }
   .sh-top3 .ico-btn { padding: 4px 9px; }
+  .sh-top3 .ico-btn.sh-ico, .sh-top3 .fw-btns .btn { padding: 4px 5px; } .sh-top3 .sh-top-add { gap: 3px; }
+  .sh-top3 .sh-top-l { min-width: 0; flex: 1 1 60px; }
 }
 /* « Analyse de carte » (pages/mapanalysis.js; owner, 2026-11-04): the events opened by their organisers beside a map, a row's map
    as a thumbnail under the mouse, the chosen one's card with its three ways in; every analysis it leads to has its line back at
@@ -2238,8 +2243,10 @@ input.date-field[aria-invalid="true"] { border-color: var(--bad); }
 /* the top line in three parts, the view switch in the middle */
 .sh-top.sh-top3 { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 12px; }
 .sh-top3 .sh-top-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-width: 0; }
-.sh-top3 .sh-top-r { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; min-width: 0; }
+.sh-top3 .sh-top-r { display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-end; gap: 6px 10px; min-width: 0; }
 .sh-top3 .sh-top-r > * { margin-left: 0 !important; }
+/* a phone: the right part as wide as its icons, the title giving way (2026-12-01: one's track's three icons there) */
+@media (max-width: 900px) { .sh-top.sh-top3 { grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 6px; } .sh-top3 .sh-top-r { gap: 3px; } }
 .sh-top .sh-top-add { display: inline-flex; gap: 6px; margin-left: auto; } .sh-top .sh-top-add + .sh-access { margin-left: 0; }
 .sh-legs tr.cur > td { background: var(--flag-wash); } .sh-legs tr.cur > td:first-child { box-shadow: inset 3px 0 0 var(--flag); }
 .sh-legs tr.sh-legs-all > td { font-style: italic; color: var(--ink-2); }

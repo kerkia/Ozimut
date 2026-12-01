@@ -19,7 +19,9 @@ export function keyHtml(o = {}) {
   const top = [];
   if (o.multi) {
     top.push([ICONS.map, t("sh.pane.map"), t("lg.map.d")], [ICONS.times, t("sh.pane.splits"), t("lg.times.d")]);
-    if (o.add) top.push([ICONS.add, t("sh.trace.add"), t("lg.add.d")]);
+    if (o.add) top.push([ICONS.add, t("sh.trace.add"), t("lg.add.d")], [btn(ICONS.remove), t("sh.trace.remove"), t("lg.rm.d")],
+      [btn(ICONS.share), t("sw.btn.tr"), t("lg.share.d")]);
+    top.push([ICONS["acc-public"], t("lg.access"), t("lg.access.d")]);
   }
   top.push([btn(ICONS.panelsOut), t("lg.mapOnly"), t("lg.mapOnly.d")], [btn("⤢"), t("lg.full"), t("lg.full.d")]);
   groups.push([t("lg.h.top"), top]);

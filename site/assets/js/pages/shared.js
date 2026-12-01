@@ -478,7 +478,9 @@ async function eventPage(main, kind, id, org = false, query = {}) {
       </span><span class="sh-tabs" id="sh-tabs"></span><span class="sh-top-r">
       ${organiser && A.draft ? html`<span class="tag ${stateClass(A)}" title="${t("sh.m.draft.tip")}">${stateText(A)}</span>` : ""}
       <span class="sh-top-add" id="sh-top-add"></span>
-      <span class="muted sh-access">${t(`sh.access.${A.vis === "public" && A.visitors ? "all" : A.vis === "club" && A.code ? "clubCode" : A.vis}`)}</span>
+      ${(() => { const acc = A.vis === "public" && A.visitors ? "all" : A.vis === "club" && A.code ? "clubCode" : A.vis, l = t(`sh.access.${acc}`);
+        // who may open it, an icon whose tooltip says it (owner, 2026-12-01)
+        return ICONS[`acc-${acc}`] ? html`<span class="muted sh-access sh-access-ico" role="img" title="${l}" aria-label="${l}">${raw(ICONS[`acc-${acc}`])}</span>` : html`<span class="muted sh-access">${l}</span>`; })()}
       <span class="fw-btns">${raw(mapOnlyButton())}${raw(fwButtons({ tab: false }))}</span></span></div>
     <div id="sh-viewer"></div>
     <div id="sh-splits" class="sh-splits" hidden></div>
@@ -2421,10 +2423,8 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
           ${score ? html`<span class="sh-sub muted">${t("sh.score.n", { n: visitsOf(r).length, m: scoreN })}</span>` : leg && dist != null ? html`<span class="sh-sub muted">${fmt(dist)} m · ${pace(dist / lt)}</span>` : r.official?.place ? html`<span class="sh-sub muted">${t("sh.place", { p: r.official.place })}</span>` : ""}
           ${notesOn && r.note ? html`<span class="sh-note" title="${t("sh.note.of", { r: r.name })}">${r.note}</span>` : ""}</div>`; })}</div>`
         : html`<div class="empty">${t("sh.noTraces")}</div>`}
-      ${A.readonly ? "" : you.visitor ? html`<p class="hint sh-visitor">${t("sh.visitor.note")}</p>` : html`<div class="sh-mine">
-        ${runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm" id="sh-rm">${t("sh.trace.remove")}</button>
-          <button type="button" class="btn btn-sm" id="sh-share" title="${t("sw.btn.tip")}">${t("sw.btn.tr")}</button>` : ""}
-        ${you.shared ? html`<p class="hint" style="margin:6px 0 0">${t("sw.in.trace")}</p>` : canAdd ? "" : html`<p class="hint" style="margin:6px 0 0">${t("sh.closed")}</p>`}</div>
+      ${A.readonly ? "" : you.visitor ? html`<p class="hint sh-visitor">${t("sh.visitor.note")}</p>` : html`<!-- one's track added, replaced, removed or shared: the top line's icons only (owner, 2026-12-01) -->
+        ${you.shared ? html`<div class="sh-mine"><p class="hint" style="margin:0">${t("sw.in.trace")}</p></div>` : canAdd ? "" : html`<div class="sh-mine"><p class="hint" style="margin:0">${t("sh.closed")}</p></div>`}
       ${myRun() && (myRun().only || coachNames(you.coaches)) ? html`<div class="sh-mine sh-who-mine"><label for="sh-mine-who"><b>${t("sh.who.mine")}</b></label>
         <select id="sh-mine-who"><option value="all" ${raw(myRun().only ? "" : "selected")}>${t("sh.who.all")}</option><option value="coach" ${raw(myRun().only ? "selected" : "")}>${t("sh.who.coach")}</option></select>
         ${coachNames(you.coaches) ? html`<p class="hint" style="margin:0">${t("sh.who.coach.names", { names: coachNames(you.coaches) })}</p>` : ""}</div>` : ""}
@@ -2485,9 +2485,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
       try { await api(`/${id}/trace/${course.n}`, { method: "PATCH", body: { only: e.target.value }, key: keyOf(id) }); reload(); }
       catch (err) { e.target.value = myRun().only ? "coach" : "all"; alertBox(errText(err)); }
     });
-    $("#sh-share")?.addEventListener("click", () => SW.open({ kind: "tr", ref: `${id}.${course.n}.${you.uid}`, title: [A.title, course.name].filter(Boolean).join(" · ") }));
     $("#sh-note-save")?.addEventListener("click", () => saveNote($("#sh-note").value));
-    $("#sh-rm")?.addEventListener("click", async () => { if (!(await confirmBox(t("sh.trace.remove.confirm"), { ok: t("sh.remove") }))) return; try { await api(`/${id}/trace/${course.n}`, { method: "DELETE", key: keyOf(id) }); await ownDel(ownKey(id, course.n)); reload(); } catch (e) { alertBox(errText(e)); } });
     $("#sh-test-add")?.addEventListener("click", () => $("#sh-test-file").click());
     $("#sh-test-file")?.addEventListener("change", (e) => { const fs = [...e.target.files]; e.target.value = ""; if (fs.length) uploadTests(fs); });
     $("#sh-test-rm")?.addEventListener("click", async () => {
@@ -2600,8 +2598,11 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
         <span class="sh-clock"><b id="sh-t"></b> <span class="muted" id="sh-t-sub"></span></span>
         </div>`;
     const topAdd = $("#sh-top-add");
-    if (topAdd) topAdd.innerHTML = you.visitor || A.readonly ? "" : html`${!canAdd ? "" : runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm ico-btn" id="sh-bar-add" title="${t("sh.trace.replace")}" aria-label="${t("sh.trace.replace")}">${raw(iconLabel("add", t("sh.trace.replace")))}</button>`
-      : html`<button type="button" class="btn btn-sm btn-primary ico-btn" id="sh-bar-add" title="${t("sh.trace.add")}" aria-label="${t("sh.trace.add")}">${raw(iconLabel("add", t("sh.trace.add")))}</button>`}`;
+    // one's own track: its actions here only, as icons with tooltips (owner, 2026-12-01) — add, or replace, remove and share
+    const mineHere = runners.some((r) => r.mine), icoBtn = (idb, ic, label, cls = "") => html`<button type="button" class="btn btn-sm ico-btn sh-ico${cls}" id="${idb}" title="${label}" aria-label="${label}">${raw(ICONS[ic])}</button>`;
+    if (topAdd) topAdd.innerHTML = you.visitor || A.readonly ? "" : html`${!canAdd ? "" : mineHere ? icoBtn("sh-bar-add", "add", t("sh.trace.replace"))
+      : html`<button type="button" class="btn btn-sm btn-primary ico-btn" id="sh-bar-add" title="${t("sh.trace.add")}" aria-label="${t("sh.trace.add")}">${raw(iconLabel("add", t("sh.trace.add")))}</button>`}
+      ${mineHere ? html`${icoBtn("sh-rm", "remove", t("sh.trace.remove"))}${icoBtn("sh-share", "share", t("sw.btn.tr"))}` : ""}`;
     // the one runner shown, coloured by runner: their colour can be chosen (owner, 2026-11-07)
     const shownNow = runners.filter((r) => r.visible), one = cmode() === "runner" && shownNow.length === 1 ? shownNow[0] : null;
     rightP.pane("display").innerHTML = html`
@@ -2622,6 +2623,8 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
     setTimeout(autoKeep, 2500);                          // (after the replay's own work: one's run kept in « Mes cartes »)
     // adding one's track from the top line (addDialog); an administrator's test tracks only at the bottom of « Circuits » (owner, 2026-11-05)
     $("#sh-bar-add")?.addEventListener("click", addDialog);
+    $("#sh-share")?.addEventListener("click", () => SW.open({ kind: "tr", ref: `${id}.${course.n}.${you.uid}`, title: [A.title, course.name].filter(Boolean).join(" · ") }));
+    $("#sh-rm")?.addEventListener("click", async () => { if (!(await confirmBox(t("sh.trace.remove.confirm"), { ok: t("sh.remove") }))) return; try { await api(`/${id}/trace/${course.n}`, { method: "DELETE", key: keyOf(id) }); await ownDel(ownKey(id, course.n)); reload(); } catch (e) { alertBox(errText(e)); } });
     $("#sh-play").addEventListener("click", () => (playing ? stop() : play()));
     $("#sh-pan").addEventListener("click", () => { pan = !pan; if (pan) still = false; followMarks(); frame(); });
     bindLegPick($("#sh-legpick"), (v) => setLeg(v < 0 ? 0 : v));

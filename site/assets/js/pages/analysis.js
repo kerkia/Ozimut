@@ -2106,12 +2106,7 @@ export async function render(main, { query = {}, route } = {}) {
     }
     el.textContent = state === "shared" ? t("sw.from", { name: openedKept.by }) : state ? t(`an.kept.${state}`) : "";
     el.title = state === "done" ? t("an.kept.tip") : "";
-    // kept: shared with a person from here too (owner, 2026-12-01)
-    const keptRun = state === "done" ? openedKept?.id || keptOf()?.id : null;
-    if (keptRun) {
-      el.insertAdjacentHTML("beforeend", html` <button type="button" class="btn btn-sm" id="an-share" title="${t("sw.btn.tip")}">${t("sw.btn")}</button>`.toString());
-      $("#an-share").addEventListener("click", async () => (await import("../sharewith.js")).open({ kind: "run", ref: keptRun, title: keepTitle() }));
-    }
+    // a kept analysis is shared from its card in Coach › Analyses only (owner, 2026-12-01: not repeated in the analysis)
   }
   let keeping = null;
   async function keepAnalysis(asked = false) {
