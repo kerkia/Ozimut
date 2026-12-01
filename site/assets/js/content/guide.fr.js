@@ -56,8 +56,18 @@ export function build(X) {
         ])}`, "menus")}
       ${slide("Le site", "Mon club", html`
         <p>${P("#/monclub", "Mon club")}, sous votre nom, réunit votre club : en France vous en êtes membre d'office par votre licence ; ailleurs, vous
-          demandez à le rejoindre. On y voit ses membres et leurs rôles (responsable, organisateur, cartographe, trésorier), ses événements, ses cartes
+          demandez à le rejoindre. On y voit ses membres et leurs rôles (responsable, organisateur, cartographe, trésorier, entraîneur), ses événements, ses cartes
           et ses comptes. Un membre du bureau devient responsable en le demandant (« Gérer mon club ») ; il donne ensuite les rôles.</p>
+        <p id="roles"><b>Les rôles et ce qu'ils ouvrent</b></p>
+        ${list([
+          html`<b>Membre</b> : voit les autres membres et leurs rôles, les événements du club, la liste de ses cartes (en vignette) et son propre compte.`,
+          html`<b>Responsable</b> : règle le club, donne et retire les rôles, invite, accepte ou retire des membres, choisit les clubs avec qui compenser ; il a aussi tout ce qu'ont l'organisateur, le cartographe et le trésorier — pas l'entraîneur.`,
+          html`<b>Organisateur</b> : crée les événements du club, les rattache aussitôt au calendrier et fait partie de leurs équipes (si le club le règle ainsi) ; il voit les cartes du club et s'en sert pour un événement, sans pouvoir les télécharger.`,
+          html`<b>Cartographe</b> : tient la cartothèque : ajoute des cartes et leurs nouvelles versions, les télécharge, règle qui peut s'en servir et leur embargo ; il modifie sans invitation les cartes de Carto ouvertes aux cartographes du club.`,
+          html`<b>Trésorier</b> : suit les sommes dues et les paiements, lit le relevé bancaire, tient le compte de chaque membre et envoie les relevés de fin d'année ; il règle aussi la prise en charge des inscriptions, le compte bancaire et la compensation.`,
+          html`<b>Entraîneur</b> : voit, dans les analyses de carte, les traces GPS que les membres du club ne montrent qu'à leurs entraîneurs.`,
+          html`<b>Invité</b> : par un lien du responsable : membre jusqu'au jour indiqué, avec les rôles que le lien donne.`,
+        ])}
         ${list([
           html`<b>Ce que le club prend en charge</b> : chaque club choisit qui paie les inscriptions de ses membres — chacun les siennes, le club pour
             les championnats, pour toutes, ou pour celles que le trésorier coche. Le formulaire d'inscription le dit au coureur.`,
@@ -203,7 +213,7 @@ export function build(X) {
   // ======================================================================================================
   // Coach
   // ======================================================================================================
-  const COACH = [["carte", "Analyse"], ["solo", "Analyse solo"], ["multi", "Comparer avec les autres coureurs"], ["cartes", "Mes cartes"], ["entrainements", "Entraînements"], ...(owner ? [["definitions", "Définitions de postes"], ["symboles", "Symboles de carte"]] : []),     // (the accounts named Le Helloco only, auth.owner)
+  const COACH = [["carte", "Analyses"], ["solo", "Analyse solo"], ["multi", "Comparer avec les autres coureurs"], ["cartes", "Mes cartes"], ["entrainements", "Entraînements"], ...(owner ? [["definitions", "Définitions de postes"], ["symboles", "Symboles de carte"]] : []),     // (the accounts named Le Helloco only, auth.owner)
     ["jeux", "Jeux"], ["vma", "VMA"], ["routes", "Itinéraires calculés"], ...(track ? [["suivi", "Suivi GPS"]] : [])];     // (every account's since 2026-11-04)
   function coach() {
     return chapters(COACH, {
@@ -216,7 +226,7 @@ export function build(X) {
             html`<b>Un événement choisi</b> propose <b>Voir avec tous les coureurs</b> (les traces partagées, rejouées ensemble), puis d'ajouter votre trace GPS en
               choisissant qui la verra : <b>Tous</b> (votre trace rejoint celles des autres, avec votre accord), <b>Moi et les entraîneurs de mon club</b> (vous
               la voyez parmi celles des autres, et seuls les entraîneurs que votre club a désignés dans « Mon club » la voient aussi : ni l'organisateur ni les
-              autres coureurs) ou <b>Moi seul</b> (l'Analyse solo sur la carte de l'organisateur : vous ne déposez que votre trace, elle se pose d'elle-même, et
+              autres coureurs) ou <b>Seulement moi</b> (l'Analyse solo sur la carte de l'organisateur : vous ne déposez que votre trace, elle se pose d'elle-même, et
               rien n'est envoyé). La fenêtre d'envoi repose la question, et « Ma trace est visible de » permet de changer d'avis ensuite. Ajouter sa trace
               demande un compte, et l'organisateur peut fermer l'une ou l'autre entrée.`,
             html`<b>Ajouter mon propre événement</b> ouvre l'Analyse solo sur votre carte et votre trace, pour un entraînement ou n'importe quelle sortie. Si la trace

@@ -208,6 +208,7 @@ export default {
   "nav.g.races": "Carreras",
   "nav.coursesCn": "Carreras",
   "nav.docs": "Documentación",
+  "nav.help": "Ayuda sobre esta página (documentación)",
   "auth.menu": "Mi cuenta",
   "cl.myClub": "Mi club",
   "cl.manageClub": "Gestionar el club en Mi club",

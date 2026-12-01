@@ -56,6 +56,16 @@ export function build(X) {
         <p>${P("#/monclub", "Mi club")}, bajo tu nombre, reúne tu club: en Francia eres miembro de él por tu licencia; en otros países, pides unirte.
           Ahí ves a sus miembros y sus funciones (responsable, organizador, cartógrafo, tesorero), sus eventos, sus mapas y sus cuentas. Un miembro
           de la junta pasa a ser responsable pidiéndolo («Gestionar mi club») y luego asigna las funciones.</p>
+        <p id="roles"><b>Las funciones y lo que abren</b></p>
+        ${list([
+          html`<b>Miembro</b>: ve a los demás miembros y sus funciones, los eventos del club, la lista de sus mapas (en miniatura) y su propia cuenta.`,
+          html`<b>Responsable</b>: configura el club, da y retira funciones, invita, acepta o quita miembros, elige los clubes con los que compensar; tiene además todo lo del organizador, el cartógrafo y el tesorero — no lo del entrenador.`,
+          html`<b>Organizador</b>: crea los eventos del club, los vincula enseguida al calendario y forma parte de sus equipos (si el club lo configura así); ve los mapas del club y los usa para un evento, sin poder descargarlos.`,
+          html`<b>Cartógrafo</b>: lleva la mapoteca: añade mapas y sus nuevas versiones, los descarga, decide quién puede usarlos y su embargo; edita sin invitación los mapas de Carto abiertos a los cartógrafos del club.`,
+          html`<b>Tesorero</b>: sigue los importes debidos y los pagos, lee el extracto bancario, lleva la cuenta de cada miembro y envía los extractos de fin de año; configura también quién paga las inscripciones, la cuenta bancaria y la compensación.`,
+          html`<b>Entrenador</b>: ve, en los análisis de mapa, los tracks GPS que los miembros del club solo muestran a sus entrenadores.`,
+          html`<b>Invitado</b>: mediante un enlace del responsable: miembro hasta el día indicado, con las funciones que da el enlace.`,
+        ])}
         ${list([
           html`<b>Lo que paga el club</b>: cada club elige quién paga las inscripciones de sus miembros —cada uno las suyas, el club las de los
             campeonatos, todas, o las que marca el tesorero—. El formulario de inscripción se lo dice al corredor.`,

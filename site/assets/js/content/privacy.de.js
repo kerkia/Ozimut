@@ -145,8 +145,8 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         Mitglied; anderswo bittest du um Aufnahme in einen Verein oder wirst über einen Link eingeladen. Die Mitglieder eines Vereins
         sehen die Namen der anderen Mitglieder und ihre Rollen (Verantwortliche, Veranstalter, Kartografen, Kassenwarte, Trainer); die
         Verantwortlichen sehen außerdem die offenen Anfragen. In den Analysen sieht einen GPS-Track, den sein Läufer nur seinen Trainern
-        zeigen will, nur er selbst und die Konten mit der Trainerrolle in einem Verein, dem er angehört: weder die Veranstalter der
-        Analyse noch die anderen Läufer noch Besucher. Ein Vorstandsmitglied, das das Verzeichnis des Verbands nennt (Präsident,
+        zeigen will, nur er selbst, die Konten mit der Trainerrolle in einem Verein, dem er angehört, und die Administratoren der Website:
+        weder die Veranstalter der Analyse noch die anderen Läufer noch Besucher. Ein Vorstandsmitglied, das das Verzeichnis des Verbands nennt (Präsident,
         Sekretär, Kassenwart: Der Name des Kontos wird mit dem des Verzeichnisses verglichen), wird sofort Verantwortlicher des Vereins,
         alle anderen nach Zustimmung der Administratoren der Website. Die Einstellungen des Vereins (welche Anmeldungen er übernimmt, sein
         Bankkonto, seine Kontaktadresse) sehen nur seine Verantwortlichen und Kassenwarte; Kontoinhaber und IBAN werden nur denen

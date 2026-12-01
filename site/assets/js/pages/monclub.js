@@ -199,7 +199,7 @@ function membersTab(panel, { org, D, R, me, redraw }) {
         <td class="muted">${m.claim ? t("mc.pending.claim") : t(`mc.src.${m.source}`)}</td><td class="num">${fmtDate(String(m.since).slice(0, 10), "short")}</td>
         <td class="r" style="white-space:nowrap"><button type="button" class="btn btn-sm btn-primary" data-accept="${m.uid}">${t("mc.accept")}</button>
           <button type="button" class="btn btn-sm" data-remove="${m.uid}">${t("mc.refuse")}</button></td></tr>`)}</tbody></table></div></section>` : ""}
-    ${R.member ? html`<section class="card"><div class="card-head"><div><h2>${t("mc.members.title")}</h2><div class="hint">${t(R.manage ? "mc.members.hintManage" : "mc.members.hint")}</div></div></div>
+    ${R.member ? html`<section class="card"><div class="card-head"><div><h2>${t("mc.members.title")}</h2><div class="hint">${t(R.manage ? "mc.members.hintManage" : "mc.members.hint")} <a href="#/documentation?voir=roles">${t("mc.roles.doc")}</a></div></div></div>
       <div class="table-wrap"><table class="data mc-members" data-freeze="1" data-freeze-phone="1"><thead><tr><th>${t("mc.col.name")}</th><th>${t("mc.col.roles")}</th><th>${t("mc.col.source")}</th>
         <th>${t("mc.col.since")}</th><th></th></tr></thead>
       <tbody>${ok.map((m) => html`<tr data-uid="${m.uid}" class="${m.you ? "me" : ""}"><td><b>${m.name}</b>${m.you ? html` <span class="muted">(${t("mc.you")})</span>` : ""}

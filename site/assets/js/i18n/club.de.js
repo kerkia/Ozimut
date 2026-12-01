@@ -54,6 +54,7 @@ export default {
   "mc.members.title": "Mitglieder",
   "mc.members.hint": "Die Mitglieder des Vereins auf Ozimut und ihre Rollen.",
   "mc.members.hintManage": "Klicke auf eine Rolle, um sie zu vergeben oder zu entziehen; das wird sofort gespeichert. In Frankreich lizenzierte Mitglieder treten dem Verein von selbst bei.",
+  "mc.roles.doc": "Was jede Rolle erlaubt",
   "mc.col.name": "Name",
   "mc.col.roles": "Rollen",
   "mc.col.source": "Herkunft",

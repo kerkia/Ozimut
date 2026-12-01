@@ -54,6 +54,7 @@ export default {
   "mc.members.title": "Membres",
   "mc.members.hint": "Les membres du club sur Ozimut et leurs rôles.",
   "mc.members.hintManage": "Cliquez sur un rôle pour le donner ou le retirer ; c'est enregistré aussitôt. Les membres licenciés en France rejoignent le club d'eux-mêmes.",
+  "mc.roles.doc": "Ce que permet chaque rôle",
   "mc.col.name": "Nom",
   "mc.col.roles": "Rôles",
   "mc.col.source": "Origine",

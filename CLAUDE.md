@@ -3312,18 +3312,23 @@ Every multiple-choice game was played through to its score page at phone size, w
   "coach" | "all" }`, 400 `nocoach` when no club of the runner has a coach besides them): `api/analyses` lists and serves it
   (`sees`: the analysis's list, `?poll=1`, `traces/<n>`) to its runner and to the accounts holding the role in an org the runner is a
   member in force of (`coachedBy`, one query, read at that moment: a role taken back hides it at once) — **not to the analysis's
-  organisers nor the administrators as such**, never to visitors (its `visitors` consent dropped); out of the lists' runner counts,
+  organisers as such**, the administrators yes (owner, the same day: to test), never to visitors (its `visitors` consent dropped); out of the lists' runner counts,
   counted apart for the organisers (`stats` `coach`, « +1 réservée aux entraîneurs »). `GET /api/analyses/<id>` gives `you.coaches`
   [{ org, club, names }] (`coachesFor`). **The pages**: Coach › Analyse's card has « Voir avec tous les coureurs », then « Ajouter ma
-  trace GPS, visible de : » Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Moi seul (« Analyse solo » on the
+  trace GPS, visible de : » Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (« Analyse solo » on the
   organiser's map, as before); the send window (`shared.js sendDialog`, first-visit offer and « Ajouter / Remplacer ma trace ») asks
-  « Qui peut voir ma trace GPS ? » with the same three — the coaches named, the option greyed when the club has none; « Moi seul »
+  « Qui peut voir ma trace GPS ? » with the same three — the coaches named, the option greyed when the club has none; « Seulement moi »
   asks no consent and hands the file to `#/analyse-orga?id=&c=` (`pwa.handOver`), offered when the organisers' `solo` switch is on;
   nothing chosen beforehand unless the card or the track replaced says it —, the runner's own box changes it afterwards (« Ma trace
   est visible de », `#sh-mine-who`), and such a runner is tagged « entraîneurs » in the list (to them and their coaches). A solo
   analysis on one's own map (no event) has no coach visibility. Tested locally (`pages-dev-coach`, 8758, `.wrangler/state-coach`;
   `t_coach.mjs` — 28 checks — kept in `C:\Kerkia\Ozimut\work\scratch-scripts\coach-visibility`) and in the browser as a member.
   The privacy page says it (1 December 2026). OPA Montigny's coaches named that day: Emmanuel Roiné, Patrick Prevost.
+  **What each club role opens** is a list in the site's documentation, « Mon club » (`#/documentation?voir=roles`), linked
+  from Mon club › Membres et rôles (`mc.roles.doc`). **Contextual help** (owner, 2026-12-01): a « ? » in the bar's tools
+  (`app.js` `HELP`: route -> the documentation's query, `helpButton`) on the pages that have a chapter; add a page's entry
+  there when its chapter is written. Coach's « Analyse » is « Analyses » since that day (Analysen, Análisis), as
+  « Entraînements ».
 - **Réservation des horaires** (owner, 2026-11-03: (**replaced by the entries on 2026-11-23**, below) the Google Sheets clubs pass round for runners to put their names down for a start
   time — Balise 77's: three tabs of three circuits, a start every 2 minutes, long and short on the odd minutes, the middle one on the
   even, « 4 minutes between two runners of a club »): **Orga › Horaires › « Ouvrir la réservation »** (each row of Horaires' list has the button beside « Déposer les horaires », « Gérer la réservation » once opened — owner, 2026-11-05: it was found only inside a competition's page; `#/orga-horaires?course=<key>&resa=1`,

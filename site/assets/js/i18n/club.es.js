@@ -54,6 +54,7 @@ export default {
   "mc.members.title": "Miembros",
   "mc.members.hint": "Los miembros del club en Ozimut y sus funciones.",
   "mc.members.hintManage": "Haz clic en una función para darla o quitarla; se guarda al instante. Los miembros con licencia en Francia se unen al club por sí mismos.",
+  "mc.roles.doc": "Qué permite cada función",
   "mc.col.name": "Nombre",
   "mc.col.roles": "Funciones",
   "mc.col.source": "Origen",

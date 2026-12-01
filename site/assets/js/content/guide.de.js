@@ -57,6 +57,16 @@ export function build(X) {
           anderswo bittest du um Aufnahme. Dort siehst du seine Mitglieder und ihre Rollen (Verantwortliche, Veranstalter, Kartografen,
           Kassenwarte), seine Veranstaltungen, seine Karten und seine Konten. Ein Vorstandsmitglied wird auf Anfrage Verantwortlicher („Meinen
           Verein verwalten“) und vergibt dann die Rollen.</p>
+        <p id="roles"><b>Die Rollen und was sie öffnen</b></p>
+        ${list([
+          html`<b>Mitglied</b>: sieht die anderen Mitglieder und ihre Rollen, die Events des Vereins, die Liste seiner Karten (als Vorschaubild) und das eigene Konto.`,
+          html`<b>Verantwortlicher</b>: richtet den Verein ein, vergibt und entzieht Rollen, lädt ein, nimmt Mitglieder auf oder entfernt sie, wählt die Vereine für die Verrechnung; hat auch alles, was Veranstalter, Kartograf und Kassenwart haben — nicht den Trainer.`,
+          html`<b>Veranstalter</b>: erstellt die Events des Vereins, verknüpft sie sofort mit dem Kalender und gehört zu ihren Teams (wenn der Verein es so einstellt); sieht die Karten des Vereins und nutzt sie für ein Event, ohne sie herunterzuladen.`,
+          html`<b>Kartograf</b>: führt die Kartensammlung: fügt Karten und neue Versionen hinzu, lädt sie herunter, legt fest, wer sie nutzen darf, und ihre Sperrfrist; bearbeitet ohne Einladung die Carto-Karten, die den Kartografen des Vereins offenstehen.`,
+          html`<b>Kassenwart</b>: verfolgt offene Beträge und Zahlungen, liest den Kontoauszug, führt das Konto jedes Mitglieds und verschickt die Jahresabrechnungen; legt auch fest, wer die Anmeldungen zahlt, das Bankkonto und die Verrechnung.`,
+          html`<b>Trainer</b>: sieht in den Kartenanalysen die GPS-Tracks, die Vereinsmitglieder nur ihren Trainern zeigen.`,
+          html`<b>Gast</b>: über einen Link des Verantwortlichen: Mitglied bis zum angegebenen Tag, mit den Rollen, die der Link gibt.`,
+        ])}
         ${list([
           html`<b>Was der Verein übernimmt</b>: Jeder Verein wählt, wer die Anmeldungen seiner Mitglieder bezahlt – jeder seine eigenen, der Verein bei
             Meisterschaften, bei allen oder bei denen, die der Kassenwart ankreuzt. Das Meldeformular sagt es dem Läufer.`,
@@ -206,7 +216,7 @@ export function build(X) {
   // ======================================================================================================
   // Coach
   // ======================================================================================================
-  const COACH = [["carte", "Analyse"], ["solo", "Einzelanalyse"], ["multi", "Mit den anderen vergleichen"], ["cartes", "Meine Karten"], ["entrainements", "Vereinstrainings"], ...(owner ? [["definitions", "Postenbeschreibungen"], ["symboles", "Kartensymbole"]] : []),     // (the accounts named Le Helloco only, auth.owner)
+  const COACH = [["carte", "Analysen"], ["solo", "Einzelanalyse"], ["multi", "Mit den anderen vergleichen"], ["cartes", "Meine Karten"], ["entrainements", "Vereinstrainings"], ...(owner ? [["definitions", "Postenbeschreibungen"], ["symboles", "Kartensymbole"]] : []),     // (the accounts named Le Helloco only, auth.owner)
     ["jeux", "Spiele"], ["vma", "MAG"], ["routes", "Berechnete Routen"], ...(track ? [["suivi", "GPS-Verfolgung"]] : [])];     // (every account's since 2026-11-04)
   function coach() {
     return chapters(COACH, {

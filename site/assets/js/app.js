@@ -575,6 +575,24 @@ function docAddress(q) {
   return { module, ...(tab ? { onglet: tab } : {}), ...(voir ? { voir } : {}) };
 }
 
+/** The documentation of a page (owner, 2026-12-01: a « ? » in the bar, contextual help where there is such a chapter):
+ *  route -> the documentation's query. A page not listed has no « ? ». */
+const HELP = {
+  agenda: "module=arena&voir=competitions", entry: "module=arena&voir=competitions", myEntries: "module=arena&voir=competitions",
+  provisional: "module=arena&voir=resultats", live: "module=arena&voir=direct", splits: "module=arena&voir=analyse",
+  ranking: "module=stats&onglet=top", categories: "module=stats&onglet=top", courses: "module=stats&onglet=top", compare: "module=stats&onglet=top",
+  runner: "module=stats&onglet=calculs&voir=coureurs", clubs: "module=stats&onglet=calculs&voir=clubs", club: "module=stats&onglet=calculs&voir=clubs",
+  clubcompare: "module=stats&onglet=calculs&voir=clubs", network: "module=stats&onglet=calculs&voir=reseau",
+  relays: "module=stats&onglet=calculs&voir=relais", relayHistory: "module=stats&onglet=calculs&voir=relais",
+  mapAnalysis: "module=coach&voir=carte", analysis: "module=coach&voir=solo", analysisPerso: "module=coach&voir=solo", analysisOrga: "module=coach&voir=solo",
+  analysisClub: "module=coach&voir=multi", analysisRace: "module=coach&voir=multi", myMaps: "module=coach&voir=cartes",
+  clubTrainings: "module=coach&voir=entrainements", games: "module=coach&voir=jeux", vma: "module=coach&voir=vma", track: "module=coach&voir=suivi",
+  orgManage: "module=orga&voir=qui", orgAnalyses: "module=orga&voir=analyses", orgResults: "module=orga&voir=resultats", deposit: "module=orga&voir=resultats",
+  orgStarts: "module=orga&voir=horaires", orgDirect: "module=orga&voir=direct", orgTracer: "module=orga&onglet=tracer", orgMapper: "module=carto",
+  myClub: "voir=club", settings: "voir=compte",
+};
+const helpButton = (route) => (HELP[route] ? html`<a class="icon-btn help-btn" href="#/documentation?${HELP[route]}" title="${t("nav.help")}" aria-label="${t("nav.help")}">?</a>` : "");
+
 /** A module's menu that does not fit beside the logo and the tools (Stats' ten pages on a laptop) folds behind the menu
  *  button, as on a phone, rather than hiding its last pages (owner, 2026-10-30). */
 let navBound = false;
@@ -639,6 +657,7 @@ function renderHeader(r) {
     <div class="topbar-tools">
       ${visitor ? country.menu() : ""}
       ${OPEN || me?.admin ? langMenu() : ""}
+      ${helpButton(route)}
       ${themeMenu()}
       ${me ? html`
       <div class="nav-group user-menu" data-group="me">

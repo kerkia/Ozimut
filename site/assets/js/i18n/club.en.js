@@ -54,6 +54,7 @@ export default {
   "mc.members.title": "Members",
   "mc.members.hint": "The club's members on Ozimut and their roles.",
   "mc.members.hintManage": "Click a role to give it or take it away; it is saved at once. Members licensed in France join the club by themselves.",
+  "mc.roles.doc": "What each role allows",
   "mc.col.name": "Name",
   "mc.col.roles": "Roles",
   "mc.col.source": "Source",

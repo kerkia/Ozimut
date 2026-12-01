@@ -142,7 +142,8 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         un club, ou on y est invité par un lien. Les membres d'un club voient les noms des autres membres et leurs rôles (responsable,
         organisateur, cartographe, trésorier, entraîneur) ; ses responsables voient en plus les demandes en attente. Dans les analyses, une
         trace GPS que son coureur a choisi de ne montrer qu'à ses entraîneurs n'est vue que de lui et des comptes qui ont le rôle
-        d'entraîneur dans un club dont il est membre : ni des organisateurs de l'analyse, ni des autres coureurs, ni des visiteurs. Devenir responsable d'un club se
+        d'entraîneur dans un club dont il est membre, et des administrateurs du site : ni des organisateurs de l'analyse, ni des autres
+        coureurs, ni des visiteurs. Devenir responsable d'un club se
         fait d'office pour un membre du bureau que l'annuaire de la fédération nomme (président, secrétaire, trésorier : le nom du compte
         est comparé à celui de l'annuaire), et sinon après accord des administrateurs du site. Les réglages du club (qui prend en charge
         les inscriptions, son compte bancaire, son adresse de contact) ne sont vus que de ses responsables et trésoriers ; le titulaire et

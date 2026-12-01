@@ -53,8 +53,18 @@ export function build(X) {
         ])}`, "menus")}
       ${slide("The site", "My club", html`
         <p>${P("#/monclub", "My club")}, under your name, gathers your club: in France you are a member of it through your licence; elsewhere, you
-          ask to join it. It shows its members and their roles (manager, organiser, mapper, treasurer), its events, its maps and its accounts. A
+          ask to join it. It shows its members and their roles (manager, organiser, mapper, treasurer, coach), its events, its maps and its accounts. A
           board member becomes a manager by asking (“Manage my club”), then gives the roles.</p>
+        <p id="roles"><b>The roles and what they open</b></p>
+        ${list([
+          html`<b>Member</b>: sees the other members and their roles, the club's events, the list of its maps (as thumbnails) and their own account.`,
+          html`<b>Manager</b>: sets the club up, gives and takes back roles, invites, accepts or removes members, chooses the clubs to net with; also has everything the organiser, mapper and treasurer have — not the coach.`,
+          html`<b>Organiser</b>: creates the club's events, links them to the calendar at once and is on their teams (when the club says so); sees the club's maps and uses them for an event, without downloading them.`,
+          html`<b>Mapper</b>: keeps the map library: adds maps and their new versions, downloads them, sets who may use them and their embargo; edits without an invitation the Carto maps open to the club's mappers.`,
+          html`<b>Treasurer</b>: follows the amounts due and the payments, reads the bank statement, keeps each member's account and sends the year-end statements; also sets who pays the entries, the bank account and netting.`,
+          html`<b>Coach</b>: sees, in the map analyses, the GPS tracks the club's members show to their coaches only.`,
+          html`<b>Guest</b>: through a manager's link: a member until the day given, with the roles the link gives.`,
+        ])}
         ${list([
           html`<b>What the club pays for</b>: each club chooses who pays its members' entries — each their own, the club for championships, for all,
             or for those the treasurer ticks. The entry form tells the runner.`,
@@ -198,7 +208,7 @@ export function build(X) {
   // ======================================================================================================
   // Coach
   // ======================================================================================================
-  const COACH = [["carte", "Analysis"], ["solo", "Solo analysis"], ["multi", "Compare with the other runners"], ["cartes", "My maps"], ["entrainements", "Club trainings"], ...(owner ? [["definitions", "Control descriptions"], ["symboles", "Map symbols"]] : []),     // (the accounts named Le Helloco only, auth.owner)
+  const COACH = [["carte", "Analyses"], ["solo", "Solo analysis"], ["multi", "Compare with the other runners"], ["cartes", "My maps"], ["entrainements", "Club trainings"], ...(owner ? [["definitions", "Control descriptions"], ["symboles", "Map symbols"]] : []),     // (the accounts named Le Helloco only, auth.owner)
     ["jeux", "Games"], ["vma", "MAS"], ["routes", "Computed routes"], ...(track ? [["suivi", "GPS tracking"]] : [])];     // (every account's since 2026-11-04)
   function coach() {
     return chapters(COACH, {

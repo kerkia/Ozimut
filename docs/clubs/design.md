@@ -27,7 +27,7 @@ administrator confirms its first manager.
 | `organise` | manager, organiser — creates the club's events, links them to the calendar at once, on their team by default |
 | `map` | manager, mapper — the club's map library |
 | `treasure` | manager, treasurer — amounts due, payments marked, statements, the ledger, the year-end bills |
-| `coach` | coach (2026-12-01; **not** the manager by that alone) — in the map analyses, sees the tracks the club's members shared with their coaches alone (`only: "coach"` on the trace, `functions/api/analyses`; `orgs.js coachesFor`, `coachedBy`). Opens no tool, shows no module |
+| `coach` | coach (2026-12-01; **not** the manager by that alone) — in the map analyses, sees the tracks the club's members shared with their coaches alone (`only: "coach"` on the trace; the administrators see them too, `functions/api/analyses`; `orgs.js coachesFor`, `coachedBy`). Opens no tool, shows no module |
 | `member` | any member in state ok (guests until their `until`) — the members list, the club's events, the map list |
 
 Administrators (`isAdmin`) pass every right. A club's last manager cannot leave or be removed without naming another.

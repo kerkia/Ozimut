@@ -27,7 +27,8 @@
 // organiser and the administrators may remove any.
 // A trace may be shared with its runner's club's coaches alone (owner, 2026-12-01: `only: "coach"` in the record and its custom
 // metadata): listed and served to its runner and to the accounts holding the role « coach » in a club the runner is a member
-// of (_lib/orgs.js coachedBy, read at that moment) — not to the organisers nor the administrators as such, never to visitors.
+// of (_lib/orgs.js coachedBy, read at that moment), and to the administrators (owner, 2026-12-01: to test) — not to the
+// analysis's organisers as such, never to visitors.
 // A club's analysis may also have a code (owner, 2026-11-07: a club's trainings have invitees from other clubs or from
 // none): `code` true, the code kept as `pw` and given to /unlock as a password's. Every account lists the club's analyses;
 // a non-member is told it is the club's (error "club", with `code`, the club and the organiser's name to ask).
@@ -555,10 +556,11 @@ const forUsers = withUser(async (ctx, user) => {
   if (!meta) return json({ error: "not found" }, 404);
   const sub = parts[1] || "";
   const organiser = await isOrganiser(env, user, meta, lazyClub);
-  // a trace shared with its runner's coaches alone: its runner's, and the coaches' of a club the runner is a member of
+  // a trace shared with its runner's coaches alone: its runner's, the coaches' of a club the runner is a member of, and the
+  // administrators'
   let coachedMemo;
   const sees = async (m) => {
-    if (m?.only !== "coach" || Number(m.uid) === user.id) return true;
+    if (m?.only !== "coach" || Number(m.uid) === user.id || isAdmin(env, user)) return true;
     if (coachedMemo === undefined) coachedMemo = await coachedBy(env, user.id).catch(() => new Set());
     return coachedMemo.has(Number(m.uid));
   };
