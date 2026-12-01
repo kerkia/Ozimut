@@ -96,7 +96,8 @@ ENGINE_VERSION = 14
 #   7 (2026-10-15): ask/*.parquet, the tables « IA » queries in the browser (site_ask.py)
 #   8 (2026-11-15): mostraces.json, the runners with the most races (Statistiques › « Les plus actifs »)
 #   9 (2026-12-01): clubsite/p<n>.json, the clubs' websites' public digest (site_clubsite.py, docs/sites/design.md)
-EXTRAS_VERSION = 9
+#  10 (2026-12-01): clubsite/p<n>.json again: podiums on the circuit only, podium records by sex and age group
+EXTRAS_VERSION = 10
 COMPUTED = ("fair", "top6w")   # in this order: the Ozimut method (top6w) is derived from the usual level (fair)
 
 
