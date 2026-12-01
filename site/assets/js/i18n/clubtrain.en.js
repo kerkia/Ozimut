@@ -159,7 +159,10 @@ export default {
   "ct.by.visitor": "a visitor without an account",
   "ct.err.fullname": "Give the first name and the surname.",
   "ct.masked": "Name hidden",
-  "ct.lock.code.more": "The other names are hidden. Enter the club's code to see the time, the place and who signed up, and to open the analysis.",
-  "ct.lock.account.more": "The other names are hidden. To see the time, the place and who signed up and to open the analysis, you need an Ozimut account and the club's code: {a}sign in{b} or {c}create an account{d}.",
-  "ct.lock.account.more.app": "The other names are hidden. To see the time, the place and who signed up and to open the analysis, you need an Ozimut account and the club's code: {a}sign in{b}.",
+  "ct.lock.code.more": "The other names are hidden; the time and the place show once you have signed up. Enter the club's code to see everything and open the analysis.",
+  "ct.lock.account.more": "The other names are hidden; the time and the place show once you have signed up. To see who signed up and open the analysis, you need an Ozimut account and the club's code: {a}sign in{b} or {c}create an account{d}.",
+  "ct.lock.account.more.app": "The other names are hidden; the time and the place show once you have signed up. To see who signed up and open the analysis, you need an Ozimut account and the club's code: {a}sign in{b}.",
+  "ct.lock.code.in": "The other names are hidden. Enter the club's code to see them and open the analysis.",
+  "ct.lock.account.in": "The other names are hidden. To see them and open the analysis, you need an Ozimut account and the club's code: {a}sign in{b} or {c}create an account{d}.",
+  "ct.lock.account.in.app": "The other names are hidden. To see them and open the analysis, you need an Ozimut account and the club's code: {a}sign in{b}.",
 };

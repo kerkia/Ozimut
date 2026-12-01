@@ -159,7 +159,10 @@ export default {
   "ct.by.visitor": "un visitante sin cuenta",
   "ct.err.fullname": "Indica el nombre y el apellido.",
   "ct.masked": "Nombre oculto",
-  "ct.lock.code.more": "Los nombres de los demás inscritos están ocultos. Introduce el código del club para ver la hora, el lugar y los inscritos, y abrir el análisis.",
-  "ct.lock.account.more": "Los nombres de los demás inscritos están ocultos. Para ver la hora, el lugar y los inscritos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b} o {c}crea una cuenta{d}.",
-  "ct.lock.account.more.app": "Los nombres de los demás inscritos están ocultos. Para ver la hora, el lugar y los inscritos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b}.",
+  "ct.lock.code.more": "Los nombres de los demás inscritos están ocultos; la hora y el lugar aparecen una vez hecha la inscripción. Introduce el código del club para verlo todo y abrir el análisis.",
+  "ct.lock.account.more": "Los nombres de los demás inscritos están ocultos; la hora y el lugar aparecen una vez hecha la inscripción. Para ver los inscritos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b} o {c}crea una cuenta{d}.",
+  "ct.lock.account.more.app": "Los nombres de los demás inscritos están ocultos; la hora y el lugar aparecen una vez hecha la inscripción. Para ver los inscritos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b}.",
+  "ct.lock.code.in": "Los nombres de los demás inscritos están ocultos. Introduce el código del club para verlos y abrir el análisis.",
+  "ct.lock.account.in": "Los nombres de los demás inscritos están ocultos. Para verlos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b} o {c}crea una cuenta{d}.",
+  "ct.lock.account.in.app": "Los nombres de los demás inscritos están ocultos. Para verlos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b}.",
 };

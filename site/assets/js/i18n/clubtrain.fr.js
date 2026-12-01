@@ -159,7 +159,10 @@ export default {
   "ct.by.visitor": "un visiteur sans compte",
   "ct.err.fullname": "Indiquez le prénom et le nom.",
   "ct.masked": "Nom masqué",
-  "ct.lock.code.more": "Les noms des autres inscrits sont masqués. Entrez le code du club pour voir l'heure, le lieu et les inscrits, et ouvrir l'analyse.",
-  "ct.lock.account.more": "Les noms des autres inscrits sont masqués. Pour voir l'heure, le lieu et les inscrits et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b} ou {c}créez un compte{d}.",
-  "ct.lock.account.more.app": "Les noms des autres inscrits sont masqués. Pour voir l'heure, le lieu et les inscrits et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b}.",
+  "ct.lock.code.more": "Les noms des autres inscrits sont masqués ; l'heure et le lieu s'affichent une fois l'inscription faite. Entrez le code du club pour tout voir et ouvrir l'analyse.",
+  "ct.lock.account.more": "Les noms des autres inscrits sont masqués ; l'heure et le lieu s'affichent une fois l'inscription faite. Pour voir les inscrits et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b} ou {c}créez un compte{d}.",
+  "ct.lock.account.more.app": "Les noms des autres inscrits sont masqués ; l'heure et le lieu s'affichent une fois l'inscription faite. Pour voir les inscrits et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b}.",
+  "ct.lock.code.in": "Les noms des autres inscrits sont masqués. Entrez le code du club pour les voir et ouvrir l'analyse.",
+  "ct.lock.account.in": "Les noms des autres inscrits sont masqués. Pour les voir et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b} ou {c}créez un compte{d}.",
+  "ct.lock.account.in.app": "Les noms des autres inscrits sont masqués. Pour les voir et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b}.",
 };

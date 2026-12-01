@@ -176,8 +176,13 @@ export function lockedView(e, r, club, { uid = 0, kh = null } = {}) {
   r = r || {};
   const mineOf = (p) => (!!uid && p.uid === uid && !p.org) || (!!kh && p.kh === kh);
   const own = (r.people || []).filter(mineOf).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", org: false, mine: true }));
-  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: "", place: "", v: r.updated || "",
-    lat: null, lon: null, url: "", deadline: "", note: "", manage: false, people: own, n: (r.people || []).length, locked: true,
+  // once signed up, everything about the training but who else is coming (owner, 2026-12-01: « une personne inscrite doit pouvoir
+  // voir le lieu et l'heure, et toutes les infos de l'entraînement sauf la liste des inscrits »); the analysis stays locked
+  const inn = own.length > 0;
+  return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), v: r.updated || "",
+    time: inn ? r.time || "" : "", place: inn ? r.place || "" : "", lat: inn ? r.lat ?? null : null, lon: inn ? r.lon ?? null : null,
+    url: inn ? r.url || "" : "", deadline: inn ? r.deadline || "" : "", note: inn ? r.note || "" : "",
+    manage: false, people: own, n: (r.people || []).length, locked: true, registered: inn,
     canJoin: !!r.open && accessOf(r) !== "club" };
 }
 

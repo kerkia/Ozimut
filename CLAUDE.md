@@ -2209,8 +2209,9 @@ Every multiple-choice game was played through to its score page at phone size, w
   without its code, a visitor without an account included) whose sign-up is open and whose access is not « club seulement »
   carries `canJoin`; its `people` are the reader's own names alone (by account or browser key), `n` all of them, and the page
   draws a row a name, the others covered (« 🔒 Nom masqué », `clubtrain.js blindList`: no other name is in the page); `join` and
-  `leave` accept such a reader (`blind`, `lists`) and answer with that view. Time, place and the analysis stay hidden to them, as
-  before. Each name keeps who added it (`byName`, `self`), which the team reads as « inscrit par … » and in the export; a runner's
+  `leave` accept such a reader (`blind`, `lists`) and answer with that view. Once one of their names is on the list (`registered`)
+  they see everything about the training but the other names — time, place, coordinates, link, deadline, note (owner, the same
+  day) —; the analysis stays locked. Each name keeps who added it (`byName`, `self`), which the team reads as « inscrit par … » and in the export; a runner's
   or a visitor's name needs a first name and a surname (`fullname`).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —

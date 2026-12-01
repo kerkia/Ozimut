@@ -448,8 +448,8 @@ export async function render(main, r) {
           ${mode !== "other" && !past && (own.length || mode === "self") ? html`<p class="ct-more"><button class="btn btn-sm" type="button" data-act="other">${t("ct.addOther")}</button></p>` : ""}`
           : s.n ? html`<h3>${tn("ct.count", s.n)}</h3>` : ""}
         ${s.access === "club" ? html`<p class="ct-lock-msg">🔒 ${t(me ? "ct.lock.club" : "ct.lock.club.guest")}</p>`
-          : !me ? html`<p class="ct-lock-msg">🔒 ${raw(t(appKey(s.canJoin ? "ct.lock.account.more" : "ct.lock.account"), { a: `<a href="#/?s=login">`, b: "</a>", c: `<a href="#/compte/inscription">`, d: "</a>" }))}</p>`
-          : html`<form class="ct-unlock"><p class="ct-lock-msg">🔒 ${t(s.canJoin ? "ct.lock.code.more" : "ct.lock.code")}</p>
+          : !me ? html`<p class="ct-lock-msg">🔒 ${raw(t(appKey(s.registered ? "ct.lock.account.in" : s.canJoin ? "ct.lock.account.more" : "ct.lock.account"), { a: `<a href="#/?s=login">`, b: "</a>", c: `<a href="#/compte/inscription">`, d: "</a>" }))}</p>`
+          : html`<form class="ct-unlock"><p class="ct-lock-msg">🔒 ${t(s.registered ? "ct.lock.code.in" : s.canJoin ? "ct.lock.code.more" : "ct.lock.code")}</p>
             <span class="row"><label class="field"><span>${t("ct.lock.label")}</span><input name="code" maxlength="12" autocapitalize="none" autocomplete="off" spellcheck="false" required></label>
               <button class="btn btn-primary" type="submit">${t("ct.lock.btn")}</button><span class="muted ct-msg" role="status"></span></span></form>`}
       </div>` : managing ? html`<div class="ct-manage" data-manage="${s.id}"></div>` : s.noreg && !s.manage ? "" : html`<div class="card-body ct-body">
