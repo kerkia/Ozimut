@@ -5579,6 +5579,12 @@ table.bl-inv td { vertical-align: top; }
 .ct-in { margin: 0 0 8px; color: var(--good); }
 .ct-join { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(150px, 1fr) minmax(150px, 1.2fr) auto; gap: 10px; align-items: end; }
 .ct-join input { width: 100%; }
+.ct-join label.field { position: relative; }
+.ct-sugg { position: absolute; left: 0; right: 0; top: 100%; z-index: 30; margin: 2px 0 0; padding: 4px 0; list-style: none;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.22);
+  max-height: 260px; overflow-y: auto; }
+.ct-sugg li { padding: 7px 12px; cursor: pointer; }
+.ct-sugg li[aria-selected="true"], .ct-sugg li:hover { background: color-mix(in srgb, var(--flag) 16%, transparent); }
 .ct-join-btns { gap: 8px; flex-wrap: nowrap; }
 .ct-msg { color: var(--bad); }
 .ct-more { margin: 10px 0 0; }

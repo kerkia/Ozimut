@@ -189,38 +189,105 @@ export function swapPlist(root, s, all) {
 /** How often a page asks whether the list it shows changed. */
 export const LIVE_MS = 10000;
 /** The names offered when one adds someone else (owner, 2026-11-30): the runners of the training's own club — France's, to a
- *  reader the server gave the club's number (its members, the team) and who has France's runners —, nobody else's. */
-function memberList(code) {
-  const id = `ct-dl-${code}`;
-  let dl = document.getElementById(id);
-  if (!dl) { dl = document.createElement("datalist"); dl.id = id; document.body.append(dl); }
-  if (!dl.options.length && auth.session() && data.loadedCountry() === "FR") {
+ *  reader the server gave the club's number (its members, the team) and who has France's runners —, nobody else's. A list of our
+ *  own under the field (owner, 2026-12-01: the browser's datalist stayed empty when the runners had not loaded yet — they load
+ *  after these pages are drawn — and a name typed by hand came with a typo and no club): the runners are awaited, a name is found
+ *  by the start of any of its words, accents and case apart, and choosing it writes the club too. */
+const MEMBERS = new Map();
+async function members(code) {
+  if (!MEMBERS.has(code)) MEMBERS.set(code, (async () => {
+    if (!auth.session() || data.loadedCountry() !== "FR") return [];
+    if (!data.isPrivateLoaded()) await data.bootPrivate().catch(() => {});
     const from = String(new Date().getFullYear() - 3);
     const names = [...new Set(data.runners().list.filter((r) => data.clubParts(r.club).code === code && !data.isAnon(r.lic) && String(r.last || "") >= from)
       .map((r) => displayName(r.nom)))].sort((a, b) => a.localeCompare(b));
-    dl.innerHTML = html`${names.map((n) => html`<option value="${n}"></option>`)}`;
-  }
-  return dl;
+    if (!names.length) MEMBERS.delete(code);      // the runners not there yet: asked again next time
+    return names.map((n) => ({ n, w: fold(n).split(" ") }));
+  })());
+  return MEMBERS.get(code);
 }
-document.addEventListener("focusin", (e) => { if (e.target.matches?.("form.ct-join input[name=name][list]")) memberList(e.target.dataset.code); });
-// a club member's name chosen: their club written beside it
-document.addEventListener("change", (e) => {
-  const i = e.target;
-  if (!i.matches?.("form.ct-join input[name=name][list]")) return;
-  fillClub(i.form);
-});
+const fold = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 // (the same words in any order, case and accents apart: « DUPONT Marie », « marie dupont » — owner, 2026-12-01: two members the
 // team had typed by hand were listed without their club)
-const nameWords = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
-function fillClub(form) {
-  const i = form.elements.name, club = form.elements.club;
+const nameWords = (s) => fold(s).split(" ").filter(Boolean).sort().join(" ");
+/** The members whose name holds every word typed as the start of one of its words: « pas pre » finds « Pascale Prévost ». */
+function matches(list, typed) {
+  const q = fold(typed).split(" ").filter(Boolean);
+  if (!q.length) return [];
+  return list.filter((m) => q.every((x) => m.w.some((w) => w.startsWith(x)))).slice(0, 8);
+}
+/** The suggestions under a form's name field, drawn as one types; ↑ ↓ to move, Enter or a click to choose, Échap to close. */
+async function suggest(input) {
+  const form = input.form, code = input.dataset.code;
+  let box = form.querySelector(".ct-sugg");
+  const list = await members(code);
+  const found = input === document.activeElement ? matches(list, input.value) : [];
+  // a name already written in full is not offered again
+  const shown = found.length === 1 && nameWords(found[0].n) === nameWords(input.value) ? [] : found;
+  if (!shown.length) { box?.remove(); input.setAttribute("aria-expanded", "false"); return; }
+  if (!box) {
+    box = document.createElement("ul");
+    box.className = "ct-sugg";
+    box.setAttribute("role", "listbox");
+    box.id = `ct-sugg-${Math.random().toString(36).slice(2, 8)}`;
+    input.closest("label").append(box);
+    input.setAttribute("aria-controls", box.id);
+  }
+  input.setAttribute("aria-expanded", "true");
+  box.innerHTML = html`${shown.map((m, k) => html`<li role="option" data-n="${m.n}" aria-selected="${k === 0 ? "true" : "false"}">${m.n}</li>`)}`;
+}
+function choose(input, name) {
+  input.value = name;
+  const club = input.form.elements.club;
+  club.value = input.form.dataset.club || club.value;
+  input.form.querySelector(".ct-sugg")?.remove();
+  input.setAttribute("aria-expanded", "false");
+  input.form.elements.note?.focus();
+}
+const NAME_FIELD = "form.ct-join input[name=name][data-code]";
+document.addEventListener("input", (e) => { if (e.target.matches?.(NAME_FIELD)) suggest(e.target); });
+document.addEventListener("focusin", (e) => { if (e.target.matches?.(NAME_FIELD)) { members(e.target.dataset.code); if (e.target.value) suggest(e.target); } });
+document.addEventListener("focusout", (e) => {
+  if (!e.target.matches?.(NAME_FIELD)) return;
+  const i = e.target;
+  setTimeout(() => { if (document.activeElement !== i) { i.form?.querySelector(".ct-sugg")?.remove(); fillClub(i.form); } }, 150);
+});
+// a press, not a click: the field keeps its focus until the name is chosen
+document.addEventListener("pointerdown", (e) => {
+  const li = e.target.closest?.(".ct-sugg li");
+  if (!li) return;
+  e.preventDefault();
+  choose(li.closest("form").elements.name, li.dataset.n);
+});
+document.addEventListener("keydown", (e) => {
+  const i = e.target;
+  if (!i.matches?.(NAME_FIELD)) return;
+  const box = i.form.querySelector(".ct-sugg"), items = box ? [...box.children] : [];
+  if (!items.length) return;
+  const at = items.findIndex((x) => x.getAttribute("aria-selected") === "true");
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    const n = (at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+    items.forEach((x, k) => x.setAttribute("aria-selected", k === n ? "true" : "false"));
+    items[n].scrollIntoView({ block: "nearest" });
+  } else if (e.key === "Enter" && at >= 0) {
+    e.preventDefault();
+    choose(i, items[at].dataset.n);
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    box.remove();
+  }
+});
+/** A member's name written in full (typed, pasted): their club beside it. */
+async function fillClub(form) {
+  const i = form?.elements.name, club = form?.elements.club;
   if (!i?.dataset.code || club.value.trim()) return;
   const typed = nameWords(i.value);
-  if (typed && [...memberList(i.dataset.code).options].some((o) => nameWords(o.value) === typed)) club.value = form.dataset.club || "";
+  if (typed && (await members(i.dataset.code)).some((m) => nameWords(m.n) === typed)) club.value = form.dataset.club || "";
 }
 /** The form that adds a name: `mode` « self » (one's own), « other » (someone else, one's own to take back), « org » (the team's). */
 export function joinForm(mode, who, club = null) {
-  const list = mode !== "self" && /^\d{4}$/.test(club?.code || "") ? raw(` list="ct-dl-${club.code}" data-code="${club.code}"`) : "";
+  const list = mode !== "self" && /^\d{4}$/.test(club?.code || "") ? raw(` data-code="${club.code}" role="combobox" aria-autocomplete="list" aria-expanded="false"`) : "";
   return html`<form class="ct-join" data-mode="${mode}" data-club="${club?.name || ""}">
     <label class="field"><span>${t(mode === "self" ? "ct.f.name" : "ct.f.nameOther")}</span><input name="name" maxlength="64" required autocomplete="${mode === "self" ? "name" : "off"}" value="${who.name || ""}"${list}></label>
     <label class="field"><span>${t("ct.f.club")}</span><input name="club" maxlength="80" value="${who.club || ""}" placeholder="${mode === "org" ? "" : t("ct.f.club.ph")}"></label>
@@ -232,7 +299,7 @@ export function joinForm(mode, who, club = null) {
 /** A name added from such a form: the training as it then is, or an error said in the form (null). */
 export async function submitJoin(form, ev) {
   const mode = form.dataset.mode, msg = $(".ct-msg", form), btn = form.querySelector("[type=submit]");
-  fillClub(form);                     // Enter pressed in the name field: no « change » came before
+  await fillClub(form);               // Enter pressed in the name field: no « change » came before
   const body = { name: form.elements.name.value.trim(), club: form.elements.club.value.trim(), note: form.elements.note.value.trim(), ...(mode === "org" ? { as: "org" } : {}) };
   if (body.name.length < 2) { form.elements.name.focus(); return null; }
   btn.disabled = true;
