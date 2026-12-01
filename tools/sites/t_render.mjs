@@ -182,6 +182,29 @@ for (const [p, a] of [["#FFEE00", "#00FFEE"], ["#111111", "#222222"], ["#ffffff"
   ok(contrast(v["--primary-ink"], v["--bg"]) >= 4.5 && contrast(v["--on-cta"], v["--cta"]) >= 3, `own colours ${p}/${a} ${dark ? "dark" : "light"}`);
 }
 
+// ---- Ozimut's drawings and the map extract (docs/sites/design.md « Attracting new members ») ----------------------------
+{
+  const { ART, ART_WIDE } = await import("../../site/assets/js/sitekit/schema.js");
+  const { img } = await import("../../site/assets/js/sitekit/util.js");
+  const here = dirname(fileURLToPath(import.meta.url));
+  for (const n of [...ART, ...ART_WIDE.map((x) => x + "-large")]) {
+    let svg = "";
+    try { svg = readFileSync(join(here, "../../site/assets/sitekit/art", n + ".svg"), "utf8"); } catch (e) { /* missing */ }
+    ok(svg.startsWith("<svg") && !/<script|<text[^>]*>[A-Za-zÀ-ÿ]{3,}/.test(svg), `art ${n}: an SVG without script or words`);
+    if (ART.includes(n)) ok(img(`art:${n}`, {}) === `/assets/sitekit/art/${n}.svg`, `art:${n} resolves`);
+  }
+  ok(img("art:../x", {}) === "", "art: refuses a path");
+  const site = { name: "Test", slug: "test", theme: { preset: "sousbois" } };
+  for (const lang of ["fr", "en", "de", "es"]) for (const mapKind of ["forest", "sprint"]) {
+    const h = ed.mapextract({ props: { title: "M", mapKind } }, { site, lang, base: "/test" });
+    ok(h.includes('class="mx"') && h.includes("<svg") && (h.match(/class="mx-i"/g) || []).length >= 6 && !/art\.mx\./.test(h), `mapextract ${mapKind} ${lang}: drawn map and the kit's legend`);
+  }
+  const own = ed.mapextract({ props: { image: "art:carte", items: [{ term: "Jaune", def: "Clairières", swatch: "open" }] } }, { site, lang: "fr", base: "/test" });
+  ok(own.includes("/assets/sitekit/art/carte.svg") && own.includes("mx-sw-open") && (own.match(/class="mx-i"/g) || []).length === 1, "mapextract: the club's own picture and legend");
+  const hero = ed.hero({ props: { title: "T", image: "art:foret", style: "type" } }, { site, lang: "fr", base: "/test" });
+  ok(hero.includes("/assets/sitekit/art/foret-large.svg"), "type hero: a drawing's wide companion");
+}
+
 if (warn.length) console.log(`(not yet rendered by their module: ${warn.join(", ")})`);
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

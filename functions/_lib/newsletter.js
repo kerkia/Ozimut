@@ -7,7 +7,8 @@
 //                                uid?, sent? } — h = SHA-256 of « <key>\n<address> » (40 hex), so that an address is found
 //                                without a list; the same, the address included, in custom metadata (one R2 list gives all
 //                                that a sending needs). The address is kept only to send; nothing records an opening or a click.
-//   sitesub/<key>/i/<nnnnnn>.json an issue { n, title, intro, closing, posts: [id], album, agenda, topics, state: "draft"|
+//   sitesub/<key>/i/<nnnnnn>.json an issue { n, title, intro, sections: [{ id, kind, title, html }], closing, posts: [id], album,
+//                                agenda, topics, state: "draft"|
 //                                "scheduled"|"sending"|"sent", at, by, byName, updated, sendAt?, sentAt?, total?, kind?, snap? }
 //                                (snap: what was sent — the articles' summaries, the album, the agenda — for the archive page)
 //   sitesub-due/<ms>-<key>-<n>   an issue scheduled: newsletterSoon (from /api/track) sends it once its time has come
@@ -20,12 +21,13 @@
 // (/api/sites/unsubscribe?site=<name>&t=<h>.<tok>); unsubscribing erases the record.
 // Limits: NEWSLETTER_MAX recipients an issue (500), NEWSLETTER_MONTH a site a month (2 000); a sending is refused beyond them.
 
-import { allow, clientIp, cleanEmail, validEmail, currentUser, json, readBody, nowIso, userLang } from "./api.js";
+import { allow, clientIp, cleanEmail, validEmail, currentUser, json, readBody, nowIso, userLang, parisToday } from "./api.js";
 import { turnstileOk } from "./turnstile.js";
 import { sendNow, sendOrQueue, queueBulk, flushQueue } from "./mail.js";
 import * as S from "./sites.js";
 import { liveData } from "./sitedata.js";
 import { renderLetter, renderConfirm, offeredTopics, hasSubscribe, comingAgenda, TOPICS, UNSUB } from "../../site/assets/js/sitekit/letter.js";
+import { prefillLetter, cleanPeriod, SECTION_KINDS } from "../../site/assets/js/sitekit/letterprefill.js";
 
 const PFX = "sitesub/", DUE = "sitesub-due/";
 const H = /^[a-f0-9]{40}$/, TOK = /^[a-z0-9]{12,40}$/, ALBUM = /^[a-z2-9]{8,16}$/;
@@ -247,12 +249,15 @@ export function cleanIssue(src = {}, prev = {}) {
   if ("album" in src) out.album = ALBUM.test(String(src.album || "")) ? String(src.album) : "";
   if ("agenda" in src) out.agenda = !!src.agenda;
   if ("topics" in src) out.topics = (Array.isArray(src.topics) ? src.topics : []).map(String).filter((x) => TOPICS.includes(x));
+  if ("sections" in src) out.sections = (Array.isArray(src.sections) ? src.sections : []).filter((x) => x && typeof x === "object").slice(0, 8).map((x, i) => ({
+    id: /^[a-z0-9-]{1,24}$/.test(String(x.id || "")) ? String(x.id) : `s${i + 1}`, kind: SECTION_KINDS.includes(x.kind) ? x.kind : "text",
+    title: line(x.title, 120), html: S.cleanHtml(String(x.html || ""), 20000) }));
   return out;
 }
 async function createIssue(env, key, user, body) {
   for (let i = 0; i < 8; i++) {
     const n = ((await listIssues(env, key))[0]?.n || 0) + 1;
-    const x = cleanIssue(body, { n, title: "", intro: "", closing: "", posts: [], album: "", agenda: true, topics: [], state: "draft",
+    const x = cleanIssue(body, { n, title: "", intro: "", sections: [], closing: "", posts: [], album: "", agenda: true, topics: [], state: "draft",
       at: nowIso(), by: user.id, byName: nameOf(user), updated: nowIso() });
     if (await putIssue(env, key, x, { onlyIf: { etagDoesNotMatch: "*" } })) return { issue: x };
   }
@@ -319,6 +324,41 @@ export async function partsOf(env, origin, key, meta, doc, base, issue, now = ne
     catch (e) { agenda = []; }
   }
   return { posts, album, agenda };
+}
+
+// ---- « Préparer la lettre du mois » (docs/sites/design.md « Newsletter » › « The letter that writes itself ») ---------------------
+const PREFILL_KEYS = ["results", "records", "agenda", "trainings", "albums"];
+/**
+ * A draft's contents made from what Ozimut knows of the club over a period (sitekit/letterprefill.js): its live data read as the
+ * site's public blocks read them (liveData, member false: the site's own rules, caches and audience), a demo's demoData, a private
+ * preview's reference club's public data. Stores nothing. site = { key, meta, base, doc?, posts? (a demo's) }, body = { from, to }.
+ * -> { period, title, intro, sections, posts, album, agenda, counts, parts: { posts, album } (what the builder's preview shows) }.
+ */
+export async function prefill(env, origin, site, body = {}, opts = {}) {
+  const { key, meta = {}, base = "" } = site;
+  const today = opts.today || parisToday();
+  const demo = !!(meta.demo || site.doc?.demoData);
+  const doc = site.doc || (meta.pubRev ? await S.loadPub(env, key).catch(() => null) : null) || (await S.loadDraft(env, key).catch(() => null))?.doc || {};
+  const issues = demo ? (doc.demoData?.newsletter?.issues || []) : storable(key) ? await listIssues(env, key) : [];
+  const lastSent = issues.filter((x) => x.sentAt && (demo || x.state === "sent")).map((x) => String(x.sentAt)).sort().pop() || "";
+  const period = cleanPeriod({ from: body.from, to: body.to }, lastSent, today);
+  let data = {};
+  if (demo) data = Object.fromEntries(PREFILL_KEYS.map((k) => [k, doc.demoData?.[k]]));
+  else {
+    try { data = await liveData(env, doc, PREFILL_KEYS, null, { org: meta.org, key, member: false, origin, ...(meta.preview ? { preview: true } : {}) }); }
+    catch (e) { data = {}; }
+  }
+  const all = demo ? (site.posts || []).filter((p) => !p.state || p.state === "published") : await S.listPosts(env, key, { published: true }).catch(() => []);
+  const out = prefillLetter(doc, data, { ...period, today, origin, base, lang: doc.lang || "fr", posts: all });
+  if (out.album && !demo && !ALBUM.test(out.album)) out.album = "";
+  const byId = new Map(all.map((p) => [p.id, p]));
+  const a = (Array.isArray(data.albums) ? data.albums : []).find((x) => x && String(x.id) === out.album);
+  const parts = {
+    posts: out.posts.map((id) => byId.get(id)).filter(Boolean).map((p) => ({ id: p.id, slug: p.slug, title: p.title, summary: p.summary || "", cover: p.cover || "", at: p.at || "" })),
+    album: a ? { id: a.id, title: a.title || "", date: a.date || "", count: a.count || 0, href: `${base}/albums/${a.id}`,
+      cover: a.coverSha ? `${base}/_photo/${a.id}/${a.coverSha}.t` : a.cover || "", photos: [] } : null,
+  };
+  return { ...out, parts };
 }
 
 /**
@@ -438,9 +478,11 @@ export async function letterCtx(env, r, q) {
  *   DELETE letter/subs/<h>              -> { ok }
  *   GET    letter/albums                -> { albums: [{ id, title, date, count, cover, href }] } (the public ones)
  *   GET    letter/agenda                -> { agenda: [AgendaItem] } (the coming dates the issue would show)
+ *   POST   letter/prefill               { from?, to? } -> { period, title, intro, sections, posts, album, agenda, counts, parts }
+ *                                           (« Préparer la lettre du mois »: nothing stored; a private preview's key too)
  *   POST   letter/issues                { title?, … } -> 201 { issue }
  *   GET    letter/issues/<n>            -> { issue, progress }
- *   PUT    letter/issues/<n>            { title, intro, closing, posts, album, agenda, topics } -> { issue } (a draft only: 409 « sent »)
+ *   PUT    letter/issues/<n>            { title, intro, sections, closing, posts, album, agenda, topics } -> { issue } (a draft only: 409 « sent »)
  *   DELETE letter/issues/<n>            -> { ok } (not while it is being sent)
  *   POST   letter/issues/<n>/test       -> { ok } — the issue to oneself (20 a day)
  *   POST   letter/issues/<n>/send       { at? } -> { issue, queued } | { issue } (scheduled) | 422 { error: "nobody"|"unpublished" }
@@ -451,8 +493,13 @@ export async function letterCtx(env, r, q) {
 export async function letterRoute({ request, env, waitUntil }, { key, meta, user, R, rest, base }) {
   const method = request.method, origin = new URL(request.url).origin;
   if (!R.site) return json({ error: "forbidden" }, 403);
-  if (!storable(key)) return json({ error: "preview" }, 400);
   const [what = "", id = "", act = ""] = rest;
+  // « Préparer la lettre du mois »: stores nothing, so a private preview has it too (its reference club's public data)
+  if (what === "prefill" && !id) {
+    if (method !== "POST") return json({ error: "method" }, 405);
+    return json(await prefill(env, origin, { key, meta, base }, await readBody(request) || {}));
+  }
+  if (!storable(key)) return json({ error: "preview" }, 400);
   if (!what && method === "GET") {
     const draft = (await S.loadDraft(env, key))?.doc || {};
     const pub = meta.pubRev ? await S.loadPub(env, key).catch(() => null) : null;

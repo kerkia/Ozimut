@@ -330,7 +330,9 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>Wenn du angemeldet bist, sendet jedes beendete Spiel (« Spiele ») sein Ergebnis: Es wird unter dem
         Namen deines Kontos gespeichert, wenn es eines deiner 20 besten für dieses Spiel ist, und den anderen Konten gezeigt, wenn es
         zu den 20 besten aller gehört. Nur das Ergebnis, seine Einstellungen und das Datum; von den Spielen eines Besuchers ohne Konto
-        wird nichts gespeichert. Diese Ergebnisse werden mit deinem Konto gelöscht.</p>
+        wird nichts gespeichert. Diese Ergebnisse werden mit deinem Konto gelöscht. Die Website eines Vereins, dessen Mitglied du
+        bist, kann deine besten Spielergebnisse und die in der Saison bestandenen Abzeichen zeigen, nur mit deinem Vornamen und der
+        Initiale deines Nachnamens, seinen angemeldeten Mitgliedern oder allen, wenn der Verein es so wählt (seit dem 1. Dezember 2026).</p>
       <h2 style="font-size:16px">Virtuoz</h2>
       <p>Der Avatar, den du zusammenstellst, und die Tasten, die du unter Avatar › Steuerung wählst, werden mit deinem Konto gespeichert, damit du sie auf deinen anderen Geräten wiederfindest; sie werden mit ihm gelöscht.</p>
       <p>Jedes Rennen, das du in Virtuoz beendest, wird unter dem Namen deines Kontos gespeichert: seine Zeit, seine

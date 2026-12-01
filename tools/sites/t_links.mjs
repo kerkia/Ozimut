@@ -25,7 +25,18 @@ const KINDS = {
   "ozimut:agenda:9001": "/#/agenda?id=9001", "ozimut:region:77": "/#/agenda?dep=77", "ozimut:region:77,91": "/#/agenda?dep=77,91",
   "ozimut:region:2a": "/#/agenda?dep=2A", "ozimut:past": "/#/agenda?periode=passees", "ozimut:club:7707": "/#/club/7707", "ozimut:club:x": "/#/clubs",
   "ozimut:ranking:7707": "/#/classement?club=7707", "ozimut:ranking": "/#/classement", "ozimut:runner:fr1234567": "/#/coureur/fr1234567",
-  "ozimut:runner:bad id": "/#/coureur", "ozimut:palmares": "/#/relais-nationaux", "ozimut:games": "/#/jeux", "ozimut:games:maze": "/#/jeux?onglet=maze",
+  "ozimut:runner:bad id": "/#/coureur", "ozimut:palmares": "/#/relais-nationaux", 
+  "ozimut:palmares:champ.fmd:2025:H21": "/#/relais-nationaux?onglet=crank&rc=fmd&ry=2025&rk=H21",
+  "ozimut:palmares:champ.vsp:2019:": "/#/relais-nationaux?onglet=crank&rc=vsp&ry=2019",
+  "ozimut:palmares:champ.fxx:2025:H21": "/#/relais-nationaux", "ozimut:palmares:champ.fmd:25:H21": "/#/relais-nationaux",
+  "ozimut:palmares:champ.fmd:2025:<b>": "/#/relais-nationaux?onglet=crank&rc=fmd&ry=2025",
+  "ozimut:palmares:relay.cfc2:2024": "/#/relais-nationaux?onglet=annee&comp=cfc&annee=2024&rcat=cfc2",
+  "ozimut:palmares:relay.ttg:2023": "/#/relais-nationaux?onglet=annee&comp=cfc&annee=2023&rcat=ttg",
+  "ozimut:palmares:relay.cneJ:2022": "/#/relais-nationaux?onglet=annee&comp=cne&annee=2022&rcat=cneJ",
+  "ozimut:palmares:relay.crs:2021": "/#/relais-nationaux?onglet=annee&comp=crs&annee=2021&rcat=crs",
+  "ozimut:palmares:relay.rcD18:2020": "/#/relais-nationaux?onglet=rcat&qv=rank&qy=2020&qk=rcD18",
+  "ozimut:palmares:relay.constructor:2020": "/#/relais-nationaux", "ozimut:palmares:relay.rcX1:2020": "/#/relais-nationaux",
+  "ozimut:games": "/#/jeux", "ozimut:games:maze": "/#/jeux?onglet=maze",
   "ozimut:learn": "/#/apprendre", "ozimut:learn:symboles": "/#/apprendre?vue=symboles", "ozimut:learn:test": "/#/apprendre?vue=test",
   "ozimut:learn:definitions": "/#/apprendre", "ozimut:vma": "/#/vma", "ozimut:mymaps": "/#/mes-cartes", "ozimut:virtuoz": "/#/virtuoz",
   "ozimut:orga": "/#/orga", "ozimut:coach": "/#/coach", "ozimut:arena": "/#/agenda", "ozimut:stats": "/#/classement", "ozimut:nothing": "/",
@@ -159,6 +170,14 @@ ok(h.includes("Départementale voisine") && h.includes('href="/#/agenda?dep=77"'
 h = html("search", { title: "Chercher" });
 ok(h.includes('action="/bex/recherche"') && h.includes('name="q"'), "the search block");
 ok(renderBlock(site, { id: "t", type: "ozimut", props: {}, members: true }, ctx).includes("b-reserved"), "a members-only block stays reserved");
+// the palmarès: each title its championship's edition and category, each relay chip its edition's ranking (owner, 2026-12-01)
+ctx.data.palmares = { titles: [{ year: 2025, what: "Championnat de France MD", who: "Alix Martin", cat: "D21", medal: 1, link: "ozimut:palmares:champ.fmd:2025:D21" },
+  { year: 2024, what: "Championnat de France LD", who: "Hugo Petit", cat: "H45", medal: 2 }],
+  relays: [{ year: 2024, what: "CFC — N2", short: "CFC N2", place: 3, link: "ozimut:palmares:relay.cfc2:2024" }, { year: 2023, what: "CNE", short: "CNE H", place: 5 }] };
+h = html("palmares", { relays: true });
+ok(h.includes('href="/#/relais-nationaux?onglet=crank&amp;rc=fmd&amp;ry=2025&amp;rk=D21"'), "palmarès: a title opens its edition and category");
+ok(h.includes('<a class="lv-rchip pod" href="/#/relais-nationaux?onglet=annee&amp;comp=cfc&amp;annee=2024&amp;rcat=cfc2"'), "palmarès: a relay chip opens its edition");
+ok(/<span class="lv-rchip"[^>]*><b>/.test(h) && h.includes('<span class="lv-small">Championnat de France LD</span>'), "palmarès: a line without a link stays plain");
 
 // ---- the live data the links need (functions/_lib/sitedata.js) -------------------------------------------------------------------
 const today = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });

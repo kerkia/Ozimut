@@ -53,6 +53,15 @@ function collect(over = {}) {
 
 // ---- a collection's checks
 eq(H.cleanCollect({ race: { name: "", date: "2026-12-13" } }).error, "race", "a race needs a name");
+// the agenda's id: picked from the calendar (`agendaId`, or an `id` that is one), kept in the summary as `ag`
+{
+  const fromCal = H.cleanCollect({ race: { id: "9001", agendaId: "9001", name: "Régionale", date: "2026-12-13" } }).collect;
+  eq(fromCal.race.agendaId, "9001", "agendaId kept");
+  eq(H.cleanCollect({ race: { id: "a9002", name: "X", date: "2026-12-13" } }).collect.race.agendaId, "9002", "an agenda key as id gives the agenda id");
+  eq(H.cleanCollect({ race: { id: "o77", name: "X", date: "2026-12-13" } }).collect.race.agendaId, "", "an Orga event's id is no agenda id");
+  eq(H.cleanCollect({ race: { name: "X", date: "2026-12-13" } }).collect.race.agendaId, "", "a race typed by hand: none");
+  eq(H.collectMeta({ race: fromCal.race, state: "open", entries: [] }).ag, "9001", "the summary's ag");
+}
 eq(H.cleanCollect({ race: { name: "X", date: "13/12/2026" } }).error, "race", "a race needs an ISO date");
 eq(H.cleanCollect({ race: { name: "X", date: "2026-12-13" }, circuits: [{ name: "A" }, { name: "a" }, { name: "" }] }).collect.circuits.map((c) => c.name), ["A"], "circuits deduplicated");
 

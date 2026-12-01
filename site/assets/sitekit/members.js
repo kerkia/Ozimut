@@ -20,6 +20,7 @@
  *                              byName, at, late?, sent?, afterSent?, changed?, cancelled?, payer? }] }],
  *     past:     [{ id, name, date, state, kind, n }]                older collections, listed only
  *     agenda:   [{ id, date, name, place, discipline, level, deadline }]   what the officer may open a collection from
+ *     races:    [{ id, agendaId, date, name, place, discipline, level, organised }]   the club's own calendar's, offered first
  *     trainings:[{ id, date, time, title, place, lat?, lon?, coach?, note?, going: [member ids] }]
  *     docs:     [{ id, title, kind: "ag"|"report"|"rules"|"forms"|"other", name, type, size, at, by }]
  *     board:    { ads: [{ id, uid, name, title, text, at }], seats: [{ collect, entry, uid, name, at }] }
@@ -147,6 +148,7 @@
       exportList: (id) => call("GET", `/collect/${id}/export`),
       csv: (id) => ({ href: `${base}/collect/${id}/export?format=csv&lang=${D.lang}` }),
       sent: (id, on) => call("POST", `/collect/${id}/sent`, { on }),
+      races: () => call("GET", "/races").then((x) => x.races || []),
       docs: () => call("GET", "/docs"),
       uploadDoc: (file, title, kind) => call("POST", "/docs", undefined, { body: file, headers: { "Content-Type": file.type || "application/octet-stream",
         "X-File-Name": encodeURIComponent(file.name), "X-Title": encodeURIComponent(title || ""), "X-Kind": encodeURIComponent(kind || "other") } }),
@@ -341,6 +343,7 @@
         open: true, people: (s.going || []).map((id) => { const m = F.members.find((x) => x.id === id) || {}; return { id, name: (m.first || "") + " " + (m.last || ""), mine: id === F.me }; }), n: (s.going || []).length }))),
       come: (s, on) => { const x = (F.trainings || []).find((y) => y.id === s.id); if (x) { x.going = (x.going || []).filter((id) => id !== F.me); if (on) x.going.push(F.me); save(); } return ok(); },
       agenda: () => ok(F.agenda || []),
+      races: () => ok(F.races || []),
       reset: () => { store.set(KEY, ""); location.reload(); },
       today,
     };
@@ -499,16 +502,31 @@
     return n < 0 ? badge(esc(t("mem.state.lateOnly")), "warn") : badge(esc(t("mem.clubClose", { when: until(c.clubDeadline) })), n <= 5 ? "warn" : "ok");
   }
 
+  // the club's coming calendar races (the site's agenda block's rules: those it organises, the national ones, its département's)
+  // first, then the whole agenda by search; picking one fills the form, its agenda id kept (the site's calendar then shows the count)
+  const DISC_KEY = { For: "mem.disc.For", Spr: "mem.disc.Spr", VTT: "mem.disc.VTT", Ski: "mem.disc.Ski", Raid: "mem.disc.Raid" };
   async function bindAgenda() {
     const box = $("#mh-ag"), q = $("#mh-agq");
-    let list = [];
-    try { list = await API.agenda(); } catch (e) { list = []; }
-    const have = new Set(S.collects.map((c) => String(c.race.id || "")));
+    const [club, all] = await Promise.all([(API.races ? API.races() : Promise.resolve([])).catch(() => []), API.agenda().catch(() => [])]);
+    const byId = new Map((all || []).map((a) => [String(a.id), a]));
+    const mine = (club || []).map((r) => {
+      const ag = r.agendaId ? byId.get(String(r.agendaId)) : null;
+      return Object.assign({ end: "", url: "" }, ag || { id: String(r.id), date: r.date, end: r.end || "", name: r.name, place: r.place || "",
+        discipline: DISC_KEY[r.discipline] ? t(DISC_KEY[r.discipline]) : r.discipline || "", level: r.level || "", deadline: r.deadline || "", url: r.url || "" },
+        { agendaId: String(r.agendaId || ""), club: true, organised: !!r.organised });
+    });
+    const clubIds = new Set(mine.map((a) => String(a.id)));
+    const list = mine.concat((all || []).filter((a) => !clubIds.has(String(a.id))).map((a) => Object.assign({ agendaId: String(a.id) }, a)));
+    const have = new Set(S.collects.flatMap((c) => [String(c.race.id || ""), String(c.race.agendaId || "")]).filter(Boolean));
+    const row = (a) => `<div class="mh-li"><span class="mh-badge">${esc(fdate(a.date, "short"))}</span><div class="mh-li-b"><b>${esc(a.name)}</b><small>${esc([a.place, a.level].filter(Boolean).join(" · "))}${a.deadline ? " · " + esc(t("mem.fedClose", { date: fdate(a.deadline, "short") })) : ""}</small>`
+      + (a.organised ? `<span class="mh-badges">${badge(esc(t("mem.off.organised")), "info")}</span>` : "") + `</div>`
+      + `<button type="button" class="mh-btn sm" data-ag="${esc(a.id)}">${esc(t("mem.off.openOne"))}</button></div>`;
     const show = () => {
       const s = fold(q.value).trim();
-      const hits = list.filter((a) => !have.has(String(a.id)) && (!s || fold(a.name + " " + a.place).includes(s))).slice(0, s ? 30 : 6);
-      box.innerHTML = hits.map((a) => `<div class="mh-li"><span class="mh-badge">${esc(fdate(a.date, "short"))}</span><div class="mh-li-b"><b>${esc(a.name)}</b><small>${esc([a.place, a.level].filter(Boolean).join(" · "))}${a.deadline ? " · " + esc(t("mem.fedClose", { date: fdate(a.deadline, "short") })) : ""}</small></div>`
-        + `<button type="button" class="mh-btn sm" data-ag="${esc(a.id)}">${esc(t("mem.off.openOne"))}</button></div>`).join("") || empty(t(list.length ? "mem.off.noneFound" : "mem.off.noAgenda"));
+      const free = (a) => !have.has(String(a.id)) && !(a.agendaId && have.has(String(a.agendaId)));
+      const ours = mine.filter(free);
+      const hits = s ? list.filter((a) => free(a) && fold(a.name + " " + a.place).includes(s)).slice(0, 30) : (ours.length ? ours.slice(0, 12) : list.filter(free).slice(0, 6));
+      box.innerHTML = (!s && ours.length ? `<p class="mh-small"><b>${esc(t("mem.off.clubRaces"))}</b></p>` : "") + hits.map(row).join("") || empty(t(list.length ? "mem.off.noneFound" : "mem.off.noAgenda"));
       $$("[data-ag]", box).forEach((b) => b.addEventListener("click", () => collectForm(null, list.find((a) => String(a.id) === b.dataset.ag))));
     };
     q.addEventListener("input", show);
@@ -518,7 +536,7 @@
 
   const PRESET = ["Violet long", "Violet moyen", "Violet court", "Orange long", "Orange court", "Jaune", "Bleu", "Vert"];
   function collectForm(c, ag) {
-    const r = c ? c.race : ag ? { id: ag.id, name: ag.name, date: ag.date, end: ag.end || "", place: ag.place, discipline: ag.discipline, level: ag.level, url: ag.url || "" } : { name: "", date: "", place: "" };
+    const r = c ? c.race : ag ? { id: ag.id, agendaId: ag.agendaId || "", name: ag.name, date: ag.date, end: ag.end || "", place: ag.place, discipline: ag.discipline, level: ag.level, url: ag.url || "" } : { name: "", date: "", place: "" };
     const dl = c ? c.deadline : ag ? ag.deadline || "" : "";
     let cd = c ? c.clubDeadline : "";
     if (!c && dl) { const d = dayOf(dl); d.setUTCDate(d.getUTCDate() - 3); cd = d.toISOString().slice(0, 10); }
@@ -550,7 +568,7 @@
       const f = $("#mh-cf", d), v = (n) => (f.elements[n] ? f.elements[n].value.trim() : "");
       if (!v("name") || !v("date")) { toast(t("mem.err.race"), "bad"); return; }
       const nb = (n) => { const x = v("p_" + n).replace(",", "."); return x === "" ? null : Number(x); };
-      const b = { race: { id: r.id || "", name: v("name"), date: v("date"), end: v("end"), place: v("place"), level: v("level"), discipline: v("discipline"), url: r.url || "" }, kind,
+      const b = { race: { id: r.id || "", agendaId: r.agendaId || "", name: v("name"), date: v("date"), end: v("end"), place: v("place"), level: v("level"), discipline: v("discipline"), url: r.url || "" }, kind,
         circuits: kind === "relay" ? [] : v("circuits").split(/\n+/).map((l) => l.split("|")).filter((x) => x[0].trim()).map((x) => ({ name: x[0].trim(), km: (x[1] || "").trim() })),
         deadline: v("deadline"), clubDeadline: v("clubDeadline"), note: v("note"), onOzimut: !!f.elements.onOzimut.checked,
         options: { carshare: f.elements.carshare.checked, lodging: f.elements.lodging.checked, meal: f.elements.meal.checked },

@@ -132,9 +132,22 @@ export const panel = (i, inner) => `<div class="lv-panel" role="tabpanel" data-l
 const KINDS = { race: "away", own: "own", training: "training", social: "social" };
 export const kindClass = (e) => (e.organised || e.kind === "own" ? "own" : KINDS[e.kind] || "away");
 const rowAttrs = (e) => ` data-lv-row data-kind="${kindClass(e)}" data-disc="${esc(e.discipline || "")}"${e.juniors ? " data-jun" : ""}${e.club ? ` data-club="${esc(e.club)}"` : ""} data-date="${esc(e.date)}"${e.end ? ` data-end="${esc(e.end)}"` : ""}`;
+// A row's tags say what matters, not its kind: a competition the club organises (highlighted), a national one; a training or
+// a club-life row keeps its kind's tag; the other races carry none (the filter chips sort them). A committee's calendar
+// (`o.clubs`: each row names its organising club) marks none as organised.
+const orgRace = (e) => (e.organised || e.kind === "own") && e.kind !== "training" && e.kind !== "social";
+function evTags(e, ctx, mark = true) {
+  const tags = [];
+  if (mark && orgRace(e)) tags.push(`<span class="lv-tag lv-tag-org"><i class="lv-dot k-own"></i>${esc(t(ctx, "lv.tag.organised"))}</span>`);
+  else if (e.kind === "training" || e.kind === "social") tags.push(`<span class="lv-tag"><i class="lv-dot k-${e.kind}"></i>${esc(t(ctx, `lv.kind.${e.kind}`))}</span>`);
+  if (e.level === "Nat.") tags.push(`<span class="lv-tag lv-tag-nat">${esc(t(ctx, "lv.tag.national"))}</span>`);
+  if (e.juniors) tags.push(`<span class="lv-tag">${esc(t(ctx, "lv.juniors"))}</span>`);
+  const dl = deadline(e, ctx);
+  return tags.length || dl ? `<p class="lv-tags">${tags.join("")}${dl}</p>` : "";
+}
 function evRow(e, ctx, o = {}) {
   const k = kindClass(e), open = entriesOpenNow(e, ctx), url = e.href ? href(e.href, ctx) : "";
-  const disc = [discLabel(e.discipline, ctx), e.level].filter(Boolean).join(" · ");
+  const disc = [discLabel(e.discipline, ctx), e.level === "Nat." ? "" : e.level].filter(Boolean).join(" · ");
   const end = e.end && e.end !== e.date ? `<span>${icon("calendar", { size: 15 })}${esc(t(ctx, "lv.until", { d: fmtDate(e.end, ctx.lang, "short") }))}</span>` : "";
   const meta = [];
   if (e.entered) meta.push(`<span>${icon("users", { size: 16 })}${esc(tn(ctx, "lv.entered", +e.entered))}</span>`);
@@ -142,11 +155,12 @@ function evRow(e, ctx, o = {}) {
   if (e.deadline && open) meta.push(`<span>${icon("clock", { size: 16 })}${esc(t(ctx, "lv.closing", { d: fmtDate(e.deadline, ctx.lang, "short") }))}</span>`);
   const action = (open && url ? btn(url, t(ctx, "lv.enter"), "lv-btn-accent lv-btn-sm") : url ? btn(url, t(ctx, "lv.details"), "lv-btn-ghost lv-btn-sm") : "")
     + (e.oz && href(e.oz, ctx) !== url ? ozSmall(ctx, e.oz) : "");
-  return `<article class="lv-ev k-${k}${o.noTile ? " notile" : ""}"${o.noAttrs ? "" : rowAttrs(e)} data-month="${esc(String(e.date).slice(0, 7))}"${o.hidden ? " hidden" : ""}>`
+  const mark = !o.clubs;
+  return `<article class="lv-ev k-${k}${mark && orgRace(e) ? " org" : ""}${o.noTile ? " notile" : ""}"${o.noAttrs ? "" : rowAttrs(e)} data-month="${esc(String(e.date).slice(0, 7))}"${o.hidden ? " hidden" : ""}>`
     + (o.noTile ? "" : dtile(e.date, ctx, k === "own" ? "own" : ""))
     + `<div class="lv-ev-main"><h3 class="lv-ev-name">${esc(e.name)}</h3>`
     + `<p class="lv-ev-sub">${disc ? `<span><b>${esc(disc)}</b></span>` : ""}${e.place ? `<span>${icon("pin", { size: 15 })}${esc(e.place)}</span>` : ""}${end}${e.club ? `<span>${icon("flag", { size: 15 })}${esc(e.club)}</span>` : ""}</p>`
-    + `<p class="lv-tags"><span class="lv-tag"><i class="lv-dot k-${k}"></i>${esc(t(ctx, `lv.kind.${k}`))}</span>${e.juniors ? `<span class="lv-tag">${esc(t(ctx, "lv.juniors"))}</span>` : ""}${deadline(e, ctx)}</p>`
+    + evTags(e, ctx, mark)
     + (meta.length ? `<p class="lv-ev-meta">${meta.join("")}</p>` : "")
     + `</div>${action ? `<div class="lv-ev-act">${action}</div>` : ""}</article>`;
 }
@@ -199,10 +213,10 @@ export function agendaBlock(block, ctx, items, o = {}) {
     const inMonth = (e, ym) => String(e.date).slice(0, 7) <= ym && String(e.end || e.date).slice(0, 7) >= ym;
     body = `<div class="lv-agm"><div class="lv-cals">${months.map((ym) => monthGrid(ym, list, ctx, ym === firstM)).join("")}`
       + `<p class="lv-cal-lg">${["own", "away", "training", "social"].filter((k) => list.some((e) => kindClass(e) === k)).map((k) => `<span><i class="lv-dot k-${k}"></i>${esc(t(ctx, `lv.kind.${k}`))}</span>`).join("")}</p></div>`
-      + `<div class="lv-ag-list" data-lv-list><p class="lv-ag-day" data-lv-daylabel hidden></p>${list.map((e) => evRow(e, ctx, { hidden: !inMonth(e, firstM) })).join("")}${none}</div></div>`;
+      + `<div class="lv-ag-list" data-lv-list><p class="lv-ag-day" data-lv-daylabel hidden></p>${list.map((e) => evRow(e, ctx, { hidden: !inMonth(e, firstM), clubs: o.clubs })).join("")}${none}</div></div>`;
   } else if (view === "timeline") {
     const rows = list.map((e) => `<li class="k-${kindClass(e)}"${rowAttrs(e)}><span class="lv-tl-when"><b>${esc(fmtDate(e.date, ctx.lang, "short"))}</b><span>${esc(fmtDate(e.date, ctx.lang, "dowlong"))}</span></span>`
-      + `<span class="lv-tl-dot" aria-hidden="true"></span>${evRow(e, ctx, { noTile: true, noAttrs: true })}</li>`);
+      + `<span class="lv-tl-dot" aria-hidden="true"></span>${evRow(e, ctx, { noTile: true, noAttrs: true, clubs: o.clubs })}</li>`);
     const m = more(rows, p.count, ctx);
     body = `<ol class="lv-tl" data-lv-list>${m.head}</ol>${m.button}${none}`;
   } else {
@@ -211,7 +225,7 @@ export function agendaBlock(block, ctx, items, o = {}) {
       const ym = String(e.date).slice(0, 7);
       const head = `<h3 class="lv-ag-month"${ym !== cur ? "" : " hidden"}>${esc(fmtDate(e.date, ctx.lang, "monthyear"))}</h3>`;
       cur = ym;
-      return `<div class="lv-ag-item"${rowAttrs(e)}>${head}${evRow(e, ctx, { noAttrs: true })}</div>`;
+      return `<div class="lv-ag-item"${rowAttrs(e)}>${head}${evRow(e, ctx, { noAttrs: true, clubs: o.clubs })}</div>`;
     });
     const m = more(rows, p.count, ctx);
     body = `<div class="lv-ag-list" data-lv-list>${m.head}${none}</div>${m.button}`;
@@ -373,10 +387,12 @@ function palmares(block, ctx) {
   const titles = arr(d.titles).filter((x) => !from || +x.year >= from).sort((a, b) => b.year - a.year || a.medal - b.medal);
   const relays = p.relays === false ? [] : arr(d.relays).filter((x) => !from || +x.year >= from).sort((a, b) => b.year - a.year);
   if (!titles.length && !relays.length) return quiet(block, ctx, "lv.pal.empty");
-  const tl = titles.map((x) => `<li><span class="lv-y">${esc(x.year)}</span><span class="lv-medal m${+x.medal || 0}">${esc(x.medal || "")}</span><span><b>${esc(x.who)}</b>${x.cat ? ` <span class="mono lv-muted">${esc(x.cat)}</span>` : ""}<br><span class="lv-small">${esc(x.what)}</span></span></li>`).join("");
+  const tl = titles.map((x) => `<li><span class="lv-y">${esc(x.year)}</span><span class="lv-medal m${+x.medal || 0}">${esc(x.medal || "")}</span><span><b>${esc(x.who)}</b>${x.cat ? ` <span class="mono lv-muted">${esc(x.cat)}</span>` : ""}<br>${x.link ? `<a class="lv-small lv-pal-a" href="${esc(href(x.link, ctx))}">${esc(x.what)}</a>` : `<span class="lv-small">${esc(x.what)}</span>`}</span></li>`).join("");
   // relays: one line a year, a small chip a competition (owner, 2026-12-01: the tiles took too much scrolling)
   const years = [...new Set(relays.map((x) => x.year))];
-  const chip = (x) => `<span class="lv-rchip${+x.place === 1 ? " gold" : +x.place <= 3 ? " pod" : ""}" title="${esc(x.what + (x.team ? " · " + x.team : ""))}"><b>${esc(ordinal(ctx, x.place))}</b> ${esc(x.short || x.what)}</span>`;
+  // a chip with a `link` opens that edition's ranking on Ozimut (the digest's lines; a demo's may have none)
+  const chip = (x) => { const tag = x.link ? "a" : "span";
+    return `<${tag} class="lv-rchip${+x.place === 1 ? " gold" : +x.place <= 3 ? " pod" : ""}"${x.link ? ` href="${esc(href(x.link, ctx))}"` : ""} title="${esc(x.what + (x.team ? " · " + x.team : ""))}"><b>${esc(ordinal(ctx, x.place))}</b> ${esc(x.short || x.what)}</${tag}>`; };
   const rl = years.map((y) => `<div class="lv-ryear"><span class="lv-y">${esc(y)}</span><span class="lv-rchips">${relays.filter((x) => x.year === y).sort((a, b) => a.place - b.place).map(chip).join("")}</span></div>`).join("");
   return heading(p.title) + `<div class="lv-pal${titles.length && relays.length ? "" : " one"}">${titles.length ? `<div><h3 class="lv-h3">${esc(t(ctx, "lv.pal.titles"))}</h3><ol class="lv-titles">${tl}</ol></div>` : ""}`
     + (relays.length ? `<div><h3 class="lv-h3">${esc(t(ctx, "lv.pal.relays"))}</h3><div class="lv-rlist">${rl}</div></div>` : "") + `</div>` + ozFoot(ctx, "ozimut:palmares", "lk.see.palmares");

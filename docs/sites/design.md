@@ -69,7 +69,7 @@ Quota: `SITES_QUOTA_MB` (500) a site, images and posts. The six demos are **file
   maps: { "<key>": { w, h, outline: [[x,y]…], water: […], forest: […], lines: […], towns: [{ name, x, y }] } },   // drawn locator maps (areamap, maps, courses, clubs…)
   event?: { start, end, place, parent: "<site name>" },   // event sites: the state before | during | after comes from the dates
   settings: { index: true, membersArea: true, contact: true,
-              publicData: { results: true, ranking: "members"|"public"|"off", minors: "initial"|"full" },
+              publicData: { results: true, ranking: "members"|"public"|"off", minors: "initial"|"full", games: "members"|"public" },
               hidden: ["<runner id>"…] },
   demoData?: { … }                                  // demo sites: the live blocks' data, in the shapes of schema.LIVE
 }
@@ -77,6 +77,27 @@ Quota: `SITES_QUOTA_MB` (500) a site, images and posts. The six demos are **file
 
 Home page = the first page of `pages` (slug "" in addresses). Blocks, their fields and the live data's shapes are
 `site/assets/js/sitekit/schema.js` — **the one source of truth**: a block type or field is added there first.
+
+## Attracting new members: Ozimut's drawings and the map extract (owner, 2026-12-01)
+
+The sites' first job is to bring in new members: running in the forest, a piece of map. A club without photos of its own
+still gets them.
+
+- **Ozimut's drawings**: `site/assets/sitekit/art/<name>.svg`, original drawings of Ozimut's own (the demo sites' style,
+  no stock or third-party picture, no text in them), usable in **any image field** as the ref `"art:<name>"` (schema.js
+  `ART`: `foret` a runner punching at a control in the forest, `poste` a control in the woods, `ecole` children at the
+  orienteering school, `sprint` a sprint down an alley, `carte` a map and compass in hand, `nuit` a night race). The
+  renderer resolves it to `/assets/sitekit/art/<name>.svg` (`util.img`), the server accepts it (`sites.imageRef`, only the
+  names of `ART`), the builder's image picker lists them under the site's own images (« Les dessins d'Ozimut », names
+  `cs.art.<name>`). `ART_WIDE` names those with a wide companion `<name>-large.svg` (the scene on the right, faded to the
+  left), which a « type » hero draws behind its words in place of the plain one. A new site starts with them
+  (`MODEL_PROPS`, applied by the builder's `modelProps` and the server's `newDoc`): the home page's hero `art:foret`
+  (a committee's `art:ecole`), the join and school pages' text `art:ecole`.
+- **The map extract** (`mapextract`, editorial): a piece of orienteering map beside what one sees on it, for newcomers —
+  the club's own extract (`image`, `caption`) or, without one, a map drawn in the site's terrain (`mapKind` auto | forest |
+  sprint, `mapSeed`; `mapart.js`, with a course); the legend is the club's (`items`: term, def, `swatch` a map colour) or,
+  empty, the kit's own by terrain (`sitekit/i18n/art.<lang>.js`: the six colours and the course in forest, the paved
+  area, buildings, olive, parks, walls and the course in sprint). In the home, join and committee home page models.
 
 ## Code layout and ownership
 
@@ -138,6 +159,17 @@ A runner listed in `settings.hidden` is left out of every block.
 **The club's events** are its Orga events tied by `org_id`, and — as Coach › Entraînements lists them — those of before that
 tie which carry a French club's number (`org_id` NULL, `events.club` « 7707 … »; `sitedata.js clubEvents`).
 
+- **`agenda`** (`agendaItems`): the agenda's coming competitions the club organises, the national ones, those of its
+  département, and its own Orga events the agenda does not hold. **`entered`**: for a real club (an org of its own — never a
+  private preview's reference org, nor a demo site, whose items carry their own `entered`), the number of members signed up in
+  the members' area's collection for that race — entries not cancelled (a relay: those available), never a name; none when 0.
+  A collection is the row's when its `agendaId` (its metadata `ag`) is the row's agenda id, else when it has the same day and
+  nearly the same name (`sameName`); read from one listing of `clubhub/<org>/collect/` (the summaries in the custom metadata),
+  cached as the other listings.
+  The renderer (`live.js agendaBlock`) tags a row by what matters, not by its kind: a competition the club organises is
+  highlighted (`.lv-ev.org`, the theme's accent) with « Organisée par le club », a national one gets « National »
+  (`level` "Nat."); a training or a club-life row keeps its kind's tag; the other races carry none (the filter chip
+  « Déplacements » still sorts them).
 - **`trainings`**: the club's training events of the last 400 days and to come (the coming ones and the last ten held). One with
   a sign-up list (`trainreg/`) as before — a « public » one in full (first names only), the others as name, day and count
   (`locked`) unless the visitor is a signed-in member —; one without a list, or whose list never opened, as its name and day
@@ -173,8 +205,10 @@ an editor is `proposed` when the site's `settings.review` is true, else publishe
 
 Signed-in members of the org (`can member`); officers by right. Routes (the file's header lists them exactly):
 `me` (state, rights), `card` (one's own: visibility per field, SportIdent cards, emergency contact, photo ref),
-`directory` (members with what each allows), `collect` (the club's race collections: create from an agenda event —
-name, date, place, circuits, deadline —, list), `collect/<id>` (the entries: add for oneself, one's « Mes coureurs » or
+`directory` (members with what each allows), `races` (entries right: the club's coming calendar races, the site's `agenda`
+items that are competitions — `sitedata.clubRaces` —, offered first when a collection is opened), `collect` (the club's race
+collections: create from an agenda event — name, date, place, discipline, level, circuits, deadline; `race.agendaId` the
+agenda's id when picked from the calendar, kept in the summary as `ag` —, list; a race typed by hand stays possible), `collect/<id>` (the entries: add for oneself, one's « Mes coureurs » or
 a club-mate, with circuit, card, options car-share / lodging / meal, remark; remove one's own), `collect/<id>/export`
 (the list in the federation form's order: licence, name, first name, category, circuit, card) and `/sent` (entries
 right), `docs` (reserved documents: list, upload, download, delete — site right), `board` (car-sharing and small ads),
@@ -269,13 +303,16 @@ into the app's own hash addresses by `site/assets/js/sitekit/ozlinks.js` (`ozPat
 kind): `entry:<event>`, `training:<event>`, `trainings[:<address name>]` (the club's trainings list, `#/entrainements?c=`),
 `results:<race>`, `race:<federation id>`, `splits:<race>`, `analysis:<id>`, `analyses`, `live[:<id>]`, `agenda[:<id>]`,
 `region:<dep,…>` (Arena's competitions of those départements: the Agenda reads `?dep=`), `past`, `club:<code>`, `ranking[:<code>]`,
-`runner:<id>`, `palmares`, `games[:<tab>]`, `learn[:<view>]`, `vma`, `mymaps`, `virtuoz`, `orga`, `coach`, `arena`, `stats`;
+`runner:<id>`, `palmares[:<what>:<year>[:<cat>]]` (a championship edition and category — `champ.<fmd…ssp>:<year>:<cat>`, « Classements
+championnats », `?onglet=crank&rc=&ry=&rk=` —, a relay edition — `relay.<cfc1…ttg|cneH…cneM|crs>:<year>`, « Éditions »
+`?onglet=annee&comp=&annee=&rcat=`, or `relay.rc<H21…>:<year>`, « Relais par catégorie » `?onglet=rcat&qv=rank&qy=&qk=`), `games[:<tab>]`, `learn[:<view>]`, `vma`, `mymaps`, `virtuoz`, `orga`, `coach`, `arena`, `stats`;
 `join` stays the site's members' area. A kind or argument not understood leads to Ozimut's home page, never to a broken address.
 
 - **Every live block says where to see more** (`live.js` `ozFoot`, `ozSmall`): the agenda (each item's page in Arena, the whole
   agenda), the trainings (each one's sign-up, the club's list), the results (each race's page, its split analysis when the
-  provisional index has split times, the club's page in Stats), the weekend, the ranking (the club's ranking), the palmarès, the
-  figures, the organisations (each tab — entries, start list, live, results, splits, analysis — a link of its own), the analyses,
+  provisional index has split times, the club's page in Stats), the weekend, the ranking (the club's ranking), the palmarès (each title
+  its championship's edition and category, each relay chip its edition's ranking: the digest line's `link`, made by sitedata from
+  its `what`, year and category), the figures, the organisations (each tab — entries, start list, live, results, splits, analysis — a link of its own), the analyses,
   Virtuoz, the live block; the committee's calendar (the département's competitions) and its clubs (each club's page); an event
   site's entrants, counter and start list (its entries or its race on Ozimut).
 - **A runner's name links to their page** where a result line carries `rid` (sitedata keeps the digest's `id` as `rid`), never
@@ -290,6 +327,32 @@ kind): `entry:<event>`, `training:<event>`, `trainings[:<address name>]` (the cl
   unless its prop `oz<Name>` is false; the club's code and départements from `ctx.data.club`, else `identity.org`) and
   `regionagenda` (the agenda block on `ctx.data.regionagenda`, with the clubs' filter and « Toutes les courses du département sur
   Ozimut »).
+- **The trainings page of a new site** (owner, 2026-12-01): the page model `trainings` (club and small sites; committees have
+  none) ends with an `ozimut` block titled « S'entraîner aussi chez soi » — trainings, map analyses, Mes cartes, games, Apprendre
+  and Virtuoz on; VMA, the département's races, the club's page and ranking off (`clubsite/model.js` and `_lib/sites.js`
+  `defaultProps`, the words `cs.d.ozimut.*`). Sites made before are not changed.
+
+## Games leaderboard (owner, 2026-12-01)
+
+« The école de CO's kids' scores in the colour quizzes and the brevet, first name and initial only. » The live block
+`gamesboard` (`blocks/games.js`, catalogue `sitekit/i18n/games.<lang>.js`; fields `title`, `intro`, `games`
+colour|puzzle|scale|all — colour quizzes and brevets by default —, `count`, 5 by default) shows, for each game and level, the
+club's best few, and the brevets passed this season (the calendar year).
+- **Data** (`sitedata.js` key `gamesboard`): the club's members in force (D1 `org_members` of the site's org, `state` ok, not
+  past `until`, 400 at most; org 0: no data), their best run per game key from R2 `games/<key>/u/<account>.json` — only for the
+  accounts R2's listing of `games/<key>/u/` names (one listing a key, kept 5 minutes), one get per member and key at most — the
+  keys of the families the site's `gamesboard` blocks ask for: colour `colour-<green…purple>`, `colour-rules`,
+  `brevet-<green…purple>`; puzzle `puzzle-<easy|medium|hard>`; scale `scale`. Shape `{ season, boards: [{ key, family, level,
+  rows: [{ name, label, at }] }], brevets: [{ name, level, at }] }`, a board's rows best first (20 kept, the block shows `count`).
+  `functions/_lib/sitegames.js`, registered as sitedata's provider.
+- **Names**: always « Prénom N. » (first name, initial of the last name), whatever the age; never a licence, an account number
+  or a full last name.
+- **A brevet passed**: a `brevet-<level>` run whose number of right answers (`ceil(value / 1e6)`: the engine's « count »
+  scoring keeps right × 1e6 − seconds) is 16 or more (`colourquiz.js` BREVET.pass), dated this season; each member's first
+  pass of the season per level.
+- **Who sees it**: the club's signed-in members; everyone when `settings.publicData.games` is "public" (Réglages › Données
+  publiées). Otherwise the provider answers `{ locked: true }` and the block draws the members' card. A demo site's
+  `demoData.gamesboard` (invented names) stands in.
 
 ## Search (owner, 2026-12-01)
 
@@ -413,7 +476,7 @@ section « Lettre d'information » (`clubsite/newsletter.js`, texts `cs.nl.*`), 
   `POST /api/sites/unsubscribe?site=<name>&t=<h>.<tok>` (one click). Unsubscribing **erases the record**.
 - **Storage** (R2): `sitesub/<key>/s/<h>.json` (h = SHA-256 of key and address, 40 hex: `{ mail, state, topics, lang, tok, at,
   okAt, via }`, the same in custom metadata so one list gives the subscribers), `sitesub/<key>/i/<nnnnnn>.json` (an issue `{ n,
-  title, intro, closing, posts, album, agenda, topics, state: draft|scheduled|sending|sent, sendAt, sentAt, total, snap }`, `snap`
+  title, intro, sections, closing, posts, album, agenda, topics, state: draft|scheduled|sending|sent, sendAt, sentAt, total, snap }`, `snap`
   what it showed, for the archive), `sitesub-due/<ms>-<key>-<n>` (a scheduled issue). Deleted with the site. No tracking of any kind.
 - **The builder** (right `site`; `GET|DELETE /api/sites/<key>/letter[/subs/<h>]`, `…/letter/albums|agenda`, `POST …/letter/issues`,
   `GET|PUT|DELETE …/letter/issues/<n>`, `POST …/issues/<n>/test|send|cancel`, `GET …/issues/<n>/progress`): the subscribers
@@ -429,6 +492,20 @@ section « Lettre d'information » (`clubsite/newsletter.js`, texts `cs.nl.*`), 
   preheader, a plain-text part, the club's name and address, « why you get it », the unsubscribe link, « Lire cette lettre sur le
   site ».
 - **Demo**: hautvernay's page « Actualités » has the block; `demoData.newsletter.issues` feeds its archive.
+- **The letter that writes itself** (owner, 2026-12-01): « Préparer la lettre du mois » (the list's head, and a draft's form)
+  asks for a period — by default the last full month, or since the day after the last issue sent when that was in the last full
+  month or since (`letterprefill.defaultPeriod`) — and `POST …/letter/prefill { from, to }` answers, **storing nothing**, what
+  `sitekit/letterprefill.js prefillLetter` makes of the site's live data read as its public blocks read it (`liveData`, member
+  false: minors « Prénom N. », `settings.hidden` and anonymised runners dropped — checked again there): a title and intro, and
+  `sections` [{ id, kind: podiums|records|agenda|trainings|text, title, html }] — the circuit podiums of the period by race
+  (the digest's `podium`; a demo's lines without it: places 1-3), the season's records as they stand, the competitions of the
+  next 6 weeks (the club's own first, nationals marked, no cancelled or social event), the coming trainings (title and day
+  only) —, each link absolute (`ozimut:` through `ozlinks.js`); the period's newest public album (`album`) and the site's
+  articles of the period (`posts`), and `agenda: false` (the section replaces the plain list). The builder puts them in the
+  newest draft (after `confirmBox` when it holds something) or a new one; nothing is sent. An issue's `sections` are rich text
+  the club rewrites, adds or removes (8 at most, `cleanHtml`), shown after the intro in the mail, its plain text and the archive.
+  A private preview's builder shows the letter prepared from its reference club's public data, never stored; a demo's prefill
+  (the function, from its `demoData` and posts) stores nothing either.
 - Tests: `node tools/sites/t_newsletter.mjs`.
 
 ## Not in this version

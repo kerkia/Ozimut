@@ -1161,6 +1161,16 @@
      "props": {
       "title": "Revoir l'entraînement · traces GPS rejouées sur la carte"
      }
+    },
+    {
+     "id": "gmb46",
+     "type": "gamesboard",
+     "props": {
+      "title": "Les champions de l'école de CO",
+      "intro": "Entre deux séances, les jeunes s'entraînent aux balises de couleur sur Ozimut : quiz, brevets, et les meilleurs scores du club.",
+      "games": "colour",
+      "count": 5
+     }
     }
    ]
   },
@@ -8612,6 +8622,211 @@
       "posts": [],
       "agenda": []
      }
+    }
+   ]
+  },
+  "gamesboard": {
+   "season": 2026,
+   "brevets": [
+    {
+     "name": "Inès V.",
+     "level": "orange",
+     "at": "2026-11-18"
+    },
+    {
+     "name": "Théo R.",
+     "level": "yellow",
+     "at": "2026-10-07"
+    },
+    {
+     "name": "Lilou C.",
+     "level": "blue",
+     "at": "2026-11-25"
+    },
+    {
+     "name": "Nathan B.",
+     "level": "blue",
+     "at": "2026-09-30"
+    },
+    {
+     "name": "Maëlys F.",
+     "level": "green",
+     "at": "2026-11-12"
+    },
+    {
+     "name": "Sacha P.",
+     "level": "green",
+     "at": "2026-11-26"
+    }
+   ],
+   "boards": [
+    {
+     "key": "colour-green",
+     "family": "colour",
+     "level": "green",
+     "rows": [
+      {
+       "name": "Sacha P.",
+       "label": "15 / 15 · 2:41",
+       "at": "2026-11-26"
+      },
+      {
+       "name": "Maëlys F.",
+       "label": "14 / 15 · 3:05",
+       "at": "2026-11-12"
+      },
+      {
+       "name": "Jules M.",
+       "label": "13 / 15 · 2:58",
+       "at": "2026-10-21"
+      },
+      {
+       "name": "Ambre T.",
+       "label": "12 / 15 · 4:10",
+       "at": "2026-11-04"
+      }
+     ]
+    },
+    {
+     "key": "colour-blue",
+     "family": "colour",
+     "level": "blue",
+     "rows": [
+      {
+       "name": "Lilou C.",
+       "label": "15 / 15 · 3:12",
+       "at": "2026-11-25"
+      },
+      {
+       "name": "Nathan B.",
+       "label": "14 / 15 · 2:47",
+       "at": "2026-09-30"
+      },
+      {
+       "name": "Sacha P.",
+       "label": "11 / 15 · 3:40",
+       "at": "2026-11-28"
+      }
+     ]
+    },
+    {
+     "key": "colour-yellow",
+     "family": "colour",
+     "level": "yellow",
+     "rows": [
+      {
+       "name": "Théo R.",
+       "label": "14 / 15 · 3:31",
+       "at": "2026-10-07"
+      },
+      {
+       "name": "Inès V.",
+       "label": "13 / 15 · 2:59",
+       "at": "2026-09-14"
+      }
+     ]
+    },
+    {
+     "key": "colour-orange",
+     "family": "colour",
+     "level": "orange",
+     "rows": [
+      {
+       "name": "Inès V.",
+       "label": "14 / 15 · 4:02",
+       "at": "2026-11-18"
+      },
+      {
+       "name": "Théo R.",
+       "label": "10 / 15 · 4:45",
+       "at": "2026-11-20"
+      }
+     ]
+    },
+    {
+     "key": "colour-rules",
+     "family": "colour",
+     "level": "rules",
+     "rows": [
+      {
+       "name": "Nathan B.",
+       "label": "15 / 15 · 1:52",
+       "at": "2026-10-02"
+      },
+      {
+       "name": "Lilou C.",
+       "label": "14 / 15 · 2:10",
+       "at": "2026-11-25"
+      },
+      {
+       "name": "Maëlys F.",
+       "label": "12 / 15 · 2:33",
+       "at": "2026-11-12"
+      }
+     ]
+    },
+    {
+     "key": "brevet-green",
+     "family": "brevet",
+     "level": "green",
+     "rows": [
+      {
+       "name": "Sacha P.",
+       "label": "19 / 20 · 4:12",
+       "at": "2026-11-26"
+      },
+      {
+       "name": "Maëlys F.",
+       "label": "17 / 20 · 5:01",
+       "at": "2026-11-12"
+      },
+      {
+       "name": "Ambre T.",
+       "label": "14 / 20 · 5:40",
+       "at": "2026-11-04"
+      }
+     ]
+    },
+    {
+     "key": "brevet-blue",
+     "family": "brevet",
+     "level": "blue",
+     "rows": [
+      {
+       "name": "Lilou C.",
+       "label": "18 / 20 · 4:55",
+       "at": "2026-11-25"
+      },
+      {
+       "name": "Nathan B.",
+       "label": "16 / 20 · 4:21",
+       "at": "2026-09-30"
+      }
+     ]
+    },
+    {
+     "key": "brevet-yellow",
+     "family": "brevet",
+     "level": "yellow",
+     "rows": [
+      {
+       "name": "Théo R.",
+       "label": "17 / 20 · 5:20",
+       "at": "2026-10-07"
+      }
+     ]
+    },
+    {
+     "key": "brevet-orange",
+     "family": "brevet",
+     "level": "orange",
+     "rows": [
+      {
+       "name": "Inès V.",
+       "label": "16 / 20 · 6:02",
+       "at": "2026-11-18"
+      }
+     ]
     }
    ]
   }

@@ -12,6 +12,8 @@
 //                                              mail?, phone?, emergency? }] } — e-mail and phone where the member shows them,
 //                                              the person to call to managers only
 //   GET    runners                             one's « Mes coureurs » (booking_runners): who one may sign up beside oneself
+//   GET    races                               (entries) { races: [the club's coming calendar races: { id, agendaId, date, end?,
+//                                              name, place, discipline, level, organised, deadline?, url? }] } (sitedata.clubRaces)
 //   GET    collect                             { collects: [the collections to come and of the last 30 days, whole],
 //                                              past: [older ones, summaries] }
 //   POST   collect                             (entries) { race: { id?, name, date, end?, place, discipline, level, url? },
@@ -45,6 +47,7 @@ import { orgById, rolesOf, rightsOf, ready as orgsReady, inForce, roleSet } from
 import { categoryOf } from "../../_lib/entries.js";
 import { payerFor } from "../../_lib/clubpolicy.js";
 import * as H from "../../_lib/clubhub.js";
+import { clubRaces } from "../../_lib/sitedata.js";
 
 const no = (error, status = 400, more = {}) => json({ error, ...more }, status);
 const STATUS = { "not found": 404, forbidden: 403, already: 409, busy: 503, past: 409, full: 409, "too many": 409 };
@@ -204,6 +207,13 @@ export async function onRequest(ctx) {
     let rows = [];
     try { rows = (await env.DB.prepare("SELECT id, first_name, last_name, licence, card, self FROM booking_runners WHERE user_id = ? ORDER BY self DESC, id").bind(user.id).all()).results; } catch (e) { rows = []; }
     return json({ runners: rows.filter((r) => !r.self).map((r) => ({ id: r.id, first: r.first_name, last: r.last_name, licence: r.licence || "", card: r.card || "" })) });
+  }
+
+  // ---- the club's coming calendar races, to open a collection from ----------------------------------------------------------
+  if (what === "races" && method === "GET") {
+    if (!rights.entries) return no("forbidden", 403);
+    if (org.kind && org.kind !== "club") return json({ races: [] });
+    return json({ races: await clubRaces(env, { org: org.id, code: org.code, cc: org.cc }).catch(() => []) });
   }
 
   // ---- collections ---------------------------------------------------------------------------------------------------------

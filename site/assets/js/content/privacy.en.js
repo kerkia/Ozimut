@@ -294,7 +294,9 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>When you are signed in, each finished game (« Games ») sends its result: it is kept under your
         account's name if it is one of your 20 best for that game, and shown to the other accounts if it is among everyone's 20 best.
         The result, its settings and the date only; nothing is kept of a visitor's games without an account. These results are
-        deleted with your account.</p>
+        deleted with your account. The website of a club you are a member of may show your best game scores and the certificates
+        passed in the season, under your first name and the initial of your last name only, to its signed-in members, or to all if
+        the club chooses so (since 1 December 2026).</p>
       <h2 style="font-size:16px">Virtuoz</h2>
       <p>The avatar you put together and the keys you choose in Avatar › Controls are kept with your account, so that you find them again on your other devices; they are deleted with it.</p>
       <p>Each race you finish in Virtuoz is kept under your account's name: its time, its split times, the distance run and its

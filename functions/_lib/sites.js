@@ -18,7 +18,7 @@
 //
 // Every R2 key is built here from parts checked by KEY, SHA, POST_ID, SLUG: nothing a request sends reaches a key unchecked.
 
-import { BLOCKS, PAGE_MODELS, SITE_MODELS, PAGE_RESERVED, SLUG } from "../../site/assets/js/sitekit/schema.js";
+import { BLOCKS, PAGE_MODELS, SITE_MODELS, PAGE_RESERVED, SLUG, ART, MODEL_PROPS } from "../../site/assets/js/sitekit/schema.js";
 import * as SAN from "../../site/assets/js/sitekit/sanitize.js";
 import { isAdmin, nowIso } from "./api.js";
 import { can, inForce, roleSet } from "./orgs.js";
@@ -238,11 +238,12 @@ const bool = (v) => v === true || v === 1 || v === "1" || v === "true";
 const num = (v, lo = -1e9, hi = 1e9) => (v === "" || v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Math.min(hi, Math.max(lo, Number(v))));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-/** An image ref: "" none, "img:<sha>" the site's upload, "/assets/sites/demo/<site>/<file>" a demo's picture. */
+/** An image ref: "" none, "img:<sha>" the site's upload, "art:<name>" Ozimut's drawing, "/assets/sites/demo/<site>/<file>" a demo's picture. */
 export const imageRef = (v) => {
   const s = line(v, 220).trim();
   if (!s) return "";
   if (/^img:[a-f0-9]{64}$/.test(s)) return s;
+  if (/^art:[a-z][a-z0-9-]{0,30}$/.test(s) && ART.includes(s.slice(4))) return s;   // Ozimut's own drawings
   if (/^\/assets\/sites\/demo\/[a-z0-9][a-z0-9-]{0,59}\/[A-Za-z0-9][A-Za-z0-9_-]{0,99}(\.[A-Za-z0-9]{1,5}){0,2}$/.test(s)) return s;
   return "";
 };
@@ -363,7 +364,8 @@ function cleanSettings(s) {
   const pd = s.publicData && typeof s.publicData === "object" ? s.publicData : {};
   return {
     index: s.index !== false, membersArea: s.membersArea !== false, contact: s.contact !== false, review: bool(s.review),
-    publicData: { results: pd.results !== false, ranking: ENUM(pd.ranking, ["members", "public", "off"], "members"), minors: ENUM(pd.minors, ["initial", "full"], "initial") },
+    publicData: { results: pd.results !== false, ranking: ENUM(pd.ranking, ["members", "public", "off"], "members"), minors: ENUM(pd.minors, ["initial", "full"], "initial"),
+      games: ENUM(pd.games, ["members", "public"], "members") },
     hidden: (Array.isArray(s.hidden) ? s.hidden : []).map((x) => line(x, 40)).filter((x) => /^[A-Za-z0-9_-]{1,40}$/.test(x)).slice(0, 1000),
   };
 }
@@ -443,6 +445,11 @@ const DEFAULT_PAGE_SLUG = { club: "club", join: "join", school: "school", traini
   maps: "maps", events: "events", news: "news", partners: "partners", contact: "contact", comClubs: "clubs", comCalendar: "calendar",
   comCourses: "courses", comSchools: "schools", comChallenge: "challenge", comFormations: "formations", comGear: "gear", comMaps: "maps",
   evProgramme: "programme", evInfo: "info", evEntries: "entries", evCome: "access", evLive: "live", evHelp: "volunteers" };
+/** A page model's own cards (docs/sites/design.md « The trainings page of a new site »): the « ozimut » block of « trainings »
+ *  shows the tools one trains with at home — clubsite/model.js modelProps, whose words come in `texts`. */
+const OZ_AT_HOME = { ozTrainings: true, ozAgenda: false, ozClub: false, ozRanking: false, ozAnalyses: true, ozMymaps: true, ozGames: true,
+  ozLearn: true, ozVma: false, ozVirtuoz: true };
+const modelCards = (pm, type) => (pm === "trainings" && type === "ozimut" ? OZ_AT_HOME : {});
 /** A block's props as the catalogue sets them when added: empty texts, the first option, a few lists on. */
 export function defaultProps(type) {
   const out = {};
@@ -468,7 +475,8 @@ export function newDoc(model, { name = "", kind = "", lang = "fr", org = "", tex
     used.add(slug);
     const blocks = (PAGE_MODELS[pm] || []).filter((t) => BLOCKS[t]).map((t) => {
       const given = blocksT[t] && typeof blocksT[t] === "object" ? cleanProps(BLOCKS[t].fields, blocksT[t]) : {};
-      return { id: uid(8), type: t, props: { ...defaultProps(t), ...given } };
+      const art = (MODEL_PROPS[pm] && MODEL_PROPS[pm][t]) || {};   // a model's drawings (schema.js MODEL_PROPS)
+      return { id: uid(8), type: t, props: { ...defaultProps(t), ...modelCards(pm, t), ...art, ...given } };
     });
     return { id: uid(8), slug, title: line(pt.title, 200) || pm, description: line(pt.description, 500), blocks };
   });

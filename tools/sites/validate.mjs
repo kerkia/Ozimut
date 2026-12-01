@@ -5,7 +5,7 @@
 // Also importable: validateSite(site) → [problems].
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { BLOCKS, PAGE_RESERVED } from "../../site/assets/js/sitekit/schema.js";
+import { BLOCKS, PAGE_RESERVED, ART } from "../../site/assets/js/sitekit/schema.js";
 import { PRESETS, FONT_PAIRS } from "../../site/assets/js/sitekit/theme.js";
 
 const KINDS = ["club", "small", "committee", "event"];
@@ -95,7 +95,7 @@ export function validateSite(site) {
         if (type === "page" && typeof v === "string" && v && !pageExists(v)) bad(w, `page « ${v} » does not exist`);
         if (MAP_FIELDS.has(f[0]) && typeof v === "string" && v && !(site.maps && site.maps[v])) bad(w, `map « ${v} » is not in site.maps`);
         break;
-      case "image": if (typeof v !== "string" || !(v.startsWith("img:") || v.startsWith("/assets/sites/") || /^https:\/\//.test(v))) bad(w, `bad image ref « ${v} » (img:<sha> or /assets/sites/…)`); break;
+      case "image": if (typeof v !== "string" || !(v.startsWith("img:") || v.startsWith("/assets/sites/") || ART.includes(v.slice(4)) && v.startsWith("art:") || /^https:\/\//.test(v))) bad(w, `bad image ref « ${v} » (img:<sha>, art:<name> or /assets/sites/…)`); break;
       case "link":
         if (typeof v !== "object" || Array.isArray(v)) { bad(w, "a link is { label, href }"); break; }
         checkHref(v.href, w);

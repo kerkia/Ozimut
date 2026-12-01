@@ -2,7 +2,7 @@
 // back, the privacy rules hold (a hidden runner, minors, the ranking for members only, results off) and a failing provider
 // gives its empty value. Invented clubs and people only.
 // node tools/sites/t_sitedata.mjs
-import { liveData, packOf, labelOf, _clear } from "../../functions/_lib/sitedata.js";
+import { liveData, packOf, labelOf, clubRaces, _clear } from "../../functions/_lib/sitedata.js";
 
 let fails = 0, passes = 0;
 const ok = (cond, what) => { if (cond) passes++; else { fails++; console.error("FAIL:", what); } };
@@ -74,6 +74,11 @@ function fakeR2({ fail = false } = {}) {
     ["analyses-meta/an4.json", { body: {}, meta: { id: "an4", vis: "public", visitors: "1", orgClub: CODE, draft: "1", date: plus(-1), title: "Brouillon" } }],
     ["analyses-meta/an5.json", { body: {}, meta: { id: "an5", vis: "public", visitors: "1", orgClub: "1301", date: plus(-2), title: "Autre club" } }],
     ["analyses-meta/an6.json", { body: {}, meta: { id: "an6", vis: "public", visitors: "", orgName: `${CODE} - BALISE EXEMPLE`, date: plus(-7), title: "Pour les comptes" } }],
+    // the members' area's collections (clubhub.collectMeta): by agenda id, by day and name, an empty one, another club's
+    ["clubhub/42/collect/col1.json", { body: {}, meta: { name: "Nationale lointaine", date: plus(20), ag: "9002", state: "open", kind: "race", n: "12" } }],
+    ["clubhub/42/collect/col2.json", { body: {}, meta: { name: "La Départementale voisine", date: plus(15), state: "sent", kind: "race", n: "3" } }],
+    ["clubhub/42/collect/col3.json", { body: {}, meta: { name: "Régionale du club", date: plus(10), ag: "9001", state: "open", kind: "race", n: "0" } }],
+    ["clubhub/7/collect/col4.json", { body: {}, meta: { name: "Régionale du club", date: plus(10), ag: "9001", state: "open", kind: "race", n: "9" } }],
     ["analyses/an1/trace-0-5.json", { body: {}, meta: { vis: "1" } }], ["analyses/an1/trace-0-6.json", { body: {}, meta: { vis: "" } }],
   ]);
   return {
@@ -141,6 +146,18 @@ ok(own.organised && own.entriesOpen && own.href === "ozimut:entry:compet001", "a
 ok(d.agenda.some((x) => x.id === "otrpub0001" && x.kind === "training"), "agenda: the club's own Orga training");
 eq(d.nextup.race?.name, "Régionale du club", "nextup: the next race");
 eq(d.nextup.training?.id, "trpub0001", "nextup: the next training");
+eq(d.agenda.find((x) => x.id === "a9002")?.entered, 12, "agenda: members signed up, by the collection's agenda id");
+eq(d.agenda.find((x) => x.id === "a9003")?.entered, 3, "agenda: members signed up, by day and name");
+ok(!("entered" in own) && !d.agenda.find((x) => x.id === "a9004"), "agenda: nothing for an empty collection, nor another club's");
+ok(!JSON.stringify(d.agenda).includes("col1"), "agenda: the count only");
+_clear();
+d = await liveData(env(), { ...site(), org: 0 }, ["agenda"], null, { org: 0, member: false, preview: true });
+ok(d.agenda.length && !d.agenda.some((x) => x.entered), "a private preview: no members' counts (its reference org is not its own)");
+_clear();
+const races = await clubRaces(env(), { org: 42, code: CODE, cc: "fr" });
+const r9001 = races.find((x) => x.id === "a9001");
+ok(r9001 && r9001.agendaId === "9001" && r9001.organised && r9001.discipline === "For" && r9001.date === plus(10), "clubRaces: the club's calendar races with their agenda id");
+ok(races.some((x) => x.agendaId === "9002") && !races.some((x) => x.id === "otrpub0001"), "clubRaces: competitions only, no trainings");
 
 // ---- trainings: public in full (first names), others locked unless a member ---------------------------------------------------
 _clear();
@@ -185,6 +202,8 @@ ok(/–|-/.test(d.weekend.label) && !/\//.test(d.weekend.label), "weekend: its d
 eq(d.palmares.titles.map((x) => x.what), ["Championnat de France MD", "Championnat de France LD"], "palmarès: the championships named");
 eq(d.palmares.titles[1].who, "", "palmarès: a name before the public period, to members only");
 eq(d.palmares.relays[0].what, "Championnat de France des clubs — N2", "relays named");
+eq(d.palmares.titles[0].link, "ozimut:palmares:champ.fmd:2025:D21", "a title links its championship's edition and category");
+eq(d.palmares.relays.map((x) => x.link), ["ozimut:palmares:relay.cfc2:2024", "ozimut:palmares:relay.rcH21:2023"], "a relay links its edition");
 eq(d.records.find((x) => x.value === 6).who, "Léo D.", "records: a minor shortened");
 eq(d.records[0].label, "Le plus de courses cette saison", "records labelled");
 

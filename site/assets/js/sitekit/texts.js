@@ -33,14 +33,22 @@ import shopFr from "./i18n/shop.fr.js";
 import shopEn from "./i18n/shop.en.js";
 import shopDe from "./i18n/shop.de.js";
 import shopEs from "./i18n/shop.es.js";
+import gamesFr from "./i18n/games.fr.js";
+import gamesEn from "./i18n/games.en.js";
+import gamesDe from "./i18n/games.de.js";
+import gamesEs from "./i18n/games.es.js";
+import artFr from "./i18n/art.fr.js";
+import artEn from "./i18n/art.en.js";
+import artDe from "./i18n/art.de.js";
+import artEs from "./i18n/art.es.js";
 
 export const LANGS = ["fr", "en", "de", "es"];
 
 export const TEXTS = {
-  fr: { ...coreFr, ...liveFr, ...memFr, ...linksFr, ...albumsFr, ...newsFr, ...domaFr, ...shopFr },
-  en: { ...coreEn, ...liveEn, ...memEn, ...linksEn, ...albumsEn, ...newsEn, ...domaEn, ...shopEn },
-  de: { ...coreDe, ...liveDe, ...memDe, ...linksDe, ...albumsDe, ...newsDe, ...domaDe, ...shopDe },
-  es: { ...coreEs, ...liveEs, ...memEs, ...linksEs, ...albumsEs, ...newsEs, ...domaEs, ...shopEs },
+  fr: { ...coreFr, ...liveFr, ...memFr, ...linksFr, ...albumsFr, ...newsFr, ...domaFr, ...shopFr, ...artFr, ...gamesFr },
+  en: { ...coreEn, ...liveEn, ...memEn, ...linksEn, ...albumsEn, ...newsEn, ...domaEn, ...shopEn, ...artEn, ...gamesEn },
+  de: { ...coreDe, ...liveDe, ...memDe, ...linksDe, ...albumsDe, ...newsDe, ...domaDe, ...shopDe, ...artDe, ...gamesDe },
+  es: { ...coreEs, ...liveEs, ...memEs, ...linksEs, ...albumsEs, ...newsEs, ...domaEs, ...shopEs, ...artEs, ...gamesEs },
 };
 
 // The text of `key` in `lang` (English, then French, then the key itself).

@@ -4,6 +4,7 @@ import { esc, icon, img, imgTag, href, hasLink, linkLabel, t, fmtDate, fmtTime, 
 import { sanitize, plainText } from "../sanitize.js";
 import { forestMap, sprintMap, areaMap } from "../mapart.js";
 import { resolveTheme } from "../theme.js";
+import { ART_WIDE } from "../schema.js";
 
 const list = (v) => (Array.isArray(v) ? v.filter((x) => x && typeof x === "object") : []);
 const semi = (s) => String(s || "").split(";").map((x) => x.trim());
@@ -20,6 +21,9 @@ export function btn(link, ctx, cls = "btn-primary", arrow = false) {
 const head = (title, intro, cls = "") => (title || intro ? `<header class="b-head${cls ? " " + cls : ""}">${heading(title)}${intro ? `<div class="b-intro">${paras(intro)}</div>` : ""}</header>` : "");
 const full = (type, cls, inner) => `<section class="b b-${type}${cls ? " " + cls : ""}">${inner}</section>`;
 const kindOfMap = (ctx, p) => p.mapKind || (themeOf(ctx).preset === "sprint" ? "sprint" : "forest");
+// the map extract's own legend, by terrain (keys of sitekit/i18n/art.*), and the swatches a legend line may show
+const MX_KEY = { forest: ["open", "forest", "forest2", "water", "contour", "black", "course"], sprint: ["paved", "building", "olive", "open", "black", "course"] };
+const MX_SWATCH = ["open", "forest", "forest2", "water", "contour", "black", "course", "olive", "paved", "building"];
 const clock = (v, lang) => (/^\d{1,2}:\d{2}$/.test(v || "") ? fmtTime(v, lang) : (v || ""));
 
 // A small drawn map in the theme's terrain (forest, or sprint for the sprint preset): the picture of an article or a card
@@ -90,7 +94,10 @@ function hero(b, ctx) {
   }
   // type: a poster of words over the motif — or over the block's picture when it has one (a light illustration behind
   // the words, which stay in ink: the image hero's dark veil is for photographs)
-  if (p.image) return full("hero", "hero-type has-backdrop", `<div class="hero-art hero-backdrop">${imgTag(p.image, ctx, { alt: "", cls: "hero-ph" })}</div><div class="b-in">${heroText(p, ctx)}</div>`);
+  if (p.image) {
+    const art = /^art:([a-z0-9-]+)$/.exec(p.image), back = art && ART_WIDE.includes(art[1]) ? `art:${art[1]}-large` : p.image;
+    return full("hero", "hero-type has-backdrop", `<div class="hero-art hero-backdrop">${imgTag(back, ctx, { alt: "", cls: "hero-ph" })}</div><div class="b-in">${heroText(p, ctx)}</div>`);
+  }
   return full("hero", "hero-type", `<div class="hero-art hero-motif">${motifSvg(T.motif === "none" ? "contours" : T.motif, seed)}</div><div class="b-in">${heroText(p, ctx)}</div>`);
 }
 
@@ -316,6 +323,24 @@ export const render = {
     const items = list(p.items).filter((x) => x.term);
     if (!items.length) return "";
     return heading(p.title) + `<dl class="lex">` + items.map((x) => `<div class="lex-i"><dt>${esc(x.term)}</dt><dd>${esc(x.def || "")}</dd></div>`).join("") + `</dl>`;
+  },
+
+  // A piece of map for newcomers: the club's extract, else one drawn in the site's terrain, beside what one sees on it
+  // (the club's own legend, else the kit's: sitekit/i18n/art.*).
+  mapextract(b, ctx) {
+    const p = b.props || {};
+    const kind = p.mapKind === "forest" || p.mapKind === "sprint" ? p.mapKind : kindOfMap(ctx, {});
+    const seed = +p.mapSeed || hashSeed(((ctx.site && ctx.site.name) || "o") + "·mx");
+    const own = img(p.image, ctx.site, { base: ctx.base });
+    const pic = own ? `<img src="${esc(own)}" alt="${esc(p.caption || t(ctx, "art.mx.alt"))}" loading="lazy" decoding="async">`
+      : kind === "sprint" ? sprintMap(seed, { w: 900, h: 720, controls: 5, label: t(ctx, "art.mx.alt") })
+        : forestMap(seed, { w: 900, h: 720, controls: 5, cell: 22, label: t(ctx, "art.mx.alt") });
+    let items = list(p.items).filter((x) => x.term);
+    if (!items.length) items = MX_KEY[kind].map((k) => ({ term: t(ctx, `art.mx.${kind}.${k}.t`), def: t(ctx, `art.mx.${kind}.${k}.d`), swatch: k }));
+    const cap = p.caption || (own ? "" : t(ctx, "art.mx.drawn"));
+    const sw = (x) => (x.swatch && x.swatch !== "none" && MX_SWATCH.includes(x.swatch) ? `<span class="mx-sw mx-sw-${x.swatch}" aria-hidden="true"></span>` : "");
+    return head(p.title, p.intro) + `<div class="mx${own ? " mx-own" : ""}"><figure class="mx-map"><div class="mx-paper">${pic}</div>${cap ? `<figcaption>${esc(cap)}</figcaption>` : ""}</figure>`
+      + `<dl class="mx-key">` + items.map((x) => `<div class="mx-i"><dt>${sw(x)}<span>${esc(x.term)}</span></dt>${x.def ? `<dd>${esc(x.def)}</dd>` : ""}</div>`).join("") + `</dl></div>`;
   },
 
   shop(b, ctx) {

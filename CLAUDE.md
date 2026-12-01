@@ -1005,6 +1005,11 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   ones count runners); « organisations » merges the Orga events, the agenda's coming competitions and the digest's `organised`
   (the federation's competitions of 3 seasons, the organisers' recent lists; `site_clubsite.py organised`), one line a race; a
   private preview looks up its `ref`'s org read only (`opts.preview`, `previewOrg`), so its public blocks and pictures show.
+- **Palmarès, games, trainings page** (owner, 2026-12-01): each palmarès title and relay chip links its edition on Ozimut
+  (`ozimut:palmares:<what>:<year>[:<cat>]` → `#/relais-nationaux` « crank », « annee » or « rcat »: `ozlinks.js`); the `gamesboard`
+  block (`blocks/games.js`, `_lib/sitegames.js`) shows the members' best scores at the colour levels' quizzes and brevets (puzzle,
+  scale) and the brevets passed this season, always « Prénom N. », to members unless `publicData.games` is "public"; a new site's
+  trainings page ends with an `ozimut` block « S'entraîner aussi chez soi » (no VMA). Tests `tools/sites/t_games.mjs`.
 - **Members' area** (`functions/_lib/clubhub.js`, `functions/api/clubhub/[[path]].js`, R2 `clubhub/<org>/`): the race
   **collection** that replaces clubs' password pages — members enter themselves, « Mes coureurs » or a club-mate with circuit, card
   and car-share / lodging / meal options; one entry a person; late, after-sent, changed and cancelled entries flagged; the officer
@@ -1012,6 +1017,11 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   Ozimut does not talk to the federation —; member cards with per-field visibility and SportIdent cards, the directory, reserved
   documents, car-sharing and small ads, messages by group. A sign-in from `/<name>/membres` comes back there (`app.signedIn`).
   An entry's category is empty when the account carries none (typed in the sheet).
+  The officer opens a collection from the club's own coming calendar races first (`GET /api/clubhub/<org>/races`,
+  `sitedata.clubRaces`), the agenda's id kept (`race.agendaId`, summary `ag`); the site's calendar then shows « 12 membres
+  inscrits » on that race (`agendaItems`' `entered`, from one listing of the summaries; the count only, never a preview's).
+  Calendar rows are tagged by what matters: the club's own competitions highlighted (« Organisée par le club »), « National »;
+  no more « Déplacements » on every row (the chip stays).
 - **Builder** `site/assets/js/pages/clubsite.js` + `site/assets/js/clubsite/*.js`, `site/assets/clubsite.css`, area
   `i18n/clubsite.<lang>.js` (`cs.*`): first-run assistant, dashboard (QR, health, visits), Pages (forms generated from the schema,
   live preview in an iframe), Apparence, Actualités, Médias, Équipe, Réglages, Publication (diff, versions, restore), event
@@ -1031,6 +1041,7 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   orders priced by the server, stock taken in one conditional write, numbers « <prefix>-<year>-<nnnn> », mails to the shopkeepers and the buyer; **no payment through Ozimut** (the shopkeeper notes how it was paid), allowed by `offer_check.mjs` as a sale between people and the club. Tests `node tools/sites/t_shop.mjs`.
 - **Newsletter** (owner, 2026-12-01; contract `docs/sites/design.md` « Newsletter »): the site block `newsletter` (double opt-in, a member's one click; `POST /api/sites/subscribe`, public; demos and previews store nothing), the builder's section « Lettre d'information » (`clubsite/newsletter.js`, right `site`), R2 `sitesub/<key>/` (`_lib/newsletter.js`), the mail by `sitekit/letter.js`, archive `/<name>/lettre[/<n>]`;
   one message a subscriber through `mail_queue` (kind `nl:<key>:<n>`, priority −1, RFC 8058 unsubscribe headers, which erase the address), caps `NEWSLETTER_MAX` (500) an issue and `NEWSLETTER_MONTH` (2 000) a month; no tracking. Tests `node tools/sites/t_newsletter.mjs`.
+  « Préparer la lettre du mois » (`POST …/letter/prefill`, `sitekit/letterprefill.js`, nothing stored): a draft's title, intro and rich `sections` (podiums, records, the next 6 weeks' competitions and trainings) plus the period's album and articles, from `liveData`'s public view; the club rewrites before sending.
 - **Demo sites** (invented): `hautvernay` (complete club with the members' area in demo mode — `demoData.members`, nothing
   sent), `hautvernay/3jours` (event, three states `?etat=avant|pendant|apres`, French and English), `portclement` (small sprint
   club), `cdco96` (committee): files of the repository `site/assets/sites/demo/<name>/site.json` (+ `posts.json`, SVG pictures),
@@ -1039,6 +1050,10 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   7707) and the CDCO 77 (committee 77). Their documents and the clubs' photos live outside the repository,
   `C:\Kerkia\Ozimut\work\study\club-sites\real\<name>\` (`build.py` rebuilds them; `import_local.mjs` loads one into a local dev
   server); on the live site an administrator loads them with « Importer un site » and publishes when the owner says so.
+- **To attract new members** (owner, 2026-12-01: the sites' main objective; `docs/sites/design.md` « Attracting new members »):
+  Ozimut's own drawings `site/assets/sitekit/art/<name>.svg` in any image field as `art:<name>` (schema.js `ART`, listed in the
+  builder's image picker; `ART_WIDE` a « type » hero's backdrop), and the block `mapextract` (a piece of map with what one sees on
+  it: the club's extract or a drawn one, the kit's legend `sitekit/i18n/art.*`); a new site's home and join pages start with both.
 - **Members' maps (DOMA)** (owner, 2026-12-01; `docs/sites/design.md` « Members' maps (DOMA) »): « Mes cartes › Partager avec mon club »
   (`trace/mymapsclub.js`, `GET|POST /api/mymaps/clubs`, `_lib/clubdoma.js`) shares a map, by its owner's choice only, with a club the owner is a member
   of — members only or the public site, with or without the routes, « Prénom N. » for a minor —, as a `mymap_links` row `club:<org>:<map>` and R2

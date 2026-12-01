@@ -9,6 +9,8 @@
 //   list   { of: [fields] }    rows of sub-fields
 // An image ref is a string: "/assets/sites/demo/<slug>/<file>" (a file of the repository, demo sites), "img:<sha>" (the
 // site's own upload, served at /<slug>/_img/<sha>) or "" (none: the block draws its themed placeholder).
+// Or "art:<name>": one of Ozimut's own drawings (ART below), served at /assets/sitekit/art/<name>.svg, for any club
+// without pictures of its own.
 // A link href is a page slug of the site ("agenda"), "#<anchor>", an absolute https address, or "ozimut:<what>" (resolved
 // by the renderer: "ozimut:entry:<event>", "ozimut:training:<event>", "ozimut:results:<race>", "ozimut:join", and every kind
 // sitekit/ozlinks.js lists: "ozimut:trainings:<name>", "ozimut:splits:<race>", "ozimut:club:<code>", "ozimut:games"…).
@@ -51,6 +53,10 @@ export const BLOCKS = {
   quote: { family: "ed", fields: [["text", LONG], ["author", T], ["role", T], ["image", IMG]] },
   figures: { family: "ed", fields: [["title", T], ["items", ...L([["value", T], ["label", T]])]] },
   lexicon: { family: "ed", fields: [["title", T], ["items", ...L([["term", T], ["def", LONG]])]] },
+  // A piece of orienteering map with what one sees on it, for newcomers: the club's own extract (image) or a drawn one
+  // (sitekit/mapart.js, by mapKind); items: the legend (empty: the kit's own, sitekit/i18n/art.*, by terrain).
+  mapextract: { family: "ed", fields: [["title", T], ["intro", LONG], ["image", IMG], ["caption", T], ["mapKind", ...S("auto", "forest", "sprint")],
+    ["mapSeed", N], ["items", ...L([["term", T], ["def", LONG], ["swatch", ...S("none", "open", "forest", "forest2", "water", "contour", "black", "course", "olive", "paved", "building")]])]] },
   // the club's shop (docs/sites/design.md « Shop »): the catalogue of « Mon club › Boutique », a basket and the order sent to the
   // shopkeeper; `category` keeps one category of products, `items` (the display-only list of before 2026-12-01) is drawn only
   // while the club's catalogue is empty
@@ -80,6 +86,9 @@ export const BLOCKS = {
   results: { family: "live", data: "results", fields: [["title", T], ["count", N], ["juniors", B], ["podiums", B]] },   // podiums: a line a race, its circuit podiums
   ranking: { family: "live", data: "ranking", fields: [["title", T], ["count", N], ["terrain", ...S("For", "Spr", "VTT", "Ski")], ["progress", B]] },
   palmares: { family: "live", data: "palmares", fields: [["title", T], ["relays", B], ["from", N]] },
+  // the members' best scores in Ozimut's games (blocks/games.js; docs/sites/design.md « Games leaderboard »): « colour » the
+  // colour levels' quizzes and certificates, « puzzle » the map puzzles, « scale » scale and distance, « all » these three
+  gamesboard: { family: "live", data: "gamesboard", fields: [["title", T], ["intro", LONG], ["games", ...S("colour", "puzzle", "scale", "all")], ["count", N]] },
   clubfigures: { family: "live", data: "figures", fields: [["title", T], ["licensed", N], ["youngLicensed", N], ["pyramid", B], ["seasons", B]] },   // licensed: the club's own count
   records: { family: "live", data: "records", fields: [["title", T]] },
   maps: { family: "live", data: "maps", fields: [["title", T], ["intro", LONG], ["map", T /* key of site.maps */], ["request", B]] },
@@ -131,7 +140,8 @@ export const LIVE = {
   weekend: "{ label, races: n, runners: n, podiums: n, lines: [{ place, name, cat, race, note? }], links: [{ label, href }] } — names as the organisers publish them, minors as « Prénom N. »",
   results: "[{ id, date, race, place: where, level?, rows: [{ place, name, cat, circuit?, time, score?, status? }], href? }]",
   ranking: "{ asOf, terrain, ranked: n, rows: [{ rank, name, cat, value, delta? }], progress: [{ name, cat, delta }], cup?: { place, of }, byTerrain?: { [terrain]: { asOf, ranked, rows, progress } } } — members only unless site.settings.publicData.ranking is 'public'",
-  palmares: "{ titles: [{ year, what, who, cat?, medal: 1|2|3 }], relays: [{ year, what, place, team? }] }",
+  palmares: "{ titles: [{ year, what, who, cat?, medal: 1|2|3, link?: 'ozimut:palmares:champ.<k>:<year>:<cat>' }], relays: [{ year, what, place, team?, link?: 'ozimut:palmares:relay.<cat>:<year>' }] }",
+  gamesboard: "{ locked?: true (not a member, scores not public), season, boards: [{ key, family: 'colour'|'brevet'|'puzzle'|'scale', level, rows: [{ name: 'Prénom N.', label, at }] }], brevets: [{ name, level, at }] } — the club's members' best per game key, names always first name and initial; members only unless site.settings.publicData.games is 'public'",
   figures: "{ members, juniors, women (share 0-1), ranked, seasons: [{ year, members }], pyramid: [{ band, w, m }] }",
   records: "[{ label, value, who? }]",
   maps: "[{ id, name, year, scale, norm?, mapper?, area?, x, y, w?, h? (place on site.maps[map], 0-1), thumb?: image, embargo?: text, club?, price?, state? }]",
@@ -164,11 +174,11 @@ export const LIVE = {
 
 // Page models: what « Ajouter une page » and the first-run assistant offer. blocks: [type, …] with the catalogue's defaults.
 export const PAGE_MODELS = {
-  home: ["hero", "nextup", "weekend", "posts", "agenda", "cta", "clubfigures", "partners"],
+  home: ["hero", "nextup", "weekend", "mapextract", "posts", "agenda", "cta", "clubfigures", "partners"],
   club: ["text", "timeline", "team", "palmares", "clubfigures", "documents"],
-  join: ["text", "steps", "tryouts", "prices", "join", "faq", "contact"],
+  join: ["text", "mapextract", "steps", "tryouts", "prices", "join", "faq", "contact"],
   school: ["text", "cards", "schedule", "team", "results"],
-  trainings: ["schedule", "trainings", "analyses"],
+  trainings: ["schedule", "trainings", "analyses", "ozimut"],          // « ozimut »: « S'entraîner aussi chez soi » (clubsite/model.js modelProps)
   agenda: ["agenda"],
   results: ["weekend", "results", "ranking", "records"],
   maps: ["maps", "courses", "virtual", "doma"],
@@ -177,13 +187,25 @@ export const PAGE_MODELS = {
   partners: ["partners", "cta"],
   contact: ["contact", "location", "social"],
   // committees
-  comHome: ["hero", "doors", "calendar", "figures", "posts", "challenge", "partners"],
+  comHome: ["hero", "doors", "calendar", "mapextract", "figures", "posts", "challenge", "partners"],
   comClubs: ["clubs"], comCalendar: ["calendar"], comCourses: ["steps", "courses"], comSchools: ["text", "schools", "contact"],
   comChallenge: ["challenge"], comFormations: ["formations", "squad"], comGear: ["gear"], comMaps: ["cartotheque"],
   // events
   evHome: ["hero", "countdown", "banner", "stages", "evcounter", "evlive", "evresults", "posts", "partners"],
   evProgramme: ["programme"], evInfo: ["documents", "table", "faq"], evEntries: ["evcounter", "entrants", "evstart"],
   evCome: ["areamap", "lodging", "rideshare"], evLive: ["evlive", "evresults"], evHelp: ["volunteers"],
+};
+
+// Ozimut's own drawings (site/assets/sitekit/art/<name>.svg, original work): usable in any image field as "art:<name>".
+export const ART = ["foret", "poste", "ecole", "sprint", "carte", "nuit"];
+// those with a wide companion (<name>-large.svg: the scene on the right, faded to the left) that a « type » hero draws behind its words
+export const ART_WIDE = ["foret"];
+// Props a page model gives some of its blocks beyond the catalogue's defaults (both the builder and the server apply them).
+export const MODEL_PROPS = {
+  home: { hero: { image: "art:foret" } },
+  comHome: { hero: { image: "art:ecole" } },
+  join: { text: { image: "art:ecole", imageSide: "right" } },
+  school: { text: { image: "art:ecole", imageSide: "right" } },
 };
 
 export const SITE_MODELS = {

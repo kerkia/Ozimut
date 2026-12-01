@@ -18,7 +18,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const sample = JSON.parse(readFileSync(join(here, "sample", "live-data.json"), "utf8"));
 const R = { live, com, ev };
 // the blocks of 2026-12-01: one module each, any family (render.js looks them up by type after the family's)
-const EXTRA = Object.assign({}, ...(await Promise.all(["links", "albums", "newsletter", "doma", "shop"].map((m) =>
+const EXTRA = Object.assign({}, ...(await Promise.all(["links", "albums", "newsletter", "doma", "shop", "games"].map((m) =>
   import(`../../site/assets/js/sitekit/blocks/${m}.js`).then((x) => x.render || {}).catch(() => ({}))))));
 
 let fails = 0, checks = 0;
@@ -98,6 +98,25 @@ const ag = live.agenda({ id: "a", type: "agenda", props: { view: "month" } }, ct
 ok(/data-month="2026-12"(?![^>]*hidden)/.test(ag), "agenda month: December shown first");
 ok(ag.includes("Clôture dans 1 jour"), "agenda: deadline badge");
 ok(!ag.includes("Nocturne urbaine") || ag.includes("Inscriptions closes"), "agenda: closed entries said");
+// the rows' tags: what matters (organised by the club, national), not « Déplacements » on every race; the members' count
+{
+  const items = [{ id: "a1", date: "2099-05-02", name: "Régionale maison", kind: "race", discipline: "For", organised: true },
+    { id: "a2", date: "2099-05-09", name: "Nationale du Nord", kind: "race", discipline: "For", level: "Nat.", entered: 12 },
+    { id: "a3", date: "2099-05-16", name: "Départementale", kind: "race", discipline: "Spr", level: "Dép." },
+    { id: "o4", date: "2099-05-20", name: "Séance club", kind: "training", organised: true }];
+  for (const view of ["list", "month", "timeline"]) {
+    const h = live.agenda({ id: "g", type: "agenda", props: { view } }, { lang: "fr", now: "2099-05-01", data: { agenda: items } });
+    const tags = (h.match(/<p class="lv-tags">.*?<\/p>/g) || []).join("|");
+    ok(!tags.includes("Déplacements"), `agenda ${view}: no « Déplacements » tag on a row`);
+    ok(h.includes("Déplacements"), `agenda ${view}: the « Déplacements » chip kept`);
+    ok(/<article class="lv-ev k-own org[^"]*"[^>]*>(?:(?!<\/article>).)*Régionale maison/.test(h) && tags.includes("Organisée par le club"), `agenda ${view}: an organised competition highlighted and tagged`);
+    ok(tags.includes('lv-tag-nat">National<'), `agenda ${view}: a national one tagged`);
+    ok(h.includes("12 membres inscrits"), `agenda ${view}: the members signed up`);
+    ok(!/<article class="lv-ev [^"]*org[^"]*"[^>]*>(?:(?!<\/article>).)*Séance club/.test(h) && tags.includes("Entraînements"), `agenda ${view}: a training keeps its kind, not highlighted`);
+  }
+  const cal = com.calendar ? com.calendar({ id: "c", type: "calendar", props: {} }, { lang: "fr", now: "2099-05-01", data: { calendar: items.map((x) => ({ ...x, club: "Un club" })) } }) : "";
+  ok(!cal || !cal.includes(" org\""), "a committee's calendar: no row marked as the club's");
+}
 const tr = live.trainings({ id: "t", type: "trainings", props: { signup: true, past: true } }, ctx);
 ok(tr.includes('data-lv-join="t1"') && tr.includes("J&#39;y serai") && tr.includes("1 séance passée"), "trainings: join buttons, mine, past");
 const ve = ev.volunteers({ id: "v", type: "volunteers", props: {} }, ctx);

@@ -82,6 +82,7 @@ export const sites = {
   letterUnsub: (key, h) => call(`${k(key)}/letter/subs/${encodeURIComponent(h)}`, { method: "DELETE" }),
   letterAlbums: (key) => call(`${k(key)}/letter/albums`),
   letterAgenda: (key) => call(`${k(key)}/letter/agenda`),
+  letterPrefill: (key, body = {}) => call(`${k(key)}/letter/prefill`, { method: "POST", body }),
   letterNew: (key, body = {}) => call(`${k(key)}/letter/issues`, { method: "POST", body }),
   letterIssue: (key, n) => call(`${k(key)}/letter/issues/${n}`),
   letterSave: (key, n, body) => call(`${k(key)}/letter/issues/${n}`, { method: "PUT", body }),
@@ -95,5 +96,6 @@ export const sites = {
 export function imgUrl(ref, base, thumb = false) {
   if (!ref) return "";
   if (ref.startsWith("img:")) return `${base || ""}/_img/${ref.slice(4)}${thumb ? ".t" : ""}`;
+  if (ref.startsWith("art:")) return /^art:[a-z][a-z0-9-]{0,30}$/.test(ref) ? `/assets/sitekit/art/${ref.slice(4)}.svg` : "";   // Ozimut's drawings
   return ref;
 }

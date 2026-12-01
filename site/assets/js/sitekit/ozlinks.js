@@ -18,6 +18,9 @@
 //   ranking[:<code>]     /#/classement[?club=<code>]           the ranking, the club's runners
 //   runner:<id>          /#/coureur/<id>                       a runner's page (never a minor's: the blocks decide)
 //   palmares             /#/relais-nationaux                   the national relays' and championships' palmarès
+//   palmares:champ.<k>:<year>:<cat>   /#/relais-nationaux?onglet=crank&rc=<k>&ry=<year>&rk=<cat>   a championship's edition and category
+//   palmares:relay.<cat>:<year>       /#/relais-nationaux?onglet=annee&comp=<cfc|cne|crs>&annee=<year>&rcat=<cat>   a relay edition
+//   palmares:relay.rc<H21>:<year>     /#/relais-nationaux?onglet=rcat&qv=rank&qy=<year>&qk=rc<H21>   the relay by category's edition
 //   games[:<tab>]        /#/jeux[?onglet=<tab>]                Coach › Jeux
 //   learn[:<view>]       /#/apprendre[?vue=definitions|symboles|test]
 //   vma                  /#/vma
@@ -32,6 +35,21 @@ const q = (k, v) => (v ? `?${k}=${enc(v)}` : "");
 const LEARN = ["definitions", "symboles", "test"];
 const GAME = /^[a-z][a-z0-9]{1,30}$/;
 const ID = /^[A-Za-z0-9_.~/-]{1,80}$/;
+// the palmarès (pages/relayhistory.js): championships « fmd » … « ssp », the relays' categories and the competition each is of
+const CHAMP = /^[fvs](md|ld|sp|nu)$/;
+const RELAY = { cfc1: "cfc", cfc2: "cfc", cfc3: "cfc", cfc4: "cfc", ttg: "cfc", cneH: "cne", cneD: "cne", cneJ: "cne", cneM: "cne", crs: "crs" };
+
+/** "champ.fmd:2025:H21", "relay.cfc1:2024", "relay.rcH21:2023" → the palmarès page's view of that edition (else the page). */
+function palmares(a) {
+  const P = "/#/relais-nationaux";
+  const [what = "", y = "", cat = ""] = a.split(":");
+  const [kind, k = ""] = what.split(".");
+  if (!/^(19|20)\d{2}$/.test(y)) return P;
+  if (kind === "champ" && CHAMP.test(k)) return `${P}?onglet=crank&rc=${k}&ry=${y}${/^[A-Za-z0-9]{1,10}$/.test(cat) ? `&rk=${enc(cat)}` : ""}`;
+  if (kind === "relay" && Object.hasOwn(RELAY, k)) return `${P}?onglet=annee&comp=${RELAY[k]}&annee=${y}&rcat=${k}`;
+  if (kind === "relay" && /^rc[HD]\d{1,2}$/.test(k)) return `${P}?onglet=rcat&qv=rank&qy=${y}&qk=${k}`;
+  return P;
+}
 
 /** "ozimut:<what>:<arg>" → [what, arg]; the arg may hold ":" (a live id « host/12 » never does, an agenda id never does). */
 export function ozSplit(s) {
@@ -60,7 +78,7 @@ export function ozPath(what, arg = "") {
     case "club": return /^\d{4}$/.test(a) ? `/#/club/${a}` : "/#/clubs";
     case "ranking": return `/#/classement${/^\d{4}$/.test(a) ? q("club", a) : ""}`;
     case "runner": return /^[a-z]{2}\d{1,9}$/.test(a) ? `/#/coureur/${a}` : "/#/coureur";
-    case "palmares": return "/#/relais-nationaux";
+    case "palmares": return a ? palmares(a) : "/#/relais-nationaux";
     case "games": return `/#/jeux${GAME.test(a) ? q("onglet", a) : ""}`;
     case "learn": return `/#/apprendre${LEARN.includes(a) && a !== "definitions" ? q("vue", a) : ""}`;
     case "vma": return "/#/vma";

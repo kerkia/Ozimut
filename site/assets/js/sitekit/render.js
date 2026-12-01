@@ -25,6 +25,7 @@ import { render as newsletterRender } from "./blocks/newsletter.js";
 import { letterMain } from "./letter.js";
 import { render as domaRender } from "./blocks/doma.js";
 import { render as shopRender } from "./blocks/shop.js";
+import { render as gamesRender } from "./blocks/games.js";
 import { renderMembers } from "./membershell.js";
 
 // The inline scripts a page carries, all in <head>, so that the serving Function can allow them by their hash
@@ -33,7 +34,7 @@ export const THEME_SCRIPT = "(function(){try{var d=document.documentElement;d.cl
 export const INLINE_SCRIPTS = [THEME_SCRIPT];
 
 const RENDER = { ed: edRender, live: liveRender, com: comRender, ev: evRender };
-const EXTRA = { ...linksRender, ...albumsRender, ...newsletterRender, ...domaRender, ...shopRender };
+const EXTRA = { ...linksRender, ...albumsRender, ...newsletterRender, ...domaRender, ...shopRender, ...gamesRender };
 const STATE_WORD = { before: "avant", during: "pendant", after: "apres" };
 export const STATE_OF_WORD = { avant: "before", pendant: "during", apres: "after", "après": "after" };   // i18n-ignore (the address's words)
 

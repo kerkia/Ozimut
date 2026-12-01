@@ -2,7 +2,8 @@
 // messages, functions/_lib/newsletter.js), the builder's preview (« Lettre d'information », site/assets/js/clubsite/newsletter.js:
 // exactly the mail) and the archive page /<name>/lettre[/<n>] (render.js). Pure strings, nothing outside sitekit/.
 //
-// issue  = { n, title, intro: html, closing: html, topics: ["news"|"events"|"results"], at, sentAt? }
+// issue  = { n, title, intro: html, sections?: [{ id, kind, title, html }] (rich parts after the intro: « Préparer la lettre du
+//            mois », sitekit/letterprefill.js), closing: html, topics: ["news"|"events"|"results"], at, sentAt? }
 // parts  = { posts: [{ title, summary, cover, slug, at }], album: { title, date?, href, cover?, photos: [url], count } | null,
 //            agenda: [AgendaItem (schema.LIVE.agenda)] | null }
 // The mail is a table of 600 px, every style inline (a few media rules for phones), images by absolute https addresses of the
@@ -62,6 +63,7 @@ export function renderLetter(site, issue, parts = {}, o = {}) {
   const agenda = Array.isArray(parts.agenda) ? parts.agenda : [];
   const intro = issue.intro ? inlineLinks(sanitize(issue.intro), C.link) : "";
   const closing = issue.closing ? inlineLinks(sanitize(issue.closing), C.link) : "";
+  const sections = sectionsOf(issue).map((x) => ({ ...x, html: inlineLinks(sanitize(x.html), C.link) }));
   const h2 = (s) => `<h2 style="margin:0 0 14px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:${C.accentInk};font-family:${FONT}">${esc(s)}</h2>`;
   const button = (url, label, bg = C.primary, fg = C.onPrimary) => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="${bg}" style="border-radius:6px">`
     + `<a href="${esc(url)}" style="display:inline-block;padding:11px 20px;font-family:${FONT};font-size:15px;font-weight:600;color:${fg};text-decoration:none;border-radius:6px">${esc(label)}</a></td></tr></table>`;
@@ -76,6 +78,7 @@ export function renderLetter(site, issue, parts = {}, o = {}) {
     + `<td valign="middle"><div style="font-size:19px;font-weight:700;line-height:1.2">${esc(short)}</div>`
     + `<div style="font-size:13px;opacity:.85;margin-top:3px">${esc(kicker)}</div></td></tr></table></td></tr>`);
   rows.push(block(`<h1 style="margin:0 0 ${intro ? 14 : 0}px;font-size:26px;line-height:1.25;color:${C.ink};font-family:${FONT}">${esc(subject)}</h1>${intro}`, "28px 32px 10px"));
+  for (const x of sections) { rows.push(rule); rows.push(block((x.title ? h2(x.title) : "") + x.html.replace(/<(ul|ol)>/g, '<$1 style="margin:0 0 12px;padding-left:20px">').replace(/<p>/g, '<p style="margin:0 0 8px">'))); }
   if (posts.length) {
     rows.push(rule);
     const items = posts.map((x, i) => {
@@ -142,6 +145,7 @@ export function renderLetter(site, issue, parts = {}, o = {}) {
   // the plain-text alternative
   const L = [short, kicker, "", subject, ""];
   if (issue.intro) L.push(plainText(issue.intro, 4000), "");
+  for (const x of sectionsOf(issue)) L.push(...(x.title ? [`— ${x.title} —`] : []), ...textLines(x.html), "");
   if (posts.length) {
     L.push(`— ${t(lang, "nl.m.news")} —`);
     for (const x of posts) L.push(`* ${x.title || ""}${x.at ? ` (${dateOf(x.at, lang)})` : ""}`, ...(x.summary ? [`  ${x.summary}`] : []), `  ${origin}${base}/a/${x.slug || ""}`, "");
@@ -156,6 +160,13 @@ export function renderLetter(site, issue, parts = {}, o = {}) {
   L.push(`${t(lang, "nl.m.web")}: ${web}`, "", t(lang, "nl.m.why", { site: name }), `${t(lang, "nl.m.unsub")}: ${unsub}`);
   return { subject, html, text: L.join("\n") };
 }
+
+/** A rich part as plain-text lines: a paragraph a line, a list item « * … ». */
+const textLines = (h) => String(h || "").split(/(?=<li[\s>])|<\/p\s*>|<\/(?:ul|ol)\s*>/i)
+  .map((piece) => (/^<li[\s>]/i.test(piece) ? "* " : "") + plainText(piece)).filter((l) => l.replace(/^\* /, "").trim());
+/** An issue's rich parts with something in them. */
+export const sectionsOf = (issue) => (Array.isArray(issue && issue.sections) ? issue.sections : [])
+  .filter((x) => x && (String(x.html || "").replace(/<[^>]*>/g, "").trim() || x.title)).map((x) => ({ title: String(x.title || ""), html: String(x.html || "") }));
 
 /** The double opt-in's mail: { subject, html, text }. o = { url (the confirmation link), lang, origin, base }. */
 export function renderConfirm(site, o = {}) {
@@ -190,6 +201,7 @@ export function issueWeb(site, issue, parts = {}, ctx = {}) {
     + `<p class="nlw-kicker">${esc(t(L, "nl.m.issue", { n: issue.n, date: fmtDate(when, L, "full") }))}</p>`
     + `<h1 class="post-title">${esc(letterSubject(site, issue, L))}</h1></header>`;
   if (issue.intro) h += `<div class="prose">${sanitize(issue.intro)}</div>`;
+  for (const x of sectionsOf(issue)) h += `${x.title ? `<h2 class="nlw-h">${esc(x.title)}</h2>` : ""}<div class="prose">${sanitize(x.html)}</div>`;
   if (posts.length) {
     h += `<h2 class="nlw-h">${esc(t(L, "nl.m.news"))}</h2><ul class="nlw-posts">` + posts.map((x) => {
       const cover = img(x.cover, site, { base, thumb: true });

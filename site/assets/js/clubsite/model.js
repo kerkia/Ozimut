@@ -2,11 +2,24 @@
 // made from the catalogue (sitekit/schema.js) with their defaults, pages from the page models, a new site from a site model,
 // the menu kept in step with the pages, the differences between the draft and the published site, and the site's health.
 
-import { BLOCKS, PAGE_MODELS, SITE_MODELS, PAGE_RESERVED, blockDef, isLive } from "../sitekit/schema.js";
+import { BLOCKS, PAGE_MODELS, SITE_MODELS, PAGE_RESERVED, MODEL_PROPS, blockDef, isLive } from "../sitekit/schema.js";
 import { slugify, uid } from "../sitekit/util.js";
 
 const ON_BY_DEFAULT = new Set(["filters", "signup", "finder", "relays", "pyramid", "seasons", "tiers", "overall", "request"]);
-const COUNTS = { agenda: 6, results: 4, ranking: 10, posts: 3, trainings: 4, organisations: 6, analyses: 4, calendar: 8, challenge: 10, entrants: 20 };
+// the « ozimut » block: every card on when added by hand (as the renderer reads a missing prop); on a new site's trainings page
+// (owner, 2026-12-01) « S'entraîner aussi chez soi »: the tools one trains with at home, VMA, the races and the club's pages off
+const OZ_CARDS = ["ozTrainings", "ozAgenda", "ozClub", "ozRanking", "ozAnalyses", "ozMymaps", "ozGames", "ozLearn", "ozVma", "ozVirtuoz"];
+const OZ_AT_HOME = new Set(["ozTrainings", "ozAnalyses", "ozMymaps", "ozGames", "ozLearn", "ozVirtuoz"]);
+/** The « ozimut » block of a page model (« trainings »: its own title, intro and cards), else nothing to change. */
+export function modelProps(model, type, texts = {}) {
+  const art = (MODEL_PROPS[model] && MODEL_PROPS[model][type]) || {};   // a model's drawings (schema.js MODEL_PROPS)
+  if (type !== "ozimut" || model !== "trainings") return { ...art };
+  const out = Object.fromEntries(OZ_CARDS.map((k) => [k, OZ_AT_HOME.has(k)]));
+  if (texts["d.ozimut.title"]) out.title = texts["d.ozimut.title"];
+  if (texts["d.ozimut.intro"]) out.intro = texts["d.ozimut.intro"];
+  return out;
+}
+const COUNTS = { agenda: 6, results: 4, ranking: 10, posts: 3, trainings: 4, organisations: 6, analyses: 4, calendar: 8, challenge: 10, entrants: 20, gamesboard: 5 };
 
 /** The catalogue's defaults of a block, its texts (« texts », keys without the « cs. » prefix) in the site's language. */
 export function defaultProps(type, texts = {}, site = {}) {
@@ -30,6 +43,7 @@ export function defaultProps(type, texts = {}, site = {}) {
   if (type === "faq") p.items = [1, 2].map((i) => ({ q: d(`q${i}`), a: d(`a${i}`) ? `<p>${d(`a${i}`)}</p>` : "" })).filter((x) => x.q);
   if (type === "contact") p.subjects = [["manager", "s1"], ["webmaster", "s2"]].map(([to, k]) => ({ label: d(k), to })).filter((x) => x.label);
   if (type === "banner") p.text = d("text");
+  if (type === "ozimut") for (const k of OZ_CARDS) p[k] = true;
   return p;
 }
 
@@ -39,7 +53,7 @@ export const newBlock = (type, texts, site) => ({ id: uid("b"), type, props: def
 export function pageFromModel(model, texts = {}, site = {}, taken = new Set()) {
   const title = texts[`pm.${model}`] || model;
   const page = { id: uid("p"), slug: uniqueSlug(texts[`ps.${model}`] || slugify(title), taken), title, model, blocks: [] };
-  page.blocks = (PAGE_MODELS[model] || []).filter((tp) => BLOCKS[tp]).map((tp) => newBlock(tp, texts, site));
+  page.blocks = (PAGE_MODELS[model] || []).filter((tp) => BLOCKS[tp]).map((tp) => { const b = newBlock(tp, texts, site); Object.assign(b.props, modelProps(model, tp, texts)); return b; });
   return page;
 }
 
@@ -69,7 +83,7 @@ export function newSite({ kind, name, short, tagline = "", lang = "fr", theme, m
     theme: { ...theme },
     nav: [], pages, maps: {},
     settings: { index: true, membersArea: true, contact: true, review: false,
-      publicData: { results: true, ranking: "members", minors: "initial" }, hidden: [] },
+      publicData: { results: true, ranking: "members", minors: "initial", games: "members" }, hidden: [] },
   };
   delete doc.theme.look;
   syncNav(doc);
@@ -227,7 +241,7 @@ export function serverTexts(texts, model, { name = "", short = "", tagline = "",
   const pages = {}, blocks = {};
   for (const m of models) {
     pages[m] = { title: texts[`pm.${m}`] || m, slug: texts[`ps.${m}`] || "", description: "" };
-    for (const tp of PAGE_MODELS[m] || []) if (BLOCKS[tp] && !blocks[tp]) blocks[tp] = defaultProps(tp, texts, { name, tagline });
+    for (const tp of PAGE_MODELS[m] || []) if (BLOCKS[tp] && !blocks[tp]) blocks[tp] = { ...defaultProps(tp, texts, { name, tagline }), ...modelProps(m, tp, texts) };
   }
   const out = { name, short: short || name, tagline, lang, pages, blocks };
   if (theme) { out.theme = { ...theme }; delete out.theme.look; }

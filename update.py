@@ -98,7 +98,8 @@ ENGINE_VERSION = 14
 #   9 (2026-12-01): clubsite/p<n>.json, the clubs' websites' public digest (site_clubsite.py, docs/sites/design.md)
 #  10 (2026-12-01): clubsite/p<n>.json again: podiums on the circuit only, podium records by sex and age group
 #  11 (2026-12-01): clubsite/p<n>.json gains « organised », the club's competitions (its sites' « Nos organisations »)
-EXTRAS_VERSION = 11
+#  12 (2026-12-01): clubsite/p<n>.json again (palmarès links read by the sites)
+EXTRAS_VERSION = 12
 COMPUTED = ("fair", "top6w")   # in this order: the Ozimut method (top6w) is derived from the usual level (fair)
 
 

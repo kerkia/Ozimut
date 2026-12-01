@@ -313,6 +313,88 @@ check(gl.status === 401, "the builder's routes stay behind it");
   check(/Stage de Noël/.test(out.text) && /Raid d'automne/.test(out.text) && /Régionale LIFCO/.test(out.text) && out.text.includes(L.UNSUB), "the plain text holds the same");
 }
 
+// ---- « Préparer la lettre du mois » (sitekit/letterprefill.js, POST …/letter/prefill) ------------------------------------------
+{
+  const P = await mod("site/assets/js/sitekit/letterprefill.js");
+  // the period: the last full month, or since the last issue sent
+  check(JSON.stringify(P.defaultPeriod("", "2026-12-01")) === JSON.stringify({ from: "2026-11-01", to: "2026-11-30" }), "default period: the last full month");
+  check(JSON.stringify(P.defaultPeriod("2026-11-12T18:00:00Z", "2026-12-05")) === JSON.stringify({ from: "2026-11-13", to: "2026-12-05" }), "since the last issue sent");
+  check(JSON.stringify(P.defaultPeriod("2026-09-02T18:00:00Z", "2026-12-05")) === JSON.stringify({ from: "2026-11-01", to: "2026-11-30" }), "an old issue: the last full month");
+  check(JSON.stringify(P.defaultPeriod("2026-01-10T08:00:00Z", "2026-01-10")) === JSON.stringify({ from: "2025-12-01", to: "2025-12-31" }), "sent today: the last full month (across a year)");
+  check(JSON.stringify(P.cleanPeriod({ from: "2026-11-30", to: "2026-11-01" }, "", "2026-12-01")) === JSON.stringify({ from: "2026-11-01", to: "2026-11-30" }), "a period the wrong way round is turned");
+
+  const site = { name: "Balise 77", lang: "fr", settings: { publicData: { minors: "initial" }, hidden: ["fr777"] } };
+  const data = {
+    results: [
+      { date: "2026-11-15", race: "Régionale MD", place: "Fontainebleau", href: "ozimut:results:f123", rows: [
+        { place: 1, name: "Lucas Ferrandon", cat: "H21", circuit: "Violet long", podium: true, rid: "fr1001" },
+        { place: 2, name: "Romane Castérot", short: "Romane C.", minor: true, cat: "D14", circuit: "Jaune", podium: true },
+        { place: 3, name: "Caché Dupont", rid: "fr777", cat: "H40", circuit: "Orange", podium: true },
+        { place: 3, name: "Coureur anonyme 4", cat: "H50", circuit: "Orange", podium: true },
+        { place: 2, name: "Deux Finisseurs", cat: "D21", circuit: "Court", time: "30:00" },     // no podium: a circuit of under 4
+        { place: 5, name: "Léa Cinq", cat: "D35", circuit: "Orange", podium: false }] },
+      { date: "2026-10-30", race: "Hors période", rows: [{ place: 1, name: "Trop Tôt", circuit: "A", podium: true }] }],
+    records: [{ label: "Le plus de courses", value: "41 courses", who: "Gérard Pellissier" }, { label: "Masqué", value: "3", who: "x", id: "fr777" }],
+    agenda: [
+      { id: "a1", date: "2026-12-20", name: "Régionale de Noël", place: "Val-d'Ange", kind: "race", level: "Rég.", href: "ozimut:entry:9" },
+      { id: "a2", date: "2026-12-28", name: "Course du club", kind: "own", organised: true, oz: "ozimut:agenda:55" },
+      { id: "a3", date: "2026-12-10", name: "Nationale Sud", kind: "race", level: "Nat.", href: "https://example.org/nat" },
+      { id: "a4", date: "2027-03-01", name: "Trop loin", kind: "race" },
+      { id: "a5", date: "2026-12-12", name: "Annulée", kind: "race", cancelled: true },
+      { id: "a6", date: "2026-12-13", name: "Galette", kind: "social" }],
+    trainings: [{ id: "t1", date: "2026-12-03", time: "19:00", title: "Nocturne", place: "Bois secret", going: ["Lison"], href: "ozimut:training:t1" },
+      { id: "t0", date: "2026-11-20", title: "Passé", past: true }],
+    albums: [{ id: "alb2b3c4d", title: "Ligue MD", date: "2026-11-16", count: 6 }, { id: "albmembre", title: "Privé", date: "2026-11-20", members: true }],
+  };
+  const posts = [{ id: "p000000001", at: "2026-11-10T10:00:00Z" }, { id: "p000000002", at: "2026-10-01T10:00:00Z" }];
+  const f = P.prefillLetter(site, data, { from: "2026-11-01", to: "2026-11-30", today: "2026-12-01", origin: ORIGIN, base: "/balise77", lang: "fr", posts });
+  const sec = Object.fromEntries(f.sections.map((x) => [x.kind, x.html]));
+  check(f.title === "La lettre de novembre 2026" && /novembre/.test(f.intro) && f.agenda === false, "a month's title and intro", f.title);
+  check(/Lucas Ferrandon/.test(sec.podiums) && /Romane C\./.test(sec.podiums) && !/Castérot/.test(sec.podiums), "podiums: a minor as « Prénom N. »");
+  check(!/Caché/.test(sec.podiums) && !/anonyme/.test(sec.podiums) && !/Deux Finisseurs|Léa Cinq|Trop Tôt/.test(sec.podiums), "podiums: hidden and anonymised runners, non-podiums and other periods left out");
+  check(/https:\/\/ozimut\.com\/#\/resultats\?course=f123/.test(sec.podiums) && /https:\/\/ozimut\.com\/#\/coureur\/fr1001/.test(sec.podiums), "podiums: the race and the runner linked, absolute");
+  check(/Le plus de courses/.test(sec.records) && !/Masqué/.test(sec.records), "records: a hidden runner's left out");
+  const ag = sec.agenda || "";
+  check(ag.indexOf("Course du club") < ag.indexOf("Nationale Sud") && ag.indexOf("Nationale Sud") < ag.indexOf("Régionale de Noël"), "agenda: the club's own first, then by date");
+  check(/course nationale/.test(ag) && /organisée par le club/.test(ag) && !/Trop loin|Annulée|Galette/.test(ag), "agenda: 6 weeks, nationals marked, no cancelled or social");
+  check(/#\/inscription\?ev=9/.test(ag) && /#\/agenda\?id=55/.test(ag) && /example\.org\/nat/.test(ag), "agenda: its links resolved");
+  check(/Nocturne/.test(sec.trainings) && !/Bois secret|19:00|Lison|Passé/.test(sec.trainings), "trainings: title and day only, the coming ones");
+  check(f.album === "alb2b3c4d" && JSON.stringify(f.posts) === JSON.stringify(["p000000001"]), "the period's newest public album and articles");
+  check(f.counts.podiums === 2 && f.counts.races === 1, "the counts", f.counts);
+  const S2 = await mod("site/assets/js/sitekit/sanitize.js");
+  check(f.sections.every((x) => S2.sanitize(x.html).length > 0), "the sections pass the sanitizer");
+  const m = L.renderLetter(site, { n: 4, title: f.title, intro: f.intro, sections: f.sections }, {}, { origin: ORIGIN, base: "/balise77", lang: "fr", now: new Date("2026-12-01") });
+  check(/Les podiums/.test(m.html) && /Romane C\./.test(m.html) && /\* 1er/.test(m.text) && /Régionale MD/.test(m.text), "the mail and its text show the sections", m.text.slice(0, 400));
+  const web = L.issueWeb(site, { n: 4, title: f.title, sections: f.sections, sentAt: "2026-12-02" }, {}, { lang: "fr", base: "/balise77" });
+  check(/Les prochaines courses/.test(web), "the archive page shows them");
+
+  // the route: nothing stored; the default period; the issue then takes the sections (cleaned)
+  const before = BUCKET.store.size;
+  const r = await call("POST", "/1/letter/prefill", { body: {} });
+  check(r.status === 200 && r.j.period?.from && Array.isArray(r.j.sections) && r.j.agenda === false && r.j.parts && BUCKET.store.size === before, "POST letter/prefill: an answer, nothing stored", r);
+  check((await call("POST", "/1/letter/prefill", { uid: 5, body: {} })).status === 403, "prefill: the « site » right only");
+  const is3 = await call("POST", "/1/letter/issues", { body: { title: "Préparée", sections: [{ id: "podiums", kind: "podiums", title: "Les podiums", html: "<ul><li>1er <a href=\"https://ozimut.com/#/coureur/fr1\">A</a></li></ul><script>x()</script>" }, { kind: "bogus", title: "T", html: "<p>z</p>" }] } });
+  const xs = is3.j?.issue?.sections || [];
+  check(is3.status === 201 && xs.length === 2 && !/script/.test(xs[0].html) && /coureur/.test(xs[0].html) && xs[1].kind === "text", "an issue keeps its sections, cleaned", xs);
+  const put3 = await call("PUT", `/1/letter/issues/${is3.j.issue.n}`, { body: { sections: [] } });
+  check(put3.j?.issue?.sections?.length === 0, "and loses them");
+  await call("DELETE", `/1/letter/issues/${is3.j.issue.n}`);
+
+  // a demo: its demoData, nothing stored
+  const hv = JSON.parse(readFileSync(join(ROOT, "site/assets/sites/demo/hautvernay/site.json"), "utf8"));
+  const hvPosts = JSON.parse(readFileSync(join(ROOT, "site/assets/sites/demo/hautvernay/posts.json"), "utf8"));
+  const n0 = BUCKET.store.size;
+  const d = await NL.prefill(env, ORIGIN, { key: "demo-hautvernay", meta: { demo: true }, base: "/hautvernay", doc: hv, posts: Array.isArray(hvPosts) ? hvPosts : hvPosts.posts || [] }, {}, { today: "2026-12-01" });
+  check(BUCKET.store.size === n0 && d.sections.some((x) => x.kind === "podiums") && d.sections.some((x) => x.kind === "agenda") && d.sections.some((x) => x.kind === "records"),
+    "a demo: its own data, nothing stored", d.sections.map((x) => x.kind));
+  check(d.period.from === "2026-11-04" && d.period.to === "2026-12-01", "a demo: since its last issue sent", d.period);
+  const dm = L.renderLetter(hv, { n: 3, title: d.title, intro: d.intro, sections: d.sections, at: "2026-12-01T18:00:00Z" }, { posts: d.parts.posts, album: d.parts.album, agenda: [] },
+    { origin: ORIGIN, base: "/hautvernay", lang: "fr", unsub: L.UNSUB, web: `${ORIGIN}/hautvernay/lettre/3` });
+  const srcs = [...dm.html.matchAll(/(?:src|href)="([^"]+)"/g)].map((x) => x[1]).filter((u) => u !== L.UNSUB);
+  check(srcs.every((u) => u.startsWith("https://")), "the demo's prepared mail: every link absolute https", srcs.filter((u) => !/^https:/.test(u)));
+  if (process.env.NL_OUT) { const { writeFileSync } = await import("node:fs"); writeFileSync(process.env.NL_OUT, dm.html); writeFileSync(process.env.NL_OUT.replace(/\.html$/, ".txt"), dm.text); }
+}
+
 // ---- the deletion of a site takes its newsletter ---------------------------------------------------------------------------------
 const S = await mod("functions/_lib/sites.js");
 await S.deleteSite(env, "1");

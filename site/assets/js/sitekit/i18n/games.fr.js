@@ -1,0 +1,20 @@
+// docs/sites/design.md « Games leaderboard » — the « gamesboard » block's texts (blocks/games.js), fr. Same keys in the four languages.
+export default {
+  "gb.members": "Les scores des jeux sont réservés aux membres du club",
+  "gb.empty": "Aucun score pour l'instant : jouez aux jeux d'Ozimut avec votre compte.",
+  "gb.brevets": "Brevets réussis en {y}",
+  "gb.lvl.green": "Vert",
+  "gb.lvl.blue": "Bleu",
+  "gb.lvl.yellow": "Jaune",
+  "gb.lvl.orange": "Orange",
+  "gb.lvl.purple": "Violet",
+  "gb.colour": "Quiz {lvl}",
+  "gb.brevet": "Brevet {lvl}",
+  "gb.rules": "Règles : vrai ou faux",
+  "gb.puzzle.easy": "Puzzle de carte · 9 pièces",
+  "gb.puzzle.medium": "Puzzle de carte · 16 pièces",
+  "gb.puzzle.hard": "Puzzle de carte · 25 pièces",
+  "gb.scale": "Échelle et distances",
+  "gb.names": "Prénom et initiale seulement.",
+  "gb.see": "Jouer sur Ozimut",
+};

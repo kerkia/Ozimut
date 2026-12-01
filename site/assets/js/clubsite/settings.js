@@ -60,6 +60,7 @@ export async function render(el, S, ctx) {
     <section class="card cs-c6"><div class="card-head"><div><h2>${t("cs.set.data")}</h2><div class="hint">${t("cs.set.dataHint")}</div></div></div><div class="card-body stack" style="gap:10px">
       <label class="cs-tog"><input type="checkbox" data-pd="results" ${PD().results !== false ? "checked" : ""}><span>${t("cs.set.results")}</span></label>
       <label class="field"><span>${t("cs.set.ranking")}</span><select data-pd="ranking">${["members", "public", "off"].map((k) => html`<option value="${k}" ${(PD().ranking || "members") === k ? "selected" : ""}>${t(`cs.set.ranking.${k}`)}</option>`)}</select></label>
+      <label class="field"><span>${t("cs.set.games")}</span><select data-pd="games">${["members", "public"].map((k) => html`<option value="${k}" ${(PD().games || "members") === k ? "selected" : ""}>${t(`cs.set.games.${k}`)}</option>`)}</select></label>
       <label class="field"><span>${t("cs.set.minors")}</span><select data-pd="minors">${["initial", "full"].map((k) => html`<option value="${k}" ${(PD().minors || "initial") === k ? "selected" : ""}>${t(`cs.set.minors.${k}`)}</option>`)}</select></label>
       <div class="field"><span class="flabel">${t("cs.set.hidden")}</span><small class="hint">${t("cs.set.hiddenHint")}</small>
         <div class="row" style="gap:6px"><input type="text" data-hid-in placeholder="${t("cs.set.hiddenPh")}" style="flex:1 1 160px"><button type="button" class="btn btn-sm" data-hid-add>${t("cs.set.hiddenAdd")}</button></div>

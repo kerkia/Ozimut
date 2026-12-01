@@ -172,7 +172,7 @@ export function icon(name, opts = {}) {
 // The site's base path: ctx.base ("/hautvernay"), else "/" + site.slug.
 const baseOf = (site, ctx) => (ctx && ctx.base) || (site && site.slug ? "/" + site.slug : "");
 
-// img(ref, site, opts) → the URL of an image ref (schema.js): "/assets/…" as is, "img:<sha>" → "<base>/_img/<sha>" (".t"
+// img(ref, site, opts) → the URL of an image ref (schema.js): "/assets/…" as is, "art:<name>" → Ozimut's drawing, "img:<sha>" → "<base>/_img/<sha>" (".t"
 // added for opts.thumb), an https address as is; "" for none. opts: { base, thumb, ctx }.
 export function img(ref, site, opts = {}) {
   if (!ref || typeof ref !== "string") return "";
@@ -180,6 +180,10 @@ export function img(ref, site, opts = {}) {
     const sha = ref.slice(4).replace(/[^a-zA-Z0-9_-]/g, "");
     if (!sha) return "";
     return `${opts.base || baseOf(site, opts.ctx)}/_img/${sha}${opts.thumb ? ".t" : ""}`;
+  }
+  if (ref.startsWith("art:")) {                                       // Ozimut's own drawings (schema.js ART)
+    const name = ref.slice(4);
+    return /^[a-z][a-z0-9-]{0,30}$/.test(name) ? `/assets/sitekit/art/${name}.svg` : "";
   }
   if (ref.startsWith("/") && !ref.startsWith("//")) return ref;
   if (/^https:\/\//i.test(ref)) return ref;

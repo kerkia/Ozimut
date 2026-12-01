@@ -318,7 +318,9 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>Quand vous êtes connecté, chaque partie terminée d'un jeu (« Jeux ») envoie son résultat : il est
         gardé sous le nom de votre compte si c'est l'un de vos 20 meilleurs pour ce jeu, et montré aux autres comptes s'il est parmi les
         20 meilleurs de tous. Le résultat, ses réglages et la date seulement ; rien n'est gardé des parties d'un visiteur sans compte.
-        Ces résultats sont supprimés avec votre compte.</p>
+        Ces résultats sont supprimés avec votre compte. Le site web d'un club dont vous êtes membre peut montrer vos meilleurs
+        scores aux jeux et les brevets réussis dans la saison, sous votre prénom et l'initiale de votre nom seulement, à ses
+        membres connectés, ou à tous si le club le choisit (depuis le 1er décembre 2026).</p>
       <h2 style="font-size:16px">Virtuoz</h2>
       <p>L'avatar que vous composez et les touches que vous choisissez dans Avatar › Commandes sont gardés avec votre compte, pour que vous les retrouviez sur vos autres appareils ; ils sont supprimés avec lui.</p>
       <p>Chaque course terminée dans Virtuoz est gardée sous le nom de votre compte : son temps, ses temps intermédiaires, la

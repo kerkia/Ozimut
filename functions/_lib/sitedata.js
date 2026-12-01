@@ -27,6 +27,8 @@
 //   - « doma »: the maps of « Mes cartes » their owners chose to share with the club (_lib/clubdoma.js), the members' ones to members.
 //   - « albums » / « album »: the club's photo albums (_lib/clubalbums.js): published photos only, never one showing minors
 //     whose authorisation was not checked, members-only albums to members; « album » is { [id]: album } for opts.albums.
+//   - « gamesboard »: the club's members' best scores in Ozimut's games and the brevets passed this season (_lib/sitegames.js),
+//     names as « Prénom N. » only, to the club's members unless site.settings.publicData.games is "public";
 //   - « club » (the links into Ozimut, docs/sites/design.md): the club's code, its départements, its trainings' address name
 //     (R2 trainclub/<org>.json, never made here); « regionagenda »: the coming competitions of those départements.
 // A result line keeps its runner's id as `rid` (their page on Ozimut) unless the runner is a minor shown shortened or hidden.
@@ -37,6 +39,7 @@ import { isAdmin, parisToday } from "./api.js";
 import { can, inForce } from "./orgs.js";
 import { listFor as clubMaps } from "./clubdoma.js";
 import { shopData } from "./clubshop.js";
+import { gamesBoard } from "./sitegames.js";
 
 export const PACKS = 67;                       // site_clubsite.PACKS: keep them equal
 const TTL = 4 * 60e3;                          // a provider's result, per site and audience
@@ -268,8 +271,10 @@ function fromDigest(key, dg, site, member) {
   }
   if (key === "palmares") {
     const p = dg.palmares || {}, pf = Number(dg.publicFrom) || 0;
-    const titles = keep(p.titles, R, "who").map((x) => ({ ...x, what: labelOf(x.what, lang), ...(!member && pf && x.year < pf ? { who: "" } : {}) }));
-    return { titles, relays: arr(p.relays).map((x) => ({ ...x, short: shortOf(x.what), what: labelOf(x.what, lang) })) };
+    // each line opens its edition on Ozimut's palmarès page (sitekit/ozlinks.js « palmares:<what>:<year>[:<cat>] »)
+    const titles = keep(p.titles, R, "who").map((x) => ({ ...x, what: labelOf(x.what, lang), link: `ozimut:palmares:${x.what}:${x.year}:${x.cat || ""}`,
+      ...(!member && pf && x.year < pf ? { who: "" } : {}) }));
+    return { titles, relays: arr(p.relays).map((x) => ({ ...x, short: shortOf(x.what), what: labelOf(x.what, lang), link: `ozimut:palmares:${x.what}:${x.year}` })) };
   }
   if (key === "figures") {
     const f = dg.figures;
@@ -327,7 +332,25 @@ async function openForms(env) {
     return out;
   });
 }
-async function agendaItems(env, who, { committee = false } = {}) {
+/** The members' sign-ups of the club's collections (the members' area, _lib/clubhub.js), from one listing of their summaries:
+ *  [{ ag (agenda id) , date, name, n }] — entries not cancelled, only those with someone. */
+async function collectCounts(env, org) {
+  if (!org || !env.BUCKET) return [];
+  return arr(await listing(env, `clubhub/${org}/collect/`)).map((o) => o.customMetadata || {})
+    .filter((m) => m.date && Number(m.n) > 0 && m.state !== "cancelled")
+    .map((m) => ({ ag: String(m.ag || ""), date: String(m.date), name: String(m.name || ""), n: Number(m.n) }));
+}
+/** Each agenda item its collection's count (`entered`): by agenda id, else the same day and nearly the same name. */
+function withEntered(items, counts) {
+  if (!counts.length) return items;
+  for (const it of items) {
+    const ag = /^a(\d+)$/.exec(String(it.id || ""))?.[1] || "";
+    const c = (ag && counts.find((x) => x.ag === ag)) || counts.find((x) => !(ag && x.ag) && x.date === it.date && sameName(x.name, it.name));
+    if (c) it.entered = c.n;
+  }
+  return items;
+}
+async function agendaItems(env, who, { committee = false, hub = 0 } = {}) {
   const ag = await asset(env, `/data/${who.cc}/agenda.json`);
   const today = parisToday(), forms = await openForms(env).catch(() => new Map());
   const mine = committee ? await clubsOfCommittee(env, who) : new Map([[who.code, ""]]);
@@ -364,7 +387,18 @@ async function agendaItems(env, who, { committee = false } = {}) {
     }
   }
   out.sort((a, b) => a.date.localeCompare(b.date) || (b.organised ? 1 : 0) - (a.organised ? 1 : 0) || a.name.localeCompare(b.name));
-  return out.slice(0, 150);
+  const items = out.slice(0, 150);
+  return committee || !hub ? items : withEntered(items, await collectCounts(env, hub).catch(() => []));
+}
+/** The club's coming calendar races (the members' area's `races`: what a collection is opened from): the site's agenda items
+ *  that are competitions, not cancelled. `org` the club's org, `code` its federation number, `cc` its country. */
+export async function clubRaces(env, { org = 0, code = "", cc = "fr" } = {}) {
+  const who = { cc: String(cc || "fr").toLowerCase(), kind: "club", code: clubCode(code), org: Number(org) || 0 };
+  return cached(`races:${who.cc}:${who.code}:${who.org}`, TTL, async () =>
+    (await agendaItems(env, who)).filter((x) => (x.kind === "race" || x.kind === "own") && !x.cancelled)
+      .map((x) => ({ id: x.id, agendaId: /^a(\d+)$/.exec(x.id)?.[1] || "", date: x.date, ...(x.end ? { end: x.end } : {}), name: x.name,
+        place: x.place || "", discipline: x.discipline || "", level: x.level || "", organised: !!x.organised,
+        ...(x.deadline ? { deadline: x.deadline } : {}), ...(/^https:\/\//.test(x.href || "") ? { url: x.href } : {}) })));
 }
 
 // ---- trainings (_lib/trainings.js's storage, read here as its list does) ---------------------------------------------------
@@ -651,10 +685,10 @@ async function withSplits(env, races) {
 
 const DIGEST_KEYS = new Set(["weekend", "results", "ranking", "palmares", "figures", "records"]);
 const PROVIDERS = {
-  agenda: (env, site, who) => agendaItems(env, who),
+  agenda: (env, site, who) => agendaItems(env, who, { hub: site.hub }),
   calendar: (env, site, who) => agendaItems(env, who, { committee: true }),
   nextup: async (env, site, who, member) => {
-    const [tr, ag] = await Promise.all([trainingsOf(env, who, member).catch(() => []), agendaItems(env, who).catch(() => [])]);
+    const [tr, ag] = await Promise.all([trainingsOf(env, who, member).catch(() => []), agendaItems(env, who, { hub: site.hub }).catch(() => [])]);
     const today = parisToday();
     return { training: tr.find((x) => !x.past && x.date >= today) || null, race: ag.find((x) => x.kind === "race" && !x.cancelled) || null };
   },
@@ -677,6 +711,8 @@ const PROVIDERS = {
   albums: (env, site, who, member) => albumsForSite(env, who.org, member),
   // the club's shop (_lib/clubshop.js): its public catalogue, a members' product flagged; null when it sells nothing yet
   shop: (env, site, who, member) => shopData(env, who.org, member),
+  // the members' best scores in Ozimut's games (_lib/sitegames.js): « Prénom N. » only; to members unless publicData.games is public
+  gamesboard: (env, site, who, member) => gamesBoard(env, site, who.org, member, parisToday()),
 };
 
 /**
@@ -688,13 +724,14 @@ export async function liveData(env, site, need, user, opts = {}) {
   const keys = [...new Set(need || [])].filter(Boolean).map(String);
   if (!keys.length) return {};
   let org = Number(site?.org) || Number(opts?.org) || 0;
+  const hub = org;                              // the club's own org: its members' sign-ups (never a preview's reference org)
   // a private preview: its reference code's org, read only, so that its public blocks (trainings, organisations, maps…) show
   if (!org && opts?.preview) org = await refOrg(env, whoOf({ ...site, org: 0 })).catch(() => 0);
   const ev = String(site?.event?.id || opts?.event || "");
-  site = { ...site, org, event: { ...(site?.event || {}), ...(ev ? { id: ev } : {}) } };
+  site = { ...site, org, hub, event: { ...(site?.event || {}), ...(ev ? { id: ev } : {}) } };
   const who = whoOf(site);
   const member = typeof opts?.member === "boolean" ? opts.member : await memberOf(env, site, user).catch(() => false);
-  const siteKey = `${who.cc}:${who.kind}:${who.code}:${who.org}:${ev}`;
+  const siteKey = `${who.cc}:${who.kind}:${who.code}:${who.org}:${hub ? "h" : ""}:${ev}`;
   const out = {};
   await Promise.all(keys.map(async (key) => {
     try {

@@ -122,11 +122,14 @@ export function directoryRows(members, cards, viewer, email = {}) {
 }
 
 // ---- collections ----------------------------------------------------------------------------------------------------------
+/** The agenda's id of a race (« 12345 »): `agendaId`, else an `id` that is one (« 12345 », « a12345 »); "" when none. */
+export const agendaIdOf = (r) => { const m = /^a?(\d{1,12})$/.exec(String(r?.agendaId || r?.id || "").trim()); return m ? m[1] : ""; };
 /** A collection as an officer sends it (create, or change over `was`): { collect } or { error }. */
 export function cleanCollect(b, was = null) {
   const r = b.race || was?.race || {};
   const race = { id: line(r.id, 40), name: line(r.name, 140), date: day(r.date), end: day(r.end), place: line(r.place, 140),
-    discipline: line(r.discipline, 30), level: line(r.level, 60), url: /^https:\/\/\S{4,400}$/.test(String(r.url || "")) ? String(r.url) : "" };
+    discipline: line(r.discipline, 30), level: line(r.level, 60), url: /^https:\/\/\S{4,400}$/.test(String(r.url || "")) ? String(r.url) : "",
+    agendaId: agendaIdOf(r) };
   if (!race.name || !race.date) return { error: "race" };
   const kind = (b.kind ?? was?.kind) === "relay" ? "relay" : "race";
   const circuits = [];
@@ -150,7 +153,7 @@ export function newCollect(org, fields, actor) {
 }
 /** The summary kept in the custom metadata (strings only). */
 export const collectMeta = (c) => ({ name: String(c.race?.name || "").slice(0, 140), date: c.race?.date || "", end: c.race?.end || "", state: c.state,
-  kind: c.kind || "race", club: c.clubDeadline || "", n: String((c.entries || []).filter((e) => !e.cancelled && (c.kind !== "relay" || e.avail === "yes")).length) });
+  kind: c.kind || "race", club: c.clubDeadline || "", ag: agendaIdOf(c.race), n: String((c.entries || []).filter((e) => !e.cancelled && (c.kind !== "relay" || e.avail === "yes")).length) });
 /** open | closed | sent, and « past » once the race is over. */
 export const stateOf = (c, today = parisToday()) => ((c.race?.end || c.race?.date || "9999") < today ? "past" : c.state);
 /** Would an entry made today be late (after the club's deadline, or the collection closed or sent)? */

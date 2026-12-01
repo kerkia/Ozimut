@@ -6,6 +6,7 @@ import { t } from "../i18n.js";
 import { sites, errText, imgUrl } from "./api.js";
 import { dialog, toast, ic, mb } from "./ui.js";
 import { bar } from "../waitbar.js";
+import { ART } from "../sitekit/schema.js";
 
 export const MAX_PX = 2400, MAX_BYTES = 8 * 1048576;
 export const ACCEPT = "image/jpeg,image/png,image/webp,image/gif";
@@ -82,10 +83,13 @@ export function pickImage(S, current = "") {
     const done = (v) => { if (!settled) { settled = true; resolve(v); } };
     const grid = () => html`<div class="cs-imgs">${(S.media || []).map((m) => html`<button type="button" class="cs-img" data-ref="img:${m.sha}" aria-pressed="${chosen === `img:${m.sha}`}" title="${m.alt || m.name || ""}">
         <img loading="lazy" alt="${m.alt || ""}" src="${imgUrl(`img:${m.sha}`, S.base, true)}">${!m.alt ? html`<span class="cs-img-warn" title="${t("cs.media.noAlt")}">${ic("alert", 12)}</span>` : ""}</button>`)}
-      ${!(S.media || []).length ? html`<p class="empty">${t("cs.media.none")}</p>` : ""}</div>`;
+      ${!(S.media || []).length ? html`<p class="empty">${t("cs.media.none")}</p>` : ""}</div>
+      <h3 class="cs-pick-h">${t("cs.pick.art")}</h3><p class="muted">${t("cs.pick.artHint")}</p>
+      <div class="cs-imgs big">${ART.map((n) => html`<button type="button" class="cs-img cs-art" data-ref="art:${n}" aria-pressed="${chosen === `art:${n}`}" title="${t(`cs.art.${n}`)}">
+        <img loading="lazy" alt="${t(`cs.art.${n}`)}" src="${imgUrl(`art:${n}`, S.base)}"><span class="cs-img-un">${t(`cs.art.${n}`)}</span></button>`)}</div>`;
     dialog({
       title: t("cs.pick.title"), cls: "wide",
-      body: html`<div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="muted">${t("cs.pick.hint")}</span>
+      body: html`<h3 class="cs-pick-h">${t("cs.pick.mine")}</h3><div class="row" style="justify-content:space-between;margin-bottom:10px"><span class="muted">${t("cs.pick.hint")}</span>
           <label class="btn btn-sm btn-primary">${ic("upload", 15)} ${t("cs.media.add")}<input type="file" accept="${ACCEPT}" multiple hidden data-up></label></div>
         <div data-wait></div><div data-grid>${raw(`<div class="boot"><div class="spinner"></div></div>`)}</div>`.s,
       foot: html`<button type="button" class="btn" data-none>${t("cs.pick.none")}</button><span class="cs-sp"></span><button type="button" class="btn" data-close>${t("cs.cancel")}</button><button type="button" class="btn btn-primary" data-ok>${t("cs.pick.ok")}</button>`.s,
