@@ -208,9 +208,11 @@ export function build(X) {
           ${list([
             html`<b>The list</b> is filtered by period, by country (above the list), by type (competitions or training sessions), by organising club and by name;
               on a computer, the country's map is beside it, and the event's map shows as a thumbnail under the mouse.`,
-            html`<b>An event chosen</b> offers three ways in: <b>View with all runners</b> (the shared tracks, replayed together), <b>Add my track and compare</b>
-              (your track joins the others', with your consent) or <b>Analyse my track alone on this map</b> (Solo analysis on the organiser's map: you only drop
-              your track, it places itself, and nothing is sent). Adding a track needs an account, and the organiser can close either way.`,
+            html`<b>An event chosen</b> offers <b>View with all runners</b> (the shared tracks, replayed together), then adding your GPS track by choosing who will
+              see it: <b>Everyone</b> (your track joins the others', with your consent), <b>Me and my club's coaches</b> (you see it among the others', and only
+              the coaches your club named in "My club" see it too: neither the organiser nor the other runners) or <b>Me only</b> (Solo analysis on the
+              organiser's map: you only drop your track, it places itself, and nothing is sent). The send window asks again, and "My track is visible to"
+              lets you change your mind afterwards. Adding a track needs an account, and the organiser can close either way.`,
             html`<b>Add my own event</b> opens Solo analysis on your map and your track, for a training session or any outing. If the track is from a race whose
               results are published, or from an event whose organiser has published the map, the page offers it.`,
           ])}`)}`,

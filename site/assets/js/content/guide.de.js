@@ -216,10 +216,12 @@ export function build(X) {
           ${list([
             html`<b>Die Liste</b> lässt sich nach Zeitraum, Land (über der Liste), Art (Wettkämpfe oder Trainings), veranstaltendem Verein und Namen filtern;
               am Computer steht die Karte des Landes daneben, und die Karte des Events erscheint unter der Maus als Vorschaubild.`,
-            html`<b>Ein gewähltes Event</b> bietet drei Wege: <b>Mit allen Läufern ansehen</b> (die geteilten Tracks, gemeinsam abgespielt), <b>Meinen Track hinzufügen und
-              vergleichen</b> (dein Track kommt zu denen der anderen, mit deinem Einverständnis) oder <b>Meinen Track allein auf dieser Karte analysieren</b> (die
-              Solo-Analyse auf der Karte des Veranstalters: Du legst nur deinen Track ab, er platziert sich selbst, und nichts wird gesendet). Einen Track
-              hinzuzufügen braucht ein Konto, und der Veranstalter kann jeden der Wege schließen.`,
+            html`<b>Ein gewähltes Event</b> bietet <b>Mit allen Läufern ansehen</b> (die geteilten Tracks, gemeinsam abgespielt), dann das Hinzufügen deines GPS-Tracks
+              mit der Wahl, wer ihn sieht: <b>Alle</b> (dein Track kommt zu denen der anderen, mit deinem Einverständnis), <b>Ich und die Trainer meines
+              Vereins</b> (du siehst ihn unter denen der anderen, und nur die Trainer, die dein Verein in „Mein Verein“ benannt hat, sehen ihn auch: weder der
+              Veranstalter noch die anderen Läufer) oder <b>Nur ich</b> (die Solo-Analyse auf der Karte des Veranstalters: Du legst nur deinen Track ab, er
+              platziert sich selbst, und nichts wird gesendet). Das Sendefenster fragt noch einmal, und „Mein Track ist sichtbar für“ lässt dich es später
+              ändern. Einen Track hinzuzufügen braucht ein Konto, und der Veranstalter kann jeden der Wege schließen.`,
             html`<b>Eigenes Event hinzufügen</b> öffnet die Solo-Analyse mit deiner Karte und deinem Track, für ein Training oder jeden Ausflug. Stammt der Track
               von einem Lauf mit veröffentlichten Ergebnissen oder von einem Event, dessen Veranstalter die Karte veröffentlicht hat, schlägt die Seite es vor.`,
           ])}`)}`,

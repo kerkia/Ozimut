@@ -138,7 +138,9 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>Un club, un comité o una federación territorial existe en Ozimut en cuanto una cuenta lo necesita. En Francia, una cuenta cuya
         licencia es la de un club (el club de su última carrera en los resultados publicados) es miembro de él automáticamente; en otros
         países, pides unirte a un club o te invitan con un enlace. Los miembros de un club ven los nombres de los demás miembros y sus
-        funciones (responsable, organizador, cartógrafo, tesorero); sus responsables ven además las solicitudes pendientes. Un miembro de
+        funciones (responsable, organizador, cartógrafo, tesorero, entrenador); sus responsables ven además las solicitudes pendientes. En
+        los análisis, un track GPS que su corredor ha decidido mostrar solo a sus entrenadores lo ven únicamente él y las cuentas con el
+        rol de entrenador en un club del que es miembro: ni los organizadores del análisis, ni los demás corredores, ni los visitantes. Un miembro de
         la junta que nombra el directorio de la federación (presidente, secretario, tesorero: se compara el nombre de la cuenta con el del
         directorio) pasa a ser responsable del club en el acto; cualquier otra persona, con el acuerdo de los administradores del sitio.
         Los ajustes del club (qué inscripciones paga, su cuenta bancaria, su dirección de contacto) solo los ven sus responsables y

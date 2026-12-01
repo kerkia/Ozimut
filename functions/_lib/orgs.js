@@ -6,13 +6,16 @@
 //
 // A pending claim to manage an org is kept on the account's row as the pseudo-role « claim » (the row stays « ok » when the
 // account is already a member, « pending » otherwise): it grants nothing until an administrator turns it into « manager ».
+// The role « coach » (owner, 2026-12-01) opens no tool: a coach sees the tracks the club's members share with their coaches
+// alone in the map analyses (functions/api/analyses, `only: "coach"`).
 
 import { isAdmin, nowIso, parisToday } from "./api.js";
 import { clubOf, orgCode } from "./club.js";
 import { nameKey } from "../_middleware.js";
 
-export const ROLES = ["manager", "organiser", "mapper", "treasurer"];
-export const RIGHTS = { manage: ["manager"], organise: ["manager", "organiser"], map: ["manager", "mapper"], treasure: ["manager", "treasurer"] };
+export const ROLES = ["manager", "organiser", "mapper", "treasurer", "coach"];
+// (a manager is not a coach by that alone: what runners share with their coaches is for the people named coaches)
+export const RIGHTS = { manage: ["manager"], organise: ["manager", "organiser"], map: ["manager", "mapper"], treasure: ["manager", "treasurer"], coach: ["coach"] };
 export const KINDS = ["club", "committee", "league", "federation"];
 export const POLICIES = ["self", "champ", "all", "case"];
 export const DEFAULTS = () => ({ events_by: "organisers", default_team: true,
@@ -153,6 +156,35 @@ export async function saveSettings(env, orgId, settings, userId) {
   await env.DB.prepare(`INSERT INTO org_settings (org_id, json, updated_at, updated_by) VALUES (?, ?, ?, ?)
     ON CONFLICT (org_id) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at, updated_by = excluded.updated_by`)
     .bind(Number(orgId), JSON.stringify(settings), nowIso(), userId || null).run();
+}
+
+// ---- coaches (owner, 2026-12-01: a track of a map analysis may be shared with one's club's coaches alone) ------------------
+const LIVE = (a) => `${a}.state = 'ok' AND (${a}.until IS NULL OR ${a}.until = '' OR ${a}.until >= ?)`;
+const IS_COACH = (a) => `(',' || ${a}.roles || ',') LIKE '%,coach,%'`;
+/** The coaches of the account's clubs in force, the account itself apart: [{ org, club, names: [name] }], a club without one
+ *  included (names empty). */
+export async function coachesFor(env, userId) {
+  if (!(await ready(env))) return [];
+  const day = today();
+  const { results } = await env.DB.prepare(`SELECT o.id, o.name, c.user_id, u.display_name, u.first_name, u.last_name
+    FROM org_members m JOIN orgs o ON o.id = m.org_id
+    LEFT JOIN org_members c ON c.org_id = m.org_id AND c.user_id != m.user_id AND ${LIVE("c")} AND ${IS_COACH("c")}
+    LEFT JOIN users u ON u.id = c.user_id
+    WHERE m.user_id = ? AND ${LIVE("m")} ORDER BY o.name, u.last_name, u.first_name`).bind(day, userId, day).all();
+  const by = new Map();
+  for (const r of results) {
+    if (!by.has(r.id)) by.set(r.id, { org: r.id, club: r.name, names: [] });
+    if (r.user_id) by.get(r.id).names.push(r.display_name || `${r.first_name || ""} ${r.last_name || ""}`.trim());
+  }
+  return [...by.values()];
+}
+/** The accounts a coach coaches: the members in force of the orgs where the account holds the role « coach » (a Set of ids). */
+export async function coachedBy(env, userId) {
+  if (!(await ready(env))) return new Set();
+  const day = today();
+  const { results } = await env.DB.prepare(`SELECT DISTINCT m.user_id FROM org_members m JOIN org_members c ON c.org_id = m.org_id
+    WHERE c.user_id = ? AND ${LIVE("c")} AND ${IS_COACH("c")} AND ${LIVE("m")}`).bind(userId, day, day).all();
+  return new Set(results.map((r) => Number(r.user_id)));
 }
 
 /** The managers of an org in force: [user_id]. */

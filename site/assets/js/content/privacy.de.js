@@ -143,8 +143,10 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>Ein Verein, ein Komitee oder ein Landesverband entsteht auf Ozimut, sobald ein Konto ihn braucht. In Frankreich ist ein Konto,
         dessen Lizenz die eines Vereins ist (der Verein seines letzten Laufs in den veröffentlichten Ergebnissen), automatisch dessen
         Mitglied; anderswo bittest du um Aufnahme in einen Verein oder wirst über einen Link eingeladen. Die Mitglieder eines Vereins
-        sehen die Namen der anderen Mitglieder und ihre Rollen (Verantwortliche, Veranstalter, Kartografen, Kassenwarte); die
-        Verantwortlichen sehen außerdem die offenen Anfragen. Ein Vorstandsmitglied, das das Verzeichnis des Verbands nennt (Präsident,
+        sehen die Namen der anderen Mitglieder und ihre Rollen (Verantwortliche, Veranstalter, Kartografen, Kassenwarte, Trainer); die
+        Verantwortlichen sehen außerdem die offenen Anfragen. In den Analysen sieht einen GPS-Track, den sein Läufer nur seinen Trainern
+        zeigen will, nur er selbst und die Konten mit der Trainerrolle in einem Verein, dem er angehört: weder die Veranstalter der
+        Analyse noch die anderen Läufer noch Besucher. Ein Vorstandsmitglied, das das Verzeichnis des Verbands nennt (Präsident,
         Sekretär, Kassenwart: Der Name des Kontos wird mit dem des Verzeichnisses verglichen), wird sofort Verantwortlicher des Vereins,
         alle anderen nach Zustimmung der Administratoren der Website. Die Einstellungen des Vereins (welche Anmeldungen er übernimmt, sein
         Bankkonto, seine Kontaktadresse) sehen nur seine Verantwortlichen und Kassenwarte; Kontoinhaber und IBAN werden nur denen

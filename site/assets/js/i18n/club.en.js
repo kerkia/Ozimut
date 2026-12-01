@@ -45,6 +45,8 @@ export default {
   "mc.role.organiser.hint": "Creates the club's events, links them to the calendar and is on their teams.",
   "mc.role.mapper.hint": "Keeps the club's map library.",
   "mc.role.treasurer.hint": "Follows the amounts due, the payments, the statements and the club's accounts.",
+  "mc.role.coach": "Coach",
+  "mc.role.coach.hint": "Sees, in the analyses, the GPS tracks the club's members share with their coaches only. A manager does not hold this role by default.",
   "mc.src.federation": "licence",
   "mc.src.declared": "declared",
   "mc.src.invited": "invited",

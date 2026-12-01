@@ -56,7 +56,7 @@ import { bar, setBar } from "../waitbar.js";
 import * as phone from "../phonelink.js";
 import { replaceQuery } from "../app.js";
 import { clubAsk } from "./mapanalysis.js";
-import { takeInbox } from "../pwa.js";
+import { takeInbox, handOver } from "../pwa.js";
 import { dateWords } from "../datewords.js";
 import { confirmBox, alertBox } from "../askbox.js";
 import { bindPicker, sourceOf } from "../orgmapuse.js";
@@ -615,11 +615,12 @@ async function eventPage(main, kind, id, org = false, query = {}) {
   const you = data.you || {};
   const allowed = !you.visitor && (you.organiser || (A.opts || {}).upload !== false);
   const asked = query.ajout === "1";
-  if (asked) { const q = Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); delete q.ajout; replaceQuery(q); }
+  const askedWho = asked ? (query.qui === "coach" ? "coach" : "all") : "";       // the card's choice of who will see the track
+  if (asked) { const q = Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); delete q.ajout; delete q.qui; replaceQuery(q); }
   // a track handed over by « Analyse solo » (its suggestion of the event a track is of): taken by the offer at once
   const handed = asked ? (await takeInbox()).find((f) => isTraceName(f.name)) || null : null;
   if (allowed && A.courses.length && (asked || (!data.traces.some((x) => x.uid === you.uid) && !offered(id)))) {
-    Promise.resolve().then(() => { if (document.contains(main) && !document.querySelector(".tr-modal")) offerTrack({ A, id, initial: handed, onDone: async (n) => {
+    Promise.resolve().then(() => { if (document.contains(main) && !document.querySelector(".tr-modal")) offerTrack({ A, id, initial: handed, who: askedWho, coaches: you.coaches, onDone: async (n) => {
       data = await api(`/${id}`, { key: keyOf(id) }); courseN = n; drawTabs(); openViewer();
     } }); });
   }
@@ -847,9 +848,19 @@ function trimOf(track, f) {
   const before = track.t[a] - track.t[c0], after = track.t[c1] - track.t[b];
   return { a: before >= TRIM_MIN ? a : c0, b: after >= TRIM_MIN ? b : c1, before: before >= TRIM_MIN ? before : 0, after: after >= TRIM_MIN ? after : 0 };
 }
-/** The window sending a track: the circuits that may fit on their maps (circuitChooser), the trim offered, the consent.
- *  onSend(course, enc, visitors) sends it (a throw is shown); onClose() when it closes, sent or not. */
-function sendDialog({ A, id, track, fits, sure, pick, title, intro, later, visitors, onSend, onClose }) {
+/** The coaches « moi et les entraîneurs de mon club » shows a track to: « A, B (club) », or "" when the account's clubs have
+ *  none (`coaches`: the server's list, you.coaches). */
+const coachNames = (coaches) => (coaches || []).filter((c) => c.names?.length).map((c) => `${c.names.join(", ")} (${c.club})`).join(" ; ");
+/** The window sending a track: the circuits that may fit on their maps (circuitChooser), the trim offered, who will see the
+ *  track (owner, 2026-12-01: everyone with the analysis, oneself and one's club's coaches, or oneself alone — the last opens
+ *  « Analyse solo » on this map with the file, nothing sent; `who` the choice put forward: the card's, or the track's own when
+ *  it is replaced), the consent.
+ *  onSend(course, enc, visitors, only) sends it (a throw is shown); onClose() when it closes, sent or not. */
+function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later, visitors, who = "", coaches, onSend, onClose }) {
+  const names = coachNames(coaches), soloOn = (A.opts || {}).solo !== false && !!file;
+  if (who === "coach" && !names) who = "";
+  const radio = (v, label, extra = "", off = false) => html`<label class="an-opt sh-who-opt"><input type="radio" name="sh-who" value="${v}" ${raw(who === v ? "checked" : "")} ${raw(off ? "disabled" : "")}>
+    <span><b>${label}</b>${extra ? html` <span class="muted">— ${extra}</span>` : ""}</span></label>`;
   const box = document.createElement("div");
   box.className = "tr-modal sh-offer";
   const trims = new Map(), trimFor = (f) => { if (!trims.has(f)) trims.set(f, trimOf(track, f)); return trims.get(f); };
@@ -868,8 +879,12 @@ function sendDialog({ A, id, track, fits, sure, pick, title, intro, later, visit
       <div id="sh-send-cc"></div>
       <div id="sh-send-trim"></div>
       <p class="muted" id="sh-send-span"></p>
-      <label class="an-opt"><input type="checkbox" id="sh-send-consent"> ${t("sh.trace.consent")}</label>
-      ${A.visitors ? html`<label class="an-opt"><input type="checkbox" id="sh-send-vis" ${raw(visitors ? "checked" : "")}> ${t("sh.visitors.mine")}</label>` : ""}
+      <fieldset class="sh-who"><legend>${t("sh.who.title")}</legend>
+        ${radio("all", t("sh.who.all"), t("sh.who.all.hint"))}
+        ${radio("coach", t("sh.who.coach"), names ? t("sh.who.coach.names", { names }) : t("sh.who.coach.none"), !names)}
+        ${soloOn ? radio("self", t("sh.who.self"), t("sh.who.self.hint")) : ""}</fieldset>
+      <label class="an-opt" id="sh-send-consent-row"><input type="checkbox" id="sh-send-consent"> ${t("sh.trace.consent")}</label>
+      ${A.visitors ? html`<label class="an-opt" id="sh-send-vis-row"><input type="checkbox" id="sh-send-vis" ${raw(visitors ? "checked" : "")}> ${t("sh.visitors.mine")}</label>` : ""}
       <p class="notice" id="sh-send-note" hidden></p>
       <div class="tr-dlg-btns"><button type="button" class="btn" data-close>${later}</button>
         <button type="button" class="btn btn-primary" id="sh-send-go" disabled>${t("sh.trace.send")}</button></div></div></div>`;
@@ -891,11 +906,23 @@ function sendDialog({ A, id, track, fits, sure, pick, title, intro, later, visit
   cc = circuitChooser($("#sh-send-cc", box), { id, via: A.via, track, fits, sure, pick, keepOf, onPick: (f) => { pick = f; trimBox(); span(); } });
   trimBox(); span();
   const go = $("#sh-send-go", box);
-  $("#sh-send-consent", box).addEventListener("change", (e) => { go.disabled = !e.target.checked; });
+  // « moi seul » sends nothing: no consent asked, the button opens « Analyse solo »; the visitors' box only for « tous »
+  const state = () => {
+    who = $("input[name=sh-who]:checked", box)?.value || "";
+    const self = who === "self";
+    $("#sh-send-consent-row", box).hidden = self;
+    const v = $("#sh-send-vis-row", box); if (v) v.hidden = who !== "all";
+    go.textContent = t(self ? "sh.who.openSolo" : "sh.trace.send");
+    go.disabled = !who || (!self && !$("#sh-send-consent", box).checked);
+  };
+  $$("input[name=sh-who]", box).forEach((i) => i.addEventListener("change", state));
+  $("#sh-send-consent", box).addEventListener("change", state);
+  state();
   $("[data-close]", box).addEventListener("click", close);
   go.addEventListener("click", async () => {
     go.disabled = true;
-    try { await onSend(pick.course, encOf(pick), !!$("#sh-send-vis", box)?.checked); close(); }
+    if (who === "self") { const n = pick.course.n; close(); handOver([file], `#/analyse-orga?id=${id}&c=${n}`); return; }
+    try { await onSend(pick.course, encOf(pick), who === "all" && !!$("#sh-send-vis", box)?.checked, who === "coach" ? "coach" : null); close(); }
     catch (e) { const el = $("#sh-send-note", box); el.textContent = errText(e); el.hidden = false; go.disabled = false; }
   });
 }
@@ -910,7 +937,7 @@ function pickTrace(onFile) {
   i.click();
 }
 
-function offerTrack({ A, id, onDone, initial = null }) {
+function offerTrack({ A, id, onDone, initial = null, who = "", coaches = null }) {
   const m = document.createElement("div");
   m.className = "tr-modal sh-offer";
   let file = null, track = null, fits = [];
@@ -946,11 +973,11 @@ function offerTrack({ A, id, onDone, initial = null }) {
     file = f;
     const sure = sureCircuit(fits);
     m.remove(); document.removeEventListener("keydown", onKey, true);
-    sendDialog({ A, id, track, fits, sure, pick: sure || fits.find((x) => x.crop), title: t("sh.offer.title"),
+    sendDialog({ A, id, track, file, fits, sure, pick: sure || fits.find((x) => x.crop), title: t("sh.offer.title"), who, coaches,
       intro: sure ? t("sh.offer.found", { course: sure.course.name, k: sure.o, n: sure.n }) : t("sh.offer.choose"), later: t("sh.offer.later"),
       onClose: () => markOffered(id),
-      onSend: async (course, enc, vis) => {
-        await api(`/${id}/trace/${course.n}`, { method: "PUT", body: { consent: true, trace: enc, note: "", visitors: vis }, key: keyOf(id) });
+      onSend: async (course, enc, vis, only) => {
+        await api(`/${id}/trace/${course.n}`, { method: "PUT", body: { consent: true, trace: enc, note: "", visitors: vis, ...(only ? { only } : {}) }, key: keyOf(id) });
         await ownPut(ownKey(id, course.n), file);
         onDone(course.n);
       } });
@@ -1379,7 +1406,7 @@ async function managePage(main, id, data, race, embed = false) {
           <td><b>${c.name}</b>${c.circuit ? html` <span class="muted">· ${c.circuit}</span>` : ""}${c.score ? html` <span class="tag">${t("sh.score")}</span>` : ""}</td>
           <td class="r num">${c.controls.filter((p) => p.kind === "control").length}</td>
           <td class="r num">${len ? fmt(len / 1000, 1) : "—"}</td>
-          <td class="r num">${s ? html`${s.traces}${s.tests ? html` <span class="muted">${tn("sh.m.plusTests", s.tests)}</span>` : ""}` : "…"}</td><td class="r num">${s ? s.solo : "…"}</td>
+          <td class="r num">${s ? html`${s.traces}${s.coach ? html` <span class="muted" title="${t("sh.who.tag.tip")}">${tn("sh.m.plusCoach", s.coach)}</span>` : ""}${s.tests ? html` <span class="muted">${tn("sh.m.plusTests", s.tests)}</span>` : ""}` : "…"}</td><td class="r num">${s ? s.solo : "…"}</td>
           <td class="r sh-m-act"><button type="button" class="btn btn-sm" data-edit="${c.n}">${t("sh.edit")}</button> <button type="button" class="btn btn-sm" data-del="${c.n}">${t("sh.remove")}</button></td></tr>`; })}</tbody></table></div>
         ${imp.got.length ? "" : html`<p class="hint">${t("sh.m.courses.hint")}</p>`}` : imp.got.length ? "" : html`<p class="muted">${t("sh.m.courses.none")}</p>`}
       ${raw(impHtml())}
@@ -1955,7 +1982,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
     const sure = pub ? pub.passes[si] != null && pub.passes[fi] != null : !!guess.sure;
     const from = sure ? start : tr.t[0], to = sure && finish != null ? finish : tr.dur;
     return { uid: rec.uid, name: rec.name, lic: rec.lic, test: !!rec.test, tr, fit, pxs, pys, passes, start, finish, from, to, mine: rec.uid === you.uid, visible: true, official: off, abs0: tr.ms0 / 1000,
-      published: !!pub, pubFrom: pub?.from || null, klass: off?.klass || null, note: rec.note || "", visitors: !!rec.visitors };
+      published: !!pub, pubFrom: pub?.from || null, klass: off?.klass || null, note: rec.note || "", visitors: !!rec.visitors, only: rec.only === "coach" ? "coach" : "" };
   }).filter(Boolean);
   const total = (r) => (r.finish != null ? r.finish - r.start : null);
   // a score course: a runner's controls visited, in the order run ({ j: the course's index, s: race seconds })
@@ -2383,7 +2410,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
         const lt = leg ? legTime(r, leg) : null, dist = leg && lt != null ? cumAt(r.tr, r.passes[leg]) - cumAt(r.tr, r.passes[leg - 1]) : null;
         return html`<div class="sh-runner${r === sel ? " sel" : ""}${r.visible ? "" : " off"}" data-uid="${r.uid}" role="checkbox" aria-checked="${r.visible}">
           <input type="checkbox" data-vis="${r.uid}" ${raw(r.visible ? "checked" : "")} tabindex="-1"><span class="sh-swatch" style="background:${r.colour}"></span>
-          <span class="sh-name">${leg && varHas() && legTime(r, leg) != null ? html`<span class="sh-vtag" style="--v:${routeVar(r).c}" title="${routeVar(r).name}">${routeVar(r).key}</span> ` : ""}${r.name}${r.mine ? html` <span class="tag">${t("sh.me")}</span>` : ""}${r.test ? html` <span class="tag">${t("sh.test.tag")}</span>` : ""}</span>
+          <span class="sh-name">${leg && varHas() && legTime(r, leg) != null ? html`<span class="sh-vtag" style="--v:${routeVar(r).c}" title="${routeVar(r).name}">${routeVar(r).key}</span> ` : ""}${r.name}${r.mine ? html` <span class="tag">${t("sh.me")}</span>` : ""}${r.test ? html` <span class="tag">${t("sh.test.tag")}</span>` : ""}${r.only ? html` <span class="tag sh-only" title="${t("sh.who.tag.tip")}">${t("sh.who.tag")}</span>` : ""}</span>
           <button type="button" class="sh-follow-one${r === sel && follow === "sel" ? " on" : ""}" data-follow="${r.uid}" aria-pressed="${r === sel && follow === "sel"}" title="${t("sh.followOne")}">⌖</button>
           <span class="num muted">${leg ? (lt != null ? html`${clock(lt)}${lt > bestLeg ? html` <span class="sh-behind">${signed(lt - bestLeg)}</span>` : ""}` : "—")
             : r.official?.time != null ? clock(r.official.time) : total(r) != null ? (A.via === "pixel" ? clock(total(r)) : html`<span class="sh-est" title="${t("sh.time.est")}">~${clock(total(r))}</span>`) : "—"}</span>
@@ -2393,11 +2420,14 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
       ${A.readonly ? "" : you.visitor ? html`<p class="hint sh-visitor">${t("sh.visitor.note")}</p>` : html`<div class="sh-mine">
         ${runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm" id="sh-rm">${t("sh.trace.remove")}</button>` : ""}
         ${canAdd ? "" : html`<p class="hint" style="margin:6px 0 0">${t("sh.closed")}</p>`}</div>
+      ${myRun() && (myRun().only || coachNames(you.coaches)) ? html`<div class="sh-mine sh-who-mine"><label for="sh-mine-who"><b>${t("sh.who.mine")}</b></label>
+        <select id="sh-mine-who"><option value="all" ${raw(myRun().only ? "" : "selected")}>${t("sh.who.all")}</option><option value="coach" ${raw(myRun().only ? "selected" : "")}>${t("sh.who.coach")}</option></select>
+        ${coachNames(you.coaches) ? html`<p class="hint" style="margin:0">${t("sh.who.coach.names", { names: coachNames(you.coaches) })}</p>` : ""}</div>` : ""}
       ${myRun() && (notesOn || A.visitors) ? html`<div class="sh-mine sh-note-box">${notesOn ? html`<label for="sh-note"><b>${t("sh.note.mine")}</b></label>
         <textarea id="sh-note" rows="3" maxlength="1000" placeholder="${t("sh.note.ph")}">${myRun().note || ""}</textarea>
         <div class="row" style="gap:6px;align-items:center"><button type="button" class="btn btn-sm" id="sh-note-save">${t("sh.note.save")}</button><span class="muted" id="sh-note-state"></span></div>
         <p class="hint" style="margin:0">${t("sh.note.hint")}</p>` : ""}
-        ${A.visitors ? html`<label class="an-opt"><input type="checkbox" id="sh-mine-vis" ${raw(myRun().visitors ? "checked" : "")}> ${t("sh.visitors.mine")}</label>` : ""}</div>` : ""}
+        ${A.visitors && !myRun().only ? html`<label class="an-opt"><input type="checkbox" id="sh-mine-vis" ${raw(myRun().visitors ? "checked" : "")}> ${t("sh.visitors.mine")}</label>` : ""}</div>` : ""}
       ${auth.session()?.admin ? html`<div class="sh-mine"><b>${t("sh.test.title")}</b>
         <div class="row" style="gap:6px;margin-top:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="sh-test-add">${t("sh.test.add")}</button>
         ${myTests().length ? html`<button type="button" class="btn btn-sm" id="sh-test-rm">${t("sh.test.remove", { n: myTests().length })}</button>` : ""}</div>
@@ -2444,6 +2474,11 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
     $("#sh-mine-vis")?.addEventListener("change", async (e) => {
       try { const r = await api(`/${id}/trace/${course.n}`, { method: "PATCH", body: { visitors: e.target.checked }, key: keyOf(id) }); myRun().visitors = !!r.visitors; }
       catch (err) { e.target.checked = !e.target.checked; alertBox(errText(err)); }
+    });
+    // who sees one's track, changed afterwards: everyone with the analysis, or oneself and one's coaches
+    $("#sh-mine-who")?.addEventListener("change", async (e) => {
+      try { await api(`/${id}/trace/${course.n}`, { method: "PATCH", body: { only: e.target.value }, key: keyOf(id) }); reload(); }
+      catch (err) { e.target.value = myRun().only ? "coach" : "all"; alertBox(errText(err)); }
     });
     $("#sh-note-save")?.addEventListener("click", () => saveNote($("#sh-note").value));
     $("#sh-rm")?.addEventListener("click", async () => { if (!(await confirmBox(t("sh.trace.remove.confirm"), { ok: t("sh.remove") }))) return; try { await api(`/${id}/trace/${course.n}`, { method: "DELETE", key: keyOf(id) }); await ownDel(ownKey(id, course.n)); reload(); } catch (e) { alertBox(errText(e)); } });
@@ -2530,10 +2565,10 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
     boxU.innerHTML = "";
     const intro = sure?.crop ? (sure.course === course && A.courses.length > 1 ? t("sh.offer.found", { course: sure.course.name, k: sure.o, n: sure.n })
       : sure.course === course ? t("sh.trace.one", { course: course.name }) : t("sh.offer.other", { course: sure.course.name, k: sure.o, n: sure.n })) : t("sh.offer.choose");
-    sendDialog({ A, id, track: tr, fits, sure: sure?.crop ? sure : null, pick, title: t(myRun() ? "sh.trace.replace" : "sh.trace.add"), intro,
-      later: t("sh.cancel"), visitors: !!myRun()?.visitors,
-      onSend: async (c, enc, vis) => {
-        await api(`/${id}/trace/${c.n}`, { method: "PUT", body: { consent: true, trace: enc, note: myRun()?.note || "", visitors: vis }, key: keyOf(id) });
+    sendDialog({ A, id, track: tr, file, fits, sure: sure?.crop ? sure : null, pick, title: t(myRun() ? "sh.trace.replace" : "sh.trace.add"), intro,
+      later: t("sh.cancel"), visitors: !!myRun()?.visitors, who: myRun() ? (myRun().only ? "coach" : "all") : "", coaches: you.coaches,
+      onSend: async (c, enc, vis, only) => {
+        await api(`/${id}/trace/${c.n}`, { method: "PUT", body: { consent: true, trace: enc, note: myRun()?.note || "", visitors: vis, ...(only ? { only } : {}) }, key: keyOf(id) });
         await ownPut(ownKey(id, c.n), file);
         reload(c.n);
       } });

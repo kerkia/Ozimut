@@ -25,6 +25,9 @@
 // password ("password": checked once by /unlock, which returns a key — an HMAC of the analysis, the account and the
 // password's salt — sent back in X-Analysis-Key). Each account adds, replaces or removes only its own trace; the
 // organiser and the administrators may remove any.
+// A trace may be shared with its runner's club's coaches alone (owner, 2026-12-01: `only: "coach"` in the record and its custom
+// metadata): listed and served to its runner and to the accounts holding the role « coach » in a club the runner is a member
+// of (_lib/orgs.js coachedBy, read at that moment) — not to the organisers nor the administrators as such, never to visitors.
 // A club's analysis may also have a code (owner, 2026-11-07: a club's trainings have invitees from other clubs or from
 // none): `code` true, the code kept as `pw` and given to /unlock as a password's. Every account lists the club's analyses;
 // a non-member is told it is the club's (error "club", with `code`, the club and the organiser's name to ask).
@@ -48,7 +51,8 @@
 //   PUT    /api/analyses/<id>/source/<i>?name=<file>   (`src-<i>`, kept when the organiser leaves « Les rendre disponibles pour le
 //   DELETE /api/analyses/<id>/source                   tracé » ticked; owner, 2026-11-12: the event's course setting starts from
 //                                                      them, no second upload). Never the runners', never the visitors'.
-//   PATCH  /api/analyses/<id>/trace/<n>                one's own trace's comment and visitors' consent: { note?, visitors? }
+//   PATCH  /api/analyses/<id>/trace/<n>                one's own trace's comment, visitors' consent and who sees it:
+//                                                      { note?, visitors?, only?: "coach" | "all" }
 //   GET    /api/analyses/v[/<id>[/map/<n> | /traces/<n>]]   visitors without an account (owner, 2026-11-02, after RouteGadget):
 //                                                      the analyses an organiser opened to them (public, `visitors`), each
 //                                                      only with the traces whose runners agreed (`visitors`), no licence;
@@ -66,7 +70,7 @@ import { allow, isAdmin, json, readBody, withUser, nowIso } from "../../_lib/api
 import { showModule } from "../../_lib/modules.js";
 import { hashPassword, checkPassword, b64url, randomBytes } from "../../_lib/crypto.js";
 import { clubOf, clubLabel, findRace, orgCode, organises } from "../../_lib/club.js";
-import { orgsOf, inForce, clubTeam, ready as orgsReady } from "../../_lib/orgs.js";
+import { orgsOf, inForce, clubTeam, coachesFor, coachedBy, ready as orgsReady } from "../../_lib/orgs.js";
 import { isMember, kindOf, scoreEvent, strict, teamIndex, withScore } from "../../_lib/events.js";
 import { openedForAnalysis } from "../../_lib/plans.js";
 import { checkSource, recordUse } from "../../_lib/orgmaps.js";
@@ -186,7 +190,7 @@ async function dataCounts(env) {
     if (!x) continue;
     const c = of(x[1]);
     if (x[2] === "thumb") c.thumbs.push(Number(x[3]));
-    else if (x[4] && o.customMetadata?.test !== "1") { c.runners.add(x[4]); if (o.customMetadata?.vis === "1") c.visible.add(x[4]); }
+    else if (x[4] && o.customMetadata?.test !== "1" && o.customMetadata?.only !== "coach") { c.runners.add(x[4]); if (o.customMetadata?.vis === "1") c.visible.add(x[4]); }
   }
   return (id) => by.get(id) || { runners: new Set(), visible: new Set(), thumbs: [] };
 }
@@ -551,6 +555,14 @@ const forUsers = withUser(async (ctx, user) => {
   if (!meta) return json({ error: "not found" }, 404);
   const sub = parts[1] || "";
   const organiser = await isOrganiser(env, user, meta, lazyClub);
+  // a trace shared with its runner's coaches alone: its runner's, and the coaches' of a club the runner is a member of
+  let coachedMemo;
+  const sees = async (m) => {
+    if (m?.only !== "coach" || Number(m.uid) === user.id) return true;
+    if (coachedMemo === undefined) coachedMemo = await coachedBy(env, user.id).catch(() => new Set());
+    return coachedMemo.has(Number(m.uid));
+  };
+  const hasCoach = async () => (await coachesFor(env, user.id).catch(() => [])).some((c) => c.names.length);
 
   if (sub === "unlock" && method === "POST") {
     if (!(meta.vis === "password" || hasCode(meta)) || !meta.pw) return json({ error: "bad request" }, 400);
@@ -572,12 +584,17 @@ const forUsers = withUser(async (ctx, user) => {
 
   if (!sub) {
     if (method === "GET") {
-      const traces = (await listAll(env, `${DATA}${id}/trace-`)).map((o) => {
+      const traces = [];
+      for (const o of await listAll(env, `${DATA}${id}/trace-`)) {
         const m = o.customMetadata || {};
-        return { course: Number(m.course), uid: Number(m.uid), name: m.name || "", lic: m.lic || "", updated: m.updated || "", size: o.size };
-      });
+        if (!(await sees(m))) continue;
+        traces.push({ course: Number(m.course), uid: Number(m.uid), name: m.name || "", lic: m.lic || "", updated: m.updated || "", size: o.size,
+          ...(m.only === "coach" ? { only: "coach" } : {}) });
+      }
       // the page's check for new traces (owner, 2026-11-08): the list alone, no visit counted
       if (new URL(request.url).searchParams.get("poll") === "1") return json({ traces });
+      // the coaches of the account's clubs (whom « moi et les entraîneurs de mon club » shows a trace to)
+      const coaches = await coachesFor(env, user.id).catch(() => []);
       const thumbs = organiser ? (await listAll(env, `${DATA}${id}/thumb-`, false)).map((o) => Number(o.key.slice(o.key.lastIndexOf("-") + 1))) : undefined;
       // a runner's visit counted (not the organisers', nor « Analyse solo »'s own read: it counts itself, POST …/solo/<n>)
       if (!organiser && new URL(request.url).searchParams.get("for") !== "solo") ctx.waitUntil?.(countUse(env, id, "view", user.id));
@@ -585,7 +602,7 @@ const forUsers = withUser(async (ctx, user) => {
       const creator = isAdmin(env, user) ? (await withEmails(env, [{ owner: meta.owner }]))[0] : null;
       // `opened`: what the organiser's plan opens to everyone here (_lib/plans.js; nothing read while nobody holds a plan)
       const opened = await openedForAnalysis(env, request, meta);
-      return json({ analysis: withScore(publicMeta(meta), await scoreEvent(env, meta)), traces, you: { uid: user.id, organiser }, ...(opened ? { opened } : {}), ...(thumbs ? { thumbs } : {}), ...(creator?.ownerEmail ? { ownerEmail: creator.ownerEmail } : {}) });
+      return json({ analysis: withScore(publicMeta(meta), await scoreEvent(env, meta)), traces, you: { uid: user.id, organiser, coaches }, ...(opened ? { opened } : {}), ...(thumbs ? { thumbs } : {}), ...(creator?.ownerEmail ? { ownerEmail: creator.ownerEmail } : {}) });
     }
     if (!organiser) return json({ error: "forbidden" }, 403);
     if (method === "PUT") {
@@ -805,9 +822,9 @@ const forUsers = withUser(async (ctx, user) => {
   }
 
   if (sub === "traces" && method === "GET") {
-    const objs = await listAll(env, `${DATA}${id}/trace-${n}-`, false);
+    const objs = await listAll(env, `${DATA}${id}/trace-${n}-`);
     const bodies = [];
-    for (const o of objs) { const b = await env.BUCKET.get(o.key); if (b) bodies.push(await b.text()); }
+    for (const o of objs) { if (!(await sees(o.customMetadata))) continue; const b = await env.BUCKET.get(o.key); if (b) bodies.push(await b.text()); }
     return new Response(`[${bodies.join(",")}]`, { headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
 
@@ -831,12 +848,15 @@ const forUsers = withUser(async (ctx, user) => {
       // a route drawn by hand is not a trace to compare with the others' (owner, 2026-11-02): refused
       if (b.drawn != null) return json({ error: "drawn" }, 400);
       const note = opts.notes ? cleanNote(b.note) : "";
-      const vis = b.visitors === true && !!meta.visitors;                     // the runner agreed to be seen by visitors too
+      // seen by the runner's coaches alone (never a test trace's; a club with a coach besides the runner)
+      const only = b.only === "coach";
+      if (only && (k != null || !(await hasCoach()))) return json({ error: "nocoach" }, 400);
+      const vis = !only && b.visitors === true && !!meta.visitors;            // the runner agreed to be seen by visitors too
       const rec = { ...tr, uid, name, lic: k != null ? "" : user.licence || "", course: n, updated: nowIso(), ...(k != null ? { test: true } : {}),
-        ...(note ? { note } : {}), ...(vis ? { visitors: true } : {}) };
+        ...(note ? { note } : {}), ...(vis ? { visitors: true } : {}), ...(only ? { only: "coach" } : {}) };
       await env.BUCKET.put(`${DATA}${id}/trace-${n}-${uid}.json`, JSON.stringify(rec), {
         httpMetadata: { contentType: "application/json" },
-        customMetadata: { uid: String(uid), name: rec.name, lic: String(rec.lic), course: String(n), updated: rec.updated, ...(k != null ? { test: "1" } : {}), ...(vis ? { vis: "1" } : {}), ...(note ? { note: "1" } : {}) } });
+        customMetadata: { uid: String(uid), name: rec.name, lic: String(rec.lic), course: String(n), updated: rec.updated, ...(k != null ? { test: "1" } : {}), ...(vis ? { vis: "1" } : {}), ...(note ? { note: "1" } : {}), ...(only ? { only: "coach" } : {}) } });
       return json({ ok: true, uid });
     }
     if (method === "PATCH") {                                                 // one's own comment, the trace unchanged
@@ -850,8 +870,13 @@ const forUsers = withUser(async (ctx, user) => {
       const cm = { ...(o.customMetadata || {}) };
       if (rec.note) cm.note = "1"; else delete cm.note;
       if (b && "visitors" in b) { if (b.visitors === true && meta.visitors) { rec.visitors = true; cm.vis = "1"; } else { delete rec.visitors; delete cm.vis; } }
+      if (b && "only" in b) {
+        if (b.only === "coach") { if (!(await hasCoach())) return json({ error: "nocoach" }, 400); rec.only = "coach"; cm.only = "coach"; }
+        else { delete rec.only; delete cm.only; }
+      }
+      if (rec.only) { delete rec.visitors; delete cm.vis; }                   // never a visitor's
       await env.BUCKET.put(key, JSON.stringify(rec), { httpMetadata: { contentType: "application/json" }, customMetadata: cm });
-      return json({ ok: true, note: rec.note || "", visitors: !!rec.visitors });
+      return json({ ok: true, note: rec.note || "", visitors: !!rec.visitors, only: rec.only || "all" });
     }
     if (method === "DELETE" && parts[3] === "tests") {                        // an administrator's test traces on circuit n
       if (!isAdmin(env, user)) return json({ error: "forbidden" }, 403);
@@ -877,7 +902,7 @@ const forUsers = withUser(async (ctx, user) => {
  *  without sharing a trace, the visitors without an account. Counts only: never who. */
 async function statsOf(env, meta) {
   const id = meta.id, objs = await listAll(env, `${DATA}${id}/`);
-  const courses = new Map((meta.courses || []).map((c) => [c.n, { n: c.n, name: c.name, traces: 0, tests: 0, notes: 0, visitors: 0, solo: 0, soloOnly: 0, last: "" }]));
+  const courses = new Map((meta.courses || []).map((c) => [c.n, { n: c.n, name: c.name, traces: 0, tests: 0, coach: 0, notes: 0, visitors: 0, solo: 0, soloOnly: 0, last: "" }]));
   const tracers = new Set(), byCourse = new Map(), soloBy = new Map(), soloAll = new Set();
   let viewers = 0, viewDays = 0, recent = 0, guests = 0, lastView = "", lastTrace = "";
   const week = new Date(Date.now() - 7 * 86400e3).toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
@@ -888,6 +913,7 @@ async function statsOf(env, meta) {
       const c = courses.get(Number(x[1]));
       if (!c) continue;
       if (m.test === "1") { c.tests += 1; continue; }
+      if (m.only === "coach") { c.coach += 1; continue; }                  // its runner's and their coaches': a count apart
       c.traces += 1; if (m.note === "1") c.notes += 1; if (m.vis === "1") c.visitors += 1;
       if ((m.updated || "") > c.last) c.last = m.updated;
       if ((m.updated || "") > lastTrace) lastTrace = m.updated;

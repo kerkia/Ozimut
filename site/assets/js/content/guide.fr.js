@@ -213,10 +213,12 @@ export function build(X) {
           ${list([
             html`<b>La liste</b> se filtre par période, par pays (au-dessus de la liste), par type (compétitions ou entraînements), par club organisateur et par nom ;
               sur un ordinateur, la carte du pays est à côté, et la carte de l'événement apparaît en vignette sous la souris.`,
-            html`<b>Un événement choisi</b> propose trois entrées : <b>Voir avec tous les coureurs</b> (les traces partagées, rejouées ensemble), <b>Ajouter ma trace et
-              comparer</b> (votre trace rejoint celles des autres, avec votre accord) ou <b>Analyser ma trace seule sur cette carte</b> (l'Analyse solo sur la carte de
-              l'organisateur : vous ne déposez que votre trace, elle se pose d'elle-même, et rien n'est envoyé). Ajouter sa trace demande un compte, et
-              l'organisateur peut fermer l'une ou l'autre entrée.`,
+            html`<b>Un événement choisi</b> propose <b>Voir avec tous les coureurs</b> (les traces partagées, rejouées ensemble), puis d'ajouter votre trace GPS en
+              choisissant qui la verra : <b>Tous</b> (votre trace rejoint celles des autres, avec votre accord), <b>Moi et les entraîneurs de mon club</b> (vous
+              la voyez parmi celles des autres, et seuls les entraîneurs que votre club a désignés dans « Mon club » la voient aussi : ni l'organisateur ni les
+              autres coureurs) ou <b>Moi seul</b> (l'Analyse solo sur la carte de l'organisateur : vous ne déposez que votre trace, elle se pose d'elle-même, et
+              rien n'est envoyé). La fenêtre d'envoi repose la question, et « Ma trace est visible de » permet de changer d'avis ensuite. Ajouter sa trace
+              demande un compte, et l'organisateur peut fermer l'une ou l'autre entrée.`,
             html`<b>Ajouter mon propre événement</b> ouvre l'Analyse solo sur votre carte et votre trace, pour un entraînement ou n'importe quelle sortie. Si la trace
               est celle d'une course dont les résultats sont publiés, ou d'un événement dont l'organisateur a publié la carte, la page le propose.`,
           ])}`)}`,

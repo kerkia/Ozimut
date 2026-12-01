@@ -16,7 +16,7 @@ import { confirmBox, alertBox } from "../askbox.js";
 import * as offers from "../offers.js";
 
 const BASE = "#/monclub";
-const ROLES = ["manager", "organiser", "mapper", "treasurer"];
+const ROLES = ["manager", "organiser", "mapper", "treasurer", "coach"];
 const MODES = ["self", "champ", "all", "case"];
 
 async function api(path = "", { method = "GET", body } = {}) {

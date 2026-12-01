@@ -212,9 +212,11 @@ export function build(X) {
           ${list([
             html`<b>La lista</b> se filtra por periodo, por país (encima de la lista), por tipo (competiciones o entrenamientos), por club organizador y por nombre;
               en un ordenador, el mapa del país está al lado, y el mapa del evento aparece en miniatura bajo el ratón.`,
-            html`<b>Un evento elegido</b> ofrece tres entradas: <b>Ver con todos los corredores</b> (los tracks compartidos, reproducidos juntos), <b>Añadir mi track y
-              comparar</b> (tu track se une a los de los demás, con tu consentimiento) o <b>Analizar mi track solo sobre este mapa</b> (el Análisis individual sobre
-              el mapa del organizador: solo sueltas tu track, se coloca solo y no se envía nada). Añadir un track requiere una cuenta, y el organizador puede
+            html`<b>Un evento elegido</b> ofrece <b>Ver con todos los corredores</b> (los tracks compartidos, reproducidos juntos) y después añadir tu track GPS
+              eligiendo quién lo verá: <b>Todos</b> (tu track se une a los de los demás, con tu consentimiento), <b>Yo y los entrenadores de mi club</b> (lo ves
+              entre los de los demás, y solo los entrenadores que tu club ha designado en «Mi club» lo ven también: ni el organizador ni los demás corredores)
+              o <b>Solo yo</b> (el Análisis individual sobre el mapa del organizador: solo sueltas tu track, se coloca solo y no se envía nada). La ventana de
+              envío vuelve a preguntarlo, y «Mi track es visible para» permite cambiarlo después. Añadir un track requiere una cuenta, y el organizador puede
               cerrar cualquiera de las entradas.`,
             html`<b>Añadir mi propio evento</b> abre el Análisis individual con tu mapa y tu track, para un entrenamiento o cualquier salida. Si el track es de una
               carrera con resultados publicados, o de un evento cuyo organizador ha publicado el mapa, la página lo propone.`,

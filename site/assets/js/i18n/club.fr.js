@@ -45,6 +45,8 @@ export default {
   "mc.role.organiser.hint": "Crée les événements du club, les rattache au calendrier et fait partie de leurs équipes.",
   "mc.role.mapper.hint": "Tient la cartothèque du club.",
   "mc.role.treasurer.hint": "Suit les sommes dues, les paiements, les relevés et les comptes du club.",
+  "mc.role.coach": "Entraîneur",
+  "mc.role.coach.hint": "Voit, dans les analyses, les traces GPS que les membres du club partagent avec leurs entraîneurs seulement. Le responsable n'a pas ce rôle d'office.",
   "mc.src.federation": "licence",
   "mc.src.declared": "déclaré",
   "mc.src.invited": "invité",

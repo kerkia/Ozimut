@@ -45,6 +45,8 @@ export default {
   "mc.role.organiser.hint": "Legt die Veranstaltungen des Vereins an, verknüpft sie mit dem Kalender und gehört zu ihren Teams.",
   "mc.role.mapper.hint": "Pflegt die Kartensammlung des Vereins.",
   "mc.role.treasurer.hint": "Verfolgt offene Beträge, Zahlungen, Abrechnungen und die Konten des Vereins.",
+  "mc.role.coach": "Trainer",
+  "mc.role.coach.hint": "Sieht in den Analysen die GPS-Tracks, die Vereinsmitglieder nur mit ihren Trainern teilen. Der Verantwortliche hat diese Rolle nicht automatisch.",
   "mc.src.federation": "Lizenz",
   "mc.src.declared": "angegeben",
   "mc.src.invited": "eingeladen",

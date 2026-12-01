@@ -140,7 +140,9 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>Un club, un comité ou une ligue existe sur Ozimut dès qu'un compte en a besoin. En France, un compte dont la licence est celle
         d'un club (le club de sa dernière course dans les résultats publiés) en est membre d'office ; ailleurs, on demande à rejoindre
         un club, ou on y est invité par un lien. Les membres d'un club voient les noms des autres membres et leurs rôles (responsable,
-        organisateur, cartographe, trésorier) ; ses responsables voient en plus les demandes en attente. Devenir responsable d'un club se
+        organisateur, cartographe, trésorier, entraîneur) ; ses responsables voient en plus les demandes en attente. Dans les analyses, une
+        trace GPS que son coureur a choisi de ne montrer qu'à ses entraîneurs n'est vue que de lui et des comptes qui ont le rôle
+        d'entraîneur dans un club dont il est membre : ni des organisateurs de l'analyse, ni des autres coureurs, ni des visiteurs. Devenir responsable d'un club se
         fait d'office pour un membre du bureau que l'annuaire de la fédération nomme (président, secrétaire, trésorier : le nom du compte
         est comparé à celui de l'annuaire), et sinon après accord des administrateurs du site. Les réglages du club (qui prend en charge
         les inscriptions, son compte bancaire, son adresse de contact) ne sont vus que de ses responsables et trésoriers ; le titulaire et
@@ -327,5 +329,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Crédits :</b> les symboles et les textes des définitions de postes (Coach › Définitions de postes, le tracé des circuits)
         viennent de Purple Pen, de Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         sous <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">licence BSD</a>.</p>
-      <p class="muted">Dernière mise à jour : 30 novembre 2026.</p>
+      <p class="muted">Dernière mise à jour : 1er décembre 2026.</p>
 `;

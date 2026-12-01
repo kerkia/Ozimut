@@ -202,7 +202,8 @@ export async function render(main, r) {
     return thumbs.get(e.key);
   };
 
-  // ---- the event chosen: its facts, its map, and the three ways in
+  // ---- the event chosen: its facts, its map, and the ways in — seeing it, or adding one's track, by who will see that track
+  // (owner, 2026-12-01: everyone with the analysis, oneself and one's club's coaches, or oneself alone — « Analyse solo »)
   function detail() {
     const e = byKey.get(selected), box = $("#ma-detail");
     if (!e) { box.innerHTML = html`<div class="card-body"><p class="muted">${t("ma.pick.hint")}</p></div>`; return; }
@@ -220,8 +221,10 @@ export async function render(main, r) {
       : locked ? html`<p class="muted">${t("ma.locked.ask")}</p>${codeRow(t("sh.pw"))}`
       : html`<div class="ma-ways">
         ${way(multiHref(a), t("ma.go.view"), t("ma.go.view.hint"), !me)}
-        ${me && a.upload !== false ? way(multiHref(a, true), t("ma.go.add"), t("ma.go.add.hint"), true) : ""}
-        ${me && a.solo !== false ? way(orgaHref(a.id), t("ma.go.solo"), t("ma.go.solo.hint")) : ""}
+        ${me && (a.upload !== false || a.solo !== false) ? html`<p class="ma-who-t"><b>${t("ma.who.title")}</b></p>` : ""}
+        ${me && a.upload !== false ? way(multiHref(a, true), t("ma.who.all"), t("ma.go.add.hint"), true) : ""}
+        ${me && a.upload !== false ? way(`${multiHref(a, true)}&qui=coach`, t("ma.who.coach"), t("ma.who.coach.hint")) : ""}
+        ${me && a.solo !== false ? way(orgaHref(a.id), t("ma.who.self"), t("ma.go.solo.hint")) : ""}
         ${!me ? html`<p class="muted">${raw(t(appKey("ma.go.account"), { a: `<a href="#/compte/inscription">`, b: "</a>", c: `<a href="#/?s=login">`, d: "</a>" }))}</p>`
           : a.upload === false && !a.organiser ? html`<p class="muted">${t("ma.go.closed")}</p>` : ""}</div>`}
       <div class="ma-d-thumb" id="ma-d-thumb" hidden><img alt="${t("ma.thumb.alt", { name: e.name })}"></div></div>`;
