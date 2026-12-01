@@ -153,5 +153,9 @@ export default {
   "ct.export.sheet": "Anmeldungen",
   "ct.col.by": "Angemeldet von",
   "ct.by.team": "das Team",
-  "ct.by.self": "selbst",
+  "ct.by.self": "das eigene Konto",
+  "ct.by.line": "angemeldet von {by}",
+  "ct.by.teamNamed": "{name} (Team)",
+  "ct.by.visitor": "ein Besucher ohne Konto",
+  "ct.err.fullname": "Gib Vor- und Nachnamen an.",
 };

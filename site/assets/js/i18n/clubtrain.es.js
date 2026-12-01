@@ -153,5 +153,9 @@ export default {
   "ct.export.sheet": "Inscritos",
   "ct.col.by": "Inscrito por",
   "ct.by.team": "el equipo",
-  "ct.by.self": "el corredor",
+  "ct.by.self": "su propia cuenta",
+  "ct.by.line": "inscrito por {by}",
+  "ct.by.teamNamed": "{name} (equipo)",
+  "ct.by.visitor": "un visitante sin cuenta",
+  "ct.err.fullname": "Indica el nombre y el apellido.",
 };

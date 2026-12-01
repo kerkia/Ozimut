@@ -371,6 +371,10 @@ export async function onRequest(ctx) {
     const asOrg = b.as === "org" && manage;
     const name = line(b.name, 64), club = line(b.club, 80), note = line(b.note, 160);
     if (name.length < 2) return json({ error: "name" }, 400);
+    // a first name and a surname (owner, 2026-12-01: « Pascale » alone came in), but for the team's own additions (a guest)
+    if (!asOrg && name.split(/\s+/).filter(Boolean).length < 2) return json({ error: "fullname" }, 400);
+    const words = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+    const self = !!user && !asOrg && words(name) === words(user.display_name);
     if (!user && !kh) return json({ error: "key" }, 400);
     const same = `${nameKey(name)}|${nameKey(club)}`;
     const res = await T.mutate(env, ev.id, (r) => {
@@ -378,7 +382,8 @@ export async function onRequest(ctx) {
       if (ev.date < today && !manage) return { error: "past" };
       if (r.people.length >= T.MAX_PEOPLE) return { error: "full" };
       if (r.people.some((p) => `${nameKey(p.name)}|${nameKey(p.club)}` === same)) return { error: "already" };
-      r.people.push({ id: T.randomId(8), name, club, note, uid: user?.id || 0, kh: user ? null : kh, org: asOrg, at: nowIso() });
+      r.people.push({ id: T.randomId(8), name, club, note, uid: user?.id || 0, kh: user ? null : kh, org: asOrg, at: nowIso(),
+        byName: user?.display_name || "", self });
       return { session: shown(r) };
     });
     return json(res, res.error ? status(res.error) : 200);

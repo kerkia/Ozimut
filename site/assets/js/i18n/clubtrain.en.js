@@ -153,5 +153,9 @@ export default {
   "ct.export.sheet": "Sign-ups",
   "ct.col.by": "Added by",
   "ct.by.team": "the team",
-  "ct.by.self": "the runner",
+  "ct.by.self": "their own account",
+  "ct.by.line": "added by {by}",
+  "ct.by.teamNamed": "{name} (team)",
+  "ct.by.visitor": "a visitor without an account",
+  "ct.err.fullname": "Give the first name and the surname.",
 };

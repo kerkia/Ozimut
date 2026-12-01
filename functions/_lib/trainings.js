@@ -160,7 +160,10 @@ export async function mutate(env, ev, fn, make = null) {
 export function view(e, r, { uid = 0, kh = null, manage = false, club = "" } = {}) {
   return { id: e.id, title: e.name, date: e.date, club, open: !!r.open, access: accessOf(r), time: r.time || "", place: r.place || "",
     v: r.updated || "", lat: r.lat ?? null, lon: r.lon ?? null, url: r.url || "", deadline: r.deadline || "", note: r.note || "", byName: r.byName || "", manage,
-    people: (r.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", org: !!p.org, ...(manage ? { at: p.at || "" } : {}),
+    // who added each name, to the team (owner, 2026-12-01: « Pascale », without her surname or club, came from another runner's
+    // account and read as her own sign-up): « self » the person's own account, else the account's name, « visitor » without one
+    people: (r.people || []).map((p) => ({ id: p.id, name: p.name, club: p.club || "", note: p.note || "", org: !!p.org,
+      ...(manage ? { at: p.at || "", by: p.uid ? p.byName || "" : "", self: !!p.self, visitor: !p.uid } : {}),
       mine: (!!uid && p.uid === uid && !p.org) || (!!kh && p.kh === kh) })) };
 }
 

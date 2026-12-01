@@ -143,13 +143,22 @@ export function peopleTable(s, all) {
       <th class="num">#</th><th>${t("ct.col.name")}</th><th>${t("ct.col.club")}</th>${all ? html`<th class="ct-atc">${t("ct.col.at")}</th>` : ""}<th>${t("ct.col.note")}</th><th></th></tr></thead><tbody>
     ${s.people.map((p, i) => html`<tr class="${p.mine ? "ct-mine" : ""}">${all ? html`<td class="ct-c"><input type="checkbox" data-sel="${p.id}" aria-label="${p.name}"></td>` : ""}
       <td class="num">${i + 1}</td><td><b>${p.name}</b>${p.org ? html` <span class="tag" title="${t("ct.byOrg.tip")}">${t("ct.byOrg")}</span>` : ""}
-        ${p.at ? html`<small class="muted ct-at">${t("ct.at", { d: AT().format(new Date(p.at)) })}</small>` : ""}</td>
+        ${p.at ? html`<small class="muted ct-at">${t("ct.at", { d: AT().format(new Date(p.at)) })}</small>` : ""}
+        ${all && byText(p) ? html`<small class="muted ct-by">${t("ct.by.line", { by: byText(p) })}</small>` : ""}</td>
       <td>${p.club}</td>${all ? html`<td class="ct-atc">${p.at ? AT().format(new Date(p.at)) : ""}</td>` : ""}<td class="ct-pnote">${p.note}</td>
       <td class="ct-x">${p.mine || all ? html`<button class="btn btn-sm" type="button" data-act="leave" data-p="${p.id}" title="${t(p.mine ? "ct.leave.tip" : "ct.remove.tip", { name: p.name })}">${t(p.mine ? "ct.leave" : "ct.remove")}</button>` : ""}</td></tr>`)}
   </tbody></table></div>
   ${all ? html`<p class="ct-selbar" hidden><button class="btn btn-sm ct-danger" type="button" data-act="leave-sel"></button></p>` : ""}`;
 }
 const AT = () => dateFormat({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+/** Who added a name, as the team reads it: the person themself, an organiser, another account (named), a visitor. */
+function byText(p) {
+  if (p.self) return t("ct.by.self");
+  const who = p.by ? displayName(p.by) : "";
+  if (p.org) return who ? t("ct.by.teamNamed", { name: who }) : t("ct.by.team");
+  if (p.visitor) return t("ct.by.visitor");
+  return who;
+}
 /** How many are coming, and their names: the part of a training that others change (swapPlist puts a fresh one in its place). */
 export const plist = (s, all) => html`<div class="ct-plist"><div class="row ct-phead"><h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
     ${all && s.people.length ? html`<button class="btn btn-primary ct-export" type="button" data-act="export" title="${t("ct.export.tip")}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${t("ct.export")}</button>` : ""}</div>${peopleTable(s, all)}</div>`;
@@ -158,7 +167,7 @@ export async function exportPeople(s) {
   const { downloadXlsx } = await import("../xlsx.js");
   const when = dateFormat({ day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const rows = [["#", t("ct.col.name"), t("ct.col.club"), t("ct.col.at"), t("ct.col.note"), t("ct.col.by")],
-    ...s.people.map((p, i) => [i + 1, p.name, p.club || "", p.at ? when.format(new Date(p.at)) : "", p.note || "", p.org ? t("ct.by.team") : t("ct.by.self")])];
+    ...s.people.map((p, i) => [i + 1, p.name, p.club || "", p.at ? when.format(new Date(p.at)) : "", p.note || "", byText(p)])];
   const slug = String(s.title || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
   await downloadXlsx(`${t("ct.export.file")}-${s.date || ""}${slug ? `-${slug}` : ""}.xlsx`, t("ct.export.sheet"), rows);
 }
@@ -302,6 +311,7 @@ export async function submitJoin(form, ev) {
   await fillClub(form);               // Enter pressed in the name field: no « change » came before
   const body = { name: form.elements.name.value.trim(), club: form.elements.club.value.trim(), note: form.elements.note.value.trim(), ...(mode === "org" ? { as: "org" } : {}) };
   if (body.name.length < 2) { form.elements.name.focus(); return null; }
+  if (mode !== "org" && body.name.split(/\s+/).filter(Boolean).length < 2) { msg.textContent = t("ct.err.fullname"); form.elements.name.focus(); return null; }
   btn.disabled = true;
   msg.textContent = "";
   try {
