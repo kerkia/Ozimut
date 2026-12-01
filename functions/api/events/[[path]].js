@@ -15,6 +15,7 @@
 //   POST   /api/events/migrate             administrators: events made from what organisers did before (idempotent)
 //   GET    /api/events/<id>                members: the event, its team and requests; others: what the join screen needs
 //   PUT    /api/events/<id>                members: the description, { analysis } its map analysis
+//   GET    /api/events/deleted             administrators: the events deleted, by whom and when (2026-12-01; R2 events-deleted/)
 //   DELETE /api/events/<id>                members: removed, with the map analysis it holds (2026-11-22); its start list and
 //                                          results in Arena stay for a linked competition, an unlinked one's go
 //   POST   /api/events/<id>/link           members: { key } linked (or a request to the administrators), { key: null } detached
@@ -212,6 +213,10 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
       }
     }
     return json({ holders: out });
+  }
+  if (parts[0] === "deleted" && method === "GET") {
+    if (!admin) return json({ error: "forbidden" }, 403);
+    return json({ deleted: await deletedList(env) });
   }
   if (parts[0] === "pending" && method === "GET") {
     // ?org=<id>: the links waiting for that club's managers (« Mon club › Événements »)
@@ -454,6 +459,8 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
       env.DB.prepare("UPDATE event_requests SET status = 'withdrawn', answered_at = ? WHERE event_id = ? AND status = 'pending'").bind(now, id),
     ]);
     await mirror(env, { ...ev, status: "removed" });
+    // who deleted it, and what went with it (owner, 2026-12-01: a training with its sign-ups was deleted, nobody knew by whom)
+    await keepDeletion(env, ev, user, viaClub ? "club" : own ? "team" : "admin").catch(() => {});
     // its map analysis goes with it (owner, 2026-11-22: it stayed in Coach › Analyse, nowhere to manage it)
     const analyses = await dropAnalyses(env, ev);
     await dropReg(env, ev.id);                 // a training's sign-up list (api/trainings)
@@ -461,6 +468,35 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
   }
   return json({ error: "method" }, 405);
 });
+
+// ---- the deletions: one R2 object each, its summary in custom metadata so that the list is one R2 list ----------------------
+const DELETED = "events-deleted/";
+async function keepDeletion(env, ev, user, as) {
+  if (!env.BUCKET) return;
+  const reg = await getReg(env, ev.id).catch(() => null);
+  const rec = { id: ev.id, name: ev.name, date: ev.date, type: ev.type, club: ev.club || "", org: ev.org_id || 0, analysis: ev.analysis || "",
+    by: user.id, byName: user.display_name || "", as, at: nowIso(), people: reg && !reg.never ? (reg.people || []).length : 0,
+    created: ev.created_at, createdBy: ev.created_by };
+  await env.BUCKET.put(`${DELETED}${ev.id}.json`, JSON.stringify(rec), { httpMetadata: { contentType: "application/json" },
+    customMetadata: { name: encodeURIComponent(String(ev.name).slice(0, 120)), date: ev.date, type: ev.type, by: String(user.id),
+      byName: encodeURIComponent(rec.byName.slice(0, 80)), as, at: rec.at, people: String(rec.people), an: rec.analysis ? "1" : "", org: String(rec.org) } });
+}
+/** The deletions, the latest first (the last 300). */
+async function deletedList(env) {
+  if (!env.BUCKET) return [];
+  const out = [];
+  let cursor;
+  do {
+    const r = await env.BUCKET.list({ prefix: DELETED, cursor, limit: 1000, include: ["customMetadata"] });
+    for (const o of r.objects) {
+      const m = o.customMetadata || {}, dec = (s) => { try { return decodeURIComponent(s || ""); } catch (e) { return s || ""; } };
+      out.push({ id: o.key.slice(DELETED.length).replace(/\.json$/, ""), name: dec(m.name), date: m.date || "", type: m.type || "", by: Number(m.by) || 0,
+        byName: dec(m.byName), as: m.as || "", at: m.at || "", people: Number(m.people) || 0, analysis: m.an === "1" });
+    }
+    cursor = r.truncated ? r.cursor : undefined;
+  } while (cursor);
+  return out.sort((a, b) => b.at.localeCompare(a.at)).slice(0, 300);
+}
 
 // ---- events made from what organisers did before « Gérer » ------------------------------------------------------------
 /**

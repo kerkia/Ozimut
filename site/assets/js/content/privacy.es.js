@@ -87,7 +87,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         nombre de pila y la inicial del apellido de dos de sus miembros como máximo. Los administradores del sitio ven los eventos y
         confirman las vinculaciones que piden cuentas que no son miembros del club organizador. Base jurídica: la ejecución del servicio
         solicitado. Al eliminar una cuenta, esta sale de sus equipos y sus solicitudes se borran; un evento del que era el último miembro
-        queda en manos de los administradores, y lo que el evento publicó se mantiene. Un trazado de recorridos vinculado a un evento conserva su propio equipo (ver «Trazado de
+        queda en manos de los administradores, y lo que el evento publicó se mantiene. Cuando se elimina un evento, el sitio conserva su nombre, su fecha, la cuenta que lo eliminó, la hora, y cuántas inscripciones y qué análisis se eliminaron con él, para que los administradores puedan responder a quien pregunte qué fue de él. Un trazado de recorridos vinculado a un evento conserva su propio equipo (ver «Trazado de
         recorridos»): el equipo del evento solo ve que existe, el nombre de quien lo empezó y cuántas personas tiene su equipo de trazado.</p>
       <h2 style="font-size:16px">Análisis de tracks GPS</h2>
       <p>La página «Análisis individual» lee el mapa y el track GPS en tu navegador: no se transmite ningún dato al sitio, y esos
@@ -324,5 +324,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Créditos:</b> los símbolos y los textos de las descripciones de control (Coach › Descripciones de control, el trazado de recorridos)
         proceden de Purple Pen, de Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         bajo <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">licencia BSD</a>.</p>
-      <p class="muted">Última actualización: 30 de noviembre de 2026.</p>
+      <p class="muted">Última actualización: 1 de diciembre de 2026.</p>
 `;

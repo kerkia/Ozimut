@@ -152,7 +152,7 @@ export function peopleTable(s, all) {
 const AT = () => dateFormat({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 /** How many are coming, and their names: the part of a training that others change (swapPlist puts a fresh one in its place). */
 export const plist = (s, all) => html`<div class="ct-plist"><div class="row ct-phead"><h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
-    ${all && s.people.length ? html`<button class="btn btn-sm" type="button" data-act="export" title="${t("ct.export.tip")}">${t("ct.export")}</button>` : ""}</div>${peopleTable(s, all)}</div>`;
+    ${all && s.people.length ? html`<button class="btn btn-primary ct-export" type="button" data-act="export" title="${t("ct.export.tip")}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${t("ct.export")}</button>` : ""}</div>${peopleTable(s, all)}</div>`;
 /** The names as an Excel file, for the training's team (owner, 2026-12-01): number, name, club, when added, remark. */
 export async function exportPeople(s) {
   const { downloadXlsx } = await import("../xlsx.js");

@@ -2196,6 +2196,14 @@ Every multiple-choice game was played through to its score page at phone size, w
   `meta.event`; none — a training begun in the Tracer — and the event is created at the publication and kept on the card; an
   analysis published from there before becomes the event's): one event, one analysis, no choice of « a new analysis », and no
   access fields (the event's, in Orga's « Modifier »). A competition's analysis from the Tracer is unchanged (tied by its race).
+  **The sign-up's other changes of 2026-12-01** (owner): the team's « Exporter (Excel) » beside the number signed up (`clubtrain.js`
+  `exportPeople`, `site/assets/js/xlsx.js` — a small .xlsx writer on the vendored fflate), a filled primary button (the owner: every
+  action must look like a button); « Ajouter un participant » suggests the club's members as one types (a list of our own under the
+  field, `members` awaiting the runners, any word's start, accents apart; choosing one writes the club); **a club training's sign-up
+  is open from its creation** (`PUT { access, hold: true }` no longer holds a new list unopened: one made in Orga never showed in
+  Coach). **Every event deleted is kept** (`api/events` `keepDeletion`: R2 `events-deleted/<id>.json` — name, date, the account that
+  deleted it and as what, team member, club organiser or administrator —, the time, how many signed up and whether an analysis went
+  with it; `GET /api/events/deleted`, the administrators', shown in Administration › Événements; the privacy page says so).
 - **VMA** (`#/vma`, `pages/vma.js`, menu « Entrainement » after Jeux; 2026-10-14; every account since 2026-10-15): three tabs (Méthodes first and
   opened by default, then Calculateur; owner, 2026-10-30) —
   Calculateur (demi-Cooper 6 min / Cooper 12 min: laps of a 400 m track in a chosen lane — lane 1 400 m measured 0.30 m from

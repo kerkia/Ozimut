@@ -90,7 +90,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         Initiale des Nachnamens von höchstens zwei Mitgliedern. Die Administratoren der Website sehen die Veranstaltungen und bestätigen die
         Verknüpfungen, die Konten anfragen, die nicht Mitglied des veranstaltenden Vereins sind. Rechtsgrundlage: die Erbringung des
         angeforderten Dienstes. Wird ein Konto gelöscht, verlässt es seine Teams und seine Anfragen werden gelöscht; eine Veranstaltung,
-        deren letztes Mitglied es war, bleibt in den Händen der Administratoren, und was die Veranstaltung veröffentlicht hat, bleibt. Eine Bahnlegung, die mit einer Veranstaltung verbunden ist, behält ihr eigenes
+        deren letztes Mitglied es war, bleibt in den Händen der Administratoren, und was die Veranstaltung veröffentlicht hat, bleibt. Wird eine Veranstaltung gelöscht, behält die Website ihren Namen, ihr Datum, das Konto, das sie gelöscht hat, die Uhrzeit und wie viele Anmeldungen und welche Analyse mit ihr gelöscht wurden, damit die Administratoren jedem antworten können, der fragt, was aus ihr geworden ist. Eine Bahnlegung, die mit einer Veranstaltung verbunden ist, behält ihr eigenes
         Team (siehe „Bahnlegung“): Das Team der Veranstaltung sieht nur, dass es sie gibt, wer sie begonnen hat und wie viele Personen ihr
         Bahnlegungsteam hat.</p>
       <h2 style="font-size:16px">Analysen von GPS-Tracks</h2>
@@ -333,5 +333,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Danksagung:</b> Die Symbole und Texte der Postenbeschreibungen (Coach › Postenbeschreibungen, die Bahnlegung)
         stammen aus Purple Pen von Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         unter der <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">BSD-Lizenz</a>.</p>
-      <p class="muted">Letzte Aktualisierung: 30. November 2026.</p>
+      <p class="muted">Letzte Aktualisierung: 1. Dezember 2026.</p>
 `;

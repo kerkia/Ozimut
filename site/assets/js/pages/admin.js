@@ -5,7 +5,7 @@
 // and per page. « Démo » (2026-10-18): the demo accounts — read-only, tied to no licence, for a set time — made for a
 // federation, a league or a club that wants to see the site. The server enforces the role; this page only reads and acts.
 
-import { html, raw, $, $$, normalise, fmt, fmtDate, pctN } from "../util.js";
+import { html, raw, $, $$, normalise, fmt, fmtDate, pctN, dateFormat } from "../util.js";
 import { t, LANGS, LANG_NAMES, locale, loadArea } from "../i18n.js";
 import * as auth from "../auth.js";
 import * as data from "../data.js";
@@ -130,6 +130,8 @@ export async function render(main, { query = {} } = {}) {
       <section class="card"><div class="card-body"><h2 style="margin:0 0 6px">${t("mg.ad.migrate")}</h2>
         <p class="muted" style="margin:0 0 10px">${t("mg.ad.migrate.hint")}</p>
         <button type="button" class="btn" id="ev-migrate">${t("mg.ad.migrate.go")}</button> <span class="muted" id="ev-migrate-out"></span></div></section>
+      <section class="card"><div class="card-head"><div><h2>${t("mg.ad.deleted")}</h2><div class="hint">${t("mg.ad.deleted.hint")}</div></div></div>
+        <div class="table-wrap" id="ev-deleted"><div class="empty">${t("misc.loading")}</div></div></section>
     </div>
     <div data-panel="uploads" hidden>
       <p class="muted" style="margin:0 2px 12px">${t("ad.up.lede")}</p>
@@ -339,6 +341,16 @@ export async function render(main, { query = {} } = {}) {
         e.target.disabled = false;
       });
     }
+    // who deleted which event, when, and what went with it
+    call("/deleted").then(({ deleted }) => {
+      const when = dateFormat({ day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+      $("#ev-deleted").innerHTML = deleted.length ? html`<table class="data compact"><thead><tr><th>${t("mg.ad.del.at")}</th><th>${t("mg.col.event")}</th>
+          <th>${t("mg.f.date")}</th><th>${t("mg.ad.del.by")}</th><th class="r">${t("mg.ad.del.people")}</th><th>${t("mg.ad.del.analysis")}</th></tr></thead><tbody>
+        ${deleted.map((d) => html`<tr><td class="num">${d.at ? when.format(new Date(d.at)) : ""}</td><td>${d.name}</td><td class="num">${fmtDate(d.date, "short")}</td>
+          <td>${d.byName}<br><span class="muted">${t(`mg.ad.del.as.${d.as || "team"}`)}</span></td><td class="r">${d.people || ""}</td>
+          <td>${d.analysis ? t("mg.ad.del.yes") : ""}</td></tr>`)}</tbody></table>`
+        : html`<div class="empty">${t("mg.ad.del.none")}</div>`;
+    }).catch((e) => { $("#ev-deleted").innerHTML = html`<div class="empty">${String(e.message)}</div>`; });
     let list;
     try { list = (await call("/pending")).pending; } catch (e) { $("#ev-pending").innerHTML = html`<div class="empty">${String(e.message)}</div>`; return; }
     $("#ev-pending").innerHTML = list.length ? html`<table class="data compact"><thead><tr><th>${t("mg.f.date")}</th><th>${t("mg.col.event")}</th><th>${t("mg.ad.asked")}</th>

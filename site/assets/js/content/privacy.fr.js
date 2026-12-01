@@ -88,7 +88,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         voient d'une équipe que le prénom et l'initiale du nom de deux de ses membres au plus. Les administrateurs du site voient les
         événements et confirment les rattachements demandés par des comptes qui ne sont pas membres du club organisateur. Base légale :
         l'exécution du service demandé. À la suppression d'un compte, il quitte ses équipes et ses demandes sont effacées ; un événement
-        dont il était le dernier membre reste aux mains des administrateurs, et ce que l'événement a publié reste en place. Un tracé des circuits rattaché à un événement garde sa propre équipe (voir « Tracé des circuits ») :
+        dont il était le dernier membre reste aux mains des administrateurs, et ce que l'événement a publié reste en place. Quand un événement est supprimé, le site garde son nom, sa date, le compte qui l'a supprimé, l'heure, et le nombre d'inscrits et l'analyse partis avec lui, pour que les administrateurs puissent répondre à qui demande ce qu'il est devenu. Un tracé des circuits rattaché à un événement garde sa propre équipe (voir « Tracé des circuits ») :
         l'équipe de l'événement n'en voit que l'existence, le nom de qui l'a commencé et le nombre de personnes de son équipe de traçage.</p>
       <h2 style="font-size:16px">Analyses de traces GPS</h2>
       <p>La page « Analyse solo » lit la carte et la trace GPS dans votre navigateur : aucune donnée n'est transmise au site, et ces

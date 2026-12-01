@@ -79,7 +79,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         clubs, and those of the people asking to join; other accounts see of a team only the first name and initial of up to two of its
         members. The site's administrators see the events and confirm the links asked for by accounts that are not members of the
         organising club. Legal basis: the performance of the service requested. When an account is deleted, it leaves its teams and its
-        requests are erased; an event whose last member it was stays in the administrators' hands, and what the event published stays. A course setting tied to an event keeps its own team (see “Course setting”): the
+        requests are erased; an event whose last member it was stays in the administrators' hands, and what the event published stays. When an event is deleted, the site keeps its name, its date, the account that deleted it, the time, and how many sign-ups and which analysis went with it, so that the administrators can answer anyone who asks what became of it. A course setting tied to an event keeps its own team (see “Course setting”): the
         event's team sees only that it exists, the name of whoever started it and how many people are in its setting team.</p>
       <h2 style="font-size:16px">GPS track analyses</h2>
       <p>The “Solo analysis” page reads the map and the GPS track in your browser: no data is sent to the site, and these files are
@@ -298,5 +298,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Credits:</b> the control description symbols and texts (Coach › Control descriptions, the course setting) come from Purple
         Pen, by Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         under the <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">BSD licence</a>.</p>
-      <p class="muted">Last updated: 30 November 2026.</p>
+      <p class="muted">Last updated: 1 December 2026.</p>
 `;
