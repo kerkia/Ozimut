@@ -33,7 +33,8 @@ members' directory, each member's card, reserved documents, car-sharing and smal
 
 ## Storage (R2 only, no D1 migration)
 
-A site's **key** is the org's id (`"42"`), `"<org>~<sub>"` for an event sub-site, or `"demo-<name>"` for a demo.
+A site's **key** is the org's id (`"42"`), `"<org>~<sub>"` for an event sub-site, `"pv-<10 base36>"` for a private preview
+(« Private previews » below), or `"demo-<name>"` for a demo.
 
 | Object | What |
 | --- | --- |
@@ -166,6 +167,41 @@ and people as their current public sites show them, their live blocks fed by Ozi
 the real one (the club's Ozimut members). Never demo data. Their documents are written outside the repository
 (`C:\Kerkia\Ozimut\work\study\club-sites\real\<name>\`: the club's photos are the club's, not for a public repository),
 put into R2 as the orgs' drafts by `tools/sites/seed.mjs` (wrangler), and published only when the owner says so.
+
+## Private previews (owner, 2026-12-01)
+
+An administrator prepares a site for an association that is not on Ozimut yet (or whose officers have not taken a role) and
+shows it to its president for feedback, at an address only they know, **without becoming a member or webmaster of that
+association and without anything appearing publicly under its name**.
+
+- **Key** `pv-<10 lowercase base36 characters>` (crypto random). A preview belongs to no org: `meta.org` 0, `meta.preview`
+  true, `meta.ref` an optional club or committee code it shows (« 7707 », « 77 »). The client copies `ref` into
+  `doc.identity.org` (the server does so too when the document names none), so the live blocks show that association's
+  **public** data exactly as on its real site; `site.org` stays 0, so nothing org-only is read (trainings by org id, the
+  members' area, Orga events: empty — that is fine).
+- **Address** `<name>-<8 random base36 characters>` (« opamontigny-7kq2m9xw »), registered in `site-slug/` like any name (so it
+  never collides; the plain `<name>` stays free for the association's real site). « Changer le lien » takes a new suffix and
+  **deletes** the old name (404, never a 301: a revoked link must die).
+- **Who**: administrators only — create, list, edit (the builder's per-key routes accept a `pv-` key), import, publish,
+  unpublish, re-link, delete. `canSite` grants every right on a `pv-` key to administrators only.
+- **API** (`functions/api/sites/[[path]].js`): `GET /api/sites/previews` → `{ previews: [meta + url] }`; `POST
+  /api/sites/previews` `{ name, ref?, model? }` → 201 `{ key, meta, url, draft }`; `POST /api/sites/<pv-key>/relink` →
+  `{ meta, url }`; `GET /api/sites/all` → `{ sites, previews }` (apart). `name` (rename) and `sub` refuse a preview.
+- **Serving**: a published preview is served at its address to **anyone** (no account, no guest pass), with `X-Robots-Tag:
+  noindex, nofollow, noarchive`, `<meta name="robots" content="noindex,nofollow">`, `Referrer-Policy: no-referrer` (also as a
+  `<meta name="referrer">`: the secret address never leaks through an outgoing link), `Cache-Control: private, no-store` and no
+  Cache API entry (a re-link or an unpublication takes effect at once), an empty sitemap, visits not counted. Nobody is a
+  member of a preview: `member` always false, no visitor's account passed to the page; its members' page shows a card saying
+  the area will be the association's members' once its real site exists. Its contact form answers ok without sending anything
+  (`data-demo="preview"`, the confirmation says so). A thin bar on every page (the demo bar's look): « Aperçu privé —
+  proposition de site, non publiée · ne pas diffuser », with « Voir la structure » (`ctx.privatePreview`, render.js).
+- **Admin page**: tab « Sites des clubs » (`?onglet=sitesclubs`; `?onglet=sites` is the robots' « Sites » list), module
+  `pages/adminsites.js` — the published club sites (from `/api/sites/all`) and the private previews: « Nouvel aperçu privé »
+  (name, optional association code), and per preview its address with « Copier le lien », « Importer un site » (the builder's
+  `importsite.js` dialog on that key: the preview's earlier articles replaced, then **published at once** and its link shown),
+  « Ouvrir », « Changer le lien », « Publier » / « Dépublier », « Supprimer » (in-page confirmations). Texts: area clubsite
+  (`cs.pv.*`), the tab's label and lede in the main catalogues.
+- Account deletion: as any site (`forgetSiteUser` walks every key, previews included).
 
 ## Not in this version
 

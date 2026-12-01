@@ -243,7 +243,8 @@
       e.preventDefault();
       if (!f.reportValidity()) return;
       var say = function (k, ok) { if (msg) { msg.textContent = OzSite.t(k); msg.className = "form-msg " + (ok ? "ok" : "err"); } };
-      if (f.hasAttribute("data-demo")) { say("core.contact.demo", true); f.classList.add("sent"); return; }
+      // a demo site, or a private preview (data-demo="preview"): nothing is sent
+      if (f.hasAttribute("data-demo")) { say(f.getAttribute("data-demo") === "preview" ? "core.contact.preview" : "core.contact.demo", true); f.classList.add("sent"); return; }
       var body = {};
       new FormData(f).forEach(function (v, k) { body[k] = v; });
       if (body.website) return;                                   // a robot filled the hidden field

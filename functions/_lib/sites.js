@@ -2,8 +2,9 @@
 // access, publication, images, articles, sub-sites, visit counts, the demo sites, and the resolution of a public address.
 // Used by the builder's API (functions/api/sites/[[path]].js) and the serving Function (functions/[site]/[[path]].js).
 //
-// R2 (cn-state), a site's key being the org's id (« 42 »), « <org>~<sub> » for an event sub-site, « demo-<name> » for a demo
-// (a file of the repository, never R2):
+// R2 (cn-state), a site's key being the org's id (« 42 »), « <org>~<sub> » for an event sub-site, « pv-<10 base36> » for an
+// administrator's private preview (no org; meta.preview, meta.ref; a secret address « <name>-<8 base36> »), « demo-<name> » for
+// a demo (a file of the repository, never R2):
 //   sites/<key>/site.json        meta { key, org, sub, slug, kind, name, state, draftRev, pubRev, pubAt, by, byName, updated,
 //                                subs, oldNames, parent }; its summary in custom metadata
 //   sites/<key>/draft.json       { rev, at, by, doc } — the document being edited (PUT with base = rev: 409 on a mismatch)
@@ -28,6 +29,9 @@ export const PFX = "sites/";
 export const SLUG_PFX = "site-slug/";
 export const KEY = /^\d{1,9}(~[a-z0-9][a-z0-9-]{2,39})?$/;
 export const DEMO_KEY = /^demo-[a-z0-9][a-z0-9-]{1,59}$/;
+/** A private preview's key (docs/sites/design.md « Private previews »): an administrator's site of no org. */
+export const PREVIEW_KEY = /^pv-[a-z0-9]{10}$/;
+export const isPreviewKey = (key) => typeof key === "string" && PREVIEW_KEY.test(key);
 export const SHA = /^[a-f0-9]{64}$/;
 export const POST_ID = /^[a-z0-9]{10}$/;
 export const POST_SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -45,7 +49,11 @@ export const quota = (env) => Math.max(1, Number(env.SITES_QUOTA_MB) || 500) * 1
 const JSON_TYPE = { httpMetadata: { contentType: "application/json" } };
 const ALPHA = "abcdefghijkmnpqrstuvwxyz23456789";
 export const uid = (n = 10) => [...crypto.getRandomValues(new Uint8Array(n))].map((b) => ALPHA[b % ALPHA.length]).join("");
-const ok = (key) => typeof key === "string" && KEY.test(key);
+const ok = (key) => typeof key === "string" && (KEY.test(key) || PREVIEW_KEY.test(key));
+/** `n` random lowercase base36 characters (a preview's key and address). */
+const B36 = "abcdefghijklmnopqrstuvwxyz0123456789";
+export const rand36 = (n) => [...crypto.getRandomValues(new Uint8Array(n * 2))].filter((b) => b < 252).slice(0, n)
+  .map((b) => B36[b % 36]).join("").padEnd(n, "0");
 const at = (key, rest) => `${PFX}${key}/${rest}`;
 export const orgOfKey = (key) => Number(String(key).split("~")[0]) || 0;
 const nameOfUser = (u) => (u ? String(u.display_name || `${u.first_name || ""} ${u.last_name || ""}`).trim().slice(0, 80) : "");
@@ -71,8 +79,10 @@ function fit(meta, cut = []) {
 // ---- access -------------------------------------------------------------------------------------------------------------
 /** May the account build sites at all (the contract: the administrators while SITES_OPEN is not "1")? */
 export const sitesAllowed = (env, user) => !!user && (env.SITES_OPEN === "1" || isAdmin(env, user));
-/** May the account use `right` (site | write | member | manage…) on the org's site? */
+/** May the account use `right` (site | write | member | manage…) on the org's site? `org` may be a private preview's key
+ *  (« pv-… »): every right there is the administrators' alone. */
 export async function canSite(env, user, org, right) {
+  if (isPreviewKey(org)) return !!user && isAdmin(env, user);
   if (!sitesAllowed(env, user) || !(Number(org) > 0)) return false;
   return can(env, user, Number(org), right);
 }
@@ -84,7 +94,8 @@ export async function isMember(env, user, org) {
 
 // ---- meta -----------------------------------------------------------------------------------------------------------------
 const metaCustom = (m) => fit({ key: m.key, org: m.org, sub: m.sub || "", slug: m.slug || "", kind: m.kind || "", name: m.name || "",
-  state: m.state, draftRev: m.draftRev || 0, pubRev: m.pubRev || 0, pubAt: m.pubAt || "", by: m.by || 0, updated: m.updated || "" }, ["name"]);
+  state: m.state, draftRev: m.draftRev || 0, pubRev: m.pubRev || 0, pubAt: m.pubAt || "", by: m.by || 0, updated: m.updated || "",
+  ...(m.preview ? { preview: "1", ref: m.ref || "" } : {}) }, ["name"]);
 export async function loadMeta(env, key) {
   if (!ok(key)) return null;
   return (await getJson(env, at(key, "site.json")))?.v || null;
@@ -165,6 +176,7 @@ export async function rename(env, origin, key, name, user) {
   const meta = await loadMeta(env, key);
   if (!meta) return { error: "not found" };
   if (meta.sub) return { error: "sub" };
+  if (meta.preview) return { error: "preview" };          // a preview's address is changed by relinkPreview only
   name = String(name || "").trim().toLowerCase();
   if (name === meta.slug) return meta;
   const st = await nameState(env, origin, name, { key, org: meta.org });
@@ -512,6 +524,71 @@ export async function createSite(env, origin, { org, orgName = "", orgCode = "",
   return { meta: await loadMeta(env, key), draft: { rev: 1, at: now, doc } };
 }
 
+// ---- private previews (docs/sites/design.md « Private previews »): an administrator's site of no org, at a secret address --------
+/** A preview's address: `<name>-<8 random base36>`, the name part cut so that the whole is a valid site name. */
+function previewName(name) {
+  let part = slugify(name, 31);
+  if (part.length < 1) part = "apercu";
+  return `${part}-${rand36(8)}`;
+}
+/** Take a fresh secret address for `key` (a few tries: a collision is all but impossible). -> the name, or "". */
+async function claimPreviewName(env, origin, base, key) {
+  for (let i = 0; i < 6; i++) {
+    const n = previewName(base);
+    if (await nameState(env, origin, n, { key })) continue;
+    if (await claimName(env, n, key)) return n;
+  }
+  return "";
+}
+const PREVIEW_REF = /^[A-Za-z0-9]{1,12}$/;
+/**
+ * A private preview created by an administrator: key « pv-… », no org, `ref` the association's code it shows, a secret
+ * address. `model` the site model (club by default; committee when the code is a département's). -> { meta, draft } or { error }.
+ */
+export async function createPreview(env, origin, { name = "", ref = "", model = "", texts = {}, user } = {}) {
+  name = line(name, 120).trim();
+  if (!name) return { error: "invalid" };
+  ref = String(ref || "").trim().toUpperCase();
+  if (ref && !PREVIEW_REF.test(ref)) return { error: "invalid" };
+  if (!SITE_MODELS[model]) model = /^(\d{2,3}|2[AB])$/.test(ref) ? "committee" : "club";
+  let key = "";
+  for (let i = 0; i < 6 && !key; i++) { const k = `pv-${rand36(10)}`; if (!(await env.BUCKET.head(at(k, "site.json")))) key = k; }
+  if (!key) return { error: "busy" };
+  const slug = await claimPreviewName(env, origin, name, key);
+  if (!slug) return { error: "busy" };
+  const doc = newDoc(model, { name, lang: texts?.lang || "fr", org: ref, texts: { name, ...(texts && typeof texts === "object" ? texts : {}) } });
+  const now = nowIso();
+  const meta = { key, org: 0, sub: "", slug, kind: doc.kind, name: doc.name, state: "draft", draftRev: 1, pubRev: 0, pubAt: "",
+    by: user?.id || 0, byName: nameOfUser(user), created: now, subs: [], oldNames: [], preview: true, ref };
+  await putJson(env, at(key, "draft.json"), { rev: 1, at: now, by: user?.id || 0, doc });
+  const put = await putJson(env, at(key, "site.json"), { ...meta, updated: now }, { customMetadata: metaCustom(meta), onlyIf: { etagDoesNotMatch: "*" } });
+  if (!put) return { error: "exists", key };
+  await appendLog(env, key, user, "create", { ref: "preview" });
+  return { meta: await loadMeta(env, key), draft: { rev: 1, at: now, doc } };
+}
+/** A new secret address for a preview; the old one deleted (404 from now on — never a 301). -> meta or { error }. */
+export async function relinkPreview(env, origin, key, user) {
+  const meta = await loadMeta(env, key);
+  if (!meta || !meta.preview) return { error: "not found" };
+  const slug = await claimPreviewName(env, origin, meta.name || meta.slug.replace(/-[a-z0-9]{8}$/, ""), key);
+  if (!slug) return { error: "busy" };
+  const old = [meta.slug, ...(meta.oldNames || [])].filter((n) => n && n !== slug);
+  const out = await mutateMeta(env, key, (m) => { m.slug = slug; m.oldNames = []; });
+  if (out.error) { await env.BUCKET.delete(`${SLUG_PFX}${slug}.json`); return out; }
+  for (const n of old) {
+    const cur = await getJson(env, `${SLUG_PFX}${n}.json`);
+    if (cur?.v?.key === key) await env.BUCKET.delete(`${SLUG_PFX}${n}.json`);
+  }
+  await appendLog(env, key, user, "relink");
+  return out;
+}
+/** Every preview's meta (newest first). */
+export async function allPreviews(env) {
+  const out = [];
+  for (const k of (await allKeys(env)).filter(isPreviewKey)) { const m = await loadMeta(env, k); if (m) out.push(m); }
+  return out.sort((a, b) => String(b.created || b.updated || "").localeCompare(String(a.created || a.updated || "")));
+}
+
 /** The draft: { rev, at, by, doc } or null. */
 export async function loadDraft(env, key) {
   if (!ok(key)) return null;
@@ -529,6 +606,7 @@ export async function saveDraft(env, key, doc, base, user) {
   if (!doc || typeof doc !== "object" || Array.isArray(doc)) return { error: "invalid", problems: [{ where: "doc", what: "type" }] };
   const { doc: clean, problems } = cleanDoc(doc, { subs: meta.subs || [] });
   if (problems.some((p) => p.what === "size")) return { error: "invalid", problems };
+  if (meta.preview && meta.ref && !clean.identity.org) clean.identity.org = meta.ref;     // a preview shows its association's data
   const cur = await getJson(env, at(key, "draft.json"));
   const rev = Number(cur?.v?.rev) || 0;
   if (Number(base) !== rev) return { error: "conflict", rev, at: cur?.v?.at || "", by: cur?.v?.by || 0 };
@@ -637,7 +715,7 @@ export async function allSites(env) {
   for (const k of (await allKeys(env)).slice(0, 2000)) {
     const h = await env.BUCKET.head(at(k, "site.json"));
     if (h) out.push({ ...h.customMetadata, org: Number(h.customMetadata?.org) || orgOfKey(k), pubRev: Number(h.customMetadata?.pubRev) || 0,
-      draftRev: Number(h.customMetadata?.draftRev) || 0, by: Number(h.customMetadata?.by) || 0 });
+      draftRev: Number(h.customMetadata?.draftRev) || 0, by: Number(h.customMetadata?.by) || 0, preview: h.customMetadata?.preview === "1" || isPreviewKey(k) });
   }
   return out;
 }
@@ -963,6 +1041,7 @@ export async function locate(env, origin, segments) {
     key = String(s.v.key || "");
     meta = await loadMeta(env, key);
     if (!meta) return { kind: "none" };
+    if (meta.preview && meta.slug !== name) return { kind: "none" };     // a preview's revoked address never leads to its new one
     if (meta.slug && meta.slug !== name && siteName(meta.slug)) return { kind: "moved", to: meta.slug, rest: segments.slice(1) };
   }
   let base = `/${name}`, rest = segments.slice(1), parent = null, sub = null;

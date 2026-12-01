@@ -1005,6 +1005,14 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   live preview in an iframe), Apparence, Actualités, Médias, Équipe, Réglages, Publication (diff, versions, restore), event
   sub-sites, and the administrators' **« Importer un site »** (a `site.json` whose images are `file:<name>` + the image files +
   `posts.json`: uploaded, refs replaced, draft saved, nothing published).
+- **Private previews** (owner, 2026-12-01: show a prepared site to an association's president without joining it; contract
+  `docs/sites/design.md` « Private previews »): an administrator's site of no org, key `pv-<10 base36>`, `meta.ref` the club or
+  committee code whose public data its live blocks show, at a secret address `<name>-<8 base36>` served to anyone who has it
+  (noindex/nofollow/noarchive, `Referrer-Policy: no-referrer`, never cached, visits not counted, empty sitemap, nobody a member,
+  contact form sends nothing, a bar « Aperçu privé — … ne pas diffuser »). Admin page › « Sites des clubs » (`?onglet=sitesclubs`,
+  `pages/adminsites.js`): new preview, copy the link, « Importer un site » (replaces its articles, publishes at once), open,
+  « Changer le lien » (the old address 404s), publish / unpublish, delete. API `GET|POST /api/sites/previews`, `POST
+  /api/sites/<pv-key>/relink`; the builder's per-key routes take a `pv-` key for administrators.
 - **Demo sites** (invented): `hautvernay` (complete club with the members' area in demo mode — `demoData.members`, nothing
   sent), `hautvernay/3jours` (event, three states `?etat=avant|pendant|apres`, French and English), `portclement` (small sprint
   club), `cdco96` (committee): files of the repository `site/assets/sites/demo/<name>/site.json` (+ `posts.json`, SVG pictures),

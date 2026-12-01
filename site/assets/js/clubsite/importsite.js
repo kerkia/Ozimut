@@ -5,7 +5,9 @@
 // ≤ 2 400 px with its thumbnail, as Médias does; its alt the block's own `alt` when it has one) and replaced by its
 // "img:<sha>" (in rich text its address). The articles are created as drafts; then the draft is saved. Nothing is published.
 // A site that does not exist yet is created first (POST /api/sites, the model from doc.kind, the document's name proposed
-// as the address).
+// as the address). An administrator's private preview (docs/sites/design.md « Private previews ») is given by its `key`: its
+// earlier articles are replaced, `ref` (the association's code) becomes doc.identity.org, and with `publish` the site is
+// published at once and its address shown.
 
 import { html, raw, $ } from "../util.js";
 import { t } from "../i18n.js";
@@ -51,10 +53,11 @@ function replace(v, map, imgBase) {
 const readJson = async (f) => { try { return JSON.parse(await f.text()); } catch (e) { throw Object.assign(new Error("json"), { code: "json", name: f.name }); } };
 
 /**
- * The dialog. ctx: { org } and, to replace an existing site's draft, { S } (the store of the site open); onDone(key) once
- * imported (the summary closed).
+ * The dialog. ctx: { org } and, to replace an existing site's draft, { S } (the store of the site open) — or { key } (an existing
+ * site by its key, no org: a private preview), with { ref } (copied into doc.identity.org) and { publish } (published once
+ * imported, its address shown); onDone(key) once imported (the summary closed).
  */
-export function openImport({ org, S = null, onDone }) {
+export function openImport({ org = null, S = null, key: siteKey = "", ref = "", publish = false, onDone }) {
   let files = [];
   const d = dialog({
     title: t("cs.imp.title"), cls: "wide",
@@ -65,6 +68,8 @@ export function openImport({ org, S = null, onDone }) {
         <span class="muted" data-picked></span></div>
       <div data-imp-msg></div><div data-imp-wait></div><div data-imp-sum></div>`.s,
     foot: html`<button type="button" class="btn" data-close>${t("cs.cancel")}</button><button type="button" class="btn btn-primary" data-go disabled>${t("cs.imp.go")}</button>`.s,
+    // a site given by its key: its list is drawn again however the dialog is closed once the import is done
+    onClose: () => { if (finished && siteKey) onDone?.(finished); },
   });
   const el = d.el, go = $("[data-go]", el), msg = $("[data-imp-msg]", el), wait = $("[data-imp-wait]", el);
   const take = (list) => {
@@ -80,17 +85,25 @@ export function openImport({ org, S = null, onDone }) {
 
   let finished = null;
   go.addEventListener("click", async () => {
-    if (finished) { d.close(); onDone?.(finished); return; }
-    if (S && !(await confirmBox(t("cs.imp.replaceAsk"), { ok: t("cs.imp.replace") }))) return;
+    if (finished) { d.close(); if (!siteKey) onDone?.(finished); return; }
+    if ((S || siteKey) && !(await confirmBox(t(siteKey ? "cs.pv.replaceAsk" : "cs.imp.replaceAsk"), { ok: t("cs.imp.replace") }))) return;
     go.disabled = true; msg.innerHTML = "";
     const sum = { images: 0, missing: [], failed: [], posts: 0, problems: 0 };
-    let key = S?.key, store = S, made = null;
+    let key = S?.key || siteKey, store = S, made = null, own = null, link = "";
     try {
       const doc = await readJson(files.find((f) => f.name.toLowerCase() === "site.json"));
       const pf = files.find((f) => f.name.toLowerCase() === "posts.json");
       const pj = pf ? await readJson(pf) : [];
       const posts = Array.isArray(pj) ? pj : Array.isArray(pj?.posts) ? pj.posts : null;
       if (!posts) throw Object.assign(new Error("json"), { code: "json", name: pf.name });
+      // a site given by its key (a private preview): its store, its earlier articles dropped (the import replaces them)
+      if (!store && siteKey) {
+        step(t("cs.imp.saving"), null);
+        const g = await sites.get(siteKey);
+        own = createStore({ key: siteKey, meta: g.meta, draft: g.draft, url: g.url });
+        store = own;
+        for (const p of (await sites.posts(siteKey)).posts || []) await sites.delPost(siteKey, p.id).catch(() => {});
+      }
       // the site, made first when there is none
       if (!store) {
         step(t("cs.imp.creating"), null);
@@ -119,6 +132,7 @@ export function openImport({ org, S = null, onDone }) {
       const imgBase = store.base;
       const out = replace(doc, map, imgBase);
       delete out.demo; delete out.demoNote; delete out.demoData;
+      if (ref) out.identity = { ...(out.identity && typeof out.identity === "object" ? out.identity : {}), org: ref };
       // the articles, as drafts
       i = 0;
       for (const p of posts) {
@@ -132,27 +146,34 @@ export function openImport({ org, S = null, onDone }) {
       // the draft
       step(t("cs.imp.saving"), null);
       if (S) await S.flush().catch(() => {});
-      const rev = S ? S.rev : made?.draft?.rev ?? 1;
+      const rev = S ? S.rev : own ? own.rev : made?.draft?.rev ?? 1;
       let r;
       try { r = await sites.saveDraft(key, out, rev); }
       catch (e) { if (e.status === 409 && e.data?.rev != null) r = await sites.saveDraft(key, out, e.data.rev); else throw e; }
       sum.problems = (r.problems || []).length;
       if (S) { S.replace(out, r.rev); S.posts = null; S.media = null; }
       else store.dispose();
+      // published at once (a private preview: its link must work as soon as it is handed over)
+      if (publish) {
+        step(t("cs.pv.publishing"), null);
+        const pr = await sites.publish(key, "import");
+        link = `${location.origin}/${pr.meta?.slug || ""}`;
+      }
       setBar($("progress", wait), 1);
       wait.innerHTML = "";
       $("[data-imp-sum]", el).innerHTML = html`<div class="cs-note ok">${ic("check", 15)}<span><b>${t("cs.imp.done")}</b>
         <small>${t("cs.imp.sumImages", { n: sum.images })} · ${t("cs.imp.sumPosts", { n: sum.posts })}${sum.problems ? ` · ${t("cs.imp.sumProblems", { n: sum.problems })}` : ""}</small></span></div>
         ${sum.missing.length ? html`<div class="cs-note warn">${ic("alert", 15)}<span>${t("cs.imp.sumMissing", { n: sum.missing.length })}<small>${sum.missing.join(", ")}</small></span></div>` : ""}
-        ${sum.failed.length ? html`<div class="cs-note warn">${ic("alert", 15)}<span>${t("cs.imp.sumFailed", { n: sum.failed.length })}<small>${sum.failed.join(" · ")}</small></span></div>` : ""}`.s;
-      go.textContent = t("cs.imp.open"); go.disabled = false;
+        ${sum.failed.length ? html`<div class="cs-note warn">${ic("alert", 15)}<span>${t("cs.imp.sumFailed", { n: sum.failed.length })}<small>${sum.failed.join(" · ")}</small></span></div>` : ""}
+        ${link ? html`<div class="cs-note ok">${ic("check", 15)}<span><b>${t("cs.pv.published")}</b> <a href="${link}" target="_blank" rel="noopener noreferrer">${link}</a></span></div>` : ""}`.s;
+      go.textContent = t(siteKey ? "cs.close" : "cs.imp.open"); go.disabled = false;
       const cancel = el.querySelector(".cs-dlg-f [data-close]"); if (cancel) cancel.textContent = t("cs.close");
       finished = key;
     } catch (e) {
       wait.innerHTML = "";
       msg.innerHTML = html`<div class="cs-note warn">${ic("alert", 15)}<span>${e.code === "json" ? t("cs.imp.badJson", { name: e.name || "" }) : errText(e)}</span></div>`.s;
       go.disabled = false;
-      if (made && !S) store?.dispose?.();
+      if ((made || own) && !S) store?.dispose?.();
     }
   });
 }

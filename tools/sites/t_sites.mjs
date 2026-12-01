@@ -381,6 +381,77 @@ check(![...BUCKET.store.keys()].some((k) => k.startsWith("sites/1/") || k.starts
   [...BUCKET.store.keys()].filter((k) => k.startsWith("sites/") || k.startsWith("site-slug/")));
 check((await serve("/balise-77")).status === 404 && (await serve("/balise77")).status === 404, "its names free again");
 
+// ---- 12c. private previews (docs/sites/design.md « Private previews ») --------------------------------------------------------
+check((await call("GET", "/previews", { uid: 2 })).status === 403 && (await call("POST", "/previews", { uid: 2, body: { name: "X" } })).status === 403,
+  "previews: refused to a non-administrator");
+check((await call("POST", "/previews", { uid: 1, body: { name: "", ref: "7707" } })).status === 422, "a preview needs a name");
+const pvNew = await call("POST", "/previews", { uid: 1, body: { name: "OPA Montigny", ref: "7707" } });
+const pvKey = pvNew.j?.key, pvUrl = pvNew.j?.url || "";
+check(pvNew.status === 201 && /^pv-[a-z0-9]{10}$/.test(pvKey) && /^\/opa-montigny-[a-z0-9]{8}$/.test(pvUrl), "an administrator creates a preview: its key and secret address", pvNew.j);
+check(pvNew.j?.meta?.org === 0 && pvNew.j.meta.preview === true && pvNew.j.meta.ref === "7707" && pvNew.j.draft.doc.identity.org === "7707",
+  "a preview belongs to no org and shows the association's code", pvNew.j?.meta);
+check(await S.canSite(env, { id: 1, email: "admin@ozimut.com", email_verified: 1 }, pvKey, "site") && !(await S.canSite(env, { id: 6, email: "boss@club.test", email_verified: 1 }, pvKey, "site")),
+  "canSite on a preview: administrators only");
+check((await call("GET", `/${pvKey}`, { uid: 2 })).status === 403 && (await call("PUT", `/${pvKey}/draft`, { uid: 6, body: { doc: {}, base: 1 } })).status === 403,
+  "a preview's draft refused to a non-administrator");
+check((await serve(pvUrl)).status === 404, "a preview not published: 404");
+// an import-like draft: the association's code left out (the server puts it back), a contact form, a members-only block
+const pvDoc = structuredClone(pvNew.j.draft.doc);
+pvDoc.identity.org = "";
+pvDoc.pages[0].blocks = [{ id: "h1", type: "text", props: { title: "Bienvenue chez OPA", body: "<p>Proposition</p>" } },
+  { id: "m1", type: "text", members: true, props: { title: "Secret des adhérents", body: "<p>s</p>" } },
+  { id: "c1", type: "contact", props: { title: "Écrire au club" } }];
+const pvPut = await call("PUT", `/${pvKey}/draft`, { uid: 1, body: { doc: pvDoc, base: 1 } });
+check(pvPut.status === 200 && (await call("GET", `/${pvKey}`, { uid: 1 })).j.draft.doc.identity.org === "7707", "the preview's draft saved, its code kept", pvPut.j);
+const pvImg = await call("POST", `/${pvKey}/img`, { uid: 1, raw: jpeg(3000, 5) });
+check(pvImg.status === 201 && pvImg.j.img.url === `${pvUrl}/_img/${pvImg.j.img.sha}`, "an image into the preview", pvImg.j);
+const pvPost = await call("POST", `/${pvKey}/posts`, { uid: 1, body: { title: "Le week-end du club", html: "<p>Article</p>" } });
+await call("POST", `/${pvKey}/posts/${pvPost.j?.post?.id}/publish`, { uid: 1 });
+check((await call("POST", `/${pvKey}/publish`, { uid: 1, body: { note: "import" } })).status === 200, "the preview published");
+check((await call("POST", `/${pvKey}/name`, { uid: 1, body: { name: "opa" } })).status === 400 && (await call("POST", `/${pvKey}/sub`, { uid: 1, body: { name: "trois", model: "event" } })).status === 400,
+  "a preview is neither renamed nor given a sub-site");
+await settle();
+const pvPage = await serve(pvUrl);
+check(pvPage.status === 200 && /Bienvenue chez OPA/.test(pvPage.text), "a published preview served to anyone, without a session", pvPage.status);
+check(pvPage.h.get("X-Robots-Tag") === "noindex, nofollow, noarchive" && pvPage.h.get("Referrer-Policy") === "no-referrer" && /no-store/.test(pvPage.h.get("Cache-Control")),
+  "its headers: noindex nofollow noarchive, no referrer, not cached", [pvPage.h.get("X-Robots-Tag"), pvPage.h.get("Referrer-Policy"), pvPage.h.get("Cache-Control")]);
+check(/<meta name="robots" content="noindex,nofollow">/.test(pvPage.text) && /<meta name="referrer" content="no-referrer">/.test(pvPage.text), "its robots and referrer meta");
+check(/class="demobar pvbar"/.test(pvPage.text) && /Aperçu privé/.test(pvPage.text) && /ne pas diffuser/.test(pvPage.text), "the private preview's bar");
+check(/data-demo="preview"/.test(pvPage.text), "its contact form sends nothing");
+check(!/Secret des adhérents/.test(pvPage.text) && !/Secret des adhérents/.test((await serve(pvUrl, { uid: 1 })).text)
+  && !/Secret des adhérents/.test((await serve(`${pvUrl}?vue=membre`, { uid: 4 })).text), "nobody is a member of a preview, administrators included");
+const pvMem = await serve(`${pvUrl}/membres`, { uid: 1 });
+check(pvMem.status === 200 && /Un aperçu de l'espace membres|aperçu privé/.test(pvMem.text) && !/data-members>/.test(pvMem.text) && !/data-signin/.test(pvMem.text),
+  "its members' page: the preview's card only", pvMem.status);
+check(!/<loc>/.test((await serve(`${pvUrl}/sitemap.xml`)).text), "its sitemap lists nothing");
+check(/Le week-end du club/.test((await serve(`${pvUrl}/a/le-week-end-du-club`)).text), "its article served");
+const pvIm = await serve(`${pvUrl}/_img/${pvImg.j.img.sha}`);
+check(pvIm.status === 200 && pvIm.h.get("X-Robots-Tag") === "noindex, nofollow, noarchive" && pvIm.h.get("Referrer-Policy") === "no-referrer", "its images: noindex, no referrer");
+check(![...CACHE.keys()].some((k) => k.includes(pvUrl)), "never in the Cache API");
+await settle();
+check(!Object.keys((await call("GET", `/${pvKey}/stats`, { uid: 1 })).j.months || {}).length, "its visits not counted");
+const mailLogs = []; const orig2 = console.log; console.log = (...a) => mailLogs.push(a.join(" "));
+const pvC = await call("POST", "/contact", { uid: 0, headers: { ip: "198.51.100.7" }, body: { site: pvUrl.slice(1), name: "Jeanne", mail: "jeanne@example.org", message: "Bonjour" } });
+console.log = orig2;
+check(pvC.status === 200 && pvC.j?.preview === true && !mailLogs.some((l) => /jeanne@example\.org/.test(l)), "its contact form answers ok and mails nobody", { pvC, mailLogs });
+const allPv = await call("GET", "/all", { uid: 1 });
+check(allPv.j.previews.length === 1 && allPv.j.previews[0].key === pvKey && !allPv.j.sites.some((x) => x.key === pvKey), "the administrators' index lists previews apart", allPv.j);
+check((await call("GET", "/previews", { uid: 1 })).j.previews[0]?.url === pvUrl, "the previews' list");
+// a new link: the old one dies (404, never a 301)
+const rl = await call("POST", `/${pvKey}/relink`, { uid: 1 });
+check(rl.status === 200 && rl.j.url !== pvUrl && /^\/opa-montigny-[a-z0-9]{8}$/.test(rl.j.url), "a new secret address", rl.j);
+const oldServe = await serve(pvUrl);
+check(oldServe.status === 404 && !oldServe.h.get("Location"), "the old address: 404, no redirect", oldServe.status);
+check(!BUCKET.store.has(`site-slug${pvUrl}.json`), "the old name freed");
+check((await serve(rl.j.url)).status === 200, "the new address serves");
+check((await call("POST", `/1~x/relink`, { uid: 1 })).status !== 200, "only a preview is re-linked");
+await call("POST", `/${pvKey}/unpublish`, { uid: 1 });
+check((await serve(rl.j.url)).status === 404, "an unpublished preview: 404 at once");
+check((await call("DELETE", `/${pvKey}`, { uid: 2 })).status === 403, "a non-administrator may not delete a preview");
+check((await call("DELETE", `/${pvKey}`, { uid: 1 })).j?.ok && ![...BUCKET.store.keys()].some((k) => k.startsWith(`sites/${pvKey}/`) || k === `site-slug${rl.j.url}.json`),
+  "a preview deleted with its names, images and articles");
+check((await serve(rl.j.url)).status === 404, "a deleted preview: 404");
+
 // ---- 13. the login gate ---------------------------------------------------------------------------------------------------------
 const gate = async (method, path, uid = 0) => {
   const h = new Headers(); if (uid) h.set("Cookie", await cookie(uid));

@@ -32,6 +32,8 @@ export default {
   "mem.signin.demoTitle": "Site de démonstration",
   "mem.signin.demoText": "Entrez dans l'espace adhérents comme un membre du club. Tout ce que vous y ferez reste dans votre navigateur : rien n'est envoyé.",
   "mem.signin.demoGo": "Entrer comme adhérent",
+  "mem.preview.title": "Un aperçu de l'espace membres",
+  "mem.preview.text": "Ceci est un aperçu privé du site de {club}. Une fois le vrai site ouvert, cet espace sera celui des adhérents du club inscrits sur Ozimut : inscriptions aux courses, annuaire, documents, covoiturage et messages.",
   "mem.notMember.title": "Réservé aux adhérents",
   "mem.notMember": "Votre compte Ozimut n'est pas membre de {club}. Licencié au club, il le devient avec votre licence ; sinon, demandez une invitation au club.",
   "mem.notMember.go": "Mon club sur Ozimut",

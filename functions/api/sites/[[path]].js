@@ -63,6 +63,16 @@
 //                                                  sub-site at /<site name>/<name>; 409 « taken » (a page or sub-site of that name)
 //   POST   /api/sites/<key>/suspend             administrators: { on: true|false, note? } -> { meta }
 // The same routes take a sub-site's key.
+//
+// Private previews (docs/sites/design.md « Private previews »; administrators only, 403 otherwise): a site of no org, key
+// « pv-<10 base36> », at a secret address « <name>-<8 base36> », served to anyone who has it (noindex, no referrer).
+//   GET    /api/sites/previews                  -> { previews: [meta + url] } (the newest first)
+//   POST   /api/sites/previews                  { name, ref?: "7707"|"77"…, model?, texts? } -> 201 { key, meta, url, draft }; ref is
+//                                                  the association whose public data the live blocks show (doc.identity.org)
+//   POST   /api/sites/<pv-key>/relink           -> { meta, url } — a new secret address; the old one answers 404 from now on
+// Every per-key route above takes a « pv-… » key too (draft, img, media, posts, publish, unpublish, versions, restore, log,
+// stats, DELETE…), for administrators; « name » and « sub » answer 400 { error: "preview" }. GET /api/sites/all gives the
+// previews apart: { sites, previews }.
 
 import { allow, clientIp, isAdmin, json, readBody, userLang, validEmail, cleanEmail, currentUser } from "../../_lib/api.js";
 import { notReady, orgById, orgsOf, ready, rightsOf, roleSet, inForce } from "../../_lib/orgs.js";
@@ -73,7 +83,8 @@ import { liveData } from "../../_lib/sitedata.js";
 import { BLOCKS } from "../../../site/assets/js/sitekit/schema.js";
 
 const STATUS = { "not found": 404, conflict: 409, taken: 409, exists: 409, "in use": 409, "too many": 409, invalid: 422, reserved: 422,
-  name: 422, quota: 413, size: 413, type: 415, suspended: 403, busy: 503, "no draft": 404, sub: 400, model: 400, org: 400, "no parent": 404, review: 403 };
+  name: 422, quota: 413, size: 413, type: 415, suspended: 403, busy: 503, "no draft": 404, sub: 400, model: 400, org: 400, "no parent": 404, review: 403,
+  preview: 400 };
 const fail = (r) => json(r, STATUS[r.error] || 400);
 const hdr = (request, name, n = 300) => { const v = request.headers.get(name) || ""; try { return decodeURIComponent(v).slice(0, n); } catch (e) { return v.slice(0, n); } };
 
@@ -118,14 +129,27 @@ async function route({ request, env }, user, parts) {
   }
   if (parts[0] === "all" && parts.length === 1 && method === "GET") {
     if (!admin) return json({ error: "forbidden" }, 403);
-    return json({ sites: await S.allSites(env) });
+    const all = await S.allSites(env);
+    return json({ sites: all.filter((x) => !x.preview), previews: all.filter((x) => x.preview).map((x) => ({ ...x, url: `/${x.slug}` })) });
+  }
+  if (parts[0] === "previews" && parts.length === 1) {
+    if (!admin) return json({ error: "forbidden" }, 403);
+    if (method === "GET") return json({ previews: (await S.allPreviews(env)).map((m) => ({ ...m, url: `/${m.slug}` })) });
+    if (method === "POST") {
+      const b = await readBody(request);
+      const r = await S.createPreview(env, origin, { name: String(b?.name || ""), ref: String(b?.ref || ""), model: String(b?.model || ""),
+        texts: b?.texts && typeof b.texts === "object" ? b.texts : {}, user });
+      return r.error ? fail(r) : json({ key: r.meta.key, meta: r.meta, url: `/${r.meta.slug}`, draft: r.draft }, 201);
+    }
+    return json({ error: "method" }, 405);
   }
 
   const key = parts[0];
   if (S.DEMO_KEY.test(key)) return json({ error: "demo site" }, 403);
-  if (!S.KEY.test(key)) return json({ error: "not found" }, 404);
-  const org = S.orgOfKey(key);
-  const R = { site: await S.canSite(env, user, org, "site"), write: await S.canSite(env, user, org, "write") };
+  const pv = S.isPreviewKey(key);
+  if (!S.KEY.test(key) && !pv) return json({ error: "not found" }, 404);
+  const org = pv ? 0 : S.orgOfKey(key);
+  const R = { site: await S.canSite(env, user, pv ? key : org, "site"), write: await S.canSite(env, user, pv ? key : org, "write") };
   R.write = R.write || R.site;
   if (!R.write) return json({ error: "forbidden" }, 403);
   const need = (right) => (R[right] ? null : json({ error: "forbidden" }, 403));
@@ -140,7 +164,7 @@ async function route({ request, env }, user, parts) {
       const draft = await S.loadDraft(env, key);
       const pub = meta.pubRev ? await S.loadPub(env, key).catch(() => null) : null;
       return json({ meta, url: base, rights: R, draft, pub, versions: R.site ? await S.versions(env, key) : [],
-        team: await team(env, org), quota: { used: await S.usedBytes(env, key), limit: S.quota(env) } });
+        team: pv ? [] : await team(env, org), quota: { used: await S.usedBytes(env, key), limit: S.quota(env) } });
     }
     if (method === "DELETE") return need("site") || json(await S.deleteSite(env, key));
     return json({ error: "method" }, 405);
@@ -155,7 +179,8 @@ async function route({ request, env }, user, parts) {
       if (!doc) return json({ data: {} });
       const need = new Set();
       for (const p of doc.pages || []) for (const b of p.blocks || []) { const k = BLOCKS[b.type]?.data; if (k) need.add(k); }
-      try { return json({ data: (await liveData(env, doc, need, user, { org, key, member: true, origin })) || {} }); }
+      // a preview: the association's public data only (no org, nobody a member)
+      try { return json({ data: (await liveData(env, doc, need, pv ? null : user, { org, key, member: !pv, origin })) || {} }); }
       catch (e) { return json({ data: {} }); }
     }
     case "draft": {
@@ -192,6 +217,7 @@ async function route({ request, env }, user, parts) {
     case "name": {
       if (method !== "POST") break;
       const deny = need("site"); if (deny) return deny;
+      if (pv) return json({ error: "preview" }, 400);
       const r = await S.rename(env, origin, key, (await readBody(request))?.name, user);
       return r.error ? fail(r) : json({ meta: r });
     }
@@ -228,11 +254,19 @@ async function route({ request, env }, user, parts) {
       if (method !== "POST") break;
       const deny = need("site"); if (deny) return deny;
       if (meta.sub) return json({ error: "sub" }, 400);
+      if (pv) return json({ error: "preview" }, 400);
       const b = await readBody(request);
       const o = await orgById(env, org);
       const r = await S.createSite(env, origin, { org, orgName: String(b?.texts?.name || o?.name || ""), sub: String(b?.name || ""),
         model: String(b?.model || "event"), texts: b?.texts || {}, user });
       return r.error ? fail(r) : json({ key: r.meta.key, meta: r.meta, draft: r.draft }, 201);
+    }
+    case "relink": {
+      if (method !== "POST") break;
+      if (!pv) return json({ error: "not found" }, 404);
+      const deny = need("site"); if (deny) return deny;
+      const r = await S.relinkPreview(env, origin, key, user);
+      return r.error ? fail(r) : json({ meta: r, url: `/${r.slug}` });
     }
     case "suspend": {
       if (method !== "POST") break;
@@ -356,6 +390,7 @@ async function contact({ request, env }) {
   const r = await S.resolve(env, origin, segs);
   if (!r.site || !["page", "notfound"].includes(r.kind)) return json({ error: "not found" }, 404);
   if (r.demo) return json({ ok: true, demo: true });            // a demo site: nothing is sent
+  if (r.meta?.preview) return json({ ok: true, preview: true });    // a private preview: nothing is sent either
   if (r.site.settings?.contact === false) return json({ error: "closed" }, 403);
   if (!(await allow(env, `sitecontact-site:${r.key}`, 50, 86400))) return json({ error: "rate" }, 429);
   const role = S.contactRole(r.site, subject);

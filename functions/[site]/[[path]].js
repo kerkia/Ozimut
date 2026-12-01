@@ -12,6 +12,9 @@
 // nobody holds, a site not published or suspended: a small 404 page of our own — never the app. A renamed site's old name: 301.
 // ?apercu=1 (signed in, the site's builders): the draft, never cached. Demo sites: ?vue=membre, ?etat=avant|pendant|apres.
 // Anonymous page views are kept 5 minutes in the Cache API (keyed by the publication, the language, the event's state).
+// A private preview (an administrator's site of no org, meta.preview; docs/sites/design.md « Private previews »): served to
+// anyone holding its secret address, never cached, noindex/nofollow/noarchive, no referrer, visits not counted, nobody a member,
+// its sitemap empty, a thin bar saying it is a proposal not to pass on (ctx.privatePreview).
 
 import * as kit from "../../site/assets/js/sitekit/render.js";
 import { liveData } from "../_lib/sitedata.js";
@@ -33,9 +36,9 @@ const NF = {
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** The security headers of every page (CSP: our files, Google's fonts, Turnstile; `hashes`: the page's own inline scripts). */
-function headers(kind, { hashes = [], cache = "no-store", noindex = false, type = "text/html; charset=utf-8" } = {}) {
-  const h = new Headers({ "Content-Type": type, "Cache-Control": cache, "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "strict-origin-when-cross-origin" });
+function headers(kind, { hashes = [], cache = "no-store", noindex = false, type = "text/html; charset=utf-8", secret = false } = {}) {
+  const h = new Headers({ "Content-Type": type, "Cache-Control": secret ? "private, no-store" : cache, "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": secret ? "no-referrer" : "strict-origin-when-cross-origin" });
   if (kind === "html") {
     h.set("Content-Security-Policy", ["default-src 'self'",
       `script-src 'self' https://challenges.cloudflare.com${hashes.map((x) => ` 'sha256-${x}'`).join("")}`,
@@ -45,6 +48,7 @@ function headers(kind, { hashes = [], cache = "no-store", noindex = false, type 
       "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'self'"].join("; "));
   } else h.set("Content-Security-Policy", "default-src 'none'; sandbox");
   if (noindex) h.set("X-Robots-Tag", "noindex");
+  if (secret) h.set("X-Robots-Tag", "noindex, nofollow, noarchive");     // a private preview: its address is a secret
   return h;
 }
 /** The SHA-256 (base64) of each inline script of the page's <head>, built by the kit from escaped words only (the theme's
@@ -136,18 +140,19 @@ export async function onRequest(context) {
   const hasSession = (request.headers.get("Cookie") || "").includes(`${COOKIE}=`);
   let user = null;
   if (hasSession && env.DB) { try { user = await currentUser(request, env); } catch (e) { user = null; } }
-  const preview = !loc.demo && q.get("apercu") === "1" && !!user && await canSite(env, user, loc.meta.org, "write");
+  const pv = !loc.demo && !!loc.meta.preview;          // a private preview (secret address, no org)
+  const preview = !loc.demo && q.get("apercu") === "1" && !!user && await canSite(env, user, pv ? loc.key : loc.meta.org, "write");
   const pre = classify(loc.rest), build = await buildStamp(env, origin);
   const live = loc.demo || loc.meta.state === "published";
 
   // visits: counted (never a preview, a demo, a robot)
-  if (["page", "post"].includes(pre.kind) && live && !preview && !loc.demo && !BOT.test(request.headers.get("User-Agent") || "")) {
+  if (["page", "post"].includes(pre.kind) && live && !preview && !loc.demo && !pv && !BOT.test(request.headers.get("User-Agent") || "")) {
     const p = countVisit(env, loc.key, pre.kind === "post" ? `a/${pre.slug}` : pre.slug || "/", request.headers.get("Referer") || "", url.hostname);
     if (p) context.waitUntil(p.catch(() => {}));
   }
   // an anonymous view of a published page: from the Cache API when there (keyed by the publication, the language asked, the
   // Paris day — an event's state follows it — and the build), before any other read
-  const ck = !hasSession && !preview && !loc.demo && live && ["page", "post", "legal"].includes(pre.kind) && globalThis.caches?.default
+  const ck = !hasSession && !preview && !loc.demo && !pv && live && ["page", "post", "legal"].includes(pre.kind) && globalThis.caches?.default
     && [...q.keys()].every((k) => k === "lang")
     ? cacheKey(origin, url.pathname, { pubRev: loc.meta.pubRev, lang: /^[a-z]{2}$/.test(q.get("lang") || "") ? q.get("lang") : "",
       state: new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }), build }) : null;
@@ -162,7 +167,7 @@ export async function onRequest(context) {
     if (r.demo) return notFound(request, langOfRequest(request), method);
     const o = await imageObject(env, r.key, r.sha, r.thumb);
     if (!o) return notFound(request, langOfRequest(request), method);
-    const h = headers("img", { cache: "public, max-age=31536000, immutable", type: o.type });
+    const h = headers("img", { cache: "public, max-age=31536000, immutable", type: o.type, secret: pv });
     if (o.etag) h.set("ETag", o.etag);
     return new Response(method === "HEAD" ? null : o.body, { headers: h });
   }
@@ -172,44 +177,44 @@ export async function onRequest(context) {
   const lang = langs.includes(q.get("lang")) ? q.get("lang") : site.lang || "fr";
   let state = kit.stateOf ? kit.stateOf(site, new Date()) : null, stateForced = false;
   if (r.demo && STATE_WORD[q.get("etat")] && site.event) { state = STATE_WORD[q.get("etat")]; stateForced = true; }
-  const member = r.demo ? q.get("vue") === "membre" : !!user && await isMember(env, user, r.meta.org);
+  const member = r.demo ? q.get("vue") === "membre" : pv ? false : !!user && await isMember(env, user, r.meta.org);
 
   // the live data the page's blocks read (a demo: its own); a failure leaves the blocks to their empty states
   let data = site.demoData || {};
   const need = r.need || [];
   if (!r.demo && need.length) {
-    try { data = (await liveData(env, site, need, user, { org: r.meta.org, key: r.key, member, origin, request })) || {}; }
+    try { data = (await liveData(env, site, need, pv ? null : user, { org: pv ? 0 : r.meta.org, key: r.key, member, origin, request })) || {}; }
     catch (e) { data = {}; }
   }
 
   if (r.kind === "sitemap") {
-    const xml = site.settings?.index === false ? `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n`
+    const xml = site.settings?.index === false || pv ? `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>\n`
       : kit.renderSitemap(site, r.posts || [], { origin, base: r.base });
-    return new Response(method === "HEAD" ? null : xml, { headers: headers("xml", { type: "application/xml; charset=utf-8", cache: "public, max-age=3600" }) });
+    return new Response(method === "HEAD" ? null : xml, { headers: headers("xml", { type: "application/xml; charset=utf-8", cache: "public, max-age=3600", secret: pv }) });
   }
   if (r.kind === "feed") {
     return new Response(method === "HEAD" ? null : kit.renderFeed(site, r.posts || [], { origin, base: r.base, lang }),
-      { headers: headers("xml", { type: "application/rss+xml; charset=utf-8", cache: "public, max-age=900" }) });
+      { headers: headers("xml", { type: "application/rss+xml; charset=utf-8", cache: "public, max-age=900", secret: pv }) });
   }
   if (r.kind === "ics") {
     return new Response(method === "HEAD" ? null : ics(site, data.agenda || data.calendar || [], origin, r.base),
-      { headers: headers("ics", { type: "text/calendar; charset=utf-8", cache: "public, max-age=900" }) });
+      { headers: headers("ics", { type: "text/calendar; charset=utf-8", cache: "public, max-age=900", secret: pv }) });
   }
 
   const ctx = {
-    lang, state, stateForced, member, ...(user ? { user: { name: user.display_name || `${user.first_name || ""} ${user.last_name || ""}`.trim() } } : {}),
+    lang, state, stateForced, member, ...(user && !pv ? { user: { name: user.display_name || `${user.first_name || ""} ${user.last_name || ""}`.trim() } } : {}),
     data, posts: r.posts || [], ...(r.post ? { post: r.post } : {}), base: r.base, assets: "/assets/sitekit", build, now: new Date(),
-    preview, origin, org: r.meta.org || 0, ...(r.parent ? { parentBase: `/${r.name}` } : {}),
+    preview, origin, org: pv ? 0 : r.meta.org || 0, ...(pv ? { privatePreview: true } : {}), ...(r.parent ? { parentBase: `/${r.name}` } : {}),
     ...(turnstileOn(env) ? { turnstile: env.TURNSTILE_SITE_KEY } : {}),
   };
   let out;
   try { out = kit.renderPage(site, r.path, ctx); }
   catch (e) { return new Response("Server error", { status: 500, headers: headers("text", { type: "text/plain; charset=utf-8" }) }); }
-  const noindex = !!out.noindex || r.kind === "members" || preview || site.settings?.index === false;
+  const noindex = !!out.noindex || r.kind === "members" || preview || pv || site.settings?.index === false;
   const cacheable = !!ck && method === "GET" && out.status === 200 && out.cache !== false && !member;
   const res = new Response(method === "HEAD" ? null : out.html, {
     status: out.status || 200,
-    headers: headers("html", { hashes: await headScripts(out.html), noindex, cache: cacheable ? "public, max-age=300" : "private, no-store" }),
+    headers: headers("html", { hashes: await headScripts(out.html), noindex, cache: cacheable ? "public, max-age=300" : "private, no-store", secret: pv }),
   });
   if (cacheable) context.waitUntil(caches.default.put(ck, res.clone()).catch(() => {}));
   return res;

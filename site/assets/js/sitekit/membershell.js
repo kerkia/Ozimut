@@ -42,7 +42,10 @@ export function renderMembers(site, ctx = {}) {
     const signed = !!ctx.user;
     const items = FEATURES.map((k) => `<li>${icon("check", { size: 18 })}<div><b>${esc(t(ctx, `mem.feat.${k}`))}</b><span>${esc(t(ctx, `mem.feat.${k}.text`))}</span></div></li>`).join("");
     let card;
-    if (demo) {
+    if (ctx.privatePreview) {
+      // a private preview: nobody is a member of it — what the area will be once the association's real site exists
+      card = `<h2>${esc(t(ctx, "mem.preview.title"))}</h2><p>${esc(t(ctx, "mem.preview.text", { club }))}</p>`;
+    } else if (demo) {
       card = `<h2>${esc(t(ctx, "mem.signin.demoTitle"))}</h2><p>${esc(t(ctx, "mem.signin.demoText"))}</p>`
         + `<a class="mh-btn pri" href="${esc(`${base}/membres${section ? "/" + section : ""}?${[keepNoVue, "vue=membre"].filter(Boolean).join("&")}`)}">${esc(t(ctx, "mem.signin.demoGo"))}</a>`;
     } else if (signed) {

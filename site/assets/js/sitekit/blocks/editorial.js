@@ -355,7 +355,7 @@ export const render = {
     return `<div class="contact"><div class="contact-side">${heading(p.title || t(ctx, "core.contact.title"))}${paras(p.intro)}`
       + (mail ? `<p class="contact-line">${icon("mail", { size: 18 })}<a href="mailto:${esc(mail)}">${esc(mail)}</a></p>` : "")
       + (site.identity && site.identity.address ? `<p class="contact-line">${icon("pin", { size: 18 })}<span>${esc(site.identity.address).replace(/\n/g, "<br>")}</span></p>` : "") + `</div>`
-      + `<form class="form" data-contact method="post" action="/api/sites/contact"${site.demo ? " data-demo" : ""} novalidate>`
+      + `<form class="form" data-contact method="post" action="/api/sites/contact"${site.demo ? " data-demo" : ctx.privatePreview ? ' data-demo="preview"' : ""} novalidate>`
       + `<input type="hidden" name="site" value="${esc(site.slug || (ctx.base || "").replace(/^\//, ""))}">`
       + (subj.length ? `<label class="fld"><span>${esc(t(ctx, "core.contact.subject"))}</span><select name="subject" id="${id}-s">${subj.map((s, i) => `<option value="${i}">${esc(s.label)}</option>`).join("")}</select></label>` : "")
       + `<div class="fld-row"><label class="fld"><span>${esc(t(ctx, "core.contact.name"))}</span><input name="name" autocomplete="name" required maxlength="120"></label>`

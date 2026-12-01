@@ -3,7 +3,9 @@
 //
 // ctx = { lang, state: "before"|"during"|"after"|null, member: bool, user?: { name }, data, posts, post?, base: "/<name>",
 //         assets: "/assets/sitekit", build, now, preview?: bool, keep?: query string, stateForced?: bool,
-//         turnstile?: site key, parentBase?: "/<parent>", section?: members' section, origin?: "https://ozimut.com" }
+//         turnstile?: site key, parentBase?: "/<parent>", section?: members' section, origin?: "https://ozimut.com",
+//         privatePreview?: bool — an administrator's private preview (docs/sites/design.md « Private previews »): a thin bar on
+//         every page, noindex/nofollow, no referrer, its contact form sends nothing }
 // The block modules get (block, ctx) with ctx.site set, block.props already merged with block.tr[lang]. A renderer returns
 // the block's inner HTML (put in a centred container, `.b-in`) or a whole `<section class="b …">` of its own (full
 // width: heroes, bands).
@@ -244,6 +246,13 @@ function demoBar(site, ctx, path) {
     + (site.demoNote ? ` — ${esc(site.demoNote)}` : "") + `</p><div class="db-sw">${sw}`
     + `<button type="button" class="db-struct" data-structure aria-pressed="false">${icon("grid", { size: 15 })}${esc(t(ctx, "core.demo.structure"))}</button></div></div></div>`;
 }
+// A private preview's bar (the demo bar's look): it says the site is a proposal, not published, not to pass on.
+function privateBar(ctx) {
+  if (!ctx.privatePreview) return "";
+  return `<div class="demobar pvbar" data-demobar><div class="db-in"><p class="db-note">${icon("lock", { size: 14 })} <strong>${esc(t(ctx, "core.private"))}</strong>`
+    + ` — ${esc(t(ctx, "core.private.note"))}</p><div class="db-sw">`
+    + `<button type="button" class="db-struct" data-structure aria-pressed="false">${icon("grid", { size: 15 })}${esc(t(ctx, "core.demo.structure"))}</button></div></div></div>`;
+}
 
 // ---- legal and not found -----------------------------------------------------------------------------------------------
 function legalMain(site, ctx) {
@@ -332,6 +341,7 @@ export function renderPage(site, path = "", ctx0 = {}) {
   } else status = 404;
   if (status === 404) { title = `${t(ctx, "core.nf.title")} — ${site.name}`; main = notFound(site, ctx); noindex = true; }
   if (site.settings && site.settings.index === false) noindex = true;
+  if (ctx.privatePreview) noindex = true;
 
   const live = fams.has("live") || fams.has("com") || fams.has("ev");
   const members = fams.has("members");
@@ -362,13 +372,14 @@ export function renderPage(site, path = "", ctx0 = {}) {
   }
   const htmlAttrs = attr({ lang: L, "data-preset": T.preset, "data-header": layout, "data-images": T.images, "data-mode": T.mode,
     "data-theme": T.mode === "dark" ? "dark" : null, class: "no-js" });
-  const bodyCls = ["site", `kind-${site.kind || "club"}`, heroTop ? "hero-top" : "", site.demo ? "has-demo" : "", ctx.preview ? "is-preview" : "",
+  const bodyCls = ["site", `kind-${site.kind || "club"}`, heroTop ? "hero-top" : "", site.demo || ctx.privatePreview ? "has-demo" : "", ctx.preview ? "is-preview" : "",
     ctx.state ? `state-${ctx.state}` : "", route.kind === "members" ? "page-members" : ""].filter(Boolean).join(" ");
   const alt = (site.langs || []).length > 1 ? (site.langs || []).map((l) => `<link rel="alternate" hreflang="${l}" href="${esc(`${origin}${ctx.base || ""}${cleanPath ? "/" + cleanPath : ""}${l !== (site.lang || "fr") ? "?lang=" + l : ""}`)}">`).join("") : "";
   const html = `<!doctype html><html${htmlAttrs}><head><meta charset="utf-8">`
     + `<meta name="viewport" content="width=device-width, initial-scale=1">`
     + `<title>${esc(title)}</title>` + (desc ? `<meta name="description" content="${esc(desc)}">` : "")
-    + (noindex ? `<meta name="robots" content="noindex">` : "")
+    + (ctx.privatePreview ? `<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">`
+      : noindex ? `<meta name="robots" content="noindex">` : "")
     + `<link rel="canonical" href="${esc(canon)}">${alt}`
     + `<meta property="og:type" content="${route.kind === "post" ? "article" : "website"}"><meta property="og:title" content="${esc(title)}">`
     + (desc ? `<meta property="og:description" content="${esc(desc)}">` : "") + `<meta property="og:url" content="${esc(canon)}">`
@@ -383,7 +394,7 @@ export function renderPage(site, path = "", ctx0 = {}) {
     + `<link rel="alternate" type="application/rss+xml" title="${esc(site.name || "")}" href="${esc((ctx.base || "") + "/feed.xml")}">`
     + `</head><body class="${bodyCls}">`
     + `<a class="skip" href="#main">${esc(t(ctx, "core.skip"))}</a>`
-    + demoBar(site, ctx, cleanPath)
+    + demoBar(site, ctx, cleanPath) + privateBar(ctx)
     + header(site, ctx, page, cleanPath, layout)
     + `<main id="main" tabindex="-1">${main}</main>`
     + footer(site, ctx)
@@ -397,7 +408,7 @@ export function renderPage(site, path = "", ctx0 = {}) {
 }
 // The few texts site.js needs (toasts, lightbox, countdown units).
 function clientTexts(ctx) {
-  const keys = ["core.close", "core.prev", "core.next", "core.contact.sent", "core.contact.demo", "core.contact.error",
+  const keys = ["core.close", "core.prev", "core.next", "core.contact.sent", "core.contact.demo", "core.contact.preview", "core.contact.error",
     "core.cd.d", "core.cd.h", "core.cd.m", "core.cd.s", "core.copied", "core.demo.structureOn"];
   const o = {};
   for (const k of keys) o[k] = t(ctx, k);

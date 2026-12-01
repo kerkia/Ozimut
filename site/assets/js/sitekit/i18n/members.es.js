@@ -32,6 +32,8 @@ export default {
   "mem.signin.demoTitle": "Sitio de demostración",
   "mem.signin.demoText": "Entra en el área de socios como un socio del club. Todo lo que hagas se queda en tu navegador: no se envía nada.",
   "mem.signin.demoGo": "Entrar como socio",
+  "mem.preview.title": "Un vistazo al área de socios",
+  "mem.preview.text": "Esta es una vista previa privada de la web de {club}. Cuando la web real esté abierta, esta área será la de los socios del club registrados en Ozimut: inscripciones a carreras, directorio, documentos, coche compartido y mensajes.",
   "mem.notMember.title": "Solo para socios",
   "mem.notMember": "Tu cuenta Ozimut no es socia de {club}. Con una licencia del club lo es automáticamente; si no, pide una invitación al club.",
   "mem.notMember.go": "Mi club en Ozimut",

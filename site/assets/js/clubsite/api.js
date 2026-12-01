@@ -66,6 +66,16 @@ export const sites = {
   sample: (key) => call(`${k(key)}/sample`),
   log: (key) => call(`${k(key)}/log`),
   addSub: (key, body) => call(`${k(key)}/sub`, { method: "POST", body }),
+  remove: (key) => call(k(key), { method: "DELETE" }),
+  // administrators: every site, and the private previews (docs/sites/design.md « Private previews »)
+  /** { sites: [meta summary], previews: [meta summary + url] }. */
+  all: () => call("/all"),
+  /** { previews: [meta + url] }. */
+  previews: () => call("/previews"),
+  /** A new private preview: { name, ref? } → { key, meta, url, draft }. */
+  addPreview: (body) => call("/previews", { method: "POST", body }),
+  /** A new secret address for a preview (the old one dies): → { meta, url }. */
+  relink: (key) => call(`${k(key)}/relink`, { method: "POST", body: {} }),
 };
 
 /** An image's address for the builder: an upload is served at <site's base>/_img/<sha> (".t" its thumbnail). */

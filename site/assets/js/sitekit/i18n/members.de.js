@@ -32,6 +32,8 @@ export default {
   "mem.signin.demoTitle": "Demo-Website",
   "mem.signin.demoText": "Betritt den Mitgliederbereich als Vereinsmitglied. Alles, was du dort tust, bleibt in deinem Browser: Es wird nichts gesendet.",
   "mem.signin.demoGo": "Als Mitglied eintreten",
+  "mem.preview.title": "Ein Blick in den Mitgliederbereich",
+  "mem.preview.text": "Dies ist eine private Vorschau der Website von {club}. Sobald die echte Website online ist, gehört dieser Bereich den auf Ozimut angemeldeten Mitgliedern des Vereins: Rennanmeldungen, Mitgliederverzeichnis, Dokumente, Fahrgemeinschaften und Nachrichten.",
   "mem.notMember.title": "Nur für Mitglieder",
   "mem.notMember": "Dein Ozimut-Konto ist kein Mitglied von {club}. Mit einer Lizenz des Vereins wirst du es automatisch; sonst bitte den Verein um eine Einladung.",
   "mem.notMember.go": "Mein Verein auf Ozimut",

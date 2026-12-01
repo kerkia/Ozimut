@@ -1345,6 +1345,8 @@ export default {
   "ad.lede.perf": "How long the pages take to show and to react, measured in the browsers of signed-in accounts.",
   "ad.tab.clubs": "Clubs",
   "ad.lede.clubs": "The requests to manage a club waiting for an administrator, and the clubs managed on Ozimut.",
+  "ad.tab.clubsites": "Club sites",
+  "ad.lede.clubsites": "The clubs' websites, and the private previews prepared for an association, shown at a secret address.",
   "ad.tab.billing": "Subscriptions",
   "ad.lede.billing": "Ozimut's plans, the access given, the invoices and Stripe.",
   "ad.bill.view.overview": "Overview",

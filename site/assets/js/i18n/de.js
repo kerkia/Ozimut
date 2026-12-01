@@ -1385,6 +1385,8 @@ export default {
   "ad.lede.perf": "Wie lange die Seiten zum Anzeigen und Reagieren brauchen, gemessen in den Browsern angemeldeter Konten.",
   "ad.tab.clubs": "Vereine",
   "ad.lede.clubs": "Die Anfragen zur Verwaltung eines Vereins, die auf einen Administrator warten, und die auf Ozimut verwalteten Vereine.",
+  "ad.tab.clubsites": "Vereinswebsites",
+  "ad.lede.clubsites": "Die Websites der Vereine und die privaten Vorschauen, die für einen Verein vorbereitet und unter einer geheimen Adresse gezeigt werden.",
   "ad.tab.billing": "Abonnements",
   "ad.lede.billing": "Ozimuts Tarife, gewährte Zugänge, Rechnungen und Stripe.",
   "ad.bill.view.overview": "Übersicht",

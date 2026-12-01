@@ -32,6 +32,8 @@ export default {
   "mem.signin.demoTitle": "Demonstration site",
   "mem.signin.demoText": "Enter the members' area as a member of the club. Whatever you do there stays in your browser: nothing is sent.",
   "mem.signin.demoGo": "Enter as a member",
+  "mem.preview.title": "A glimpse of the members' area",
+  "mem.preview.text": "This is a private preview of {club}'s site. Once the real site is open, this area will be for the club's members registered on Ozimut: race sign-ups, directory, documents, car-sharing and messages.",
   "mem.notMember.title": "For members only",
   "mem.notMember": "Your Ozimut account is not a member of {club}. A licensee of the club becomes one with their licence; otherwise ask the club for an invitation.",
   "mem.notMember.go": "My club on Ozimut",

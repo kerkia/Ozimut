@@ -1385,6 +1385,8 @@ export default {
   "ad.lede.perf": "El tiempo que tardan las páginas en mostrarse y en reaccionar, medido en los navegadores de las cuentas conectadas.",
   "ad.tab.clubs": "Clubes",
   "ad.lede.clubs": "Las solicitudes para gestionar un club que esperan a un administrador, y los clubes gestionados en Ozimut.",
+  "ad.tab.clubsites": "Webs de clubes",
+  "ad.lede.clubsites": "Las webs de los clubes y las vistas previas privadas preparadas para una asociación, mostradas en una dirección secreta.",
   "ad.tab.billing": "Suscripciones",
   "ad.lede.billing": "Los planes de Ozimut, los accesos concedidos, las facturas y Stripe.",
   "ad.bill.view.overview": "Resumen",
