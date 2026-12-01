@@ -960,6 +960,64 @@ does (`billing_config`, Administration › Abonnements › Formules: base `launc
   override a wrangler.toml var: use `--binding`. A dev server left running on 8762 by another session answers « off »: check
   the port's process before suspecting the code.
 
+## Club sites (« Mon club › Site web »)
+
+**Built 2026-12-01** (owner: « implement everything now », after the study of 2026-11-30 — report
+https://claude.ai/artifact/D6wbeuKWJHMn5ZgYWXyccC, prototypes in `C:\Kerkia\Ozimut\work\study\club-sites`). **The contract is
+`docs/sites/design.md`: change it first, then the code; the block catalogue is `site/assets/js/sitekit/schema.js`, the one source
+of truth (a block type or field is added there first).** Every club, committee, league or event gets a public website at
+`ozimut.com/<name>`: pages of blocks and a theme, half the blocks **live** (fed by Ozimut's data, so the site stays alive without
+anyone writing), plus a **members' area** at `/<name>/membres`.
+- **Who sees what** (owner): the builder is the **administrators' only** (`SITES_OPEN` "0" in wrangler.toml → `sites.sitesAllowed`;
+  « Mon club » shows the tab « Site web » to them alone, the roles `webmaster` / `editor` too); published sites and the **four demo
+  sites are public** — no account, no guest pass, indexable (`site/robots.txt`: sites allowed, `/*/membres`, the app's paths and AI
+  crawlers refused).
+- **The kit** `site/assets/js/sitekit/` renders a page as one HTML document, the same code in the serving Function and in the
+  builder's preview (no browser API at module level, imports nothing outside itself): `render.js` (`renderPage`, `INLINE_SCRIPTS`
+  for the CSP's hashes), `theme.js` (six presets, font pairs, `themeCss`, contrast), `sanitize.js` (no DOM), `blocks/editorial.js`,
+  `live.js`, `committee.js`, `event.js`, `mapsvg.js`, `mapart.js`, `membershell.js`, its own texts `i18n/{core,live,members}.<lang>.js`
+  (`i18n_check` treats them as catalogues); static `site/assets/sitekit/site.css|js`, `live.css|js`, `members.css|js` (plain
+  scripts on `window.OzSite`). Tests: `node tools/sites/t_render.mjs`, `t_live.mjs`, `t_sites.mjs`, `t_clubhub.mjs`, `t_sitedata.mjs`;
+  `validate.mjs <site.json>`, `preview.mjs <site.json> <out> [--state during] [--lang en] [--member]` writes static pages to look at.
+- **Server**: `functions/[site]/[[path]].js` serves `/<name>[/<page>|/a/<post>|/<sub>|/membres|/_img/<sha>|/sitemap.xml|/feed.xml|
+  /agenda.ics|/mentions-legales]` (the middleware lets through GET of a first segment that is a valid name and not reserved —
+  `schema.RESERVED`: every top-level path and app route head —; an unknown name gets our own 404, never the app); anonymous page
+  views cached 5 min; CSP self + Google Fonts + Turnstile. `functions/_lib/sites.js` (R2 only, no migration: `sites/<key>/site.json
+  |draft.json|pub.json|v/<n>.json|posts/|img/|stats/|log.json`, names `site-slug/<name>.json` — a club's trainings' name
+  `trainclub-slug/` counts as taken; key = the org's id, `<org>~<sub>` an event sub-site, `demo-<name>`), `functions/api/sites/
+  [[path]].js` (the builder's API, its header lists every route; `GET …/sample` = the club's live data for the preview; the public
+  `POST /api/sites/contact` mails the role a subject routes to). Quota `SITES_QUOTA_MB` (500) a site.
+- **Live data**: `site_clubsite.py` (run by `build_site.main` after the public copy, by `update.migrate` and by provisional runs
+  that found new lists; every call in try/except; EXTRAS_VERSION 9) writes `data/<cc>/clubsite/p<n>.json` — each club's weekend,
+  results (public period only), ranking, palmarès, figures, records (France ~306 clubs, 66 files, 3.4 MB, ~7 s; `--selftest`);
+  `functions/_lib/sitedata.js` `liveData(env, site, need, user, opts)` loads only what a page's blocks need and applies the rules:
+  minors « Prénom N. », anonymised runners never, the ranking to the club's signed-in members unless the club makes it public,
+  `settings.hidden` runners dropped, never `clubdir_contacts.json`.
+- **Members' area** (`functions/_lib/clubhub.js`, `functions/api/clubhub/[[path]].js`, R2 `clubhub/<org>/`): the race
+  **collection** that replaces clubs' password pages — members enter themselves, « Mes coureurs » or a club-mate with circuit, card
+  and car-share / lodging / meal options; one entry a person; late, after-sent, changed and cancelled entries flagged; the officer
+  (right `entries`: manager, organiser) checks, exports in the federation form's order (CSV « ; » + BOM) and marks it sent —
+  Ozimut does not talk to the federation —; member cards with per-field visibility and SportIdent cards, the directory, reserved
+  documents, car-sharing and small ads, messages by group. A sign-in from `/<name>/membres` comes back there (`app.signedIn`).
+  An entry's category is empty when the account carries none (typed in the sheet).
+- **Builder** `site/assets/js/pages/clubsite.js` + `site/assets/js/clubsite/*.js`, `site/assets/clubsite.css`, area
+  `i18n/clubsite.<lang>.js` (`cs.*`): first-run assistant, dashboard (QR, health, visits), Pages (forms generated from the schema,
+  live preview in an iframe), Apparence, Actualités, Médias, Équipe, Réglages, Publication (diff, versions, restore), event
+  sub-sites, and the administrators' **« Importer un site »** (a `site.json` whose images are `file:<name>` + the image files +
+  `posts.json`: uploaded, refs replaced, draft saved, nothing published).
+- **Demo sites** (invented): `hautvernay` (complete club with the members' area in demo mode — `demoData.members`, nothing
+  sent), `hautvernay/3jours` (event, three states `?etat=avant|pendant|apres`, French and English), `portclement` (small sprint
+  club), `cdco96` (committee): files of the repository `site/assets/sites/demo/<name>/site.json` (+ `posts.json`, SVG pictures),
+  listed in `index.json`; the generator scripts in `C:\Kerkia\Ozimut\work\scratch-scripts\club-sites-demos`.
+- **The first real sites** (owner, 2026-12-01: real identity, real people and facts, never demo data): OPA Montigny (org code
+  7707) and the CDCO 77 (committee 77). Their documents and the clubs' photos live outside the repository,
+  `C:\Kerkia\Ozimut\work\study\club-sites\real\<name>\` (`build.py` rebuilds them; `import_local.mjs` loads one into a local dev
+  server); on the live site an administrator loads them with « Importer un site » and publishes when the owner says so.
+- **Local test**: launch config `pages-dev-sites` (8749, the worktree's copy of the `partd` state, `.wrangler/state-sites`, the
+  local test account an administrator). Not done: own domain names, online membership payment, import of an existing WordPress
+  site, widgets for other sites, packaging; equipment booking, training-course and volunteer sign-ups on real sites only show
+  « write to the committee ».
+
 ## Changing a method: migrations
 
 `update.py` holds version numbers stored in table `engine_meta`. Bumping one makes the next run of any kind

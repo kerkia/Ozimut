@@ -528,7 +528,9 @@ export function build(X) {
   const ORGA = [["qui", "My events"], ["evenement", "Creating an event"], ["trace", "Course setting"], ["horaires", "Entries and starts"], ["direct", "Live"],
     ["resultats", "Results"], ["analyses", "Analysis"],
     // Chronoz, the race timing: its tab is the administrators' only for now (pages/manage.js), and so are its chapters
-    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "The Chronoz application"]] : []), ["equipe", "The team"]];
+    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "The Chronoz application"]] : []), ["equipe", "The team"],
+    // the clubs' websites: their builder (« Mon club › Site web ») is the administrators' only for now (SITES_OPEN), and so is this chapter
+    ...(admin ? [["siteweb", "The club's website"]] : [])];
   function orga() {
     return chapters(ORGA, {
       qui: () => html`
@@ -908,6 +910,107 @@ export function build(X) {
           <p>Installing the application, linking the arena's computers, direct printing and radio controls are described in
             ${CHAP("chrono-app", "The Chronoz application")}.</p>`, "chrono-regles")}`,
       "chrono-app": () => appDoc("The Chronoz application"),
+      siteweb: () => html`
+        ${slide("The club's website", "A public website, kept up to date by Ozimut", html`
+          <p>A club, a committee, a league or an event can have its public website at the address <b>ozimut.com/club-name</b>. It is
+            built in ${P("#/monclub?onglet=site", "My club › Website")}: <b>pages</b> made of <b>blocks</b>, and a <b>theme</b> for the
+            look. Half the blocks are <b>fed by Ozimut</b>: the agenda, the trainings, the results and the honours update themselves, so
+            the site stays alive without anyone writing. The site also has a <b>members' area</b> (ozimut.com/club-name/membres) that
+            replaces what clubs keep behind a password: race entries, directory, documents, car-sharing, messages.</p>
+          <div class="mx-callout"><b>On trial, administrators only.</b> For now the “Website” tab of My club is shown only to Ozimut's
+            administrators, who build the first sites with the clubs. The published sites themselves are open to everyone, without an
+            account.</div>
+          <p>The tool has eight sections: Dashboard (the address and its QR code, the site's health, the visits, the latest actions),
+            Pages, Appearance, News, Media, Site team, Settings and Publishing. <b>The club is the publisher of its site</b>: its legal
+            notice (Settings) names the association and its director of publication; Ozimut hosts it.</p>`, "siteweb-intro")}
+        ${slide("The club's website", "Who does what", html`
+          ${list([
+            html`<b>Webmaster</b>: builds and publishes the site — pages, appearance, settings, articles, media.`,
+            html`<b>Editor</b>: writes the articles. If “Review the editors' articles before they are published” is ticked (Site team), they
+              submit them and a webmaster publishes them; otherwise they publish them themselves.`,
+            html`<b>Manager</b>: every right on the club, its site included.`,
+            html`Roles are given in My club's “Members and roles”, by an invitation link like the others. The site's log (Site team) keeps
+              who published or changed what, and when.`,
+          ])}`, "siteweb-roles")}
+        ${slide("The club's website", "Pages and blocks", html`
+          <p>“Add a page” starts from a model — a club's pages, a committee's or league's, an event's — whose ⚡ blocks fill at once with
+            what Ozimut knows of the club. Each block is added, moved, hidden or kept for members; the preview shows the page as it will
+            be.</p>
+          <div class="mx-grid">
+            <div class="mx-box" style="--c:var(--s1)"><h3>Written by the club</h3><p>You write the content: text, photos, gallery, team,
+              partners, frequent questions, contact form… The form's messages go by e-mail to the recipient chosen for each subject (the
+              managers otherwise), and the reply goes straight to the visitor.</p></div>
+            <div class="mx-box" style="--c:var(--s2)"><h3>Fed by Ozimut ⚡</h3><p>They keep themselves up to date: coming races and
+              trainings, open entries, the weekend's results, honours, the club's figures, maps, open analyses, a race live now. A
+              committee or a league has its own, at the scale of its territory.</p></div>
+          </div>
+          ${list([
+            html`<b>What the ⚡ blocks show of the members</b> (Settings › Published data): the results as the organisers and the federation
+              publish them, over the public period alone; never an anonymised runner; minors by their first name and the initial of their
+              last name (or the full name, if the club chooses it); the ranking to signed-in members only, to everyone, or to no one.
+              “Runners never to show” removes a runner from every block: that is what the webmaster does when a member asks.`,
+            html`<b>Languages</b>: a site can be read in several languages; each block is translated in its form.`,
+          ])}`, "siteweb-blocs")}
+        ${slide("The club's website", "Appearance, news and media", html`
+          ${list([
+            html`<b>Appearance</b>: six ready themes (Undergrowth, Sprint, Institution, Magazine, Map, Night), then the colours — taken from
+              the logo if you like —, the fonts, the rounding, the spacing, the header, the motif. Contrasts are checked in light and dark,
+              and “Fix” makes them readable. The visitor chooses light or dark.`,
+            html`<b>News</b>: the site's articles, which appear in the “News” blocks and in the site's feed — title, summary, text, cover
+              image, categories, author shown; an article can be pinned at the top.`,
+            html`<b>Media</b>: the images, reduced to 2,400 pixels before upload. Give each an alternative text (what it shows, for screen
+              readers) and its credit. A photo where minors can be recognised is published only with their parents' consent: then tick
+              “Minors: permission checked”. The club answers for the photos and names it publishes. A site has 500 MB for its images and
+              articles.`,
+          ])}`, "siteweb-apparence")}
+        ${slide("The club's website", "Publishing", html`
+          <p>The draft saves itself and changes the site online only when you publish. “Publishing” shows the changes since the last
+            publication, “See the draft as a visitor”, then “Publish now” with a note for the log.</p>
+          ${list([
+            html`<b>Versions</b>: the last 30 publications are kept; “Restore as draft” takes one back, without publishing it.`,
+            html`<b>Taking the site offline</b>: the address shows “site not found”; the draft and the versions stay.`,
+            html`<b>Changing the address</b> (Settings): the old address still leads to the site.`,
+            html`<b>Visits</b> (Dashboard): counted by day and by page, with the site the visitors come from, without cookies or personal
+              data.`,
+          ])}`, "siteweb-publier")}
+        ${slide("The club's website", "Event sites", html`
+          <p>A race or a weekend can have its own site, at the club's address followed by its name (ozimut.com/club-name/name): Settings ›
+            Event sites › “Create the event's site”. Its dates and place (Settings › The event) set what it shows <b>before</b> (the
+            announcement, the entries), <b>during</b> (live results, the starts) and <b>after</b> the race (the results, the photos), and
+            its ⚡ blocks are fed by the entries and the live results of the Orga event.</p>`, "siteweb-evenements")}
+        ${slide("The club's website", "The members' area", html`
+          <p>The members' area opens to the club's members signed in to their Ozimut account (Settings › Members' area turns it on). It
+            holds the Dashboard, Race entries, Trainings, the Directory, My profile (phone and e-mail shown or not, SportIdent cards,
+            photo, a person to call in an emergency — seen by the managers only), reserved Documents, Car-sharing and ads, and Messages by
+            group (everyone, juniors, competitors, board).</p>
+          <p><b>Race entries, for the entries officer</b> (a manager or an organiser of the club):</p>
+          <div class="mx-steps">
+            <div class="mx-step"><b>Open the collection</b>“Open a race to the club's entries” looks the race up in Ozimut's agenda (name,
+              date, place and the federation's closing taken over); otherwise “Free collection”. You give the courses, the club's deadline
+              (proposed three days before the federation's), the options (car-sharing, lodging, meal), the prices and a word to the members.
+              A “Relay” collection asks only for availability.</div>
+            <div class="mx-step"><b>Members enter</b>Each enters themselves, or one of their “My runners” (their family) or another member
+              of the club: the course is picked from the list, the card is already filled in (or “hire”), with the options and a remark.
+              One entry a person; everyone takes back or corrects their own.</div>
+            <div class="mx-step"><b>Check and export</b>At the club's deadline, “Checks before sending” flags what is missing — card,
+              licence, category, course — and the late requests, to accept or not. “Export for typing in” gives the list in the order of
+              the federation's form: licence, last name, first name, category, course, card (to copy into a spreadsheet, or as CSV).</div>
+            <div class="mx-step"><b>Type in, then mark</b>You type it on the federation's site, then “Mark as sent”: your name and the time
+              are noted. Ozimut sends nothing to the federation.</div>
+          </div>
+          ${list([
+            html`<b>After sending</b>: an entry added or changed is flagged “Added after sending” or “Changed after sending”; an entry
+              withdrawn stays, marked “to cancel on the federation's site”, until you erase it. After the club's deadline, an entry comes
+              in as a “Late request”.`,
+            html`If the organiser takes entries on Ozimut (a box of the collection), nothing needs typing in again: the club's list can be
+              sent to them as it is.`,
+          ])}`, "siteweb-membres")}
+        ${slide("The club's website", "Taking over an existing site's content", html`
+          <p>For the first clubs, Ozimut's administrators take over the content of their current site: “Import a site” (Settings) takes a
+            site.json file — the site's document —, its images and, if any, a posts.json (the articles); in the document, an image is
+            written “file:” followed by its file's name. The images go to Media, the articles become drafts, the site's draft is replaced
+            — <b>nothing is published</b>: the club's webmaster reads everything over before publishing. The club keeps its rights on its
+            texts and photos; they are taken over only with its consent.</p>`, "siteweb-import")}`,
     });
   }
 

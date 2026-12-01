@@ -181,6 +181,72 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         Verwendungszwecke werden gesendet, um die Zahlungen zu markieren. Die Verrechnung zwischen zwei Vereinen, die sie beide
         akzeptiert haben, dient nur zur Information. Wird ein Konto gelöscht, bleiben die Einträge in den Vereinskonten, die es betreffen,
         in diesen Konten, ohne Verbindung zum Konto.</p>
+      <h2 style="font-size:16px">Websites der Vereine</h2>
+      <p>Ein Verein, ein Komitee, ein Landesverband oder eine Veranstaltung kann auf ${SITE} eine öffentliche Website haben, unter der
+        Adresse ozimut.com/&lt;Name&gt; (seit dem 1. Dezember 2026; gebaut werden sie vorerst nur von den Administratoren der Website).
+        <b>Der Verein ist der Herausgeber seiner Website</b>: Er wählt den Inhalt, ist dafür verantwortlich, und sein Impressum nennt den
+        Verein und den Verantwortlichen für den Inhalt; ${SITE} ist der Hoster. Für jede Website werden im Speicher der Website
+        (Cloudflare) gespeichert: ihre Seiten, ihr Aussehen und ihre Einstellungen, der Entwurf in Bearbeitung und die letzten 30
+        veröffentlichten Versionen (mit Datum, dem Namen dessen, der sie veröffentlicht hat, und einer freiwilligen Notiz); ihre Artikel,
+        mit dem unter dem Artikel angezeigten Namen des Autors; die hochgeladenen Bilder, mit Alternativtext, Bildnachweis, wer sie
+        hochgeladen hat und wann, und einem Kästchen, mit dem der Verein bestätigt, dass die Eltern erkennbarer Minderjähriger
+        zugestimmt haben; ein Protokoll der letzten 200 Aktionen (wer was veröffentlicht oder geändert hat, und wann). Was der Verein dort
+        schreibt und zeigt — Texte, Fotos, Namen von Personen —, liegt in seiner Verantwortung: Er veröffentlicht ein Foto oder einen Namen
+        nur mit dem Einverständnis der Betroffenen. Protokoll und Versionen sehen nur die Verantwortlichen und Webmaster des Vereins.</p>
+      <p>Ein Teil der Blöcke einer Website füllt sich von selbst mit dem, was ${SITE} schon über den Verein weiß: seine Termine, seine
+        Veranstaltungen und Trainings, offene Anmeldungen, seine Karten, deren Rechte ein Vorschaubild erlauben, die für Besucher
+        geöffneten Analysen, seine Erfolge, Gesamtzahlen und die Ergebnisse seiner Mitglieder, so wie Veranstalter und Verband sie
+        veröffentlichen, nur für den Zeitraum, den der Verband ohne Anmeldung zeigt. Ein anonymisierter Läufer (siehe „Deine Rechte“)
+        erscheint dort nie. Minderjährige werden mit Vornamen und dem Anfangsbuchstaben des Nachnamens genannt, außer der Verein wählt den
+        vollen Namen. Die Rangliste der Mitglieder sehen nur angemeldete Mitglieder des Vereins, außer der Verein macht sie öffentlich oder
+        zeigt sie gar nicht; der Verein kann auch die Ergebnisse seiner Mitglieder nicht zeigen. Ein Training, das nicht für alle offen
+        ist, erscheint für Nichtmitglieder nur mit Namen, Datum und Zahl der Angemeldeten. Ein Mitglied, das dort nicht erscheinen will,
+        bittet den Webmaster seines Vereins darum, der es aus allen Blöcken entfernt; es kann sich auch an ${SITE} wenden (siehe „Deine
+        Rechte“).</p>
+      <p><b>Besuchszählung:</b> Eine Website zählt ihre Besuche pro Tag und Seite sowie den Namen der Website, von der der Besucher kommt
+        (zum Beispiel eine Suchmaschine); nichts sonst — weder IP-Adresse noch Cookie, Kennung oder Browser. Diese Zahlen werden mit der
+        Website gespeichert und nur von ihren Verantwortlichen und Webmastern gesehen. Eine öffentliche Website setzt kein Cookie; der
+        Browser kann sich dort nur die Wahl des hellen oder dunklen Designs merken.</p>
+      <p><b>Kontaktformular:</b> Die Nachricht eines Besuchers (Name, E-Mail-Adresse, Betreff und Text) wird per E-Mail an die
+        Vorstandsmitglieder des Vereins geschickt, die der Betreff bestimmt (sonst an seine Verantwortlichen), und ihre Antwort geht direkt
+        an die Adresse des Besuchers. ${SITE} speichert die Nachricht nicht. Der Dienst Turnstile von Cloudflare prüft, dass sie von einer
+        Person kommt, und die Zahl der Nachrichten ist je IP-Adresse begrenzt, mit einem Zähler, der nach etwa einem Tag gelöscht wird.</p>
+      <p>Eine Website bleibt bestehen, bis der Verein sie löscht, mit allem, was sie enthält. Wird ein Konto gelöscht, geht nichts von
+        der Website eines Vereins verloren: Name und Nummer des Kontos werden aus dem Protokoll, den Versionen und den Bildern entfernt,
+        und seine Artikel bleiben unter dem angezeigten Autorennamen, außer der Verein wird um ihre Entfernung gebeten. Die
+        Demo-Websites sind vollständig erfunden: Ihre Personen, Vereine und Orte gibt es nicht.</p>
+      <h2 style="font-size:16px">Mitgliederbereiche der Vereine</h2>
+      <p>Der Mitgliederbereich einer Website (ozimut.com/&lt;Name&gt;/membres, seit dem 1. Dezember 2026) ist nur für Mitglieder des
+        Vereins offen, die mit ihrem ${SITE}-Konto angemeldet sind; Suchmaschinen erfassen ihn nicht. Er enthält:</p>
+      <ul>
+        <li><b>Mein Profil</b>: deine Telefonnummer und eine E-Mail-Adresse, die du den anderen Mitgliedern zeigst oder nicht (jeweils
+          einzeln, standardmäßig verborgen), dein Geschlecht (für deine Altersklasse), deine SportIdent-Chipnummern (höchstens fünf), ein
+          Foto und eine Person, die im Notfall zu benachrichtigen ist (Name und Telefon) und die nur die Verantwortlichen des Vereins
+          sehen.</li>
+        <li><b>Die Mitgliederliste</b>: die Mitglieder des Vereins mit Name, Altersklasse, Rollen, Chipnummern, Foto sowie E-Mail und
+          Telefon nur, wenn sie sie zeigen wollen.</li>
+        <li><b>Laufanmeldungen</b>: Der Meldeverantwortliche des Vereins öffnet einen Lauf; jedes Mitglied meldet sich an oder meldet
+          einen seiner Läufer („Meine Läufer“) oder ein anderes Vereinsmitglied an. Eine Anmeldung speichert Name, Lizenznummer,
+          Altersklasse, Bahn, den Chip oder einen Leihchip, die Optionen (angebotene oder gesuchte Mitfahrplätze und den Abfahrtsort,
+          Unterkunft, Essen), eine Bemerkung, wer sie gemacht hat und wann, und wer sie nach den Regeln des Vereins bezahlt; sie wird als
+          „nachgemeldet“ oder „geändert“ markiert, wenn das zutrifft. Die Vereinsmitglieder sehen die Liste der Angemeldeten; der
+          Meldeverantwortliche exportiert sie, tippt sie selbst auf der Website des Verbands ein und markiert sie dann als übermittelt (mit
+          seinem Namen und der Uhrzeit): ${SITE} sendet nichts an den Verband. Die Listen bleiben im Bereich, bis der Meldeverantwortliche
+          sie löscht.</li>
+        <li><b>Dokumente</b> nur für Mitglieder (Protokolle, Ordnungen, Formulare), die die Verantwortlichen und Webmaster dort ablegen,
+          mit dem Namen dessen, der sie abgelegt hat, und wann; sie entfernen sie jederzeit.</li>
+        <li><b>Mitfahren und Anzeigen</b>: die Kleinanzeigen der Mitglieder (die letzten 120, mit ihrem Namen) und die angefragten
+          Plätze in den Autos, die Angemeldete anbieten.</li>
+        <li><b>Nachrichten</b>: die Nachrichten des Vereins nach Gruppen (alle, Jugend, Wettkämpfer, Vorstand), mit dem Namen ihres
+          Autors; die letzten 200 jeder Gruppe werden gespeichert. Jeder entfernt seine eigenen; die Verantwortlichen können jede Anzeige
+          und jede Nachricht entfernen.</li>
+      </ul>
+      <p>Rechtsgrundlage: die Erbringung des Dienstes, den der Verein seinen Mitgliedern leistet. Was ein Mitglied im Bereich nicht
+        zeigen will, lässt es vom Verein (seinen Verantwortlichen) entfernen oder entfernt es selbst aus seinem Profil. Wird ein Konto
+        gelöscht, werden sein Profil und sein Foto in jedem Verein, seine Anmeldungen zu kommenden Läufen, seine Anzeigen und seine
+        Platzanfragen gelöscht; die Anmeldungen, die es für andere gemacht hat, bleiben, ohne seinen Namen; seine Nachrichten bleiben,
+        gezeichnet „ehemaliges Mitglied“. Der Mitgliederbereich einer Demo-Website läuft im Browser, mit erfundenen Personen: Es wird
+        nichts gesendet.</p>
       <h2 style="font-size:16px">Von deinem Handy</h2>
       <p>„Vom Handy“ bringt ein Foto der Karte oder eine Datei (einen Track) von deinem Handy auf deinen Computer: Die Datei wartet im Speicher der Website (Cloudflare) unter einem Einmal-Link, 15 Minuten gültig, und wird gelöscht, sobald der Computer sie empfangen hat oder du das Fenster mit dem Code schließt; eine nie empfangene Datei wird spätestens am nächsten Tag gelöscht. Weder der Link noch die Datei tragen deinen Namen, und auf dem Handy ist kein Konto nötig.</p>
       <h2 style="font-size:16px">Gesundheit: Artikel und Urheberrecht</h2>

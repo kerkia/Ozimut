@@ -1,0 +1,2386 @@
+{
+ "v": 1,
+ "kind": "small",
+ "name": "Port-Clément Sprint Orientation",
+ "short": "PCSO",
+ "tagline": "Port-Clément · Sprint O",
+ "lang": "fr",
+ "langs": [
+  "fr"
+ ],
+ "demo": true,
+ "demoNote": "club fictif · modèle « Sprint » · ozimut.com/portclement",
+ "identity": {
+  "logo": "/assets/sites/demo/portclement/logo.svg",
+  "address": "Maison des associations du Môle\n3 quai des Corderies, 96140 Port-Clément",
+  "mail": "contact@portclement.example",
+  "org": "9611VA",
+  "socials": {
+   "instagram": "https://instagram.com/pcso.sprint.example",
+   "strava": "https://strava.com/clubs/pcso-sprint-example",
+   "youtube": "https://youtube.com/@pcso-sprint-example"
+  },
+  "legal": {
+   "publisher": "Port-Clément Sprint Orientation (association loi 1901)",
+   "director": "Yanis Morvalec"
+  }
+ },
+ "theme": {
+  "preset": "sprint",
+  "primary": "#E85FB8",
+  "accent": "#58C2E8",
+  "header": "overlay",
+  "hero": "map",
+  "motif": "north",
+  "mode": "dark",
+  "images": "natural",
+  "scale": 1.05,
+  "radius": 4
+ },
+ "nav": [
+  {
+   "page": "",
+   "label": "Accueil"
+  },
+  {
+   "page": "club"
+  },
+  {
+   "page": "entrainer"
+  },
+  {
+   "page": "calendrier"
+  },
+  {
+   "page": "cartes"
+  },
+  {
+   "page": "rejoindre",
+   "cta": true
+  }
+ ],
+ "pages": [
+  {
+   "id": "accueil",
+   "slug": "accueil",
+   "title": "Accueil",
+   "description": "Course d'orientation sprint à Port-Clément : la vieille ville, les quais et les dunes de la Sauvagine. Deux séances d'essai gratuites.",
+   "blocks": [
+    {
+     "id": "her1",
+     "type": "hero",
+     "props": {
+      "kicker": "Course d'orientation sprint · Port-Clément · depuis 2009",
+      "title": "Lire vite,\ncourir *juste.*",
+      "text": "La vieille ville, les quais et les dunes de la Sauvagine sont notre terrain. 78 licenciés, de la première séance au titre de champion de France de sprint.",
+      "cta": {
+       "label": "Essayer deux séances",
+       "href": "rejoindre"
+      },
+      "cta2": {
+       "label": "Voir le calendrier",
+       "href": "calendrier"
+      },
+      "style": "map",
+      "mapKind": "sprint",
+      "mapSeed": 2009
+     }
+    },
+    {
+     "id": "nex2",
+     "type": "nextup",
+     "props": {
+      "title": "Cette semaine au club"
+     }
+    },
+    {
+     "id": "wee3",
+     "type": "weekend",
+     "props": {
+      "title": "Le week-end du club"
+     }
+    },
+    {
+     "id": "liv4",
+     "type": "livenow",
+     "props": {
+      "title": "En direct : PCSO au Sprint de Tréval"
+     }
+    },
+    {
+     "id": "car5",
+     "type": "cards",
+     "props": {
+      "title": "Trois choses qu'on croit",
+      "intro": "Notre façon de courir.",
+      "columns": "3",
+      "items": [
+       {
+        "title": "On débute en ville, pas en forêt",
+        "text": "Une carte de sprint se lit en dix minutes. Les rues, on les connaît déjà : il reste à apprendre à les voir d'en haut.",
+        "icon": "map"
+       },
+       {
+        "title": "Le sprint se gagne aux intersections",
+        "text": "Une ruelle, deux choix, une seconde pour décider. Chaque jeudi, on travaille le choix d'itinéraire, traces GPS à l'appui.",
+        "icon": "route"
+       },
+       {
+        "title": "Du premier jeudi au titre national",
+        "text": "Le champion de France et la personne qui vient pour la deuxième fois s'échauffent ensemble, sur la même place.",
+        "icon": "users"
+       }
+      ]
+     }
+    },
+    {
+     "id": "age6",
+     "type": "agenda",
+     "props": {
+      "title": "Les courses où le club sera",
+      "count": 4,
+      "view": "list",
+      "filters": false
+     }
+    },
+    {
+     "id": "pos7",
+     "type": "posts",
+     "props": {
+      "title": "Le carnet du club",
+      "count": 3,
+      "layout": "cards"
+     }
+    },
+    {
+     "id": "gal8",
+     "type": "gallery",
+     "props": {
+      "title": "En images · @pcso.sprint",
+      "layout": "mosaic",
+      "images": [
+       {
+        "image": "/assets/sites/demo/portclement/ruelle.svg",
+        "alt": "Une coureuse dans une ruelle du Môle",
+        "caption": "Ruelle du Môle, poste 7"
+       },
+       {
+        "image": "/assets/sites/demo/portclement/nuit.svg",
+        "alt": "Sprint de nuit sur le quai",
+        "caption": "Sprint de nuit, quai des Forges"
+       },
+       {
+        "image": "/assets/sites/demo/portclement/dunes.svg",
+        "alt": "Dunes au petit matin",
+        "caption": "Samedi 9 h, la Sauvagine"
+       },
+       {
+        "image": "/assets/sites/demo/portclement/podium.svg",
+        "alt": "Podium du championnat de France",
+        "caption": "CF Sprint 2026, Lérac"
+       },
+       {
+        "image": "/assets/sites/demo/portclement/depart.svg",
+        "alt": "Départ sous la grue",
+        "caption": "Départ du Sprint des Chantiers"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cta9",
+     "type": "cta",
+     "props": {
+      "title": "Deux séances pour essayer. *La boussole et la puce sont prêtées.*",
+      "text": "Le jeudi en ville est idéal pour commencer : réservez, Solène saura que vous venez.",
+      "cta": {
+       "label": "Réserver une séance d'essai",
+       "href": "rejoindre"
+      },
+      "cta2": {
+       "label": "Écrire au club",
+       "href": "rejoindre#b-contact"
+      },
+      "tone": "primary"
+     }
+    },
+    {
+     "id": "par10",
+     "type": "partners",
+     "props": {
+      "title": "Ils soutiennent le club",
+      "items": [
+       {
+        "name": "Ville de Port-Clément",
+        "logo": "/assets/sites/demo/portclement/partenaire-1.svg",
+        "tier": "Partenaires publics et banque"
+       },
+       {
+        "name": "Conseil départemental de la Haute-Vernaie",
+        "logo": "/assets/sites/demo/portclement/partenaire-2.svg",
+        "tier": "Partenaires publics et banque"
+       },
+       {
+        "name": "Crédit Vernois",
+        "logo": "/assets/sites/demo/portclement/partenaire-3.svg",
+        "tier": "Partenaires publics et banque"
+       },
+       {
+        "name": "Cycles Marceau",
+        "logo": "/assets/sites/demo/portclement/partenaire-4.svg",
+        "tier": "Commerces du port"
+       },
+       {
+        "name": "La Criée du Môle",
+        "logo": "/assets/sites/demo/portclement/partenaire-5.svg",
+        "tier": "Commerces du port"
+       },
+       {
+        "name": "Voilerie Le Dréau",
+        "logo": "/assets/sites/demo/portclement/partenaire-6.svg",
+        "tier": "Commerces du port"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "club",
+   "slug": "club",
+   "title": "Le club",
+   "description": "Fondé en 2009 par des étudiants et des marins : l'histoire, l'équipe, le palmarès et le classement du club.",
+   "blocks": [
+    {
+     "id": "her11",
+     "type": "hero",
+     "props": {
+      "kicker": "Port-Clément Sprint Orientation · club n° 9611VA",
+      "title": "Le club",
+      "text": "Fondé en 2009 par des étudiants et des marins, le PCSO court en ville et dans les dunes. 78 licenciés, un groupe compétition solide et une section étudiante à la Corderie.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "tim12",
+     "type": "timeline",
+     "props": {
+      "title": "Dix-sept ans de virages serrés",
+      "items": [
+       {
+        "year": "2009",
+        "title": "Fondation",
+        "text": "Six étudiants de la Corderie et deux marins fondent le club."
+       },
+       {
+        "year": "2012",
+        "title": "La vieille ville",
+        "text": "Première carte de la vieille ville, au 1:4000."
+       },
+       {
+        "year": "2016",
+        "title": "Les dunes",
+        "text": "Les dunes de la Sauvagine entrent dans le programme du samedi."
+       },
+       {
+        "year": "2019",
+        "title": "Sprint des Chantiers",
+        "text": "Premier Sprint des Chantiers : 310 coureurs sous la grue jaune."
+       },
+       {
+        "year": "2021",
+        "title": "Premier titre",
+        "text": "Premier titre national, Patrick Quintin en H55."
+       },
+       {
+        "year": "2024",
+        "title": "Relais sprint",
+        "text": "Médaille d'argent au championnat de France de relais sprint."
+       },
+       {
+        "year": "2026",
+        "title": "Champion de France",
+        "text": "Maël Guivarc'h champion de France de sprint élite."
+       }
+      ]
+     }
+    },
+    {
+     "id": "tea13",
+     "type": "team",
+     "props": {
+      "title": "Qui fait tourner le club",
+      "intro": "Tous bénévoles, tous coureurs.",
+      "people": [
+       {
+        "name": "Yanis Morvalec",
+        "role": "Président",
+        "text": "Fondateur du club en 2009 avec six étudiants. Webmaster à ses heures : vingt minutes par mois."
+       },
+       {
+        "name": "Solène Kerbrat",
+        "role": "Entraîneure",
+        "text": "Diplômée d'État, ancienne de l'équipe de France junior. Écrit les séances du mardi et du jeudi."
+       },
+       {
+        "name": "Inès Caradec",
+        "role": "Trésorière",
+        "text": "Tient les comptes et les licences sur Ozimut. Répond aux questions de tarifs."
+       },
+       {
+        "name": "Malo Quéré",
+        "role": "Secrétaire",
+        "text": "Inscriptions aux courses, covoiturages et réservations de salle."
+       },
+       {
+        "name": "Gaëtan Riou",
+        "role": "Cartographe",
+        "text": "Six cartes sprint levées depuis 2012, dont la vieille ville et le Môle."
+       },
+       {
+        "name": "Anouk Lemarié",
+        "role": "Section étudiante",
+        "text": "Étudiante en géographie, anime la pause midi sprint au campus de la Corderie."
+       }
+      ]
+     }
+    },
+    {
+     "id": "pal14",
+     "type": "palmares",
+     "props": {
+      "title": "Titres et podiums nationaux",
+      "relays": true
+     }
+    },
+    {
+     "id": "ran15",
+     "type": "ranking",
+     "props": {
+      "title": "Classement du club · sprint",
+      "terrain": "Spr",
+      "count": 10,
+      "progress": true
+     }
+    },
+    {
+     "id": "rec16",
+     "type": "records",
+     "props": {
+      "title": "Records et statistiques"
+     }
+    },
+    {
+     "id": "clu17",
+     "type": "clubfigures",
+     "props": {
+      "title": "Le club en chiffres",
+      "pyramid": true,
+      "seasons": true
+     }
+    },
+    {
+     "id": "doc18",
+     "type": "documents",
+     "props": {
+      "title": "Documents",
+      "items": [
+       {
+        "label": "Statuts du club",
+        "date": "2023-01-21",
+        "note": "6 pages"
+       },
+       {
+        "label": "Logo et charte graphique",
+        "file": "/assets/sites/demo/portclement/logo.svg",
+        "note": "SVG"
+       },
+       {
+        "label": "Compte rendu de l'assemblée générale 2026",
+        "date": "2026-11-14"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "entrainer",
+   "slug": "entrainer",
+   "title": "S'entraîner",
+   "description": "Trois séances par semaine, toujours dehors : la piste le mardi, la ville le jeudi, les dunes le samedi.",
+   "blocks": [
+    {
+     "id": "her19",
+     "type": "hero",
+     "props": {
+      "kicker": "Inscriptions aux séances",
+      "title": "S'entraîner",
+      "text": "Trois séances par semaine, toujours dehors : la piste le mardi, la ville le jeudi, les dunes le samedi. On s'inscrit d'un clic pour que Solène prépare le bon nombre de cartes.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "sch20",
+     "type": "schedule",
+     "props": {
+      "title": "La semaine type",
+      "rows": [
+       {
+        "day": "Mardi",
+        "time": "19:00",
+        "title": "Fractionné",
+        "place": "Stade de la Corderie",
+        "note": "vitesse et relances"
+       },
+       {
+        "day": "Mercredi",
+        "time": "12:15",
+        "title": "Pause midi sprint",
+        "place": "Campus de la Corderie",
+        "note": "section étudiante"
+       },
+       {
+        "day": "Jeudi",
+        "time": "18:30",
+        "title": "Sprint technique",
+        "place": "Un quartier différent chaque semaine",
+        "note": "choix d'itinéraire"
+       },
+       {
+        "day": "Samedi",
+        "time": "10:00",
+        "title": "Dunes",
+        "place": "Dunes de la Sauvagine",
+        "note": "courbes et azimut"
+       }
+      ]
+     }
+    },
+    {
+     "id": "tra21",
+     "type": "trainings",
+     "props": {
+      "title": "Prochains entraînements",
+      "signup": true,
+      "past": true
+     }
+    },
+    {
+     "id": "quo22",
+     "type": "quote",
+     "props": {
+      "text": "Une ruelle, deux choix, une seconde pour décider. Le jeudi, on coupe des morceaux de carte pour apprendre à regarder loin devant.",
+      "author": "Solène Kerbrat",
+      "role": "entraîneure du club",
+      "image": "/assets/sites/demo/portclement/carte.svg"
+     }
+    },
+    {
+     "id": "ana23",
+     "type": "analyses",
+     "props": {
+      "title": "Revoir les séances",
+      "count": 3
+     }
+    },
+    {
+     "id": "vir24",
+     "type": "virtual",
+     "props": {
+      "title": "Courir la vieille ville depuis le canapé",
+      "text": "Trois de nos cartes sont jouables dans Virtuoz, l'entraînement virtuel d'Ozimut. Mêmes ruelles, mêmes postes, et un palmarès du club."
+     }
+    },
+    {
+     "id": "tex25",
+     "type": "text",
+     "props": {
+      "title": "Section étudiante",
+      "body": "<p class=\"lead\">Vingt-deux étudiants courent avec nous cette saison. Le mercredi midi, Anouk pose les postes autour du hall B et de la bibliothèque : 35 minutes, une carte, et retour en amphi.</p><p>La licence étudiante coûte <strong>44 €</strong>, et l'association sportive de l'université en rembourse la moitié. Aucune expérience n'est demandée : beaucoup ont commencé ici sans avoir jamais vu une boussole ; trois courent désormais en relais sprint pour le club.</p><ul><li>Créneau : mercredi 12 h 15 – 12 h 50</li><li>Rendez-vous : parvis du hall B</li><li>Contact : campus@portclement.example (Anouk Lemarié)</li></ul>",
+      "image": "/assets/sites/demo/portclement/campus.svg",
+      "imageSide": "right"
+     }
+    }
+   ]
+  },
+  {
+   "id": "rejoindre",
+   "slug": "rejoindre",
+   "title": "Courir avec nous",
+   "description": "Deux séances d'essai gratuites, le matériel prêté, puis une licence pour la saison.",
+   "blocks": [
+    {
+     "id": "her26",
+     "type": "hero",
+     "props": {
+      "kicker": "Saison 2027",
+      "title": "Courir *avec nous*",
+      "text": "Pas besoin de savoir lire une carte ni de courir vite. Venez à deux séances d'essai, gratuites : on vous prête tout, et on vous montre.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "ste27",
+     "type": "steps",
+     "props": {
+      "title": "Votre première séance",
+      "items": [
+       {
+        "title": "Choisissez une séance",
+        "text": "Le jeudi en ville est idéal pour commencer. Réservez ci-dessous : Solène saura que vous venez."
+       },
+       {
+        "title": "Arrivez 15 minutes avant",
+        "text": "On vous prête une boussole, une puce et une carte simplifiée. Dix minutes d'explications, puis un premier petit circuit."
+       },
+       {
+        "title": "Adhérez après deux séances",
+        "text": "Si ça vous plaît, prenez votre licence en ligne, ici même. Elle couvre l'assurance et toutes les courses de France."
+       }
+      ]
+     }
+    },
+    {
+     "id": "try28",
+     "type": "tryouts",
+     "props": {
+      "title": "Séances ouvertes aux débutants",
+      "text": "Réservez votre place : c'est gratuit, et l'assurance est prise par le club."
+     }
+    },
+    {
+     "id": "pri29",
+     "type": "prices",
+     "props": {
+      "title": "Tarifs",
+      "intro": "Saison 2027, du 1er janvier au 31 décembre. Licence FFCO, assurance et toutes les séances incluses.",
+      "rows": [
+       {
+        "label": "Séances d'essai",
+        "price": "0 €",
+        "note": "deux séances, matériel prêté, licence découverte"
+       },
+       {
+        "label": "Adulte (21 ans et plus)",
+        "price": "82 €",
+        "note": "licence compétition, toutes les séances · maillot à 25 €"
+       },
+       {
+        "label": "Étudiant",
+        "price": "44 €",
+        "note": "sur présentation de la carte · 22 € après remboursement de l'AS"
+       },
+       {
+        "label": "Jeune (moins de 21 ans)",
+        "price": "48 €",
+        "note": "séances du samedi avec un encadrant"
+       },
+       {
+        "label": "Famille",
+        "price": "168 €",
+        "note": "toutes les licences du foyer, dès trois licenciés"
+       },
+       {
+        "label": "Découverte",
+        "price": "15 €",
+        "note": "trois mois, sans compétition · séances et parcours permanents"
+       }
+      ],
+      "footnote": "Paiement en une fois ou en trois. Pass'Sport accepté.",
+      "cta": {
+       "label": "Adhérer en ligne",
+       "href": "ozimut:join"
+      }
+     }
+    },
+    {
+     "id": "joi30",
+     "type": "join",
+     "props": {
+      "title": "Nous rejoindre",
+      "text": "Après vos deux séances d'essai, l'adhésion se fait en ligne en cinq minutes. Une question avant ? Solène, Yanis ou Anouk vous répondent."
+     }
+    },
+    {
+     "id": "car31",
+     "type": "cards",
+     "props": {
+      "title": "Ce qu'il faut apporter",
+      "columns": "4",
+      "items": [
+       {
+        "title": "Chaussures",
+        "text": "De running en ville, à crampons courts dans les dunes.",
+        "image": "/assets/sites/demo/portclement/sac-shoe.svg"
+       },
+       {
+        "title": "Boussole",
+        "text": "Prêtée par le club. Achetez la vôtre plus tard.",
+        "image": "/assets/sites/demo/portclement/sac-compass.svg"
+       },
+       {
+        "title": "Puce électronique",
+        "text": "Prêtée aussi. Elle enregistre vos passages aux postes.",
+        "image": "/assets/sites/demo/portclement/sac-chip.svg"
+       },
+       {
+        "title": "Frontale et coupe-vent",
+        "text": "La frontale de novembre à février (deux sont au prêt). Le coupe-vent toute l'année : le vent de mer ne prévient pas.",
+        "image": "/assets/sites/demo/portclement/sac-lamp.svg"
+       }
+      ]
+     }
+    },
+    {
+     "id": "faq32",
+     "type": "faq",
+     "props": {
+      "title": "Questions fréquentes",
+      "items": [
+       {
+        "q": "Faut-il savoir lire une carte ?",
+        "a": "<p>Non. La première séance commence par dix minutes d'explications sur une carte de la place du Môle. Les symboles d'une carte de sprint sont peu nombreux : bâtiments, passages, murs, escaliers.</p>"
+       },
+       {
+        "q": "Je ne cours pas vite, est-ce pour moi ?",
+        "a": "<p>Oui. En sprint, une erreur de lecture coûte plus qu'un manque de vitesse. Les circuits débutants font un kilomètre et vous pouvez marcher.</p>"
+       },
+       {
+        "q": "À partir de quel âge ?",
+        "a": "<p>Dès 12 ans le samedi aux dunes, avec un encadrant. Les plus jeunes viennent accompagnés d'un adulte licencié.</p>"
+       },
+       {
+        "q": "Les séances d'essai sont-elles assurées ?",
+        "a": "<p>Oui, par la licence découverte que le club prend pour vous. Il suffit de donner votre nom et votre date de naissance à l'arrivée.</p>"
+       },
+       {
+        "q": "Peut-on venir en famille ?",
+        "a": "<p>Oui, et le tarif famille couvre tout le foyer dès trois licenciés. Les parcours permanents sont parfaits pour un dimanche.</p>"
+       }
+      ]
+     }
+    },
+    {
+     "id": "contact",
+     "type": "contact",
+     "props": {
+      "title": "Écrire au club",
+      "intro": "Une question ? Le bon bénévole vous répond.",
+      "subjects": [
+       {
+        "label": "Débutant, je veux essayer",
+        "to": "coach"
+       },
+       {
+        "label": "Licencié d'un autre club",
+        "to": "manager"
+       },
+       {
+        "label": "Étudiant à la Corderie",
+        "to": "coach"
+       },
+       {
+        "label": "Parent d'un jeune",
+        "to": "coach"
+       },
+       {
+        "label": "Autre",
+        "to": "manager"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "calendrier",
+   "slug": "calendrier",
+   "title": "Calendrier",
+   "description": "Les courses que le club organise et celles où ses membres sont inscrits, de décembre à juin.",
+   "blocks": [
+    {
+     "id": "her34",
+     "type": "hero",
+     "props": {
+      "kicker": "Décembre 2026 → juin 2027",
+      "title": "Calendrier",
+      "text": "Les courses que le club organise et celles où ses membres sont inscrits. Les inscriptions se font sur Ozimut ; les listes de départ et le direct apparaissent ici le jour venu.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "org35",
+     "type": "organisations",
+     "props": {
+      "title": "Nos organisations",
+      "count": 4,
+      "archive": true
+     }
+    },
+    {
+     "id": "tab36",
+     "type": "table",
+     "props": {
+      "title": "Sprint des Chantiers · les circuits",
+      "intro": "Dimanche 14 mars 2027, Parc des Chantiers. Inscriptions ouvertes jusqu'au 7 mars ; réservation des horaires dès le 15 février ; listes de départ le 10 mars ; en direct le 14 mars, ici même.",
+      "columns": "Circuit;Longueur;Postes;Catégories",
+      "rows": [
+       {
+        "cells": "A;2,7 km;22;H21E, D21E, H20"
+       },
+       {
+        "cells": "B;2,3 km;19;D20, H18, H35, H45"
+       },
+       {
+        "cells": "C;1,9 km;16;D16, H16, D35 et plus"
+       },
+       {
+        "cells": "D;1,4 km;12;Jeunes et H55 et plus"
+       },
+       {
+        "cells": "Découverte;1,1 km;9;Ouvert à tous, sans licence"
+       }
+      ],
+      "footnote": "Arène sous la grande grue jaune, départs dans les cales, arrivée sur le quai des Forges."
+     }
+    },
+    {
+     "id": "age37",
+     "type": "agenda",
+     "props": {
+      "title": "Toutes les courses",
+      "view": "timeline",
+      "filters": true
+     }
+    },
+    {
+     "id": "not38",
+     "type": "notices",
+     "props": {
+      "title": "Covoiturage et coéquipiers",
+      "items": [
+       {
+        "tag": "Covoiturage",
+        "title": "Sprint de Tréval · sam. 5 déc.",
+        "text": "Tom K. part du stade de la Corderie à 12 h 15. 3 places."
+       },
+       {
+        "tag": "Cherche coéquipière",
+        "title": "Championnat de ligue de relais sprint · 11 avril",
+        "text": "Équipe mixte cherche une dame, catégorie libre : Jules A., Hélène G., Antoine S."
+       },
+       {
+        "tag": "Minibus",
+        "title": "3 Jours de la Haute-Vernaie · 15-17 mai",
+        "text": "Minibus du club, aller vendredi soir. 5 places sur 9."
+       }
+      ]
+     }
+    },
+    {
+     "id": "ale39",
+     "type": "alerts",
+     "props": {
+      "title": "Recevoir les alertes du club",
+      "text": "Le calendrier du club dans votre agenda, mis à jour tout seul, et les nouvelles dans votre lecteur : inscriptions qui ouvrent, séances ajoutées, résumé du week-end le lundi."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cartes",
+   "slug": "cartes",
+   "title": "Cartes",
+   "description": "Six cartes de sprint et de dunes levées par le club, et deux parcours permanents en accès libre.",
+   "blocks": [
+    {
+     "id": "her40",
+     "type": "hero",
+     "props": {
+      "kicker": "Cartothèque du club",
+      "title": "Nos cartes",
+      "text": "Six cartes de sprint et de dunes, levées par le club entre 2012 et 2026, et deux parcours permanents en accès libre. Choisissez une carte pour la voir.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "map41",
+     "type": "maps",
+     "props": {
+      "title": "Cartothèque",
+      "intro": "Chaque carte avec son année, son échelle et son cartographe. Pour un entraînement ou une course, demandez-la au club.",
+      "map": "cote",
+      "request": true
+     }
+    },
+    {
+     "id": "cou42",
+     "type": "courses",
+     "props": {
+      "title": "Parcours permanents",
+      "intro": "En accès libre, toute l'année. Scannez le code au départ ou téléchargez la carte avant de partir : aucun matériel nécessaire, sinon un téléphone pour valider les balises.",
+      "map": "cote",
+      "filters": false,
+      "report": true
+     }
+    },
+    {
+     "id": "gal43",
+     "type": "gallery",
+     "props": {
+      "title": "Les cartes des parcours",
+      "layout": "grid",
+      "images": [
+       {
+        "image": "/assets/sites/demo/portclement/parcours-vieux-port.svg",
+        "alt": "Carte du parcours du Vieux Port",
+        "caption": "Parcours du Vieux Port · 2,1 km, 10 balises"
+       },
+       {
+        "image": "/assets/sites/demo/portclement/parcours-dunes.svg",
+        "alt": "Carte du parcours des Dunes",
+        "caption": "Parcours des Dunes · 3,4 km, 12 balises"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "maps": {
+  "cote": {
+   "w": 800,
+   "h": 460,
+   "outline": [
+    [
+     0,
+     0
+    ],
+    [
+     800,
+     0
+    ],
+    [
+     800,
+     460
+    ],
+    [
+     0,
+     460
+    ]
+   ],
+   "forest": [
+    [
+     [
+      60,
+      300
+     ],
+     [
+      140,
+      296
+     ],
+     [
+      210,
+      300
+     ],
+     [
+      260,
+      296
+     ],
+     [
+      300,
+      300
+     ],
+     [
+      230,
+      318
+     ],
+     [
+      170,
+      326
+     ],
+     [
+      110,
+      330
+     ],
+     [
+      60,
+      318
+     ]
+    ],
+    [
+     [
+      320,
+      300
+     ],
+     [
+      380,
+      306
+     ],
+     [
+      430,
+      318
+     ],
+     [
+      400,
+      322
+     ],
+     [
+      340,
+      312
+     ]
+    ]
+   ],
+   "water": [
+    [
+     [
+      800,
+      214
+     ],
+     [
+      760,
+      250
+     ],
+     [
+      730,
+      262
+     ],
+     [
+      700,
+      272
+     ],
+     [
+      652,
+      284
+     ],
+     [
+      650,
+      380
+     ],
+     [
+      636,
+      382
+     ],
+     [
+      630,
+      290
+     ],
+     [
+      606,
+      288
+     ],
+     [
+      596,
+      290
+     ],
+     [
+      594,
+      332
+     ],
+     [
+      584,
+      332
+     ],
+     [
+      582,
+      288
+     ],
+     [
+      540,
+      300
+     ],
+     [
+      500,
+      316
+     ],
+     [
+      450,
+      330
+     ],
+     [
+      400,
+      316
+     ],
+     [
+      340,
+      304
+     ],
+     [
+      280,
+      300
+     ],
+     [
+      240,
+      322
+     ],
+     [
+      180,
+      334
+     ],
+     [
+      120,
+      340
+     ],
+     [
+      60,
+      324
+     ],
+     [
+      0,
+      330
+     ],
+     [
+      -20,
+      480
+     ],
+     [
+      820,
+      480
+     ]
+    ],
+    [
+     [
+      660,
+      150
+     ],
+     [
+      700,
+      140
+     ],
+     [
+      720,
+      160
+     ],
+     [
+      690,
+      176
+     ],
+     [
+      660,
+      168
+     ]
+    ]
+   ],
+   "lines": [
+    {
+     "kind": "road",
+     "pts": [
+      [
+       560,
+       0
+      ],
+      [
+       556,
+       90
+      ],
+      [
+       552,
+       170
+      ],
+      [
+       548,
+       230
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       0,
+       286
+      ],
+      [
+       120,
+       282
+      ],
+      [
+       260,
+       270
+      ],
+      [
+       420,
+       276
+      ],
+      [
+       480,
+       278
+      ],
+      [
+       520,
+       270
+      ],
+      [
+       548,
+       252
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       548,
+       252
+      ],
+      [
+       600,
+       242
+      ],
+      [
+       660,
+       236
+      ],
+      [
+       800,
+       214
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       600,
+       0
+      ],
+      [
+       604,
+       60
+      ],
+      [
+       606,
+       110
+      ],
+      [
+       604,
+       140
+      ]
+     ]
+    },
+    {
+     "kind": "rail",
+     "pts": [
+      [
+       800,
+       120
+      ],
+      [
+       700,
+       140
+      ],
+      [
+       620,
+       150
+      ],
+      [
+       560,
+       160
+      ]
+     ]
+    },
+    {
+     "kind": "path",
+     "pts": [
+      [
+       120,
+       282
+      ],
+      [
+       140,
+       300
+      ],
+      [
+       180,
+       312
+      ],
+      [
+       240,
+       306
+      ],
+      [
+       320,
+       300
+      ]
+     ]
+    }
+   ],
+   "towns": [
+    {
+     "name": "Port-Clément",
+     "x": 620,
+     "y": 200,
+     "big": true
+    },
+    {
+     "name": "Sauvagine-Plage",
+     "x": 120,
+     "y": 268
+    },
+    {
+     "name": "La Pointe",
+     "x": 226,
+     "y": 290
+    }
+   ]
+  }
+ },
+ "settings": {
+  "index": true,
+  "membersArea": false,
+  "contact": true,
+  "publicData": {
+   "results": true,
+   "ranking": "public",
+   "minors": "initial"
+  },
+  "hidden": []
+ },
+ "demoData": {
+  "nextup": {
+   "training": {
+    "id": "t2",
+    "date": "2026-12-03",
+    "time": "18:30",
+    "title": "Sprint technique « ruelles » : choix d'itinéraire",
+    "theme": "Tous niveaux · débutants bienvenus",
+    "place": "Place du Môle, au pied de la fontaine",
+    "lat": 45.705,
+    "lon": -1.1,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Clara",
+     "Jules",
+     "Nina",
+     "Tom",
+     "Lison",
+     "Hélène",
+     "Patrick",
+     "Inès",
+     "Romane",
+     "Gaëtan"
+    ],
+    "count": 11,
+    "open": true,
+    "mine": true
+   },
+   "race": {
+    "id": "a1",
+    "date": "2026-12-05",
+    "name": "Sprint de Tréval",
+    "place": "Centre-ville de Tréval · Les Boussoles de Tréval",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "deadline": "2026-12-02",
+    "entriesOpen": true,
+    "entered": 9,
+    "seats": 3,
+    "href": "ozimut:entry:a1"
+   }
+  },
+  "agenda": [
+   {
+    "id": "a1",
+    "date": "2026-12-05",
+    "name": "Sprint de Tréval",
+    "place": "Centre-ville de Tréval · Les Boussoles de Tréval",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "deadline": "2026-12-02",
+    "entriesOpen": true,
+    "entered": 9,
+    "seats": 3,
+    "href": "ozimut:entry:a1"
+   },
+   {
+    "id": "a2",
+    "date": "2026-12-12",
+    "name": "Nuit des Chantiers",
+    "place": "Parc des Chantiers, Port-Clément · PCSO",
+    "kind": "training",
+    "discipline": "Spr",
+    "organised": true,
+    "entered": 21
+   },
+   {
+    "id": "a3",
+    "date": "2026-12-20",
+    "name": "Sprint de Noël de Val-d'Ange",
+    "place": "Val-d'Ange, vieille ville · Val-d'Ange Orientation",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "deadline": "2026-12-16",
+    "entriesOpen": true,
+    "entered": 6,
+    "href": "ozimut:entry:a3"
+   },
+   {
+    "id": "a4",
+    "date": "2027-01-10",
+    "name": "Championnat départemental de sprint",
+    "place": "Rochebelle, quartier de la gare · CDCO 96 · Azimut Rochebelle",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Dép.",
+    "deadline": "2027-01-06",
+    "entriesOpen": true,
+    "entered": 14,
+    "juniors": true,
+    "seats": 6,
+    "href": "ozimut:entry:a4"
+   },
+   {
+    "id": "a5",
+    "date": "2027-01-24",
+    "name": "Dunes d'hiver",
+    "place": "Dunes de la Sauvagine · PCSO",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Rég.",
+    "organised": true,
+    "deadline": "2027-01-20",
+    "entriesOpen": true,
+    "entered": 11,
+    "juniors": true,
+    "href": "ozimut:entry:a5"
+   },
+   {
+    "id": "a6",
+    "date": "2027-02-13",
+    "name": "Sprint de nuit de la Ligue",
+    "place": "Marais-le-Grand · Ligue Val-d'Or–Atlantique",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "deadline": "2027-02-08",
+    "entriesOpen": false
+   },
+   {
+    "id": "a7",
+    "date": "2027-03-14",
+    "name": "Sprint des Chantiers",
+    "place": "Parc des Chantiers, Port-Clément · PCSO",
+    "kind": "own",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "organised": true,
+    "deadline": "2027-03-07",
+    "entriesOpen": true,
+    "entered": 24,
+    "juniors": true,
+    "href": "ozimut:entry:sdc27"
+   },
+   {
+    "id": "a8",
+    "date": "2027-04-11",
+    "name": "Championnat de ligue de relais sprint",
+    "place": "Tréval · Les Boussoles de Tréval",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "deadline": "2027-04-04",
+    "entriesOpen": false
+   },
+   {
+    "id": "a9",
+    "date": "2027-05-15",
+    "end": "2027-05-17",
+    "name": "Les 3 Jours de la Haute-Vernaie",
+    "place": "J1 sprint WRE à Vernay-la-Ville, J2 et J3 en forêt · Haut-Vernay Orientation · CDCO 96",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Int.",
+    "deadline": "2027-04-25",
+    "entriesOpen": false,
+    "entered": 12,
+    "seats": 5,
+    "href": "/hautvernay/3jours"
+   },
+   {
+    "id": "a10",
+    "date": "2027-06-05",
+    "name": "Championnat de France de sprint",
+    "place": "Lérac · Ligue Atlantique-Sud",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Nat.",
+    "entriesOpen": false
+   },
+   {
+    "id": "a11",
+    "date": "2027-06-06",
+    "name": "Championnat de France de relais sprint",
+    "place": "Lérac · Ligue Atlantique-Sud",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Nat.",
+    "entriesOpen": false
+   }
+  ],
+  "trainings": [
+   {
+    "id": "t1",
+    "date": "2026-12-01",
+    "time": "19:00",
+    "title": "Fractionné : 10 × 300 m, récupération 1 min",
+    "theme": "Groupe compétition + volontaires",
+    "place": "Stade de la Corderie, piste extérieure",
+    "lat": 45.71,
+    "lon": -1.11,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Maël",
+     "Clara",
+     "Jules",
+     "Elouan",
+     "Antoine",
+     "Sasha",
+     "Erwan",
+     "Romane"
+    ],
+    "count": 9,
+    "open": true
+   },
+   {
+    "id": "t2",
+    "date": "2026-12-03",
+    "time": "18:30",
+    "title": "Sprint technique « ruelles » : choix d'itinéraire",
+    "theme": "Tous niveaux · débutants bienvenus",
+    "place": "Place du Môle, au pied de la fontaine",
+    "lat": 45.705,
+    "lon": -1.1,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Clara",
+     "Jules",
+     "Nina",
+     "Tom",
+     "Lison",
+     "Hélène",
+     "Patrick",
+     "Inès",
+     "Romane",
+     "Gaëtan"
+    ],
+    "count": 11,
+    "open": true,
+    "mine": true
+   },
+   {
+    "id": "t3",
+    "date": "2026-12-07",
+    "time": "18:30",
+    "title": "Sprint de nuit — papillons au Parc des Chantiers",
+    "theme": "Tous niveaux · frontale obligatoire (deux au prêt)",
+    "place": "Parc des Chantiers, entrée quai des Forges",
+    "lat": 45.71,
+    "lon": -1.09,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Maël",
+     "Clara",
+     "Jules",
+     "Sasha",
+     "Elouan",
+     "Nina",
+     "Tom",
+     "Lison",
+     "Antoine",
+     "Hélène",
+     "Inès",
+     "Malo",
+     "Romane"
+    ],
+    "count": 14,
+    "open": true
+   },
+   {
+    "id": "t4",
+    "date": "2026-12-09",
+    "time": "12:15",
+    "title": "Pause midi sprint — section étudiante",
+    "theme": "Étudiants et personnels · 35 minutes chrono",
+    "place": "Campus de la Corderie, parvis du hall B",
+    "lat": 45.72,
+    "lon": -1.105,
+    "coach": "Anouk Lemarié",
+    "going": [
+     "Anouk",
+     "Erwan",
+     "Lou-Anne",
+     "Bastien",
+     "Camélia",
+     "Yuna"
+    ],
+    "count": 6,
+    "open": true
+   },
+   {
+    "id": "t5",
+    "date": "2026-12-12",
+    "time": "10:00",
+    "title": "Dunes : courbes, sable et azimut",
+    "theme": "Tous niveaux · chaussures à crampons et coupe-vent",
+    "place": "Dunes de la Sauvagine, parking de la Pointe",
+    "lat": 45.7,
+    "lon": -1.24,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Sasha",
+     "Tom",
+     "Nina",
+     "Hélène",
+     "Patrick",
+     "Malo"
+    ],
+    "count": 7,
+    "open": true
+   },
+   {
+    "id": "t0",
+    "date": "2026-11-26",
+    "time": "18:30",
+    "title": "Ruelles du vieux port : choix d'itinéraire",
+    "place": "Place du Môle",
+    "coach": "Solène Kerbrat",
+    "going": [],
+    "count": 7,
+    "open": false,
+    "past": true,
+    "analysis": "https://ozimut.com/#/analyses?id=demo"
+   },
+   {
+    "id": "t00",
+    "date": "2026-11-21",
+    "time": "10:00",
+    "title": "Dunes de la Sauvagine : azimut et lettes",
+    "place": "Parking de la Pointe",
+    "coach": "Solène Kerbrat",
+    "going": [],
+    "count": 5,
+    "open": false,
+    "past": true,
+    "analysis": "https://ozimut.com/#/analyses?id=demo"
+   }
+  ],
+  "tryouts": [
+   {
+    "id": "t2",
+    "date": "2026-12-03",
+    "time": "18:30",
+    "title": "Sprint technique « ruelles » : choix d'itinéraire",
+    "theme": "Tous niveaux · débutants bienvenus",
+    "place": "Place du Môle, au pied de la fontaine",
+    "lat": 45.705,
+    "lon": -1.1,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Clara",
+     "Jules",
+     "Nina",
+     "Tom",
+     "Lison",
+     "Hélène",
+     "Patrick",
+     "Inès",
+     "Romane",
+     "Gaëtan"
+    ],
+    "count": 11,
+    "open": true,
+    "mine": false
+   },
+   {
+    "id": "t3",
+    "date": "2026-12-07",
+    "time": "18:30",
+    "title": "Sprint de nuit — papillons au Parc des Chantiers",
+    "theme": "Tous niveaux · frontale obligatoire (deux au prêt)",
+    "place": "Parc des Chantiers, entrée quai des Forges",
+    "lat": 45.71,
+    "lon": -1.09,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Maël",
+     "Clara",
+     "Jules",
+     "Sasha",
+     "Elouan",
+     "Nina",
+     "Tom",
+     "Lison",
+     "Antoine",
+     "Hélène",
+     "Inès",
+     "Malo",
+     "Romane"
+    ],
+    "count": 14,
+    "open": true,
+    "mine": false
+   },
+   {
+    "id": "t5",
+    "date": "2026-12-12",
+    "time": "10:00",
+    "title": "Dunes : courbes, sable et azimut",
+    "theme": "Tous niveaux · chaussures à crampons et coupe-vent",
+    "place": "Dunes de la Sauvagine, parking de la Pointe",
+    "lat": 45.7,
+    "lon": -1.24,
+    "coach": "Solène Kerbrat",
+    "going": [
+     "Solène",
+     "Sasha",
+     "Tom",
+     "Nina",
+     "Hélène",
+     "Patrick",
+     "Malo"
+    ],
+    "count": 7,
+    "open": true,
+    "mine": false
+   }
+  ],
+  "weekend": {
+   "label": "Week-end des 28 et 29 novembre",
+   "races": 3,
+   "runners": 17,
+   "podiums": 3,
+   "lines": [
+    {
+     "place": 1,
+     "name": "Clara Penhoët",
+     "cat": "D21",
+     "race": "Sprint de nuit de Marais-le-Grand",
+     "note": "14:02"
+    },
+    {
+     "place": 2,
+     "name": "Nina L.",
+     "cat": "D16",
+     "race": "Régionale MD — Forêt de Combe-Noire",
+     "note": "28:47"
+    },
+    {
+     "place": 3,
+     "name": "Jules Abgrall",
+     "cat": "H21",
+     "race": "Sprint de nuit de Marais-le-Grand",
+     "note": "13:31"
+    },
+    {
+     "place": 5,
+     "name": "Elouan Ferrec",
+     "cat": "H20",
+     "race": "Sprint de nuit de Marais-le-Grand",
+     "note": "13:58"
+    },
+    {
+     "place": 7,
+     "name": "Hélène Garrec",
+     "cat": "D45",
+     "race": "Urban O' de Rochebelle",
+     "note": "17:20"
+    }
+   ],
+   "links": [
+    {
+     "label": "Résultats de Marais-le-Grand",
+     "href": "ozimut:results:mlg-nuit"
+    },
+    {
+     "label": "Analyse des temps",
+     "href": "https://ozimut.com/#/analyse-course"
+    },
+    {
+     "label": "Traces GPS",
+     "href": "https://ozimut.com/#/analyses"
+    }
+   ]
+  },
+  "live": {
+   "on": true,
+   "race": "Sprint de Tréval",
+   "clock": "14:34:24",
+   "out": 4,
+   "done": 2,
+   "tracking": true,
+   "rows": [
+    {
+     "name": "Maël Guivarc'h",
+     "cat": "H21E",
+     "state": "out",
+     "time": "10:24",
+     "at": "P15/20"
+    },
+    {
+     "name": "Sasha Morvan",
+     "cat": "D21E",
+     "state": "out",
+     "time": "7:24",
+     "at": "P9/17"
+    },
+    {
+     "name": "Jules Abgrall",
+     "cat": "H21E",
+     "state": "out",
+     "time": "3:24",
+     "at": "P5/20"
+    },
+    {
+     "name": "Clara Penhoët",
+     "cat": "D20",
+     "state": "out",
+     "time": "1:24",
+     "at": "P2/17"
+    },
+    {
+     "name": "Tom Kerneis",
+     "cat": "H35",
+     "state": "done",
+     "time": "15:41",
+     "at": "14:21"
+    },
+    {
+     "name": "Hélène Garrec",
+     "cat": "D45",
+     "state": "done",
+     "time": "17:02",
+     "at": "14:26"
+    },
+    {
+     "name": "Elouan Ferrec",
+     "cat": "H20",
+     "state": "wait",
+     "time": "14:36"
+    },
+    {
+     "name": "Nina L.",
+     "cat": "D16",
+     "state": "wait",
+     "time": "14:38"
+    },
+    {
+     "name": "Antoine Salaün",
+     "cat": "H18",
+     "state": "wait",
+     "time": "14:44"
+    }
+   ],
+   "passes": [
+    {
+     "time": "14:34:15",
+     "name": "Clara Penhoët",
+     "where": "Poste 2"
+    },
+    {
+     "time": "14:34:07",
+     "name": "Maël Guivarc'h",
+     "where": "Poste 15"
+    },
+    {
+     "time": "14:34:05",
+     "name": "Jules Abgrall",
+     "where": "Poste 5"
+    },
+    {
+     "time": "14:34:03",
+     "name": "Sasha Morvan",
+     "where": "Poste 9"
+    },
+    {
+     "time": "14:26:40",
+     "name": "Hélène Garrec",
+     "where": "Arrivée"
+    }
+   ]
+  },
+  "ranking": {
+   "asOf": "2026-11-30",
+   "terrain": "Spr",
+   "ranked": 34,
+   "rows": [
+    {
+     "rank": 1,
+     "name": "Maël Guivarc'h",
+     "cat": "H21",
+     "value": 7412,
+     "delta": 38
+    },
+    {
+     "rank": 2,
+     "name": "Clara Penhoët",
+     "cat": "D20",
+     "value": 7105,
+     "delta": 112
+    },
+    {
+     "rank": 3,
+     "name": "Jules Abgrall",
+     "cat": "H21",
+     "value": 6870,
+     "delta": -14
+    },
+    {
+     "rank": 4,
+     "name": "Sasha Morvan",
+     "cat": "D21",
+     "value": 6742,
+     "delta": 21
+    },
+    {
+     "rank": 5,
+     "name": "Elouan Ferrec",
+     "cat": "H20",
+     "value": 6618,
+     "delta": 86
+    },
+    {
+     "rank": 6,
+     "name": "Nina L.",
+     "cat": "D16",
+     "value": 6455,
+     "delta": 142
+    },
+    {
+     "rank": 7,
+     "name": "Tom Kerneis",
+     "cat": "H35",
+     "value": 6301,
+     "delta": 0
+    },
+    {
+     "rank": 8,
+     "name": "Lison Baudry",
+     "cat": "D21",
+     "value": 6188,
+     "delta": -27
+    },
+    {
+     "rank": 9,
+     "name": "Antoine S.",
+     "cat": "H18",
+     "value": 6097,
+     "delta": 64
+    },
+    {
+     "rank": 10,
+     "name": "Hélène Garrec",
+     "cat": "D45",
+     "value": 5940,
+     "delta": 9
+    },
+    {
+     "rank": 11,
+     "name": "Romane T.",
+     "cat": "D18",
+     "value": 5812,
+     "delta": 51
+    },
+    {
+     "rank": 12,
+     "name": "Patrick Quintin",
+     "cat": "H60",
+     "value": 5704,
+     "delta": -6
+    },
+    {
+     "rank": 13,
+     "name": "Erwan Pellen",
+     "cat": "H21",
+     "value": 5620,
+     "delta": 73
+    },
+    {
+     "rank": 14,
+     "name": "Inès Caradec",
+     "cat": "D35",
+     "value": 5488,
+     "delta": 12
+    }
+   ],
+   "progress": [
+    {
+     "name": "Nina L.",
+     "cat": "D16",
+     "delta": 142
+    },
+    {
+     "name": "Clara Penhoët",
+     "cat": "D20",
+     "delta": 112
+    },
+    {
+     "name": "Elouan Ferrec",
+     "cat": "H20",
+     "delta": 86
+    }
+   ],
+   "cup": {
+    "place": 27,
+    "of": 184
+   }
+  },
+  "palmares": {
+   "titles": [
+    {
+     "year": 2026,
+     "what": "Championnat de France de sprint",
+     "who": "Maël Guivarc'h",
+     "cat": "H21 Élite",
+     "medal": 1
+    },
+    {
+     "year": 2026,
+     "what": "Championnat de France de sprint",
+     "who": "Clara Penhoët",
+     "cat": "D20",
+     "medal": 2
+    },
+    {
+     "year": 2026,
+     "what": "Championnat de France de moyenne distance",
+     "who": "Nina L.",
+     "cat": "D16",
+     "medal": 3
+    },
+    {
+     "year": 2025,
+     "what": "Championnat de France de sprint",
+     "who": "Clara Penhoët",
+     "cat": "D18",
+     "medal": 1
+    },
+    {
+     "year": 2025,
+     "what": "Championnat de France de sprint",
+     "who": "Maël Guivarc'h",
+     "cat": "H21 Élite",
+     "medal": 2
+    },
+    {
+     "year": 2025,
+     "what": "Championnat de France de sprint",
+     "who": "Elouan Ferrec",
+     "cat": "H18",
+     "medal": 3
+    },
+    {
+     "year": 2024,
+     "what": "Championnat de France de sprint",
+     "who": "Elouan Ferrec",
+     "cat": "H18",
+     "medal": 1
+    },
+    {
+     "year": 2023,
+     "what": "Championnat de France de sprint",
+     "who": "Clara Penhoët",
+     "cat": "D16",
+     "medal": 2
+    },
+    {
+     "year": 2022,
+     "what": "Championnat de France de sprint",
+     "who": "Hélène Garrec",
+     "cat": "D40",
+     "medal": 3
+    },
+    {
+     "year": 2021,
+     "what": "Championnat de France de sprint",
+     "who": "Patrick Quintin",
+     "cat": "H55",
+     "medal": 1
+    },
+    {
+     "year": 2019,
+     "what": "Championnat de France de moyenne distance",
+     "who": "Patrick Quintin",
+     "cat": "H50",
+     "medal": 3
+    }
+   ],
+   "relays": [
+    {
+     "year": 2026,
+     "what": "Championnat de France de relais sprint",
+     "place": 3,
+     "team": "Penhoët · Guivarc'h · Abgrall · Morvan"
+    },
+    {
+     "year": 2025,
+     "what": "Championnat de France de relais sprint",
+     "place": 5,
+     "team": "PCSO 1"
+    },
+    {
+     "year": 2024,
+     "what": "Championnat de France de relais sprint",
+     "place": 2,
+     "team": "Penhoët · Ferrec · Guivarc'h · Morvan"
+    },
+    {
+     "year": 2024,
+     "what": "Championnat de ligue de relais sprint",
+     "place": 1,
+     "team": "PCSO 1"
+    }
+   ]
+  },
+  "figures": {
+   "members": 78,
+   "juniors": 14,
+   "women": 0.41,
+   "ranked": 34,
+   "seasons": [
+    {
+     "year": 2019,
+     "members": 38
+    },
+    {
+     "year": 2020,
+     "members": 35
+    },
+    {
+     "year": 2021,
+     "members": 44
+    },
+    {
+     "year": 2022,
+     "members": 52
+    },
+    {
+     "year": 2023,
+     "members": 61
+    },
+    {
+     "year": 2024,
+     "members": 66
+    },
+    {
+     "year": 2025,
+     "members": 72
+    },
+    {
+     "year": 2026,
+     "members": 78
+    }
+   ],
+   "pyramid": [
+    {
+     "band": "moins de 18",
+     "w": 6,
+     "m": 8
+    },
+    {
+     "band": "18-25",
+     "w": 12,
+     "m": 15
+    },
+    {
+     "band": "26-39",
+     "w": 8,
+     "m": 11
+    },
+    {
+     "band": "40-54",
+     "w": 4,
+     "m": 8
+    },
+    {
+     "band": "55 et plus",
+     "w": 2,
+     "m": 4
+    }
+   ]
+  },
+  "records": [
+   {
+    "label": "Record du Sprint des Chantiers",
+    "value": "12:58",
+    "who": "Maël Guivarc'h"
+   },
+   {
+    "label": "Le plus de courses en 2026",
+    "value": "46 courses",
+    "who": "Tom Kerneis"
+   },
+   {
+    "label": "Plus longue série de week-ends",
+    "value": "31 week-ends",
+    "who": "Hélène Garrec"
+   },
+   {
+    "label": "Plus jeune podium national",
+    "value": "14 ans",
+    "who": "Clara Penhoët"
+   }
+  ],
+  "maps": [
+   {
+    "id": "vv",
+    "name": "Vieille ville de Port-Clément",
+    "year": 2025,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Gaëtan Riou",
+    "area": "0,6 km²",
+    "x": 548,
+    "y": 250,
+    "w": 74,
+    "h": 46,
+    "thumb": "/assets/sites/demo/portclement/carte-vv.svg",
+    "state": "ok",
+    "price": "1 € la carte A4"
+   },
+   {
+    "id": "pc",
+    "name": "Parc des Chantiers",
+    "year": 2024,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Gaëtan Riou",
+    "area": "0,3 km²",
+    "x": 712,
+    "y": 238,
+    "w": 62,
+    "h": 38,
+    "thumb": "/assets/sites/demo/portclement/carte-pc.svg",
+    "state": "ok",
+    "price": "1 € la carte A4"
+   },
+   {
+    "id": "mo",
+    "name": "Quartier du Môle et jetée",
+    "year": 2026,
+    "scale": "1:3 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Gaëtan Riou, Malo Quéré",
+    "area": "0,2 km²",
+    "x": 656,
+    "y": 318,
+    "w": 34,
+    "h": 58,
+    "thumb": "/assets/sites/demo/portclement/carte-mo.svg",
+    "state": "Nouvelle carte : première séance le 3 décembre",
+    "price": "1 € la carte A4"
+   },
+   {
+    "id": "co",
+    "name": "Campus de la Corderie",
+    "year": 2023,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Anouk Lemarié, Gaëtan Riou",
+    "area": "0,4 km²",
+    "x": 600,
+    "y": 140,
+    "w": 68,
+    "h": 44,
+    "thumb": "/assets/sites/demo/portclement/carte-co.svg",
+    "state": "ok",
+    "price": "1 € la carte A4"
+   },
+   {
+    "id": "dn",
+    "name": "Dunes de la Sauvagine — Nord",
+    "year": 2026,
+    "scale": "1:7 500",
+    "norm": "ISOM 2017-2",
+    "mapper": "Gaëtan Riou (LiDAR et terrain)",
+    "area": "1,1 km²",
+    "x": 176,
+    "y": 318,
+    "w": 124,
+    "h": 46,
+    "thumb": "/assets/sites/demo/portclement/carte-dn.svg",
+    "state": "ok",
+    "price": "2 € la carte imprimée"
+   },
+   {
+    "id": "ds",
+    "name": "Dunes de la Sauvagine — Sud",
+    "year": 2022,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "Bernard Malvoisin (Haut-Vernay Orientation)",
+    "area": "1,8 km²",
+    "x": 330,
+    "y": 314,
+    "w": 118,
+    "h": 46,
+    "thumb": "/assets/sites/demo/portclement/carte-ds.svg",
+    "state": "ok",
+    "price": "2 € la carte imprimée"
+   }
+  ],
+  "courses": [
+   {
+    "id": "pp1",
+    "name": "Parcours du Vieux Port",
+    "place": "Office de tourisme, place du Môle",
+    "x": 566,
+    "y": 268,
+    "levels": [
+     "vert",
+     "bleu"
+    ],
+    "km": 2.1,
+    "kind": "urbain",
+    "pmr": true,
+    "state": "ok",
+    "checked": "2026-11-12",
+    "text": "10 balises : des plaques numérotées sur le mobilier urbain. Facile, en famille.",
+    "app": true
+   },
+   {
+    "id": "pp2",
+    "name": "Parcours des Dunes",
+    "place": "Dunes de la Sauvagine, parking de la Pointe",
+    "x": 226,
+    "y": 302,
+    "levels": [
+     "bleu",
+     "rouge"
+    ],
+    "km": 3.4,
+    "kind": "forêt",
+    "state": "ok",
+    "checked": "2026-10-30",
+    "text": "12 balises sur poteaux de bois, à ne pas chercher dans la dune protégée. Chaussures à crampons.",
+    "app": true
+   }
+  ],
+  "events": [
+   {
+    "id": "sdc27",
+    "date": "2027-03-14",
+    "name": "Sprint des Chantiers",
+    "place": "Parc des Chantiers, Port-Clément",
+    "level": "Rég.",
+    "state": "open",
+    "tabs": [
+     "annonce",
+     "inscriptions",
+     "departs",
+     "direct"
+    ],
+    "text": "9e édition. Régionale et manche de la Coupe de la Ligue de sprint : arène sous la grande grue jaune, départs dans les cales, arrivée sur le quai des Forges. Cinq circuits, du découverte à l'élite.",
+    "image": "/assets/sites/demo/portclement/depart.svg",
+    "featured": true,
+    "href": "ozimut:entry:sdc27"
+   },
+   {
+    "id": "dh27",
+    "date": "2027-01-24",
+    "name": "Dunes d'hiver",
+    "place": "Dunes de la Sauvagine Nord",
+    "level": "Rég.",
+    "state": "open",
+    "tabs": [
+     "annonce",
+     "inscriptions"
+    ],
+    "text": "Régionale moyenne distance · 186 inscrits",
+    "href": "ozimut:entry:a5"
+   },
+   {
+    "id": "sdc26",
+    "date": "2026-03-15",
+    "name": "Sprint des Chantiers 2026",
+    "place": "Parc des Chantiers",
+    "level": "Rég.",
+    "state": "done",
+    "tabs": [
+     "resultats",
+     "splits",
+     "analyse",
+     "photos"
+    ],
+    "text": "286 coureurs, 41 bénévoles",
+    "href": "ozimut:results:sdc26"
+   },
+   {
+    "id": "nc25",
+    "date": "2025-12-13",
+    "name": "Nuit des Chantiers 2025",
+    "place": "Parc des Chantiers",
+    "state": "done",
+    "tabs": [
+     "resultats",
+     "analyse"
+    ],
+    "text": "Entraînement ouvert, 64 coureurs"
+   }
+  ],
+  "analyses": [
+   {
+    "id": "an1",
+    "date": "2026-11-26",
+    "title": "Ruelles du vieux port · poste 4 → 5 : la rampe ou le quai ?",
+    "runners": 7,
+    "thumb": "/assets/sites/demo/portclement/carte-vv.svg",
+    "href": "https://ozimut.com/#/analyses?id=demo"
+   },
+   {
+    "id": "an2",
+    "date": "2026-11-21",
+    "title": "Dunes de la Sauvagine · poste 6 → 7 : la crête ou la lette ?",
+    "runners": 5,
+    "thumb": "/assets/sites/demo/portclement/carte-dn.svg",
+    "href": "https://ozimut.com/#/analyses?id=demo"
+   },
+   {
+    "id": "an3",
+    "date": "2026-11-19",
+    "title": "Papillons au Parc des Chantiers · poste 2 → 3",
+    "runners": 9,
+    "thumb": "/assets/sites/demo/portclement/carte-pc.svg",
+    "href": "https://ozimut.com/#/analyses?id=demo"
+   }
+  ],
+  "virtual": [
+   {
+    "id": "v1",
+    "name": "Vieille ville · circuit Orange court — record 8:41, A. Salaün",
+    "km": 2.4,
+    "thumb": "/assets/sites/demo/portclement/virtuoz.svg",
+    "href": "https://ozimut.com/#/virtuoz"
+   },
+   {
+    "id": "v2",
+    "name": "Parc des Chantiers · circuit Bleu — record 5:12, Nina L.",
+    "km": 1.5,
+    "thumb": "/assets/sites/demo/portclement/carte-pc.svg",
+    "href": "https://ozimut.com/#/virtuoz"
+   },
+   {
+    "id": "v3",
+    "name": "Dunes Nord · circuit Violet moyen — record 19:36, S. Morvan",
+    "km": 4.1,
+    "thumb": "/assets/sites/demo/portclement/carte-dn.svg",
+    "href": "https://ozimut.com/#/virtuoz"
+   }
+  ],
+  "join": {
+   "contact": "Solène Kerbrat, entraîneure (solene@portclement.example)",
+   "season": "2027",
+   "online": true
+  }
+ }
+}

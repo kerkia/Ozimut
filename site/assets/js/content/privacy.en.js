@@ -161,6 +161,65 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         and never sent to Ozimut: only the references recognised and ticked are, to mark the payments. Netting between two clubs that
         have both accepted it is information only. When an account is deleted, the lines of the clubs' accounts about it stay in their
         accounts, no longer tied to the account.</p>
+      <h2 style="font-size:16px">Club websites</h2>
+      <p>A club, a committee, a league or an event can have its public website on ${SITE}, at the address ozimut.com/&lt;name&gt;
+        (since 1 December 2026; building them is reserved to the site's administrators for now). <b>The club is the publisher of its
+        site</b>: it chooses the content, answers for it, and its legal notice names the association and its director of publication;
+        ${SITE} is its host. For each site, the site's storage space (Cloudflare) keeps: its pages, appearance and settings, the draft
+        being edited and the last 30 published versions (with the date, the name of who published them and an optional note); its
+        articles, with the author's name shown under the article; the images uploaded, with their alternative text, their credit, who
+        uploaded them and when, and a box by which the club states that the parents of recognisable minors have agreed; a log of the last
+        200 actions (who published or changed what, and when). What the club writes and shows there — texts, photos, people's names — is
+        its responsibility: it publishes a photo or a name only with the consent of the people concerned. The log and the versions are
+        seen only by the club's managers and webmasters.</p>
+      <p>Some of a site's blocks fill themselves with what ${SITE} already knows of the club: its agenda, its events and trainings, the
+        entries open, its maps whose rights allow a thumbnail to be shown, the analyses open to visitors, its honours, overall figures,
+        and its members' results as the organisers and the federation publish them, over the period alone that the federation shows
+        without signing in. An anonymised runner (see “Your rights”) never appears in them. Minors are named by their first name and the
+        initial of their last name, unless the club chooses the full name. The members' ranking is shown only to the club's signed-in
+        members, unless the club makes it public or does not show it at all; the club may also not show its members' results. A training
+        that is not open to everyone appears there, to someone who is not a member of the club, only by its name, date and number signed
+        up. A member who does not want to appear there asks their club's webmaster, who removes them from every block; they may also
+        write to ${SITE} (see “Your rights”).</p>
+      <p><b>Counting visits:</b> a site counts its visits by day and by page, and the name of the site the visitor comes from (a search
+        engine, for instance); nothing else — no IP address, cookie, identifier or browser. These numbers are kept with the site and seen
+        only by its managers and webmasters. A public site sets no cookie; the browser may only remember there the choice of the light or
+        dark theme.</p>
+      <p><b>Contact form:</b> a visitor's message (their name, e-mail address, subject and text) is sent by e-mail to the members of the
+        club's board the subject names (its managers otherwise), and their reply goes straight to the visitor's address. ${SITE} does not
+        keep the message. Cloudflare's Turnstile service checks that it is sent by a person, and the number of messages is limited by IP
+        address, with a counter erased after about a day.</p>
+      <p>A site is kept until the club deletes it, with everything it holds. When an account is deleted, nothing of a club's site goes:
+        the account's name and number are taken out of the log, the versions and the images, and its articles stay under the author's
+        name they show, unless the club is asked to remove them. The demonstration sites are entirely invented: their people, clubs and
+        places do not exist.</p>
+      <h2 style="font-size:16px">Clubs' members' areas</h2>
+      <p>A site's members' area (ozimut.com/&lt;name&gt;/membres, since 1 December 2026) is open only to the club's members signed in to
+        their ${SITE} account; search engines do not index it. It holds:</p>
+      <ul>
+        <li><b>My profile</b>: your phone and an e-mail address, which you show or not to the other members (each separately, hidden by
+          default), your sex (for your age category), your SportIdent card numbers (five at most), a photo, and a person to call in an
+          emergency (name and phone), whom only the club's managers see.</li>
+        <li><b>The directory</b>: the club's members, with their name, age category, roles, card numbers, photo, and their e-mail and
+          phone only if they chose to show them.</li>
+        <li><b>Race entries</b>: the club's entries officer opens a race; each member enters it, or enters one of their runners (“My
+          runners”) or another member of the club. An entry keeps the name, licence number, age category, course, the card or its hire,
+          the options (seats offered or asked for in car-sharing and the town leaving from, lodging, meal), a remark, who made it and
+          when, and who pays it under the club's rules; it is marked “late” or “changed” when it is. The club's members see the list of
+          entrants; the officer exports it and types it themselves on the federation's site, then marks it as sent (with their name and
+          the time): ${SITE} sends nothing to the federation. The lists stay in the area until the officer deletes them.</li>
+        <li><b>Documents</b> reserved to members (minutes, rules, forms) that the managers and webmasters upload there, with the name of
+          who uploaded them and when; they remove them at any time.</li>
+        <li><b>Car-sharing and small ads</b>: the members' small ads (the last 120, signed with their name) and the seats asked for in
+          the cars entrants offer.</li>
+        <li><b>Messages</b>: the club's messages, by group (everyone, juniors, competitors, board), signed by their author; the last 200
+          of each group are kept. Everyone removes their own; the managers may remove any ad or message.</li>
+      </ul>
+      <p>Legal basis: the performance of the service the club gives its members. What a member does not want to show in the area, they
+        ask the club (its managers) to remove, or remove from their profile themselves. When an account is deleted, its card and photo
+        in every club, its entries to coming races, its ads and its seat requests are erased; the entries it made for others stay,
+        without its name; its messages stay, signed “former member”. The members' area of a demonstration site runs in the browser,
+        with invented people: nothing is sent.</p>
       <h2 style="font-size:16px">From your phone</h2>
       <p>“From my phone” takes a photo of the map or a file (a trace) from your phone to your computer: the file waits in the site's storage (Cloudflare) under a one-time link, valid for 15 minutes, and is deleted as soon as the computer has received it or you close the code's window; a file never received is deleted the next day at the latest. Neither the link nor the file carries your name, and no account is needed on the phone.</p>
       <h2 style="font-size:16px">Health: articles and copyright</h2>

@@ -16,6 +16,10 @@ import { nameKey } from "../_middleware.js";
 export const ROLES = ["manager", "organiser", "mapper", "treasurer", "coach"];
 // (a manager is not a coach by that alone: what runners share with their coaches is for the people named coaches)
 export const RIGHTS = { manage: ["manager"], organise: ["manager", "organiser"], map: ["manager", "mapper"], treasure: ["manager", "treasurer"], coach: ["coach"] };
+// the club's website (docs/sites/design.md « Roles and rights »): its webmaster builds and publishes it, an editor writes its
+// articles; the club's entries officer collects the members' race sign-ups
+ROLES.push("webmaster", "editor");
+Object.assign(RIGHTS, { site: ["manager", "webmaster"], write: ["manager", "webmaster", "editor"], entries: ["manager", "organiser"] });
 export const KINDS = ["club", "committee", "league", "federation"];
 export const POLICIES = ["self", "champ", "all", "case"];
 export const DEFAULTS = () => ({ events_by: "organisers", default_team: true,

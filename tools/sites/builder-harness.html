@@ -1,0 +1,66 @@
+<!doctype html>
+<!-- The builder of the clubs' sites (pages/clubsite.js) without a server: /api/sites answered in memory from
+     tools/sites/sample/. Serve the working copy with tools/sites/harness_server.py (it maps /assets/ to site/assets/), then
+     open /tools/sites/builder-harness.html — #new: no site yet (the assistant); ?sw=<section> in the hash opens one. -->
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builder harness</title>
+<link rel="stylesheet" href="/site/assets/app.css">
+<style>body { background: var(--plane); margin: 0; } main { max-width: 1500px; margin: 0 auto; padding: 16px; }</style>
+</head>
+<body>
+<main id="main"><div class="page-head"><div><h1>Club harness</h1></div></div><div id="panel"></div></main>
+<script>window.addEventListener("error", (e) => { document.body.insertAdjacentHTML("afterbegin", `<pre style="color:red">${e.message} ${e.filename}:${e.lineno}</pre>`); }); window.addEventListener("unhandledrejection", (e) => { document.body.insertAdjacentHTML("afterbegin", `<pre style="color:red">${e.reason?.stack || e.reason}</pre>`); });</script>
+<script type="module">
+const theme = new URLSearchParams(location.search).get("theme"); if (theme) document.documentElement.dataset.theme = theme;
+const fresh = location.hash.includes("new");
+const sample = await (await fetch("/tools/sites/sample/site.json")).json();
+const live = await (await fetch("/tools/sites/sample/live-data.json")).json().catch(() => ({}));
+const pj = await (await fetch("/tools/sites/sample/posts.json")).json().catch(() => []);
+const posts0 = Array.isArray(pj) ? pj : pj.posts || [];
+sample.demoData = sample.demoData || live.data || live; delete sample.demo; delete sample.demoNote;
+const org = { id: 42, name: "Haut-Vernay Orientation", kind: "club", cc: "FR", code: "9604VA", state: "claimed" };
+const meta = (slug) => ({ key: "42", org: 42, sub: "", slug, kind: sample.kind, name: sample.name, state: "published", draftRev: 3, pubRev: 2, pubAt: "2026-11-26T20:14:00Z", byName: "Camille Rozan" });
+const db = { site: fresh ? null : { meta: meta("hautvernay"), rev: 3, doc: structuredClone(sample), pub: (() => { const p = structuredClone(sample); if (p.pages?.[0]?.blocks?.[0]) p.pages[0].blocks[0].props = { ...p.pages[0].blocks[0].props, title: "Ancien titre" }; return p; })() },
+  posts: posts0.map((p, i) => ({ id: `p${i}abcdefgh`.slice(0, 10), state: "published", ...p })), media: [] };
+const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
+const real = window.fetch.bind(window);
+window.fetch = async (url, opt = {}) => {
+  const u = String(url);
+  if (!u.includes("api/sites")) return real(url, opt);
+  const p = new URL(u, location.href).pathname.replace(/^.*api\/sites/, "");
+  const m = opt.method || "GET", body = opt.body && typeof opt.body === "string" ? JSON.parse(opt.body) : opt.body;
+  await new Promise((r) => setTimeout(r, 120));
+  if (p === "" && m === "GET") return json({ open: false, admin: true, orgs: [{ org, rights: { site: true, write: true }, sites: db.site ? [db.site.meta] : [] }] });
+  if (p === "" && m === "POST") { db.site = { meta: meta(body.name || "hautvernay"), rev: 1, doc: { ...structuredClone(sample), pages: [] } }; db.site.meta.pubRev = 0; db.site.meta.state = "draft"; return json({ key: "42", meta: db.site.meta, draft: { rev: 1, doc: db.site.doc } }, 201); }
+  if (p.startsWith("/name")) { const n = new URL(u, location.href).searchParams.get("check"); return json(n === "taken-name" ? { name: n, ok: false, error: "taken" } : { name: n, ok: true }); }
+  const [, key, what, ...rest] = p.split("/");
+  const S = db.site;
+  if (!what && m === "GET") return json({ meta: S.meta, url: `/${S.meta.slug}`, rights: { site: true, write: true }, draft: { rev: S.rev, doc: S.doc }, pub: S.pub,
+    versions: [{ n: 2, at: "2026-11-26T20:14:00Z", name: "Camille Rozan", note: "Tarifs 2027" }, { n: 1, at: "2026-11-19T17:02:00Z", name: "Hugo Tessandier", note: "" }],
+    team: [{ uid: 1, name: "Camille Rozan", roles: ["webmaster"] }, { uid: 2, name: "Mathilde Arvier", roles: ["manager"] }, { uid: 3, name: "Hugo Tessandier", roles: ["editor"] }], quota: { used: 312e6, limit: 524288000 } });
+  if (what === "draft" && m === "PUT") { if (body.base !== S.rev) return json({ error: "conflict", rev: S.rev, at: "", by: 3 }, 409); S.doc = body.doc; S.rev++; return json({ rev: S.rev, at: new Date().toISOString(), problems: [] }); }
+  if (what === "publish") { S.pub = structuredClone(S.doc); S.meta.pubRev++; S.meta.state = "published"; return json({ meta: S.meta, version: S.meta.pubRev }); }
+  if (what === "unpublish") { S.meta.state = "draft"; return json({ meta: S.meta }); }
+  if (what === "versions") return json({ versions: [] });
+  if (what === "restore") { return json({ rev: ++S.rev, doc: S.pub }); }
+  if (what === "name") { S.meta.slug = body.name; return json({ meta: S.meta }); }
+  if (what === "media") return json({ images: db.media, quota: { used: 312e6, limit: 524288000 } });
+  if (what === "img" && m === "POST") { const sha = [...crypto.getRandomValues(new Uint8Array(32))].map((b) => b.toString(16).padStart(2, "0")).join(""); const img = { sha, ref: `img:${sha}`, w: 800, h: 600, size: 123456, alt: decodeURIComponent(opt.headers["X-Alt"] || "") }; db.media.unshift(img); return json({ img }, 201); }
+  if (what === "img" && m === "PATCH") { const im = db.media.find((x) => x.sha === rest[0]); Object.assign(im, body); return json({ img: im }); }
+  if (what === "posts" && !rest.length && m === "GET") return json({ posts: db.posts });
+  if (what === "posts" && !rest.length && m === "POST") { const post = { ...body, id: Math.random().toString(36).slice(2, 12), state: "draft" }; db.posts.unshift(post); return json({ post }, 201); }
+  if (what === "posts" && rest.length === 1 && m === "GET") return json({ post: db.posts.find((x) => x.id === rest[0]) });
+  if (what === "posts" && rest.length === 1 && m === "PUT") { const x = db.posts.find((y) => y.id === rest[0]); Object.assign(x, body); return json({ post: x }); }
+  if (what === "posts" && rest.length === 2) { const x = db.posts.find((y) => y.id === rest[0]); x.state = rest[1] === "publish" ? "published" : rest[1] === "propose" ? "proposed" : "draft"; return json({ post: x }); }
+  if (what === "stats") { const months = {}; const d = new Date(); for (let i = 0; i < 40; i++) { const x = new Date(d - i * 864e5); const ym = x.toISOString().slice(0, 7), dd = x.toISOString().slice(8, 10); (months[ym] ||= { days: {}, refs: { "google.com": 120, "ozimut.com": 80 } }).days[dd] = { "": 20 + (i % 7) * 4, resultats: 8 + (i % 5) }; } return json({ months }); }
+  if (what === "log") return json({ log: [{ at: "2026-11-26T20:14:00Z", name: "Camille Rozan", what: "publish", ref: "2", note: "Tarifs 2027" }, { at: "2026-11-19T17:02:00Z", name: "Hugo Tessandier", what: "post-propose", ref: "stage" }] });
+  return json({ error: "not found" }, 404);
+};
+localStorage.setItem("cnx.session", JSON.stringify({ uid: 1, nom: "Camille Rozan", admin: true, lic: "", until: Date.now() + 864e5 }));
+const { render } = await import("/site/assets/js/pages/clubsite.js");
+await render(document.getElementById("panel"), org, {});
+</script>
+</body>
+</html>

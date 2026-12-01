@@ -771,6 +771,13 @@ def main(argv: list[str] | None = None) -> None:
         import site_public
         from countries.fr import public_period
         site_public.write(OUT, public_period.public_from(conn))
+    # the clubs' websites' digest (site_clubsite.py, docs/sites/design.md), from the public copy just written: never a reason
+    # for the build to fail
+    try:
+        import site_clubsite
+        site_clubsite.safe_build(OUT)
+    except Exception as e:                       # (an import error too)
+        print(f"  club sites' digest: not built ({type(e).__name__}: {e})")
     total = sum(f.stat().st_size for f in OUT.rglob("*.json"))
     nfiles = sum(1 for _ in OUT.rglob("*.json"))
     print(f"done in {time.monotonic()-t0:.0f}s: {nfiles:,} files, {total/1e6:.1f} MB — "

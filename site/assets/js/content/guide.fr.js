@@ -549,7 +549,9 @@ export function build(X) {
   const ORGA = [["qui", "Mes événements"], ["evenement", "Créer un événement"], ["trace", "Tracé"], ["horaires", "Inscriptions et départs"], ["direct", "Direct"],
     ["resultats", "Résultats"], ["analyses", "Analyse"],
     // Chronoz, the race timing: its tab is the administrators' only for now (pages/manage.js), and so are its chapters
-    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "L'application Chronoz"]] : []), ["equipe", "L'équipe"]];
+    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "L'application Chronoz"]] : []), ["equipe", "L'équipe"],
+    // the clubs' websites: their builder (« Mon club › Site web ») is the administrators' only for now (SITES_OPEN), and so is this chapter
+    ...(admin ? [["siteweb", "Le site du club"]] : [])];
   function orga() {
     return chapters(ORGA, {
       qui: () => html`
@@ -947,6 +949,110 @@ export function build(X) {
           <p>L'installation de l'application, la liaison des ordinateurs de l'arène, l'impression directe et les postes radio sont décrits dans
             ${CHAP("chrono-app", "L'application Chronoz")}.</p>`, "chrono-regles")}`,
       "chrono-app": () => appDoc("L'application Chronoz"),
+      siteweb: () => html`
+        ${slide("Le site du club", "Un site web public, tenu à jour par Ozimut", html`
+          <p>Un club, un comité, une ligue ou un événement peut avoir son site web public à l'adresse <b>ozimut.com/nom-du-club</b>. Il se
+            construit dans ${P("#/monclub?onglet=site", "Mon club › Site web")} : des <b>pages</b> faites de <b>blocs</b>, et un <b>thème</b>
+            pour l'apparence. La moitié des blocs sont <b>alimentés par Ozimut</b> : l'agenda, les entraînements, les résultats, les
+            palmarès se mettent à jour seuls, si bien que le site reste vivant sans que personne n'écrive. Le site a aussi un
+            <b>espace adhérents</b> (ozimut.com/nom-du-club/membres) qui remplace ce que les clubs gardent derrière un mot de passe :
+            inscriptions aux courses, annuaire, documents, covoiturage, messages.</p>
+          <div class="mx-callout"><b>En essai, pour les administrateurs seulement.</b> L'onglet « Site web » de Mon club ne s'affiche pour
+            l'instant qu'aux administrateurs d'Ozimut, qui construisent les premiers sites avec les clubs. Les sites publiés, eux, sont
+            ouverts à tous, sans compte.</div>
+          <p>L'outil a huit rubriques : Tableau de bord (l'adresse et son code QR, la santé du site, les visites, les dernières actions),
+            Pages, Apparence, Actualités, Médias, Équipe du site, Réglages et Publication. <b>Le club est l'éditeur de son site</b> : ses
+            mentions légales (Réglages) nomment l'association et son directeur de la publication ; Ozimut l'héberge.</p>`, "siteweb-intro")}
+        ${slide("Le site du club", "Qui fait quoi", html`
+          ${list([
+            html`<b>Webmaster</b> : construit et publie le site — pages, apparence, réglages, articles, médias.`,
+            html`<b>Rédacteur</b> : écrit les articles. Si « Relire les articles des rédacteurs avant leur publication » est coché (Équipe du
+              site), il les propose et un webmaster les publie ; sinon il les publie lui-même.`,
+            html`<b>Responsable</b> : tous les droits sur le club, son site compris.`,
+            html`Les rôles se donnent dans « Membres et rôles » de Mon club, par un lien d'invitation comme les autres. Le journal du site
+              (Équipe du site) garde qui a publié ou changé quoi, et quand.`,
+          ])}`, "siteweb-roles")}
+        ${slide("Le site du club", "Les pages et les blocs", html`
+          <p>« Ajouter une page » part d'un modèle — pages d'un club, d'un comité ou d'une ligue, d'un événement — dont les blocs ⚡ se
+            remplissent tout de suite avec ce qu'Ozimut sait du club. Chaque bloc s'ajoute, se déplace, se masque ou se réserve aux
+            membres ; l'aperçu montre la page telle qu'elle sera.</p>
+          <div class="mx-grid">
+            <div class="mx-box" style="--c:var(--s1)"><h3>Rédigés par le club</h3><p>Vous écrivez le contenu : texte, photos, galerie,
+              équipe, partenaires, questions fréquentes, formulaire de contact… Les messages du formulaire partent par e-mail au
+              destinataire choisi pour chaque sujet (les responsables sinon), et la réponse va directement au visiteur.</p></div>
+            <div class="mx-box" style="--c:var(--s2)"><h3>Alimentés par Ozimut ⚡</h3><p>Ils se tiennent à jour seuls : prochaines courses
+              et entraînements, inscriptions ouvertes, résultats du week-end, palmarès, chiffres du club, cartes, analyses ouvertes,
+              course en direct. Un comité ou une ligue a les siens, à l'échelle de son territoire.</p></div>
+          </div>
+          ${list([
+            html`<b>Ce que les blocs ⚡ montrent des membres</b> (Réglages › Données publiées) : les résultats tels que les organisateurs et la
+              fédération les publient, sur la seule période publique ; jamais un coureur anonymisé ; les mineurs avec leur prénom et
+              l'initiale du nom (ou le nom complet, si le club le choisit) ; le classement aux membres connectés seulement, à tous, ou à
+              personne. « Coureurs à ne jamais montrer » retire un coureur de tous les blocs : c'est ce que fait le webmaster quand un membre
+              le demande.`,
+            html`<b>Les langues</b> : un site peut se lire en plusieurs langues ; chaque bloc se traduit dans son formulaire.`,
+          ])}`, "siteweb-blocs")}
+        ${slide("Le site du club", "Apparence, actualités et médias", html`
+          ${list([
+            html`<b>Apparence</b> : six thèmes prêts (Sous-bois, Sprint, Institution, Magazine, Carte, Nuit), puis les couleurs — prises du
+              logo si vous voulez —, les polices, l'arrondi, l'espacement, l'en-tête, le motif. Les contrastes sont vérifiés en clair et en
+              sombre, et « Corriger » les rend lisibles. Le visiteur choisit le clair ou le sombre.`,
+            html`<b>Actualités</b> : les articles du site, qui paraissent dans les blocs « Actualités » et dans le fil du site — titre, résumé,
+              texte, image de couverture, catégories, auteur affiché ; un article peut être épinglé en tête.`,
+            html`<b>Médias</b> : les images, réduites à 2 400 pixels avant l'envoi. Donnez à chacune un texte alternatif (ce qu'elle montre,
+              pour les lecteurs d'écran) et son crédit. Une photo où des mineurs sont reconnaissables ne se publie qu'avec l'accord de leurs
+              parents : cochez alors « Mineurs : autorisation vérifiée ». Le club répond des photos et des noms qu'il publie. Un site dispose
+              de 500 Mo pour ses images et ses articles.`,
+          ])}`, "siteweb-apparence")}
+        ${slide("Le site du club", "Publier", html`
+          <p>Le brouillon s'enregistre tout seul et ne change le site en ligne qu'au moment de publier. « Publication » montre les
+            modifications depuis la dernière publication, « Voir le brouillon comme un visiteur », puis « Publier maintenant » avec une note
+            pour le journal.</p>
+          ${list([
+            html`<b>Les versions</b> : les 30 dernières publications sont gardées ; « Remettre en brouillon » en reprend une, sans la publier.`,
+            html`<b>Retirer le site d'Internet</b> : l'adresse montre « site introuvable », le brouillon et les versions restent.`,
+            html`<b>Changer l'adresse</b> (Réglages) : l'ancienne adresse continue de mener au site.`,
+            html`<b>Les visites</b> (Tableau de bord) : comptées par jour et par page, avec le site d'où viennent les visiteurs, sans cookie
+              ni donnée personnelle.`,
+          ])}`, "siteweb-publier")}
+        ${slide("Le site du club", "Les sites d'événements", html`
+          <p>Une course ou un week-end peut avoir son propre site, à l'adresse du club suivie de son nom (ozimut.com/nom-du-club/nom) :
+            Réglages › Sites d'événements › « Créer le site de l'événement ». Ses dates et son lieu (Réglages › L'événement) règlent ce qu'il
+            montre <b>avant</b> (l'annonce, les inscriptions), <b>pendant</b> (le direct, les départs) et <b>après</b> la course (les
+            résultats, les photos), et ses blocs ⚡ sont alimentés par les inscriptions et le direct de l'événement d'Orga.</p>`, "siteweb-evenements")}
+        ${slide("Le site du club", "L'espace adhérents", html`
+          <p>L'espace adhérents s'ouvre aux membres du club connectés à leur compte Ozimut (Réglages › Espace membres l'active). On y trouve
+            le Tableau de bord, les Inscriptions aux courses, les Entraînements, l'Annuaire, Mon profil (téléphone et e-mail montrés ou non,
+            puces SportIdent, photo, personne à prévenir en cas d'urgence — vue des seuls responsables), les Documents réservés, Covoiturage
+            et annonces, et les Messages par groupe (tous, jeunes, compétiteurs, bureau).</p>
+          <p><b>Les inscriptions aux courses, pour le responsable des inscriptions</b> (un responsable ou un organisateur du club) :</p>
+          <div class="mx-steps">
+            <div class="mx-step"><b>Ouvrir la collecte</b>« Ouvrir une course aux inscriptions du club » cherche la course dans l'agenda
+              d'Ozimut (nom, date, lieu et clôture de la fédération repris) ; sinon « Collecte libre ». On donne les circuits, la date limite
+              du club (proposée trois jours avant celle de la fédération), les options (covoiturage, hébergement, repas), les tarifs et un mot
+              aux adhérents. Une collecte « Relais » demande seulement les disponibilités.</div>
+            <div class="mx-step"><b>Les adhérents s'inscrivent</b>Chacun s'inscrit, ou inscrit un de « Mes coureurs » (sa famille) ou un
+              autre membre du club : le circuit se choisit dans la liste, la puce est déjà remplie (ou « location »), avec les options et une
+              remarque. Une inscription par personne ; chacun reprend ou corrige les siennes.</div>
+            <div class="mx-step"><b>Vérifier et exporter</b>À la date limite du club, « Contrôles avant envoi » signale ce qui manque — puce,
+              licence, catégorie, circuit — et les demandes tardives, à accepter ou non. « Exporter pour la saisie » donne la liste dans
+              l'ordre du formulaire de la fédération : licence, nom, prénom, catégorie, circuit, puce (à copier dans un tableur ou en CSV).</div>
+            <div class="mx-step"><b>Saisir puis marquer</b>Vous la tapez sur le site de la fédération, puis « Marquer comme transmise » :
+              votre nom et l'heure sont notés. Ozimut n'envoie rien à la fédération.</div>
+          </div>
+          ${list([
+            html`<b>Après l'envoi</b> : une inscription ajoutée ou modifiée est signalée « Ajoutée après l'envoi » ou « Modifiée après
+              l'envoi » ; une inscription retirée reste, marquée « à annuler sur le site de la fédération », jusqu'à ce que vous l'effaciez.
+              Après la date limite du club, une inscription arrive comme « Demande tardive ».`,
+            html`Si l'organisateur prend ses inscriptions sur Ozimut (case de la collecte), rien n'est à ressaisir : la liste du club peut
+              lui être envoyée telle quelle.`,
+          ])}`, "siteweb-membres")}
+        ${slide("Le site du club", "Reprendre le contenu d'un site existant", html`
+          <p>Pour les premiers clubs, les administrateurs d'Ozimut reprennent le contenu de leur site actuel : « Importer un site »
+            (Réglages) prend un fichier site.json — le document du site —, ses images et, s'il y en a, un posts.json (les articles) ; dans le
+            document, une image s'écrit « file: » suivi du nom de son fichier. Les images vont dans Médias, les articles deviennent des
+            brouillons, le brouillon du site est remplacé — <b>rien n'est publié</b> : le webmaster du club relit tout avant de publier. Le
+            club garde ses droits sur ses textes et ses photos ; elles ne sont reprises qu'avec son accord.</p>`, "siteweb-import")}`,
     });
   }
 

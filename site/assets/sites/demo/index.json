@@ -1,0 +1,21 @@
+{
+  "sites": [
+    {
+      "slug": "portclement",
+      "key": "demo-portclement"
+    },
+    {
+      "slug": "cdco96",
+      "key": "demo-cdco96"
+    },
+    {
+      "slug": "hautvernay",
+      "key": "demo-hautvernay"
+    },
+    {
+      "slug": "3jours",
+      "key": "demo-3jours",
+      "parent": "hautvernay"
+    }
+  ]
+}

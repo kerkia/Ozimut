@@ -1,0 +1,64 @@
+{
+ "posts": [
+  {
+   "id": "n1",
+   "slug": "bulletin-2",
+   "title": "Le bulletin 2 est en ligne",
+   "summary": "Distances définitives, échelles par catégorie, zones interdites et plan des parkings. Les catégories H/D 60 et plus courront la longue distance au 1:7 500.",
+   "html": "<p>Distances définitives, échelles par catégorie, zones interdites et plan des parkings : le bulletin 2 rassemble tout ce qu'il faut savoir pour préparer les trois étapes.</p><p>Nouveauté : les catégories H/D 60 et plus courront la longue distance au 1:7 500, pour une carte plus lisible sur les landes du plateau.</p>",
+   "cats": [
+    "Bulletins"
+   ],
+   "at": "2026-11-15",
+   "author": "Julien Castérot",
+   "cover": "/assets/sites/demo/3jours/map-plateau.svg",
+   "tr": {
+    "en": {
+     "title": "Bulletin 2 is out",
+     "summary": "Final distances, scales by class, embargoed areas and car parks. M/W 60+ will run the long distance at 1:7,500.",
+     "html": "<p>Final distances, scales by class, embargoed areas and car parks: bulletin 2 has everything you need to prepare the three stages.</p><p>New: M/W 60+ will run the long distance at 1:7,500, for an easier read on the plateau's heath.</p>"
+    }
+   }
+  },
+  {
+   "id": "n2",
+   "slug": "inscriptions-ouvertes",
+   "title": "Les inscriptions sont ouvertes",
+   "summary": "Licenciés, non-licenciés et coureurs étrangers dans le même formulaire Ozimut. Tarif 1 jusqu'au 28 février.",
+   "html": "<p>Licenciés, non-licenciés et coureurs étrangers s'inscrivent dans le même formulaire Ozimut, en français, en anglais, en allemand ou en espagnol. Le tarif 1 court jusqu'au 28 février.</p>",
+   "cats": [
+    "Inscriptions"
+   ],
+   "at": "2026-10-01",
+   "author": "Julien Castérot",
+   "cover": "/assets/sites/demo/3jours/sc-finish.svg",
+   "tr": {
+    "en": {
+     "title": "Entries are open",
+     "summary": "Licensed, unlicensed and foreign runners in the same Ozimut form. Early rate until 28 February.",
+     "html": "<p>Licensed, unlicensed and foreign runners all enter through the same Ozimut form, in French, English, German or Spanish. The early rate runs until 28 February.</p>"
+    }
+   }
+  },
+  {
+   "id": "n3",
+   "slug": "combe-noire-releves",
+   "title": "Combe-Noire : relevés terminés",
+   "summary": "Bernard Malvoisin a bouclé 214 heures de terrain. La carte gagne 38 hectares de combes au nord, jamais cartographiées.",
+   "html": "<p>Bernard Malvoisin a bouclé 214 heures de terrain. La carte de la Combe-Noire gagne 38 hectares de combes au nord, jamais cartographiées, qui accueilleront la moyenne distance.</p>",
+   "cats": [
+    "Cartes"
+   ],
+   "at": "2026-09-12",
+   "author": "Bernard Malvoisin",
+   "cover": "/assets/sites/demo/3jours/map-forest.svg",
+   "tr": {
+    "en": {
+     "title": "Combe-Noire: fieldwork done",
+     "summary": "Bernard Malvoisin has finished 214 hours of fieldwork. The map gains 38 hectares of re-entrants to the north, never mapped before.",
+     "html": "<p>Bernard Malvoisin has finished 214 hours of fieldwork. The Combe-Noire map gains 38 hectares of re-entrants to the north, never mapped before, which will host the middle distance.</p>"
+    }
+   }
+  }
+ ]
+}

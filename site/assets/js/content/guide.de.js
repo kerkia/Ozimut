@@ -555,7 +555,9 @@ export function build(X) {
   const ORGA = [["qui", "Meine Veranstaltungen"], ["evenement", "Eine Veranstaltung anlegen"], ["trace", "Bahnlegung"], ["horaires", "Anmeldungen und Starts"],
     ["direct", "Live"], ["resultats", "Ergebnisse"], ["analyses", "Analyse"],
     // Chronoz, the race timing: its tab is the administrators' only for now (pages/manage.js), and so are its chapters
-    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "Die Anwendung Chronoz"]] : []), ["equipe", "Das Team"]];
+    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "Die Anwendung Chronoz"]] : []), ["equipe", "Das Team"],
+    // the clubs' websites: their builder (« Mon club › Site web ») is the administrators' only for now (SITES_OPEN), and so is this chapter
+    ...(admin ? [["siteweb", "Die Website des Vereins"]] : [])];
   function orga() {
     return chapters(ORGA, {
       qui: () => html`
@@ -964,6 +966,117 @@ export function build(X) {
           <p>Die Installation der Anwendung, das Verbinden der Computer im Wettkampfzentrum, der Direktdruck und die Funkposten sind in
             ${CHAP("chrono-app", "Die Anwendung Chronoz")} beschrieben.</p>`, "chrono-regles")}`,
       "chrono-app": () => appDoc("Die Anwendung Chronoz"),
+      siteweb: () => html`
+        ${slide("Die Website des Vereins", "Eine öffentliche Website, von Ozimut aktuell gehalten", html`
+          <p>Ein Verein, ein Komitee, ein Landesverband oder eine Veranstaltung kann eine öffentliche Website unter der Adresse
+            <b>ozimut.com/vereinsname</b> haben. Sie wird unter ${P("#/monclub?onglet=site", "Mein Verein › Website")} gebaut: <b>Seiten</b>
+            aus <b>Blöcken</b> und ein <b>Design</b> für das Aussehen. Die Hälfte der Blöcke wird <b>von Ozimut gespeist</b>: Termine,
+            Trainings, Ergebnisse und Erfolge aktualisieren sich selbst, sodass die Website lebendig bleibt, ohne dass jemand schreibt. Die
+            Website hat außerdem einen <b>Mitgliederbereich</b> (ozimut.com/vereinsname/membres), der ersetzt, was Vereine heute hinter
+            einem Passwort halten: Laufanmeldungen, Mitgliederliste, Dokumente, Mitfahrgelegenheiten, Nachrichten.</p>
+          <div class="mx-callout"><b>In der Testphase, nur für Administratoren.</b> Der Reiter „Website“ in Mein Verein wird vorerst nur
+            den Administratoren von Ozimut angezeigt, die die ersten Websites mit den Vereinen bauen. Die veröffentlichten Websites selbst
+            sind für alle offen, ohne Konto.</div>
+          <p>Das Werkzeug hat acht Bereiche: Übersicht (die Adresse und ihr QR-Code, der Zustand der Website, die Besuche, die letzten
+            Aktionen), Seiten, Aussehen, Neuigkeiten, Medien, Website-Team, Einstellungen und Veröffentlichen. <b>Der Verein ist der
+            Herausgeber seiner Website</b>: Sein Impressum (Einstellungen) nennt den Verein und den Verantwortlichen für den Inhalt; Ozimut
+            hostet sie.</p>`, "siteweb-intro")}
+        ${slide("Die Website des Vereins", "Wer macht was", html`
+          ${list([
+            html`<b>Webmaster</b>: baut und veröffentlicht die Website — Seiten, Aussehen, Einstellungen, Artikel, Medien.`,
+            html`<b>Redaktion</b>: schreibt die Artikel. Ist „Artikel der Redaktion vor der Veröffentlichung prüfen“ angekreuzt
+              (Website-Team), legt sie sie zur Prüfung vor und ein Webmaster veröffentlicht sie; sonst veröffentlicht sie sie selbst.`,
+            html`<b>Vereinsverantwortliche</b>: alle Rechte am Verein, seine Website eingeschlossen.`,
+            html`Die Rollen werden unter „Mitglieder und Rollen“ in Mein Verein vergeben, wie die anderen über einen Einladungslink. Das
+              Protokoll der Website (Website-Team) hält fest, wer was veröffentlicht oder geändert hat, und wann.`,
+          ])}`, "siteweb-roles")}
+        ${slide("Die Website des Vereins", "Seiten und Blöcke", html`
+          <p>„Seite hinzufügen“ geht von einer Vorlage aus — Seiten eines Vereins, eines Verbands, einer Veranstaltung —, deren ⚡-Blöcke
+            sich sofort mit dem füllen, was Ozimut über den Verein weiß. Jeder Block lässt sich hinzufügen, verschieben, ausblenden oder den
+            Mitgliedern vorbehalten; die Vorschau zeigt die Seite so, wie sie sein wird.</p>
+          <div class="mx-grid">
+            <div class="mx-box" style="--c:var(--s1)"><h3>Vom Verein geschrieben</h3><p>Du schreibst den Inhalt: Text, Fotos, Galerie,
+              Team, Partner, häufige Fragen, Kontaktformular … Die Nachrichten des Formulars gehen per E-Mail an den für jeden Betreff
+              gewählten Empfänger (sonst an die Verantwortlichen), und die Antwort geht direkt an den Besucher.</p></div>
+            <div class="mx-box" style="--c:var(--s2)"><h3>Von Ozimut gespeist ⚡</h3><p>Sie halten sich selbst aktuell: kommende Läufe
+              und Trainings, offene Anmeldungen, die Ergebnisse des Wochenendes, Erfolge, Zahlen des Vereins, Karten, offene Analysen, ein
+              Lauf, der gerade live ist. Ein Komitee oder ein Landesverband hat eigene, im Maßstab seines Gebiets.</p></div>
+          </div>
+          ${list([
+            html`<b>Was die ⚡-Blöcke von den Mitgliedern zeigen</b> (Einstellungen › Veröffentlichte Daten): die Ergebnisse, wie
+              Veranstalter und Verband sie veröffentlichen, nur für den öffentlichen Zeitraum; nie einen anonymisierten Läufer;
+              Minderjährige mit Vornamen und Anfangsbuchstaben des Nachnamens (oder mit vollem Namen, wenn der Verein das wählt); die
+              Rangliste nur angemeldeten Mitgliedern, allen oder niemandem. „Niemals zu zeigende Läufer“ entfernt einen Läufer aus allen
+              Blöcken: Das tut der Webmaster, wenn ein Mitglied darum bittet.`,
+            html`<b>Sprachen</b>: Eine Website kann in mehreren Sprachen gelesen werden; jeder Block wird in seinem Formular übersetzt.`,
+          ])}`, "siteweb-blocs")}
+        ${slide("Die Website des Vereins", "Aussehen, Neuigkeiten und Medien", html`
+          ${list([
+            html`<b>Aussehen</b>: sechs fertige Designs (Unterholz, Sprint, Institution, Magazin, Karte, Nacht), dann die Farben — auf
+              Wunsch aus dem Logo übernommen —, die Schriften, die Rundung, die Abstände, die Kopfzeile, das Motiv. Die Kontraste werden hell
+              und dunkel geprüft, und „Beheben“ macht sie lesbar. Der Besucher wählt hell oder dunkel.`,
+            html`<b>Neuigkeiten</b>: die Artikel der Website, die in den Blöcken „Neuigkeiten“ und im Feed erscheinen — Titel,
+              Zusammenfassung, Text, Titelbild, Kategorien, angezeigter Autor; ein Artikel kann oben angeheftet werden.`,
+            html`<b>Medien</b>: die Bilder, vor dem Hochladen auf 2 400 Pixel verkleinert. Gib jedem einen Alternativtext (was es zeigt, für
+              Screenreader) und seinen Bildnachweis. Ein Foto, auf dem Minderjährige erkennbar sind, wird nur mit dem Einverständnis ihrer
+              Eltern veröffentlicht: Kreuze dann „Minderjährige: Einverständnis geprüft“ an. Der Verein ist für die Fotos und Namen
+              verantwortlich, die er veröffentlicht. Eine Website hat 500 MB für ihre Bilder und Artikel.`,
+          ])}`, "siteweb-apparence")}
+        ${slide("Die Website des Vereins", "Veröffentlichen", html`
+          <p>Der Entwurf speichert sich selbst und ändert die Website online erst beim Veröffentlichen. „Veröffentlichen“ zeigt die
+            Änderungen seit der letzten Veröffentlichung, „Den Entwurf wie ein Besucher sehen“, dann „Jetzt veröffentlichen“ mit einer
+            Notiz für das Protokoll.</p>
+          ${list([
+            html`<b>Die Versionen</b>: Die letzten 30 Veröffentlichungen werden aufbewahrt; „Als Entwurf zurückholen“ holt eine zurück, ohne
+              sie zu veröffentlichen.`,
+            html`<b>Website offline nehmen</b>: Unter der Adresse erscheint „Website nicht gefunden“; Entwurf und Versionen bleiben.`,
+            html`<b>Adresse ändern</b> (Einstellungen): Die alte Adresse führt weiterhin zur Website.`,
+            html`<b>Die Besuche</b> (Übersicht): pro Tag und Seite gezählt, mit der Website, von der die Besucher kommen, ohne Cookie und
+              ohne personenbezogene Daten.`,
+          ])}`, "siteweb-publier")}
+        ${slide("Die Website des Vereins", "Websites von Veranstaltungen", html`
+          <p>Ein Lauf oder ein Wochenende kann eine eigene Website haben, unter der Adresse des Vereins, gefolgt von ihrem Namen
+            (ozimut.com/vereinsname/name): Einstellungen › Veranstaltungs-Websites › „Website der Veranstaltung anlegen“. Ihre Daten und
+            ihr Ort (Einstellungen › Die Veranstaltung) bestimmen, was sie <b>vor</b> dem Lauf (die Ausschreibung, die Anmeldungen),
+            <b>während</b> (Live-Ergebnisse, die Starts) und <b>nach</b> dem Lauf zeigt (die Ergebnisse, die Fotos), und ihre ⚡-Blöcke
+            werden von den Anmeldungen und den Live-Ergebnissen der Orga-Veranstaltung gespeist.</p>`, "siteweb-evenements")}
+        ${slide("Die Website des Vereins", "Der Mitgliederbereich", html`
+          <p>Der Mitgliederbereich ist für die Mitglieder des Vereins offen, die mit ihrem Ozimut-Konto angemeldet sind (Einstellungen ›
+            Mitgliederbereich schaltet ihn ein). Er enthält die Übersicht, die Laufanmeldungen, die Trainings, die Mitgliederliste, Mein
+            Profil (Telefon und E-Mail gezeigt oder nicht, SportIdent-Chips, Foto, eine im Notfall zu benachrichtigende Person — nur für die
+            Verantwortlichen sichtbar), die Dokumente nur für Mitglieder, Mitfahren und Anzeigen und die Nachrichten nach Gruppen (alle,
+            Jugend, Wettkämpfer, Vorstand).</p>
+          <p><b>Die Laufanmeldungen, für den Meldeverantwortlichen</b> (Verantwortliche oder Veranstalter des Vereins):</p>
+          <div class="mx-steps">
+            <div class="mx-step"><b>Die Sammlung öffnen</b>„Einen Lauf für die Vereinsanmeldung öffnen“ sucht den Lauf in den Terminen von
+              Ozimut (Name, Datum, Ort und Meldeschluss des Verbands übernommen); sonst „Freie Sammlung“. Du gibst die Bahnen an, den
+              Meldeschluss des Vereins (drei Tage vor dem des Verbands vorgeschlagen), die Optionen (Mitfahren, Unterkunft, Essen), die
+              Preise und ein Wort an die Mitglieder. Eine „Staffel“-Sammlung fragt nur die Verfügbarkeit ab.</div>
+            <div class="mx-step"><b>Die Mitglieder melden sich an</b>Jedes meldet sich selbst an, oder einen seiner „Meine Läufer“ (seine
+              Familie) oder ein anderes Vereinsmitglied: Die Bahn wird aus der Liste gewählt, der Chip ist schon eingetragen (oder
+              „Leihchip“), mit den Optionen und einer Bemerkung. Eine Anmeldung pro Person; jeder zieht seine eigenen zurück oder korrigiert
+              sie.</div>
+            <div class="mx-step"><b>Prüfen und exportieren</b>Beim Meldeschluss des Vereins zeigt „Prüfungen vor dem Übermitteln“, was fehlt
+              — Chip, Lizenz, Kategorie, Bahn — und die Nachmeldungen, die du annimmst oder nicht. „Zum Eintippen exportieren“ liefert die
+              Liste in der Reihenfolge des Formulars des Verbands: Lizenz, Nachname, Vorname, Kategorie, Bahn, Chip (zum Kopieren in eine
+              Tabelle oder als CSV).</div>
+            <div class="mx-step"><b>Eintippen, dann markieren</b>Du tippst sie auf der Website des Verbands ein, dann „Als übermittelt
+              markieren“: Dein Name und die Uhrzeit werden notiert. Ozimut sendet nichts an den Verband.</div>
+          </div>
+          ${list([
+            html`<b>Nach dem Übermitteln</b>: Eine hinzugefügte oder geänderte Anmeldung wird als „Nach dem Übermitteln hinzugefügt“ oder
+              „Nach dem Übermitteln geändert“ markiert; eine zurückgezogene bleibt, markiert „auf der Website des Verbands stornieren“, bis du
+              sie löschst. Nach dem Meldeschluss des Vereins kommt eine Anmeldung als „Nachmeldung“ an.`,
+            html`Nimmt der Veranstalter Anmeldungen auf Ozimut an (ein Kästchen der Sammlung), muss nichts neu eingetippt werden: Die Liste
+              des Vereins kann ihm so, wie sie ist, geschickt werden.`,
+          ])}`, "siteweb-membres")}
+        ${slide("Die Website des Vereins", "Den Inhalt einer bestehenden Website übernehmen", html`
+          <p>Für die ersten Vereine übernehmen die Administratoren von Ozimut den Inhalt ihrer heutigen Website: „Website importieren“
+            (Einstellungen) nimmt eine Datei site.json — das Dokument der Website —, ihre Bilder und, falls vorhanden, eine posts.json (die
+            Artikel); im Dokument wird ein Bild als „file:“ gefolgt vom Namen seiner Datei geschrieben. Die Bilder kommen in die Medien,
+            die Artikel werden Entwürfe, der Entwurf der Website wird ersetzt — <b>nichts wird veröffentlicht</b>: Der Webmaster des Vereins
+            liest alles durch, bevor er veröffentlicht. Der Verein behält seine Rechte an seinen Texten und Fotos; sie werden nur mit seinem
+            Einverständnis übernommen.</p>`, "siteweb-import")}`,
     });
   }
 

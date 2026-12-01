@@ -1,0 +1,6 @@
+{ "posts": [
+  { "id": "a1", "slug": "brossac-valadier", "title": "Brossac : Inès Valadier s'impose en D18, l'école de CO en force", "summary": "Sept podiums sur le week-end, dont cinq chez les jeunes. Récit d'une matinée de moyenne distance dans les vallons de Brossac.", "html": "<p>Sept podiums sur le week-end…</p><h2>La course</h2><p>Une moyenne distance <em>très</em> technique.</p><blockquote><p>J'ai couru en lisant chaque courbe.</p></blockquote>", "cover": "", "cats": ["Résultats"], "state": "published", "at": "2026-11-29", "author": "Claire Dumontel" },
+  { "id": "a2", "slug": "combe-noire-sud", "title": "Combe-Noire Sud : la nouvelle carte est terminée, sous embargo", "summary": "Deux saisons de relevés, 5,6 km² et un embargo strict jusqu'aux 3 Jours.", "html": "<p>Deux saisons de relevés.</p>", "cats": ["Cartes"], "state": "published", "at": "2026-11-24", "author": "Bernard Malvoisin" },
+  { "id": "a3", "slug": "assemblee-generale", "title": "Assemblée générale : 142 licenciés, un record", "summary": "Comptes équilibrés, deux nouvelles cartes, un bureau reconduit.", "html": "<p>Le compte rendu est en ligne.</p>", "cats": ["Vie du club"], "state": "published", "at": "2026-11-18", "pinned": false },
+  { "id": "a4", "slug": "brouillon", "title": "Brouillon", "html": "<p>x</p>", "state": "draft", "at": "2026-11-30" }
+] }

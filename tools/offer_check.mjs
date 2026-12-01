@@ -55,6 +55,7 @@ const ALLOW_FILES = [
   [/^content\/privacy\./, "the rules: the services' free tiers Ozimut runs on; the paragraph on paid features comes from offers.js"],
   [/^content\/(vma|methods|orgdirect|chronoapp)\./, "documentation: free third-party applications, the method's texts"],
   [/^i18n\/(entries|accounts|club|orgmaps|manage)\./, "race entries, clubs and their accounts"],
+  [/^i18n\/clubsite\./, "a club's website (docs/sites/design.md): the club's own membership fees, kit and race fees, paid to the club"],
   [/^pages\/(entry|entriesorg|clubaccounts|adminclubs|admin\w*|ask|consumption)\.js$/, "entries, clubs, administrators, « IA »"],
   [/^(entryprice|bankstatement|askbyok)\.js$/, "entry prices, bank statements, « IA »"],
   [/^tracer\//, "the Tracer's own event data"],

@@ -1,0 +1,316 @@
+{
+  "_about": "Reference data for the live, committee and event blocks (docs/sites/design.md, schema.LIVE), in French, every name invented. `now` is the day the fixtures are written for; `site` holds what the blocks read from the site document (settings, maps); `data` is ctx.data.",
+  "now": "2026-12-01",
+  "site": {
+    "name": "Haut-Vernay Orientation",
+    "short": "HVO",
+    "identity": { "mail": "contact@hautvernay-orientation.fr" },
+    "settings": { "publicData": { "results": true, "ranking": "members", "minors": "initial" }, "hidden": [] },
+    "pages": [{ "id": "p-contact", "slug": "contact", "title": "Contact", "blocks": [{ "id": "c1", "type": "contact", "props": {} }] }],
+    "maps": {
+      "vernaie": {
+        "w": 1000, "h": 640,
+        "outline": [[20, 40], [300, 10], [620, 30], [960, 20], [985, 260], [970, 600], [640, 625], [300, 610], [30, 590], [10, 300]],
+        "forest": [
+          [[300, 140], [420, 110], [560, 150], [580, 260], [520, 330], [380, 320], [300, 250]],
+          [[90, 160], [200, 140], [240, 230], [180, 300], [100, 280]],
+          [[640, 110], [820, 90], [900, 190], [860, 330], [700, 330], [630, 230]],
+          [[140, 360], [260, 360], [280, 460], [180, 480], [120, 430]]
+        ],
+        "water": [
+          [[540, 440], [600, 430], [630, 470], [590, 505], [540, 490]],
+          [[20, 560], [200, 540], [320, 570], [480, 520], [600, 520], [800, 560], [985, 520], [985, 600], [20, 600]]
+        ],
+        "lines": [
+          { "kind": "road", "pts": [[0, 548], [320, 560], [560, 590], [900, 520], [1000, 500]] },
+          { "kind": "road", "pts": [[320, 560], [360, 420], [470, 300], [520, 120], [560, 0]] },
+          { "kind": "road", "pts": [[900, 520], [820, 300], [760, 130]] },
+          { "kind": "river", "pts": [[-10, 600], [120, 560], [300, 560], [470, 470], [580, 470], [760, 560], [1010, 520]] }
+        ],
+        "towns": [
+          { "name": "Saint-Élier-le-Vernay", "x": 320, "y": 560 },
+          { "name": "Vernay-la-Ville", "x": 905, "y": 520 },
+          { "name": "Tréval", "x": 160, "y": 330 },
+          { "name": "Rochebelle", "x": 700, "y": 60 },
+          { "name": "Marais-le-Grand", "x": 120, "y": 470 },
+          { "name": "Port-Clément", "x": 960, "y": 300 },
+          { "name": "Val-d'Ange", "x": 470, "y": 380 }
+        ]
+      }
+    }
+  },
+  "data": {
+    "nextup": {
+      "training": { "id": "t1", "date": "2026-12-02", "time": "14:00", "title": "Lire les couleurs de la carte", "theme": "École de CO", "place": "Parc du Prieuré, entrée rue du Moulin", "lat": 45.7712, "lon": 3.4198, "coach": "Hugo Tessandier", "going": ["Lison", "Malo", "Inaya", "Gabin", "Zoé"], "count": 11, "open": true },
+      "race": { "id": "e1", "date": "2026-12-05", "name": "Régionale de Noël du Val-d'Ange", "place": "Bois de Saint-Ours, Val-d'Ange", "kind": "race", "discipline": "For", "level": "Rég.", "deadline": "2026-12-02", "entriesOpen": true, "entered": 11, "seats": 3, "href": "ozimut:entry:e1" }
+    },
+    "agenda": [
+      { "id": "e0", "date": "2026-12-04", "name": "Nocturne urbaine de Port-Clément", "place": "Vieille ville, Port-Clément", "kind": "race", "discipline": "Spr", "level": "Rég.", "deadline": "2026-11-27", "entriesOpen": false, "entered": 6 },
+      { "id": "e1", "date": "2026-12-05", "name": "Régionale de Noël du Val-d'Ange", "place": "Bois de Saint-Ours, Val-d'Ange", "kind": "race", "discipline": "For", "level": "Rég.", "deadline": "2026-12-02", "entriesOpen": true, "entered": 11, "seats": 3, "href": "ozimut:entry:e1" },
+      { "id": "t6", "date": "2026-12-12", "name": "Score de Noël et vin chaud", "place": "Plateau des Grands Essarts, ferme des Fonts", "kind": "training", "discipline": "For", "entered": 22 },
+      { "id": "e2", "date": "2026-12-13", "name": "Course de Noël du club", "place": "Plateau des Grands Essarts, ferme des Fonts", "kind": "own", "discipline": "For", "level": "Dép.", "organised": true, "deadline": "2026-12-11", "entriesOpen": true, "entered": 34, "juniors": true, "href": "ozimut:entry:e2" },
+      { "id": "s1", "date": "2026-12-19", "name": "Galette du club et remise des récompenses", "place": "Maison des associations, Saint-Élier", "kind": "social" },
+      { "id": "e3", "date": "2027-01-10", "name": "Championnat de ligue de nuit", "place": "Forêt de Marsac, Rochebelle", "kind": "race", "discipline": "For", "level": "Rég.", "deadline": "2027-01-03", "entriesOpen": true, "entered": 9, "seats": 2 },
+      { "id": "e4", "date": "2027-01-23", "name": "Trophée jeunes 96 — manche 1", "place": "Parc de la Vergne, Tréval", "kind": "race", "discipline": "For", "level": "Dép.", "deadline": "2027-01-18", "entriesOpen": true, "entered": 14, "seats": 5, "juniors": true },
+      { "id": "e5", "date": "2027-02-07", "name": "La Combe-Noire d'hiver", "place": "Forêt de Combe-Noire, parking du Pas de l'Ours", "kind": "own", "discipline": "For", "level": "Rég.", "organised": true, "deadline": "2027-02-01", "entriesOpen": true, "entered": 23 },
+      { "id": "e6", "date": "2027-02-15", "end": "2027-02-17", "name": "Stage d'hiver de l'école de CO", "place": "Gîte des Fonts, Grands Essarts", "kind": "own", "discipline": "For", "organised": true, "deadline": "2027-01-31", "entriesOpen": true, "entered": 18, "juniors": true },
+      { "id": "e7", "date": "2027-03-06", "end": "2027-03-07", "name": "Nationale Centre-Ouest", "place": "Brévanne-les-Bois", "kind": "race", "discipline": "Spr", "level": "Nat.", "deadline": "2027-02-20", "entriesOpen": true, "entered": 17, "seats": 6 },
+      { "id": "e8", "date": "2027-03-20", "name": "Championnat de ligue VTT-O", "place": "Plateau du Moulin, Tréval", "kind": "race", "discipline": "VTT", "level": "Rég.", "deadline": "2027-03-14", "entriesOpen": true, "entered": 4 },
+      { "id": "e12", "date": "2027-05-15", "end": "2027-05-17", "name": "Les 3 Jours de la Haute-Vernaie", "place": "Vernay-la-Ville, Combe-Noire, Grands Essarts", "kind": "own", "discipline": "For", "level": "Int.", "organised": true, "deadline": "2027-04-25", "entriesOpen": true, "entered": 41, "href": "3jours" }
+    ],
+    "trainings": [
+      { "id": "t1", "date": "2026-12-02", "time": "14:00", "title": "Lire les couleurs de la carte", "theme": "École de CO · groupes vert à orange", "place": "Parc du Prieuré, entrée rue du Moulin", "lat": 45.7712, "lon": 3.4198, "coach": "Hugo Tessandier", "going": ["Lison", "Malo", "Inaya", "Gabin", "Zoé", "Raphaël", "Émile", "Nour", "Jeanne", "Sacha", "Louise"], "count": 11, "open": true },
+      { "id": "t2", "date": "2026-12-03", "time": "19:00", "title": "Suivi de lignes et azimut de nuit", "theme": "Nocturne adultes · frontale obligatoire", "place": "Bois de la Jarrie, parking de la Croix-Bonnet", "lat": 45.793, "lon": 3.3854, "coach": "Antoine Brissac", "going": ["Antoine", "Margaux", "Sébastien", "Claire", "Maxime", "Pauline", "Julien"], "count": 7, "open": true, "mine": true },
+      { "id": "t4", "date": "2026-12-06", "time": "09:30", "title": "Courbes de niveau : couloir et fenêtres", "theme": "Entraînement technique · orange, violet court et long", "place": "Forêt de Combe-Noire, parking du Pas de l'Ours", "lat": 45.8104, "lon": 3.4012, "coach": "Antoine Brissac", "going": ["Lucas", "Inès", "Théo", "Élodie", "Gérard", "Mathilde", "Bernard", "Yvonne", "Antoine", "Camille", "Nadia", "Sébastien"], "count": 12, "open": true },
+      { "id": "t5", "date": "2026-12-10", "time": "19:00", "title": "Sprint de nuit dans le centre ancien", "theme": "Nocturne adultes · gilet réfléchissant", "place": "Saint-Élier-le-Vernay, place du Marché", "lat": 45.7695, "lon": 3.4247, "coach": "Hugo Tessandier", "going": ["Maxime", "Pauline"], "count": 2, "open": true },
+      { "id": "t0", "date": "2026-11-22", "time": "09:30", "title": "Choix d'itinéraire en Combe-Noire Nord", "place": "Forêt de Combe-Noire", "coach": "Antoine Brissac", "going": [], "count": 14, "open": false, "past": true, "analysis": "https://ozimut.com/#/analyses?id=demo" }
+    ],
+    "tryouts": [
+      { "id": "t1", "date": "2026-12-02", "time": "14:00", "title": "Séance découverte de l'école de CO", "theme": "Dès 7 ans · boussole prêtée", "place": "Parc du Prieuré, entrée rue du Moulin", "lat": 45.7712, "lon": 3.4198, "coach": "Claire Tessandier", "going": ["Lison", "Malo"], "count": 11, "open": true },
+      { "id": "t6", "date": "2026-12-12", "time": "14:00", "title": "Score de Noël en famille", "theme": "Parents non licenciés bienvenus", "place": "Plateau des Grands Essarts, ferme des Fonts", "coach": "Mathilde Arvier", "going": ["Mathilde", "Jules"], "count": 22, "open": true }
+    ],
+    "weekend": {
+      "label": "Week-end des 28 et 29 novembre",
+      "races": 4, "runners": 27, "podiums": 7,
+      "lines": [
+        { "place": 1, "name": "Inès Valadier", "cat": "D18", "race": "Régionale MD de la Forêt de Brossac", "note": "38:12" },
+        { "place": 1, "name": "Lucas Ferrandon", "cat": "H21", "race": "Départemental de sprint", "note": "13:52" },
+        { "place": 1, "name": "Lison T.", "cat": "D10", "race": "Trophée des Boussoles", "note": "19:44" },
+        { "place": 2, "name": "Romane C.", "cat": "D14", "race": "Régionale MD de la Forêt de Brossac", "note": "31:48" },
+        { "place": 2, "name": "Noé B.", "cat": "H16", "race": "Départemental de sprint" },
+        { "place": 3, "name": "Gérard Pellissier", "cat": "H65", "race": "Régionale MD de la Forêt de Brossac" },
+        { "place": 3, "name": "Jules A.", "cat": "H12", "race": "Trophée des Boussoles" },
+        { "place": 5, "name": "Théo Rambaud", "cat": "H18", "race": "Régionale MD de la Forêt de Brossac" }
+      ],
+      "links": [{ "label": "Résultats de Brossac", "href": "ozimut:results:r1" }, { "label": "Résultats du sprint", "href": "ozimut:results:r2" }]
+    },
+    "results": [
+      { "id": "r1", "date": "2026-11-28", "race": "Régionale MD de la Forêt de Brossac", "place": "Brossac", "level": "Rég.", "href": "ozimut:results:r1",
+        "rows": [
+          { "place": 1, "name": "Inès Valadier", "cat": "D18", "circuit": "Violet court", "time": "38:12", "score": 7284 },
+          { "place": 2, "name": "Romane C.", "cat": "D14", "circuit": "Jaune", "time": "31:48", "score": 6020 },
+          { "place": 3, "name": "Gérard Pellissier", "cat": "H65", "circuit": "Orange court", "time": "41:55", "score": 5610 },
+          { "place": 4, "name": "Lucas Ferrandon", "cat": "H21", "circuit": "Violet long", "time": "52:40", "score": 8105 },
+          { "place": 5, "name": "Théo Rambaud", "cat": "H18", "circuit": "Violet moyen", "time": "46:31", "score": 7290 },
+          { "place": 7, "name": "Claire Tessandier", "cat": "D40", "circuit": "Orange long", "time": "44:18", "score": 6095 },
+          { "place": 9, "name": "Antoine Brissac", "cat": "H35", "circuit": "Violet long", "time": "58:02", "score": 7012 }
+        ] },
+      { "id": "r2", "date": "2026-11-29", "race": "Championnat départemental de sprint", "place": "Marais-le-Grand", "level": "Dép.", "href": "ozimut:results:r2",
+        "rows": [
+          { "place": 1, "name": "Lucas Ferrandon", "cat": "H21", "circuit": "Sprint A", "time": "13:52", "score": 8240 },
+          { "place": 2, "name": "Noé B.", "cat": "H16", "circuit": "Sprint B", "time": "14:40", "score": 6655 },
+          { "place": 4, "name": "Margaux Delpierre", "cat": "D21", "circuit": "Sprint A", "time": "15:31", "score": 7860 },
+          { "place": 6, "name": "Camille Rozan", "cat": "D35", "circuit": "Sprint C", "time": "17:44", "score": 5820 },
+          { "place": null, "name": "Julien Castérot", "cat": "H40", "circuit": "Sprint C", "time": "", "score": 0, "status": "mp" }
+        ] },
+      { "id": "r3", "date": "2026-11-29", "race": "Trophée des Boussoles", "place": "Tréval", "level": "Dép.",
+        "rows": [
+          { "place": 1, "name": "Lison T.", "cat": "D10", "circuit": "Bleu", "time": "19:44" },
+          { "place": 3, "name": "Jules A.", "cat": "H12", "circuit": "Jaune", "time": "24:05" },
+          { "place": 7, "name": "Zoé B.", "cat": "D12", "circuit": "Jaune", "time": "29:10" }
+        ] }
+    ],
+    "ranking": {
+      "asOf": "2026-11-30", "terrain": "For", "ranked": 84,
+      "rows": [
+        { "rank": 1, "name": "Lucas Ferrandon", "cat": "H21", "value": 8312, "delta": 42 },
+        { "rank": 2, "name": "Margaux Delpierre", "cat": "D21", "value": 7945, "delta": 12 },
+        { "rank": 3, "name": "Théo Rambaud", "cat": "H18", "value": 7410, "delta": 88 },
+        { "rank": 4, "name": "Inès Valadier", "cat": "D18", "value": 7120, "delta": 164 },
+        { "rank": 5, "name": "Antoine Brissac", "cat": "H35", "value": 7050, "delta": -21 },
+        { "rank": 6, "name": "Maxime Fayolle", "cat": "H20", "value": 6990, "delta": 198 },
+        { "rank": 7, "name": "Sébastien Malvoisin", "cat": "H45", "value": 6940, "delta": 5 },
+        { "rank": 8, "name": "Noé B.", "cat": "H16", "value": 6450, "delta": 312 },
+        { "rank": 9, "name": "Claire Tessandier", "cat": "D40", "value": 6210, "delta": 44 },
+        { "rank": 10, "name": "Élodie Garnier", "cat": "D55", "value": 5890, "delta": 121 },
+        { "rank": 11, "name": "Gérard Pellissier", "cat": "H65", "value": 5420, "delta": 33 },
+        { "rank": 12, "name": "Yvonne Marchais", "cat": "D70", "value": 4980, "delta": 9 }
+      ],
+      "progress": [{ "name": "Noé B.", "cat": "H16", "delta": 312 }, { "name": "Maxime Fayolle", "cat": "H20", "delta": 198 }, { "name": "Inès Valadier", "cat": "D18", "delta": 164 }],
+      "cup": { "place": 23, "of": 184 }
+    },
+    "palmares": {
+      "titles": [
+        { "year": 2026, "what": "Championnat de France moyenne distance", "who": "Inès Valadier", "cat": "D18", "medal": 1 },
+        { "year": 2025, "what": "Championnat de France longue distance", "who": "Théo Rambaud", "cat": "H16", "medal": 2 },
+        { "year": 2025, "what": "Championnat de France de nuit", "who": "Gérard Pellissier", "cat": "H65", "medal": 3 },
+        { "year": 2024, "what": "Championnat de France longue distance", "who": "Margaux Delpierre", "cat": "D21", "medal": 2 },
+        { "year": 2019, "what": "Championnat de France sprint", "who": "Margaux Delpierre", "cat": "D20", "medal": 1 },
+        { "year": 2014, "what": "Championnat de France moyenne distance", "who": "Sébastien Malvoisin", "cat": "H35", "medal": 1 }
+      ],
+      "relays": [
+        { "year": 2026, "what": "Championnat de France des clubs · N2", "place": 4 },
+        { "year": 2026, "what": "CNE · Jeunes", "place": 3, "team": "Haut-Vernay 1" },
+        { "year": 2025, "what": "Championnat de France des clubs · N2", "place": 7 },
+        { "year": 2024, "what": "Championnat de France des clubs · N3", "place": 1 },
+        { "year": 2023, "what": "Championnat de France des clubs · N3", "place": 5 }
+      ]
+    },
+    "figures": {
+      "members": 142, "juniors": 31, "women": 0.43, "ranked": 84,
+      "seasons": [{ "year": 2018, "members": 108 }, { "year": 2019, "members": 112 }, { "year": 2020, "members": 104 }, { "year": 2021, "members": 98 }, { "year": 2022, "members": 115 }, { "year": 2023, "members": 124 }, { "year": 2024, "members": 131 }, { "year": 2025, "members": 137 }, { "year": 2026, "members": 142 }],
+      "pyramid": [{ "band": "moins de 10", "w": 4, "m": 5 }, { "band": "10-14", "w": 9, "m": 11 }, { "band": "15-19", "w": 6, "m": 8 }, { "band": "20-34", "w": 7, "m": 10 }, { "band": "35-49", "w": 13, "m": 18 }, { "band": "50-64", "w": 14, "m": 17 }, { "band": "65 et plus", "w": 8, "m": 12 }]
+    },
+    "records": [
+      { "label": "Le plus de courses", "value": "41 courses en 2026", "who": "Gérard Pellissier" },
+      { "label": "Le plus de victoires", "value": "9 victoires en 2026", "who": "Lucas Ferrandon" },
+      { "label": "Plus jeune podium national", "value": "11 ans, CF MD 2023", "who": "Romane C." },
+      { "label": "Le club en course", "value": "1 214 départs en 2026" }
+    ],
+    "maps": [
+      { "id": "cn-nord", "name": "Forêt de Combe-Noire — Nord", "year": 2022, "scale": "1:10 000", "norm": "ISOM 2017-2", "mapper": "Bernard Malvoisin", "area": "4,8 km²", "x": 0.43, "y": 0.28, "w": 0.17, "h": 0.17, "state": "ok", "price": "0,80 € la carte A4" },
+      { "id": "cn-sud", "name": "Forêt de Combe-Noire — Sud", "year": 2026, "scale": "1:10 000", "norm": "ISOM 2017-2", "mapper": "Bernard Malvoisin", "area": "5,6 km²", "x": 0.46, "y": 0.47, "w": 0.18, "h": 0.17, "embargo": "Les 3 Jours de la Haute-Vernaie, jusqu'au 17 mai 2027" },
+      { "id": "ge", "name": "Plateau des Grands Essarts", "year": 2026, "scale": "1:15 000", "norm": "ISOM 2017-2", "mapper": "Bernard Malvoisin et Antoine Brissac", "area": "7,9 km²", "x": 0.75, "y": 0.28, "w": 0.22, "h": 0.21, "embargo": "Les 3 Jours, jour 3" },
+      { "id": "jarrie", "name": "Bois de la Jarrie", "year": 2021, "scale": "1:10 000", "norm": "ISOM 2017-2", "mapper": "Antoine Brissac", "area": "2,6 km²", "x": 0.2, "y": 0.66, "w": 0.14, "h": 0.16, "price": "0,80 € la carte A4" },
+      { "id": "fayard", "name": "Étang du Fayard", "year": 2018, "scale": "1:7 500", "norm": "ISOM 2017", "mapper": "Bernard Malvoisin", "area": "1,4 km²", "x": 0.57, "y": 0.73, "w": 0.11, "h": 0.12, "club": "Haut-Vernay Orientation" },
+      { "id": "prieure", "name": "Parc du Prieuré", "year": 2023, "scale": "1:4 000", "norm": "ISSprOM 2019-2", "mapper": "Hugo Tessandier", "area": "0,3 km²", "x": 0.35, "y": 0.8, "state": "ok" }
+    ],
+    "courses": [
+      { "id": "pp1", "name": "Le tour de l'étang", "place": "Étang du Fayard, base nautique", "x": 0.58, "y": 0.72, "levels": ["vert"], "km": 2.1, "kind": "parc", "pmr": true, "state": "ok", "checked": "2026-10-12", "text": "Familles, poussettes tout-terrain, 8 balises.", "app": true },
+      { "id": "pp2", "name": "Les jardins du Prieuré", "place": "Parc du Prieuré, rue du Moulin", "x": 0.35, "y": 0.81, "levels": ["bleu"], "km": 1.6, "kind": "urbain", "state": "work", "checked": "2026-09-02", "text": "Deux balises remplacées après la tempête : carte à jour en décembre." },
+      { "id": "pp3", "name": "Les chemins de la Jarrie", "place": "Parking de la Croix-Bonnet", "x": 0.2, "y": 0.65, "levels": ["jaune", "orange"], "km": 3.4, "kind": "forêt", "state": "ok", "checked": "2026-11-04" },
+      { "id": "pp4", "name": "Combe-Noire, versant nord", "place": "Parking du Pas de l'Ours", "x": 0.43, "y": 0.27, "levels": ["orange", "violet"], "km": 5.2, "kind": "forêt", "state": "closed", "text": "Fermé pendant la saison de chasse, réouverture le 1er mars." }
+    ],
+    "events": [
+      { "id": "o1", "date": "2027-05-15", "name": "Les 3 Jours de la Haute-Vernaie", "place": "Vernay-la-Ville et Combe-Noire", "level": "Int.", "state": "open", "tabs": ["annonce", "inscriptions"], "text": "Trois courses, trois terrains, une étape de classement mondial. 1 400 coureurs attendus.", "featured": true, "sub": "3jours", "href": "3jours" },
+      { "id": "o2", "date": "2026-12-13", "name": "Course de Noël du club", "place": "Plateau des Grands Essarts", "level": "Dép.", "state": "open", "tabs": ["annonce", "inscriptions"], "href": "ozimut:entry:e2" },
+      { "id": "o3", "date": "2026-10-04", "name": "Régionale de la Combe-Noire", "place": "Forêt de Combe-Noire", "level": "Rég.", "state": "done", "tabs": ["annonce", "resultats", "splits", "analyse", "photos"], "text": "412 coureurs, 38 bénévoles.", "href": "ozimut:results:o3" },
+      { "id": "o4", "date": "2025-06-14", "name": "Championnat de ligue MD", "place": "Grands Essarts", "level": "Rég.", "state": "done", "tabs": ["resultats", "analyse"], "text": "538 coureurs." }
+    ],
+    "analyses": [
+      { "id": "a1", "date": "2026-11-22", "title": "Entraînement Combe-Noire Nord", "runners": 14, "href": "https://ozimut.com/#/analyses?id=a1" },
+      { "id": "a2", "date": "2026-10-04", "title": "Régionale de la Combe-Noire — violet court", "runners": 23, "href": "https://ozimut.com/#/analyses?id=a2" },
+      { "id": "a3", "date": "2026-09-27", "title": "Sprint du centre ancien", "runners": 9, "href": "https://ozimut.com/#/analyses?id=a3" }
+    ],
+    "virtual": [
+      { "id": "v1", "name": "Bois de la Jarrie", "km": 4.2, "href": "https://ozimut.com/#/virtuoz" },
+      { "id": "v2", "name": "Étang du Fayard", "km": 2.6, "href": "https://ozimut.com/#/virtuoz" }
+    ],
+    "live": {
+      "on": true, "race": "Régionale de Noël du Val-d'Ange", "clock": "10:42:15", "out": 37, "done": 112, "tracking": true,
+      "rows": [
+        { "name": "Lucas Ferrandon", "cat": "H21", "state": "done", "time": "48:12", "at": "10:31" },
+        { "name": "Inès Valadier", "cat": "D18", "state": "done", "time": "41:05", "at": "10:28" },
+        { "name": "Théo Rambaud", "cat": "H18", "state": "out", "time": "32:40", "at": "10:40" },
+        { "name": "Claire Tessandier", "cat": "D40", "state": "out", "time": "21:15" },
+        { "name": "Julien Castérot", "cat": "H40", "state": "mp", "time": "55:02", "at": "10:22" },
+        { "name": "Romane C.", "cat": "D14", "state": "wait" }
+      ],
+      "passes": [
+        { "time": "10:41:58", "name": "Théo Rambaud", "where": "Poste radio 2" },
+        { "time": "10:41:20", "name": "Lucas Ferrandon", "where": "Arrivée" },
+        { "time": "10:40:47", "name": "Claire Tessandier", "where": "Poste radio 1" }
+      ]
+    },
+    "join": { "contact": "Julien Castérot, secrétaire", "season": "2026-2027", "online": false },
+
+    "clubs": [
+      { "id": "HVO", "name": "Haut-Vernay Orientation", "town": "Saint-Élier-le-Vernay", "x": 0.32, "y": 0.84, "members": 142, "school": true, "days": "Mercredi 14 h, samedi 9 h 30", "site": "https://ozimut.com/hautvernay" },
+      { "id": "PCSO", "name": "Port-Clément Sprint Orientation", "town": "Port-Clément", "x": 0.95, "y": 0.47, "members": 58, "school": false, "days": "Jeudi 19 h (sprint de nuit)", "site": "https://ozimut.com/portclement" },
+      { "id": "AR", "name": "Azimut Rochebelle", "town": "Rochebelle", "x": 0.7, "y": 0.12, "members": 121, "school": true, "days": "Samedi 10 h" },
+      { "id": "BDM", "name": "Balise des Marais", "town": "Marais-le-Grand", "x": 0.12, "y": 0.73, "members": 64, "school": true, "days": "Mercredi 15 h" },
+      { "id": "BDT", "name": "Les Boussoles de Tréval", "town": "Tréval", "x": 0.16, "y": 0.52, "members": 87, "school": false, "text": "Club familial, beaucoup de VTT-O." },
+      { "id": "VAO", "name": "Val-d'Ange Orientation", "town": "Val-d'Ange", "x": 0.47, "y": 0.6, "members": 140, "school": true, "days": "Mardi 18 h 30, samedi 9 h" }
+    ],
+    "calendar": [
+      { "id": "c1", "date": "2026-12-06", "name": "Course au score de Noël", "place": "Marais-le-Grand", "kind": "race", "discipline": "For", "level": "Dép.", "club": "Balise des Marais", "deadline": "2026-12-03", "entriesOpen": true },
+      { "id": "c2", "date": "2026-12-06", "name": "Challenge 96 — étape 4", "place": "Forêt de Combe-Noire", "kind": "race", "discipline": "For", "level": "Dép.", "club": "Haut-Vernay Orientation", "deadline": "2026-12-04", "entriesOpen": true, "juniors": true },
+      { "id": "c3", "date": "2027-01-10", "name": "Galette-O", "place": "Tréval", "kind": "race", "discipline": "Spr", "level": "Dép.", "club": "Les Boussoles de Tréval" },
+      { "id": "c4", "date": "2027-01-24", "name": "Stage de l'équipe départementale", "place": "Forêt de Combe-Noire", "kind": "own", "discipline": "For", "club": "CDCO 96" },
+      { "id": "c5", "date": "2027-02-21", "name": "Challenge 96 — étape 6", "place": "Gorges de l'Ange", "kind": "race", "discipline": "For", "level": "Dép.", "club": "Val-d'Ange Orientation", "juniors": true },
+      { "id": "c6", "date": "2027-03-07", "name": "Régionale sprint de Port-Clément", "place": "Port-Clément", "kind": "race", "discipline": "Spr", "level": "Rég.", "club": "Port-Clément Sprint Orientation" }
+    ],
+    "challenge": {
+      "season": "2026-2027",
+      "stages": [
+        { "date": "2026-09-27", "name": "Bois de la Chapelle", "state": "done" },
+        { "date": "2026-10-18", "name": "Forêt de Rochebelle Sud", "state": "done" },
+        { "date": "2026-11-15", "name": "Marais-le-Grand", "state": "done" },
+        { "date": "2026-12-06", "name": "Combe-Noire", "state": "next" },
+        { "date": "2027-01-10", "name": "Plateau du Moulin", "state": "coming" },
+        { "date": "2027-05-02", "name": "Finale · Lanvry", "state": "coming" }
+      ],
+      "rows": [
+        { "rank": 1, "name": "Lina Vasseur", "club": "PCSO", "cat": "D16", "points": 297, "stages": [100, 97, 100, null, null, null] },
+        { "rank": 2, "name": "Elsa Morel", "club": "HVO", "cat": "D16", "points": 281, "stages": [94, 100, 87, null, null, null] },
+        { "rank": 3, "name": "Salomé Tissot", "club": "BDM", "cat": "D16", "points": 186, "stages": [92, null, 94, null, null, null] },
+        { "rank": 1, "name": "Théo Garnier", "club": "HVO", "cat": "H18", "points": 300, "stages": [100, 100, 100, null, null, null] },
+        { "rank": 2, "name": "Victor Roussel", "club": "AR", "cat": "H18", "points": 271, "stages": [88, 91, 92, null, null, null] },
+        { "rank": 1, "name": "Noé Chabert", "club": "VAO", "cat": "H14", "points": 200, "stages": [100, 100, null, null, null, null] }
+      ],
+      "clubs": [{ "rank": 1, "club": "Haut-Vernay Orientation", "points": 4120 }, { "rank": 2, "club": "Azimut Rochebelle", "points": 3870 }, { "rank": 3, "club": "Val-d'Ange Orientation", "points": 3305 }, { "rank": 4, "club": "Balise des Marais", "points": 2010 }]
+    },
+    "schools": {
+      "count": 23,
+      "rows": [
+        { "name": "École Jules-Ferry", "town": "Vernay-la-Ville", "x": 0.88, "y": 0.79, "year": 2019 },
+        { "name": "Collège Jean-Rostand", "town": "Saint-Élier-le-Vernay", "x": 0.33, "y": 0.86, "year": 2017 },
+        { "name": "Collège Louise-Michel", "town": "Rochebelle", "x": 0.69, "y": 0.13, "year": 2022 },
+        { "name": "École de Montjarrie", "town": "Tréval", "x": 0.17, "y": 0.54, "year": 2025 }
+      ],
+      "meets": [{ "date": "2027-03-10", "name": "Rencontre des écoles de CO", "place": "Parc du Prieuré", "who": "CM1-CM2, 6 écoles" }, { "date": "2027-05-25", "name": "Raid UNSS départemental", "place": "Étang du Fayard", "who": "Collèges" }]
+    },
+    "gear": {
+      "items": [{ "id": "kA", "name": "Kit SPORTident « Comité A »", "note": "60 boîtiers, 2 stations, imprimante" }, { "id": "bal", "name": "Balises tissu et piquets", "note": "Lot de 80" }, { "id": "arc", "name": "Arche départ / arrivée", "note": "Gonflable 5 m" }, { "id": "hor", "name": "Horloge de départ" }],
+      "weeks": ["S49 · 30 nov.", "S50 · 7 déc.", "S51 · 14 déc.", "S52 · 21 déc.", "S1 · 4 janv.", "S2 · 11 janv."],
+      "taken": { "kA": [{ "week": 0, "by": "HVO" }, { "week": 5, "by": "AR" }], "bal": [{ "week": 1, "by": "BDM" }], "arc": [{ "week": 0, "by": "HVO" }, { "week": 5, "by": "AR" }] }
+    },
+    "formations": [
+      { "id": "f1", "date": "2027-01-23", "title": "Animateur·rice de club", "place": "Maison départementale des sports", "seats": 12, "taken": 7, "text": "Deux week-ends. Licenciés dès 16 ans." },
+      { "id": "f2", "date": "2027-01-30", "title": "Initiation à la cartographie", "place": "Rochebelle", "seats": 8, "taken": 8, "text": "LiDAR, relevés, dessin dans Ozimut Carto." },
+      { "id": "f3", "date": "2027-02-20", "title": "Gestion électronique de course", "place": "Vernay-la-Ville", "seats": 14, "taken": 9 }
+    ],
+    "squad": {
+      "members": [{ "name": "Lina Vasseur", "cat": "D16", "club": "PCSO" }, { "name": "Théo Garnier", "cat": "H18", "club": "HVO" }, { "name": "Agathe Perrot", "cat": "D18", "club": "BDT" }, { "name": "Noé Chabert", "cat": "H14", "club": "VAO" }, { "name": "Jade Laborde", "cat": "D14", "club": "AR" }, { "name": "Elsa Morel", "cat": "D16", "club": "HVO" }],
+      "camps": [{ "date": "2027-01-24", "name": "Stage hivernal", "place": "Forêt de Combe-Noire" }, { "date": "2027-04-20", "name": "Stage de printemps", "place": "Gorges de l'Ange" }]
+    },
+
+    "entries": {
+      "total": 1126, "clubs": 142, "nations": 14,
+      "tiers": [{ "until": "2027-02-28", "label": "Tarif lève-tôt", "price": "38 €" }, { "until": "2027-04-11", "label": "Tarif normal", "price": "46 €" }, { "until": "2027-05-02", "label": "Tarif tardif", "price": "58 €" }],
+      "byStage": [{ "label": "Sprint WRE", "n": 980 }, { "label": "Moyenne distance", "n": 1102 }, { "label": "Longue distance", "n": 1046 }],
+      "options": [{ "label": "Repas du samedi soir", "n": 312 }, { "label": "Camping", "n": 188 }, { "label": "Location de puce", "n": 141 }],
+      "rows": [
+        { "name": "Mathilde Arvier", "club": "Haut-Vernay Orientation", "cat": "D50", "circuit": "B", "nation": "FRA" },
+        { "name": "Jonas Brändli", "club": "OLG Tannberg", "cat": "H21E", "circuit": "A", "nation": "SUI" },
+        { "name": "Lea Zürcher", "club": "OLG Tannberg", "cat": "D21E", "circuit": "A", "nation": "SUI" },
+        { "name": "Yann Kerdavid", "club": "Port-Clément Sprint Orientation", "cat": "H21E", "circuit": "A", "nation": "FRA" },
+        { "name": "Sarah Le Goff", "club": "Azimut Rochebelle", "cat": "D21E", "circuit": "A", "nation": "FRA" },
+        { "name": "Pieter Claes", "club": "Omega Leuven", "cat": "H45", "circuit": "C", "nation": "BEL" },
+        { "name": "Basile Morin", "club": "Balise des Marais", "cat": "H18", "circuit": "B", "nation": "FRA" },
+        { "name": "Anne Dumoulin", "club": "Les Boussoles de Tréval", "cat": "D45", "circuit": "D", "nation": "FRA" }
+      ]
+    },
+    "startlist": {
+      "published": true, "at": "2027-05-10",
+      "days": [
+        { "label": "Jour 1 · Sprint", "rows": [{ "time": "13:00", "name": "Jonas Brändli", "club": "OLG Tannberg", "cat": "H21E", "circuit": "A" }, { "time": "13:01", "name": "Sarah Le Goff", "club": "Azimut Rochebelle", "cat": "D21E", "circuit": "A" }, { "time": "13:02", "name": "Basile Morin", "club": "Balise des Marais", "cat": "H18", "circuit": "B" }] },
+        { "label": "Jour 2 · MD", "rows": [{ "time": "09:30", "name": "Mathilde Arvier", "club": "Haut-Vernay Orientation", "cat": "D50", "circuit": "B" }, { "time": "09:32", "name": "Pieter Claes", "club": "Omega Leuven", "cat": "H45", "circuit": "C" }] }
+      ]
+    },
+    "evresults": {
+      "stages": [
+        { "label": "Jour 1 · Sprint", "classes": [
+          { "name": "H21E", "rows": [{ "place": 1, "name": "Jonas Brändli", "club": "OLG Tannberg", "time": "14:02" }, { "place": 2, "name": "Yann Kerdavid", "club": "Port-Clément Sprint Orientation", "time": "14:19" }, { "place": null, "name": "Reto Amsler", "club": "OL Wiesental", "time": "", "status": "dnf" }] },
+          { "name": "D21E", "rows": [{ "place": 1, "name": "Lea Zürcher", "club": "OLG Tannberg", "time": "15:40" }, { "place": 2, "name": "Sarah Le Goff", "club": "Azimut Rochebelle", "time": "15:58" }] }
+        ] },
+        { "label": "Jour 2 · MD", "classes": [
+          { "name": "H21E", "rows": [{ "place": 1, "name": "Yann Kerdavid", "club": "Port-Clément Sprint Orientation", "time": "33:10" }, { "place": 2, "name": "Jonas Brändli", "club": "OLG Tannberg", "time": "33:47" }] }
+        ] }
+      ],
+      "overall": [{ "name": "H21E", "rows": [{ "place": 1, "name": "Jonas Brändli", "club": "OLG Tannberg", "time": "47:49" }, { "place": 2, "name": "Yann Kerdavid", "club": "Port-Clément Sprint Orientation", "time": "47:29" }] }],
+      "links": [{ "label": "Temps intermédiaires", "href": "https://ozimut.com/#/analyse-course" }, { "label": "Analyses GPS", "href": "https://ozimut.com/#/analyses" }]
+    },
+    "volunteers": {
+      "tasks": [{ "id": "park", "name": "Parkings et navettes" }, { "id": "start", "name": "Départs" }, { "id": "finish", "name": "Arrivée et puces" }, { "id": "bar", "name": "Buvette" }],
+      "slots": ["Sam. matin", "Sam. après-midi", "Dim. matin", "Dim. après-midi"],
+      "need": { "park": [8, 3, 8, 4], "start": [6, 6, 6, 4], "finish": [4, 4, 4, 4], "bar": [3, 5, 3, 5] },
+      "have": { "park": [8, 1, 5, 4], "start": [2, 4, 6, 1], "finish": [4, 2, 3, 0], "bar": [3, 5, 1, 2] }
+    },
+    "rides": [
+      { "kind": "offer", "from": "Lyon, gare de Vaise", "when": "Vendredi 14 mai, 17 h", "seats": 3, "text": "Retour lundi soir." },
+      { "kind": "offer", "from": "Clermont-Ferrand", "when": "Samedi 15 mai, 7 h", "seats": 2 },
+      { "kind": "ask", "from": "Toulouse", "when": "Vendredi 14 mai", "text": "Deux juniors, matériel léger." }
+    ]
+  }
+}

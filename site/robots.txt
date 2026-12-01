@@ -1,14 +1,24 @@
 # Ozimut — Orienteering, in maps and numbers — https://ozimut.com
 # Orienteering results, rankings and analyses, made for orienteers on limited free resources. Search engines may read and
-# list the home page only. Nothing on this site may be collected, scraped, indexed beyond the home page, or used to train,
-# fine-tune, ground or feed artificial-intelligence models, agents or answers. For any automated or bulk use, write to
-# contact@ozimut.com (see « Règles du site » on the site).
-# Content signals (https://contentsignals.org): search = the home page in search results; ai-input and ai-train = no.
+# list the home page and the clubs' public websites (ozimut.com/<club>), not their members' areas nor the app's data. Nothing on
+# this site may be collected, scraped, or used to train, fine-tune, ground or feed artificial-intelligence models, agents or
+# answers. For any automated or bulk use, write to contact@ozimut.com (see « Règles du site » on the site).
+# Content signals (https://contentsignals.org): search = the home page and the clubs' sites in search results; ai-input and
+# ai-train = no.
 
 User-agent: *
 Content-Signal: search=yes, ai-input=no, ai-train=no
 Allow: /$
-Disallow: /
+Disallow: /api/
+Disallow: /data/
+Disallow: /ws/
+Disallow: /e/
+Disallow: /t/
+Disallow: /auth/
+Disallow: /*/membres
+Disallow: /*?apercu=
+Disallow: /*&apercu=
+Allow: /
 
 # AI crawlers, assistants and data collectors: nothing at all, the home page included
 User-agent: GPTBot

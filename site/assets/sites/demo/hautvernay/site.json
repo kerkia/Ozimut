@@ -1,0 +1,7858 @@
+{
+ "v": 1,
+ "kind": "club",
+ "slug": "hautvernay",
+ "name": "Haut-Vernay Orientation",
+ "short": "Haut-Vernay",
+ "tagline": "Orientation · 1987",
+ "lang": "fr",
+ "langs": [
+  "fr"
+ ],
+ "demo": true,
+ "demoNote": "club fictif · modèle Sous-bois",
+ "identity": {
+  "logo": "/assets/sites/demo/hautvernay/logo.svg",
+  "address": "Maison des associations\n4 rue des Tanneurs, 96140 Saint-Élier-le-Vernay",
+  "mail": "contact@hautvernay.example",
+  "org": "9604VA",
+  "socials": {
+   "instagram": "https://instagram.com/hautvernay.orientation",
+   "facebook": "https://facebook.com/hautvernay.orientation",
+   "strava": "https://strava.com/clubs/hautvernay-orientation",
+   "youtube": "https://youtube.com/@hautvernay-orientation"
+  },
+  "legal": {
+   "publisher": "Haut-Vernay Orientation (association loi 1901)",
+   "director": "Mathilde Arvier"
+  }
+ },
+ "theme": {
+  "preset": "sousbois",
+  "primary": "#1D4A33",
+  "accent": "#E5621A",
+  "warmth": 0.05,
+  "fonts": "bricolage",
+  "scale": 1,
+  "radius": 6,
+  "density": "regular",
+  "header": "bar",
+  "hero": "map",
+  "motif": "contours",
+  "images": "natural",
+  "mode": "auto"
+ },
+ "nav": [
+  {
+   "page": "club"
+  },
+  {
+   "page": "ecole"
+  },
+  {
+   "page": "entrainements"
+  },
+  {
+   "page": "agenda"
+  },
+  {
+   "page": "resultats"
+  },
+  {
+   "page": "cartes"
+  },
+  {
+   "page": "organisations"
+  },
+  {
+   "page": "actualites"
+  },
+  {
+   "page": "contact"
+  },
+  {
+   "page": "rejoindre",
+   "cta": true
+  }
+ ],
+ "pages": [
+  {
+   "id": "p-accueil",
+   "slug": "accueil",
+   "title": "Accueil",
+   "description": "Haut-Vernay Orientation, club de course d'orientation de Saint-Élier-le-Vernay : école de CO, entraînements, courses en forêt et en ville.",
+   "blocks": [
+    {
+     "id": "her1",
+     "type": "hero",
+     "props": {
+      "kicker": "Course d'orientation · Haute-Vernaie",
+      "title": "La forêt se lit\n*comme une carte.*",
+      "text": "Depuis 1987, Haut-Vernay Orientation fait courir petits et grands sur quatorze cartes dessinées par le club, de la Combe-Noire aux Grands Essarts. Trois séances d'essai gratuites, boussole et puce prêtées.",
+      "cta": {
+       "label": "Essayer gratuitement",
+       "href": "rejoindre"
+      },
+      "cta2": {
+       "label": "Voir les entraînements",
+       "href": "entrainements"
+      },
+      "style": "type",
+      "image": "/assets/sites/demo/hautvernay/hero-hvo.svg"
+     }
+    },
+    {
+     "id": "nex2",
+     "type": "nextup",
+     "props": {}
+    },
+    {
+     "id": "wee3",
+     "type": "weekend",
+     "props": {
+      "title": "Le week-end du club"
+     }
+    },
+    {
+     "id": "pos4",
+     "type": "posts",
+     "props": {
+      "title": "Ce qui s'est passé au club",
+      "count": 3,
+      "layout": "cards"
+     }
+    },
+    {
+     "id": "age5",
+     "type": "agenda",
+     "props": {
+      "title": "Les prochaines courses",
+      "count": 5,
+      "view": "list",
+      "filters": false
+     }
+    },
+    {
+     "id": "tex6",
+     "type": "text",
+     "props": {
+      "title": "Découvrir la course d'orientation",
+      "image": "/assets/sites/demo/hautvernay/kids.svg",
+      "imageSide": "left",
+      "body": "<p class=\"lead\">Il suffit de savoir marcher et de vouloir comprendre où l'on est. On vous prête tout, on vous accompagne sur votre premier circuit.</p><ol><li><strong>Débuter.</strong> Une séance d'essai le samedi matin ou le mercredi : circuit vert ou bleu, le long des chemins, avec un encadrant.</li><li><strong>Progresser.</strong> Les circuits jaune puis orange quittent les chemins. On apprend les courbes de niveau, l'azimut, les définitions de postes.</li><li><strong>Courir.</strong> Première course officielle avec le club, en covoiturage : régionales, Trophée jeunes, puis les nationales.</li></ol><p><a href=\"/hautvernay/rejoindre\">Réserver ma séance d'essai →</a></p>"
+     }
+    },
+    {
+     "id": "fig7",
+     "type": "figures",
+     "props": {
+      "title": "Le club en chiffres · saison 2026",
+      "items": [
+       {
+        "value": "142",
+        "label": "licenciés, un record (+5 sur un an)"
+       },
+       {
+        "value": "31",
+        "label": "jeunes à l'école de CO, labellisée depuis 2003"
+       },
+       {
+        "value": "84",
+        "label": "coureurs classés à l'indice Ozimut"
+       },
+       {
+        "value": "23e",
+        "label": "Coupe de France des clubs, sur 184 · 2e de la ligue"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cta8",
+     "type": "cta",
+     "props": {
+      "title": "Trois séances *pour essayer*",
+      "text": "Boussole et puce prêtées, un encadrant pour votre premier circuit, aucune licence à prendre avant de savoir si vous aimez.",
+      "cta": {
+       "label": "Réserver ma séance d'essai",
+       "href": "rejoindre"
+      },
+      "cta2": {
+       "label": "Nous écrire",
+       "href": "contact"
+      },
+      "tone": "primary"
+     }
+    },
+    {
+     "id": "par9",
+     "type": "partners",
+     "props": {
+      "title": "Ils nous soutiennent",
+      "items": [
+       {
+        "name": "Conseil départemental de la Haute-Vernaie",
+        "logo": "/assets/sites/demo/hautvernay/p-departement.svg"
+       },
+       {
+        "name": "Ville de Saint-Élier-le-Vernay",
+        "logo": "/assets/sites/demo/hautvernay/p-ville.svg"
+       },
+       {
+        "name": "Ligue Val-d'Or–Atlantique de CO",
+        "logo": "/assets/sites/demo/hautvernay/p-ligue.svg"
+       },
+       {
+        "name": "Crédit Vernois",
+        "logo": "/assets/sites/demo/hautvernay/p-credit.svg"
+       },
+       {
+        "name": "Cycles Marceau",
+        "logo": "/assets/sites/demo/hautvernay/p-cycles.svg"
+       },
+       {
+        "name": "Boulangerie Fayolle",
+        "logo": "/assets/sites/demo/hautvernay/p-boulangerie.svg"
+       },
+       {
+        "name": "Pharmacie du Plateau",
+        "logo": "/assets/sites/demo/hautvernay/p-pharmacie.svg"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-club",
+   "slug": "club",
+   "title": "Le club",
+   "description": "L'histoire, les valeurs, le bureau, le palmarès et les documents d'Haut-Vernay Orientation.",
+   "blocks": [
+    {
+     "id": "her10",
+     "type": "hero",
+     "props": {
+      "kicker": "Le club",
+      "title": "Un club de forêt, *depuis 1987*",
+      "text": "Haut-Vernay Orientation réunit 142 licenciés de 6 à 81 ans autour d'une passion : lire la carte et choisir son itinéraire, en forêt, en montagne et en ville.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "tex11",
+     "type": "text",
+     "props": {
+      "title": "Courir, s'arrêter, lire, choisir.",
+      "image": "/assets/sites/demo/hautvernay/arena.svg",
+      "imageSide": "right",
+      "body": "<p>Le club est né dans une salle de classe, autour d'une carte du Bois de la Jarrie dessinée au crayon. Quarante ans plus tard, il compte quatorze cartes, une école de CO labellisée et des coureurs sur les podiums nationaux. La recette n'a pas changé : un circuit pour chaque niveau, et des bénévoles qui tracent, posent et ramassent les balises.</p><p>Nos terrains sont ceux de la Haute-Vernaie : les vallons serrés de la Combe-Noire, le grand plateau des Grands Essarts et ses landes, les rives de l'Étang du Fayard, et les ruelles de Saint-Élier et de Vernay-la-Ville pour le sprint.</p>"
+     }
+    },
+    {
+     "id": "quo12",
+     "type": "quote",
+     "props": {
+      "text": "Au départ, tout le monde a la même carte. Le plus rapide n'est pas toujours celui qui court le plus vite. C'est ce qui fait que les familles restent.",
+      "author": "Mathilde Arvier",
+      "role": "présidente du club",
+      "image": "/assets/sites/demo/hautvernay/av-mathilde-arvier.svg"
+     }
+    },
+    {
+     "id": "car13",
+     "type": "cards",
+     "props": {
+      "title": "Ce qui compte pour nous",
+      "columns": "4",
+      "items": [
+       {
+        "title": "L'autonomie",
+        "text": "Sur le circuit, on est seul avec sa carte. Le club apprend à décider, à se tromper et à se retrouver.",
+        "icon": "compass"
+       },
+       {
+        "title": "La forêt respectée",
+        "text": "Accords avec les propriétaires, zones interdites respectées, aucune trace laissée après une course.",
+        "icon": "tree"
+       },
+       {
+        "title": "Tous niveaux, même course",
+        "text": "Du circuit vert au violet long, la famille entière court le même jour, au même endroit.",
+        "icon": "route"
+       },
+       {
+        "title": "Le bénévolat",
+        "text": "Une organisation, c'est quarante bénévoles. Chacun trace, pose ou chronomètre un jour.",
+        "icon": "heart"
+       }
+      ]
+     }
+    },
+    {
+     "id": "tim14",
+     "type": "timeline",
+     "props": {
+      "title": "Quarante ans de cartes et de courses",
+      "items": [
+       {
+        "year": "1987",
+        "title": "Fondation",
+        "text": "Quatre professeurs d'EPS du collège Jean-Rostand créent le club à Saint-Élier-le-Vernay. 23 licenciés la première année."
+       },
+       {
+        "year": "1989",
+        "title": "Première carte",
+        "text": "Le Bois de la Jarrie, dessiné à la main au 1:15 000, imprimé en cinq couleurs à l'Imprimerie des Essarts."
+       },
+       {
+        "year": "1994",
+        "title": "Première régionale",
+        "text": "180 coureurs en Combe-Noire. L'arène tient dans la cour de la ferme du Pas de l'Ours."
+       },
+       {
+        "year": "2003",
+        "title": "École de CO labellisée",
+        "text": "Hugo Tessandier, alors H18, encadre le premier groupe du mercredi."
+       },
+       {
+        "year": "2008",
+        "title": "Les cartes passent sur ordinateur",
+        "text": "Bernard Malvoisin redessine la Combe-Noire. Le club a aujourd'hui quatorze cartes."
+       },
+       {
+        "year": "2011",
+        "title": "Championnat de France de nuit",
+        "text": "La plus grosse organisation de l'histoire du club avant les 3 Jours : 1 050 coureurs."
+       },
+       {
+        "year": "2016",
+        "title": "Premiers parcours permanents",
+        "text": "Étang du Fayard et Parc du Prieuré, avec la Ville de Saint-Élier."
+       },
+       {
+        "year": "2019",
+        "title": "Un titre national en sprint",
+        "text": "Margaux Delpierre championne de France sprint D20."
+       },
+       {
+        "year": "2024",
+        "title": "Montée en Nationale 2",
+        "text": "Victoire en N3 au Championnat de France des clubs, à Clairval."
+       },
+       {
+        "year": "2026",
+        "title": "142 licenciés",
+        "text": "Record d'effectif, bronze au CNE jeunes, titre national d'Inès Valadier."
+       },
+       {
+        "year": "2027",
+        "title": "Les 3 Jours de la Haute-Vernaie",
+        "text": "Trois jours, une étape de classement mondial, 1 400 coureurs attendus."
+       }
+      ]
+     }
+    },
+    {
+     "id": "tea15",
+     "type": "team",
+     "props": {
+      "title": "Bureau 2026-2027",
+      "intro": "Élu à l'assemblée générale du 14 novembre 2026. Pour écrire à l'un d'eux, utilisez la page Contact : votre message est transmis à la bonne personne.",
+      "people": [
+       {
+        "name": "Mathilde Arvier",
+        "role": "Présidente",
+        "text": "D50 · au club depuis 2004",
+        "photo": "/assets/sites/demo/hautvernay/av-mathilde-arvier.svg"
+       },
+       {
+        "name": "Antoine Brissac",
+        "role": "Vice-président, entraîneur adultes",
+        "text": "H35 · entraîneur fédéral",
+        "photo": "/assets/sites/demo/hautvernay/av-antoine-brissac.svg"
+       },
+       {
+        "name": "Julien Castérot",
+        "role": "Secrétaire",
+        "text": "H40 · adhésions, licences",
+        "photo": "/assets/sites/demo/hautvernay/av-julien-casterot.svg"
+       },
+       {
+        "name": "Nadia Bellerive",
+        "role": "Trésorière",
+        "text": "D45 · comptes, subventions",
+        "photo": "/assets/sites/demo/hautvernay/av-nadia-bellerive.svg"
+       },
+       {
+        "name": "Hugo Tessandier",
+        "role": "Responsable école de CO",
+        "text": "H40 · entraîneur fédéral jeunes",
+        "photo": "/assets/sites/demo/hautvernay/av-hugo-tessandier.svg"
+       },
+       {
+        "name": "Bernard Malvoisin",
+        "role": "Cartographe",
+        "text": "H70 · 11 cartes dessinées",
+        "photo": "/assets/sites/demo/hautvernay/av-bernard-malvoisin.svg"
+       },
+       {
+        "name": "Sébastien Malvoisin",
+        "role": "Responsable organisations",
+        "text": "H45 · directeur de course",
+        "photo": "/assets/sites/demo/hautvernay/av-sebastien-malvoisin.svg"
+       },
+       {
+        "name": "Camille Rozan",
+        "role": "Webmaster",
+        "text": "D35 · site et réseaux",
+        "photo": "/assets/sites/demo/hautvernay/av-camille-rozan.svg"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pal16",
+     "type": "palmares",
+     "props": {
+      "title": "Titres et podiums nationaux",
+      "relays": true
+     }
+    },
+    {
+     "id": "clu17",
+     "type": "clubfigures",
+     "props": {
+      "title": "Qui court à HVO",
+      "pyramid": true,
+      "seasons": true
+     }
+    },
+    {
+     "id": "sho18",
+     "type": "shop",
+     "props": {
+      "title": "La boutique du club",
+      "intro": "Tenues aux couleurs d'HVO, commandées deux fois par an. Prochaine commande groupée : 15 janvier 2027, depuis l'espace membres.",
+      "items": [
+       {
+        "name": "Maillot de course HVO",
+        "price": "38 €",
+        "image": "/assets/sites/demo/hautvernay/shop-kit.svg",
+        "note": "Tissu respirant, vert sous-bois et bande orange. Du 8 ans au XXL."
+       },
+       {
+        "name": "Veste coupe-vent",
+        "price": "52 €",
+        "image": "/assets/sites/demo/hautvernay/shop-jacket.svg",
+        "note": "Brodée, déperlante, pour les arènes d'hiver."
+       },
+       {
+        "name": "Guêtres anti-ronces",
+        "price": "19 €",
+        "image": "/assets/sites/demo/hautvernay/shop-gaiters.svg",
+        "note": "Indispensables en Combe-Noire."
+       }
+      ]
+     }
+    },
+    {
+     "id": "not19",
+     "type": "notices",
+     "props": {
+      "title": "Petites annonces",
+      "items": [
+       {
+        "tag": "Covoiturage",
+        "title": "Nationale Centre-Ouest, 6-7 mars",
+        "text": "Sébastien part samedi 6 h 30 de Saint-Élier, 3 places. Les covoiturages sont proposés à l'inscription sur Ozimut."
+       },
+       {
+        "tag": "Relais",
+        "title": "Cherche coéquipière D35 pour le relais de ligue",
+        "text": "Camille cherche une troisième relayeuse pour le 20 mars à Port-Clément."
+       },
+       {
+        "tag": "Bourse",
+        "title": "Boussole pouce, très bon état",
+        "text": "20 €. À voir au gymnase le mercredi, demander Théo."
+       },
+       {
+        "tag": "Bourse",
+        "title": "Chaussures à crampons pointure 38",
+        "text": "Portées une saison, trop petites pour Romane. 25 €."
+       },
+       {
+        "tag": "Recherche",
+        "title": "Un gilet orange de signaleur taille L",
+        "text": "Pour la Course de Noël du 13 décembre. Merci !"
+       }
+      ]
+     }
+    },
+    {
+     "id": "doc20",
+     "type": "documents",
+     "props": {
+      "title": "Statuts, règlement, assemblées",
+      "items": [
+       {
+        "label": "Statuts de l'association",
+        "date": "2019-11-16",
+        "note": "PDF · 210 Ko"
+       },
+       {
+        "label": "Règlement intérieur 2026",
+        "date": "2026-11-14",
+        "note": "PDF · 145 Ko"
+       },
+       {
+        "label": "Projet associatif 2025-2028",
+        "note": "PDF · 1,2 Mo"
+       },
+       {
+        "label": "Charte de l'école de CO",
+        "note": "PDF · 320 Ko"
+       },
+       {
+        "label": "Compte rendu de l'AG du 14 novembre 2026",
+        "date": "2026-11-14",
+        "note": "PDF · 380 Ko"
+       },
+       {
+        "label": "Rapport financier 2026",
+        "note": "PDF · 260 Ko",
+        "members": true
+       },
+       {
+        "label": "Compte rendu de l'AG du 15 novembre 2025",
+        "date": "2025-11-15",
+        "note": "PDF · 350 Ko"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-rejoindre",
+   "slug": "rejoindre",
+   "title": "Nous rejoindre",
+   "description": "Séances d'essai gratuites, tarifs de la saison 2027, adhésion en ligne et questions fréquentes.",
+   "blocks": [
+    {
+     "id": "her21",
+     "type": "hero",
+     "props": {
+      "kicker": "Nous rejoindre",
+      "title": "Venez essayer, *on vous prête tout*",
+      "text": "Trois séances d'essai gratuites, un encadrant pour votre premier circuit, et une adhésion qui se fait en ligne en cinq minutes.",
+      "style": "type",
+      "cta": {
+       "label": "Réserver une séance d'essai",
+       "href": "#b-try1"
+      },
+      "cta2": {
+       "label": "Voir les tarifs",
+       "href": "#b-pri1"
+      }
+     }
+    },
+    {
+     "id": "tex22",
+     "type": "text",
+     "props": {
+      "title": "Un sport de nature, de tête et de jambes",
+      "image": "/assets/sites/demo/hautvernay/punch.svg",
+      "imageSide": "right",
+      "body": "<p>On vous donne une carte très précise de la forêt ou de la ville, et un circuit : une suite de postes à trouver dans l'ordre. Entre deux postes, c'est vous qui choisissez le chemin. Le chronomètre tourne, mais chacun court à son niveau.</p><p>Les débutants suivent les chemins avec un circuit vert ou bleu. Les confirmés coupent à travers bois, à la boussole, sur des circuits de plusieurs kilomètres. Tout le monde part le même jour, au même endroit.</p><p><strong>Ce qu'il faut :</strong> des chaussures qui accrochent, une tenue qui ne craint pas les ronces, de quoi boire. La boussole et la puce électronique sont prêtées par le club.</p>"
+     }
+    },
+    {
+     "id": "lex23",
+     "type": "lexicon",
+     "props": {
+      "title": "Le petit lexique de l'orienteur",
+      "items": [
+       {
+        "term": "Poste",
+        "def": "L'endroit précis à trouver, entouré d'un cercle violet sur la carte et numéroté dans l'ordre du circuit."
+       },
+       {
+        "term": "Balise",
+        "def": "Le prisme orange et blanc posé au poste, avec son boîtier pour poinçonner."
+       },
+       {
+        "term": "Départ et arrivée",
+        "def": "Le triangle marque le départ, le double cercle l'arrivée. Entre les deux, les postes dans l'ordre."
+       },
+       {
+        "term": "Circuit",
+        "def": "Une suite de postes. Les circuits ont une couleur, du vert (le plus facile) au violet."
+       },
+       {
+        "term": "Définitions de postes",
+        "def": "Le tableau de symboles qui dit ce qu'il y a au poste : une dépression, un rocher, une jonction de chemins…"
+       },
+       {
+        "term": "Courbes de niveau",
+        "def": "Les lignes marron du relief. Serrées, ça monte fort ; écartées, c'est plat."
+       },
+       {
+        "term": "Puce",
+        "def": "La petite clé électronique au doigt : elle enregistre chaque poste et votre temps."
+       },
+       {
+        "term": "Itinéraire",
+        "def": "Le chemin que vous choisissez entre deux postes. C'est là que la course se gagne."
+       }
+      ]
+     }
+    },
+    {
+     "id": "car24",
+     "type": "cards",
+     "props": {
+      "title": "Débuter, progresser, performer",
+      "columns": "3",
+      "items": [
+       {
+        "title": "Débuter · vert et bleu",
+        "text": "Circuits le long des chemins. On apprend à orienter la carte et à suivre une main courante.",
+        "icon": "compass"
+       },
+       {
+        "title": "Progresser · jaune et orange",
+        "text": "On quitte les chemins, on lit le relief, on vise à la boussole.",
+        "icon": "route"
+       },
+       {
+        "title": "Performer · violet",
+        "text": "Indice Ozimut, courses nationales et relais. Entraînements techniques le dimanche.",
+        "icon": "trophy"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ste25",
+     "type": "steps",
+     "props": {
+      "title": "Comment se passe votre première fois",
+      "items": [
+       {
+        "title": "Accueil au point de rendez-vous",
+        "text": "Repérez la banderole orange HVO. Un encadrant vous attend, on remplit ensemble une fiche d'essai."
+       },
+       {
+        "title": "Cinq minutes d'explications",
+        "text": "Orienter la carte, lire la légende, poinçonner avec la puce. On vous prête boussole et puce."
+       },
+       {
+        "title": "Votre premier circuit",
+        "text": "Vert ou bleu, 2 à 3 km, seul, en binôme ou accompagné. Les enfants partent toujours avec un adulte la première fois."
+       },
+       {
+        "title": "Le débriefing",
+        "text": "À l'arrivée, on refait votre itinéraire sur la carte. Votre temps est imprimé : gardez-le, c'est le premier."
+       }
+      ]
+     }
+    },
+    {
+     "id": "try1",
+     "type": "tryouts",
+     "props": {
+      "title": "Réserver une séance d'essai",
+      "text": "Les séances d'essai sont choisies parmi les prochains entraînements du club, mis à jour automatiquement. À apporter : chaussures à crampons ou de trail, pantalon long (ronces), une gourde, un vêtement de pluie. Les enfants : un goûter."
+     }
+    },
+    {
+     "id": "pri1",
+     "type": "prices",
+     "props": {
+      "title": "Tarifs saison 2027",
+      "intro": "Licence et adhésion, tout compris. Valables du 1er septembre 2026 au 31 décembre 2027. La licence FFCO inclut l'assurance et l'accès à toutes les courses.",
+      "rows": [
+       {
+        "label": "Jeune",
+        "price": "68 € / an",
+        "note": "Moins de 18 ans au 31 décembre 2027 · licence 34 € + adhésion 34 € · école de CO mercredi et samedi, puce prêtée, stages à tarif réduit"
+       },
+       {
+        "label": "Étudiant",
+        "price": "79 € / an",
+        "note": "18 à 25 ans, sur justificatif · licence 45 € + adhésion 34 € · entraînements adultes et nocturnes, covoiturage vers les nationales"
+       },
+       {
+        "label": "Adulte",
+        "price": "112 € / an",
+        "note": "26 ans et plus, compétition · licence 68 € + adhésion 44 € · tous les entraînements, accès aux 14 cartes, maillot à prix coûtant"
+       },
+       {
+        "label": "Famille",
+        "price": "245 € / an",
+        "note": "3 personnes et plus d'un même foyer · +38 € par enfant au-delà de 3"
+       },
+       {
+        "label": "Loisir-santé",
+        "price": "62 € / an",
+        "note": "Pratique sans compétition, dès 26 ans · parcours permanents, séances découverte, marche d'orientation le dimanche"
+       }
+      ],
+      "footnote": "Aides acceptées : Pass'Sport, chèques ANCV et coupons sport, Pass Haute-Vernaie jeunes (−20 €). Paiement en trois fois sans frais.",
+      "cta": {
+       "label": "Adhérer en ligne",
+       "href": "ozimut:join"
+      }
+     }
+    },
+    {
+     "id": "ste28",
+     "type": "steps",
+     "props": {
+      "title": "Votre licence en cinq minutes",
+      "intro": "L'adhésion passe par Ozimut : formulaire, questionnaire de santé, paiement. Le club valide, la licence arrive par e-mail.",
+      "items": [
+       {
+        "title": "Séance d'essai",
+        "text": "Jusqu'à trois séances gratuites, assurées par le club."
+       },
+       {
+        "title": "Compte Ozimut",
+        "text": "Gratuit. Pour vous et vos enfants, depuis un seul compte."
+       },
+       {
+        "title": "Formulaire",
+        "text": "Tarif choisi automatiquement selon l'âge et le foyer."
+       },
+       {
+        "title": "Santé",
+        "text": "Questionnaire de santé, ou certificat médical pour les plus de 18 ans en compétition."
+       },
+       {
+        "title": "Paiement",
+        "text": "Carte bancaire en une ou trois fois, ou chèque au club."
+       }
+      ]
+     }
+    },
+    {
+     "id": "joi29",
+     "type": "join",
+     "props": {
+      "title": "Adhésion en ligne",
+      "text": "Formulaire, questionnaire de santé et paiement en ligne : le club valide, la licence arrive par e-mail. 17 adhésions 2027 déjà enregistrées."
+     }
+    },
+    {
+     "id": "tab30",
+     "type": "table",
+     "props": {
+      "title": "Rien à acheter pour commencer",
+      "intro": "Le club prête aux licenciés et aux personnes à l'essai. Demandez au responsable matériel, Gérard Pellissier, le mercredi au gymnase.",
+      "columns": "Matériel;Stock;Conditions",
+      "rows": [
+       {
+        "cells": "Boussoles de plaque et de pouce;25;Prêt à la séance, puis à la saison pour les jeunes"
+       },
+       {
+        "cells": "Puces SPORTident SIAC;40;Prêt gratuit, caution 30 € pour la saison"
+       },
+       {
+        "cells": "Frontales 1 200 lumens;12;Entraînements de nuit, à rendre le soir même"
+       },
+       {
+        "cells": "Maillots du club;20;Pour les relais et les championnats"
+       },
+       {
+        "cells": "Guêtres anti-ronces;15;Tailles 30 à 46"
+       }
+      ]
+     }
+    },
+    {
+     "id": "faq31",
+     "type": "faq",
+     "props": {
+      "title": "Les questions qu'on nous pose",
+      "items": [
+       {
+        "q": "À partir de quel âge ?",
+        "a": "<p>Dès 7 ans à l'école de CO. Plus jeunes, les enfants peuvent courir les circuits verts avec un parent. Notre doyenne a 81 ans.</p>"
+       },
+       {
+        "q": "Faut-il être bon en course à pied ?",
+        "a": "<p>Non. On peut marcher tout le circuit. Une bonne lecture de carte vaut mieux qu'une bonne VMA : c'est tout l'intérêt.</p>"
+       },
+       {
+        "q": "Et si je me perds ?",
+        "a": "<p>Les circuits débutants suivent les chemins. Chaque carte indique une direction de sécurité. À la fermeture des circuits, un encadrant vérifie que tout le monde est rentré grâce aux puces.</p>"
+       },
+       {
+        "q": "Combien de temps dure une séance ?",
+        "a": "<p>Deux heures en général, dont 45 minutes à 1 h 15 sur le circuit, le reste pour les explications et le débriefing.</p>"
+       },
+       {
+        "q": "Puis-je venir sans licence aux courses ?",
+        "a": "<p>Oui, toutes les régionales ont des circuits ouverts aux non-licenciés, avec un titre de participation à la journée (5 à 8 €).</p>"
+       },
+       {
+        "q": "Faut-il un certificat médical ?",
+        "a": "<p>Pour les mineurs, un questionnaire de santé suffit. Pour les adultes en compétition, un certificat de moins d'un an, ou le questionnaire s'il a été fourni l'an passé.</p>"
+       },
+       {
+        "q": "Le club organise-t-il le transport ?",
+        "a": "<p>Oui : covoiturage proposé à chaque inscription sur Ozimut, et minibus du club pour les déplacements des jeunes.</p>"
+       },
+       {
+        "q": "Mon enfant peut-il venir avec un copain ?",
+        "a": "<p>Bien sûr. Les deux bénéficient des trois séances d'essai.</p>"
+       }
+      ]
+     }
+    },
+    {
+     "id": "con32",
+     "type": "contact",
+     "props": {
+      "title": "Une question ? Écrivez-nous",
+      "intro": "Choisissez le sujet : votre message arrive directement à la bonne personne du bureau.",
+      "subjects": [
+       {
+        "label": "Adhésion, essai, licence",
+        "to": "manager"
+       },
+       {
+        "label": "École de CO, jeunes, stages",
+        "to": "coach"
+       },
+       {
+        "label": "Autre question",
+        "to": "manager"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-ecole",
+   "slug": "ecole",
+   "title": "École de CO",
+   "description": "L'école de CO labellisée d'Haut-Vernay Orientation : groupes de 7 à 20 ans, horaires, progression par balises de couleur, stages.",
+   "blocks": [
+    {
+     "id": "her33",
+     "type": "hero",
+     "props": {
+      "kicker": "École de CO labellisée FFCO",
+      "title": "L'école de CO, *de 7 à 20 ans*",
+      "text": "31 jeunes, quatre encadrants diplômés, deux séances par semaine et trois stages par an. École labellisée par la fédération depuis 2003.",
+      "style": "type",
+      "cta": {
+       "label": "Inscrire mon enfant",
+       "href": "rejoindre"
+      }
+     }
+    },
+    {
+     "id": "tex34",
+     "type": "text",
+     "props": {
+      "title": "Apprendre à lire le terrain en s'amusant",
+      "image": "/assets/sites/demo/hautvernay/kids-2.svg",
+      "imageSide": "right",
+      "body": "<p>À l'école de CO, chaque enfant progresse à son rythme, d'une couleur de balise à la suivante. Les plus jeunes jouent avec la carte du parc ; les plus grands partent en forêt avec leur boussole et préparent les championnats de France.</p><p>Le mercredi, on se retrouve au Parc du Prieuré, à deux pas des écoles. Le samedi matin, on part en forêt, sur une carte différente chaque semaine. Un covoiturage parents est organisé depuis le gymnase.</p><blockquote><p>« Le jour où ils retrouvent une balise seuls, dans un vallon où on ne voit pas à vingt mètres, ils grandissent d'un coup. »</p><p class=\"small muted\">Hugo Tessandier, responsable de l'école de CO</p></blockquote>"
+     }
+    },
+    {
+     "id": "car35",
+     "type": "cards",
+     "props": {
+      "title": "Cinq couleurs, cinq groupes",
+      "intro": "Le groupe dépend du niveau plus que de l'âge : on change de couleur quand on a validé sa balise.",
+      "columns": "3",
+      "items": [
+       {
+        "title": "Groupe vert · 7-9 ans",
+        "text": "Orienter la carte, suivre les chemins, reconnaître les couleurs.\n\n7 jeunes inscrits",
+        "image": "/assets/sites/demo/hautvernay/lvl-vert.svg"
+       },
+       {
+        "title": "Groupe bleu · 9-11 ans",
+        "text": "Choisir entre deux chemins, compter les intersections, premières balises hors chemin.\n\n8 jeunes inscrits",
+        "image": "/assets/sites/demo/hautvernay/lvl-bleu.svg"
+       },
+       {
+        "title": "Groupe jaune · 11-13 ans",
+        "text": "Lignes de relief, lisières, premiers azimuts. Premières courses du Trophée jeunes.\n\n7 jeunes inscrits",
+        "image": "/assets/sites/demo/hautvernay/lvl-jaune.svg"
+       },
+       {
+        "title": "Groupe orange · 13-16 ans",
+        "text": "Courbes de niveau, choix d'itinéraire, précision au poste. Courses régionales.\n\n5 jeunes inscrits",
+        "image": "/assets/sites/demo/hautvernay/lvl-orange.svg"
+       },
+       {
+        "title": "Groupe violet · 15-20 ans",
+        "text": "Groupe compétition : nationales, championnats, relais CNE. Préparation physique.\n\n4 jeunes inscrits",
+        "image": "/assets/sites/demo/hautvernay/lvl-violet.svg"
+       }
+      ]
+     }
+    },
+    {
+     "id": "sch36",
+     "type": "schedule",
+     "props": {
+      "title": "Mercredi et samedi, hors vacances scolaires",
+      "rows": [
+       {
+        "day": "Mercredi",
+        "time": "14:00",
+        "title": "Groupes vert et bleu · jusqu'à 15 h 45",
+        "place": "Parc du Prieuré",
+        "note": "retour au gymnase"
+       },
+       {
+        "day": "Mercredi",
+        "time": "16:00",
+        "title": "Groupes jaune et orange · jusqu'à 18 h",
+        "place": "Parc du Prieuré, Saint-Élier centre",
+        "note": ""
+       },
+       {
+        "day": "Mercredi",
+        "time": "18:15",
+        "title": "Groupe violet · préparation physique",
+        "place": "Stade du Prieuré, puis forêt l'été",
+        "note": "jusqu'à 19 h 30"
+       },
+       {
+        "day": "Samedi",
+        "time": "09:30",
+        "title": "Tous les groupes, en forêt · jusqu'à 12 h",
+        "place": "Carte de la semaine (voir Entraînements)",
+        "note": "covoiturage 9 h"
+       },
+       {
+        "day": "Un samedi par mois",
+        "time": "",
+        "title": "Course du Trophée jeunes",
+        "place": "Déplacement en minibus du club",
+        "note": "inscription par les encadrants"
+       },
+       {
+        "day": "Vacances",
+        "time": "",
+        "title": "Trois stages par an",
+        "place": "Toussaint, hiver et printemps",
+        "note": "2 à 4 jours"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ste37",
+     "type": "steps",
+     "props": {
+      "title": "La progression par balises de couleur",
+      "intro": "Chaque balise se valide sur un circuit de la couleur, avec l'encadrant. Le diplôme est remis à la Course de Noël.",
+      "items": [
+       {
+        "title": "Balise verte",
+        "text": "Je sais orienter ma carte et suivre un itinéraire sur chemin."
+       },
+       {
+        "title": "Balise bleue",
+        "text": "Je choisis mon chemin et je sais revenir sur une ligne."
+       },
+       {
+        "title": "Balise jaune",
+        "text": "Je quitte les chemins sur une courte distance, j'utilise les lignes de relief."
+       },
+       {
+        "title": "Balise orange",
+        "text": "Je lis les courbes de niveau et je vise à la boussole."
+       },
+       {
+        "title": "Balise violette",
+        "text": "Je gère une course longue, je choisis et j'exécute mes itinéraires seul."
+       }
+      ]
+     }
+    },
+    {
+     "id": "tea38",
+     "type": "team",
+     "props": {
+      "title": "Quatre encadrants diplômés",
+      "people": [
+       {
+        "name": "Hugo Tessandier",
+        "role": "Responsable, groupes jaune à violet",
+        "text": "Entraîneur fédéral, 2e degré",
+        "photo": "/assets/sites/demo/hautvernay/av-hugo-tessandier.svg"
+       },
+       {
+        "name": "Claire Tessandier",
+        "role": "Groupes vert et bleu",
+        "text": "Animatrice fédérale",
+        "photo": "/assets/sites/demo/hautvernay/av-claire-tessandier.svg"
+       },
+       {
+        "name": "Maxime Fayolle",
+        "role": "Groupe violet, préparation physique",
+        "text": "Animateur fédéral, H20 du club",
+        "photo": "/assets/sites/demo/hautvernay/av-maxime-fayolle.svg"
+       },
+       {
+        "name": "Pauline Ardouin",
+        "role": "Groupe bleu, mercredis",
+        "text": "Animatrice, étudiante STAPS",
+        "photo": "/assets/sites/demo/hautvernay/av-pauline-ardouin.svg"
+       }
+      ]
+     }
+    },
+    {
+     "id": "car39",
+     "type": "cards",
+     "props": {
+      "title": "Les stages de l'école",
+      "intro": "Inscription en ligne sur Ozimut, par les parents, depuis l'agenda du club.",
+      "columns": "3",
+      "items": [
+       {
+        "title": "Stage d'hiver · 15-17 février 2027",
+        "text": "Plateau des Grands Essarts, gîte des Fonts. 3 jours, 2 nuits · 145 € tout compris.\n\n18 inscrits sur 24 places.",
+        "image": "/assets/sites/demo/hautvernay/stage-hiver.svg",
+        "link": {
+         "label": "Inscrire mon enfant",
+         "href": "ozimut:entry:e6"
+        }
+       },
+       {
+        "title": "Stage de printemps · 12-15 avril 2027",
+        "text": "Vallée de l'Aubrède, centre de la Loge. 4 jours · 210 €, aide de la ligue déduite.\n\nInscriptions le 15 janvier.",
+        "image": "/assets/sites/demo/hautvernay/stage-printemps.svg"
+       },
+       {
+        "title": "Stage de la Toussaint · 26-28 octobre 2026",
+        "text": "Plateau des Grands Essarts. 22 jeunes · terminé.",
+        "image": "/assets/sites/demo/hautvernay/stage-toussaint.svg",
+        "link": {
+         "label": "Retour en images",
+         "href": "a/stage-toussaint"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "faq40",
+     "type": "faq",
+     "props": {
+      "title": "Parents : ce qu'il faut savoir",
+      "items": [
+       {
+        "q": "Que mettre dans le sac ?",
+        "a": "<p>Chaussures à crampons, pantalon long ou guêtres, coupe-vent, gourde, goûter. Une tenue de rechange pour le retour en voiture, surtout l'hiver.</p>"
+       },
+       {
+        "q": "Qui ramène mon enfant ?",
+        "a": "<p>Le mercredi, les enfants sont raccompagnés au gymnase du Prieuré. Le samedi, retour au gymnase à 12 h 30 ou récupération sur place.</p>"
+       },
+       {
+        "q": "Mon enfant peut-il se perdre ?",
+        "a": "<p>Les circuits des jeunes sont bordés de lignes d'arrêt (route, ruisseau, clôture). Chaque enfant a un sifflet et la consigne : en cas de doute, rejoindre la ligne d'arrêt et attendre.</p>"
+       },
+       {
+        "q": "Comment suivre ses progrès ?",
+        "a": "<p>Les résultats de votre enfant apparaissent sur son compte Ozimut, lié au vôtre. Vous recevez une alerte quand ils sont publiés.</p>"
+       },
+       {
+        "q": "Et l'autorisation parentale ?",
+        "a": "<p>Elle est signée en ligne lors de l'adhésion, avec l'autorisation de transport en minibus et le droit à l'image. Modifiable à tout moment depuis votre compte.</p>"
+       },
+       {
+        "q": "Puis-je aider ?",
+        "a": "<p>Oui ! Covoiturage, goûter, pose de balises le samedi : chaque parent qui aide un samedi par trimestre fait vivre l'école.</p>"
+       }
+      ]
+     }
+    },
+    {
+     "id": "res41",
+     "type": "results",
+     "props": {
+      "title": "Les jeunes en course",
+      "juniors": true,
+      "count": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-entrainements",
+   "slug": "entrainements",
+   "title": "Entraînements",
+   "description": "Les prochains entraînements du club, avec le lieu, l'encadrant et la liste des présents.",
+   "blocks": [
+    {
+     "id": "her42",
+     "type": "hero",
+     "props": {
+      "kicker": "Entraînements",
+      "title": "Entraînements",
+      "text": "Inscrivez-vous d'un clic pour que les encadrants sachent combien de cartes imprimer. Le point de rendez-vous s'ouvre dans votre application de navigation.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "tra43",
+     "type": "trainings",
+     "props": {
+      "title": "Prochains entraînements",
+      "signup": true,
+      "past": true
+     }
+    },
+    {
+     "id": "tab44",
+     "type": "table",
+     "props": {
+      "title": "Le programme de la saison 2026-2027",
+      "intro": "Chaque période a son thème technique. Les nocturnes ont lieu de novembre à mars.",
+      "columns": "Période;Thème;Mercredi (jeunes);Jeudi soir;Samedi / dimanche",
+      "rows": [
+       {
+        "cells": "Sept. – oct.;Reprise, choix d'itinéraire;Prieuré;Fractionné au stade;Forêt, carte de la semaine"
+       },
+       {
+        "cells": "Nov. – déc.;Nuit et courbes de niveau;Prieuré;Nocturnes en forêt et en ville;Technique en Combe-Noire"
+       },
+       {
+        "cells": "Janv. – févr.;Azimut et précision au poste;Gymnase (micro-O);Nocturnes;Stage d'hiver, régionale d'hiver"
+       },
+       {
+        "cells": "Mars – avr.;Sprint et vitesse de lecture;Saint-Élier centre;Sprints de nuit;Préparation aux championnats"
+       },
+       {
+        "cells": "Mai – juin;Les 3 Jours, puis relais;Prieuré;—;Tests sur les terrains ouverts, relais"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ana45",
+     "type": "analyses",
+     "props": {
+      "title": "Revoir l'entraînement · traces GPS rejouées sur la carte"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-agenda",
+   "slug": "agenda",
+   "title": "Agenda",
+   "description": "L'agenda du club : courses organisées, déplacements, rendez-vous des jeunes, clôtures des inscriptions.",
+   "blocks": [
+    {
+     "id": "her46",
+     "type": "hero",
+     "props": {
+      "kicker": "Agenda",
+      "title": "Agenda du club",
+      "text": "Les courses que le club organise, les déplacements, les rendez-vous des jeunes. Tout vient d'Ozimut : dates, clôtures, inscrits et covoiturages sont toujours à jour.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "age47",
+     "type": "agenda",
+     "props": {
+      "view": "month",
+      "filters": true,
+      "scope": "all"
+     }
+    },
+    {
+     "id": "ale48",
+     "type": "alerts",
+     "props": {
+      "title": "L'agenda dans votre téléphone",
+      "text": "Abonnez votre calendrier à celui du club : chaque nouvelle course et chaque clôture d'inscription y apparaissent d'elles-mêmes."
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-resultats",
+   "slug": "resultats",
+   "title": "Résultats",
+   "description": "Les résultats des membres d'Haut-Vernay Orientation, le classement du club et ses records.",
+   "blocks": [
+    {
+     "id": "her49",
+     "type": "hero",
+     "props": {
+      "kicker": "Résultats",
+      "title": "Résultats du club",
+      "text": "Les résultats des membres apparaissent ici dès qu'ils sont publiés, avec leur score et leur indice Ozimut. Personne n'a besoin de les recopier.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "res50",
+     "type": "results",
+     "props": {
+      "title": "Derniers résultats · 28-29 novembre 2026",
+      "count": 4
+     }
+    },
+    {
+     "id": "ran51",
+     "type": "ranking",
+     "props": {
+      "title": "Classement du club · indice Ozimut, forêt",
+      "count": 19,
+      "terrain": "For",
+      "progress": true
+     }
+    },
+    {
+     "id": "cta52",
+     "type": "cta",
+     "props": {
+      "title": "Coupe de France des clubs 2026 : *23e sur 184*",
+      "text": "2e de la ligue, 11 420 points calculés selon le règlement fédéral à partir des meilleurs résultats de chaque coureur. +6 places sur 2025. Derrière nous dans la ligue : Port-Clément Sprint Orientation (41e).",
+      "tone": "primary"
+     }
+    },
+    {
+     "id": "rec53",
+     "type": "records",
+     "props": {
+      "title": "Records et statistiques de la saison"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-cartes",
+   "slug": "cartes",
+   "title": "Cartes",
+   "description": "La cartothèque d'Haut-Vernay Orientation : 14 cartes, leurs conditions de prêt, les parcours permanents et l'entraînement virtuel.",
+   "blocks": [
+    {
+     "id": "her54",
+     "type": "hero",
+     "props": {
+      "kicker": "Cartes",
+      "title": "Les cartes *du club*",
+      "text": "Quatorze cartes dessinées par nos cartographes, de la forêt profonde au centre historique. Les écoles, les clubs et les groupes peuvent les utiliser.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "map55",
+     "type": "maps",
+     "props": {
+      "title": "14 cartes sur 38 km²",
+      "intro": "Choisissez une emprise pour voir la fiche de la carte. Conditions de prêt : écoles et collèges de la Haute-Vernaie gratuit ; clubs, groupes, associations 0,80 € la carte A4, 1,20 € en A3, papier indéchirable ; fichier OCAD pour tracer un circuit sur convention, 60 € par an.",
+      "map": "vernaie",
+      "request": true
+     }
+    },
+    {
+     "id": "ban56",
+     "type": "banner",
+     "props": {
+      "text": "Terrains sous embargo jusqu'aux *3 Jours de la Haute-Vernaie* (15-17 mai 2027) : Vernay-la-Ville centre historique, Combe-Noire Sud et Grands Essarts. Toute pratique de la CO y est interdite aux coureurs inscrits.",
+      "link": {
+       "label": "Les 3 Jours",
+       "href": "/hautvernay/3jours"
+      },
+      "tone": "primary"
+     }
+    },
+    {
+     "id": "cou57",
+     "type": "courses",
+     "props": {
+      "title": "Quatre parcours permanents, en accès libre",
+      "intro": "Des balises fixes, une carte à télécharger, toute l'année. Scannez le QR code au panneau de départ pour la dernière version de la carte.",
+      "map": "vernaie",
+      "filters": true,
+      "report": true
+     }
+    },
+    {
+     "id": "vir58",
+     "type": "virtual",
+     "props": {
+      "title": "Courir nos cartes en 3D",
+      "text": "Deux cartes du club sont jouables dans Virtuoz, la forêt en trois dimensions d'Ozimut : de quoi s'entraîner au choix d'itinéraire un soir de pluie. Meilleur temps violet à la Jarrie : Théo Rambaud, 28:41."
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-organisations",
+   "slug": "organisations",
+   "title": "Organisations",
+   "description": "Les courses organisées par Haut-Vernay Orientation, dont les 3 Jours de la Haute-Vernaie 2027.",
+   "blocks": [
+    {
+     "id": "her59",
+     "type": "hero",
+     "props": {
+      "kicker": "Nos organisations",
+      "title": "Nos organisations",
+      "text": "Chaque année, le club organise trois à cinq courses. En 2027, la plus grande de son histoire : les 3 Jours de la Haute-Vernaie.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "org60",
+     "type": "organisations",
+     "props": {
+      "title": "À la une et à venir",
+      "archive": true
+     }
+    },
+    {
+     "id": "tab61",
+     "type": "table",
+     "props": {
+      "title": "Régionale de la Combe-Noire · 4 octobre 2026",
+      "intro": "Annonce, résultats, analyses GPS et album : tout reste en ligne après la course. 412 classés, 38 bénévoles, résultats et temps intermédiaires publiés à 13 h 12 le jour même.",
+      "columns": "Circuit;1er;2e;3e;Classés",
+      "rows": [
+       {
+        "cells": "Violet long;Lucas Ferrandon (HVO) 61:12;Yann Kerdavid (PCSO) 63:40;Paul Viardot (VAO) 64:02;48"
+       },
+       {
+        "cells": "Violet moyen;Théo Rambaud (HVO) 49:30;Basile Morin (BdM) 51:18;Hugo Tessandier (HVO) 52:40;51"
+       },
+       {
+        "cells": "Violet court;Margaux Delpierre (HVO) 44:05;Sarah Le Goff (AzR) 45:51;Inès Valadier (HVO) 46:22;62"
+       },
+       {
+        "cells": "Orange long;Claire Tessandier (HVO) 47:12;Anne Dumoulin (BdT) 49:00;Marie Sorel (AzR) 50:31;44"
+       },
+       {
+        "cells": "Orange court;Gérard Pellissier (HVO) 44:48;Jean Lacombe (VAO) 45:02;Élodie Garnier (HVO) 45:40;58"
+       },
+       {
+        "cells": "Jaune;Romane Castérot (HVO) 33:11;Léo Martel (BdM) 34:58;Nina Fabre (PCSO) 36:20;67"
+       }
+      ],
+      "footnote": "Directeur de course Sébastien Malvoisin · traceur Antoine Brissac · contrôleur Paul Viardot (Val-d'Ange). Carte Combe-Noire Nord, 1:10 000, équidistance 5 m."
+     }
+    },
+    {
+     "id": "gal62",
+     "type": "gallery",
+     "props": {
+      "title": "La matinée en images",
+      "layout": "mosaic",
+      "images": [
+       {
+        "image": "/assets/sites/demo/hautvernay/arena.svg",
+        "alt": "L'arène au bord du Pas de l'Ours, 10 h 30",
+        "caption": "L'arène au bord du Pas de l'Ours, 10 h 30",
+        "credit": "dessin d'après Camille Rozan"
+       },
+       {
+        "image": "/assets/sites/demo/hautvernay/album-1.svg",
+        "alt": "Poste 7, dans le vallon de la source",
+        "caption": "Poste 7, dans le vallon de la source",
+        "credit": "dessin d'après Camille Rozan"
+       },
+       {
+        "image": "/assets/sites/demo/hautvernay/volunteers.svg",
+        "alt": "La table de lecture des puces",
+        "caption": "La table de lecture des puces",
+        "credit": "dessin d'après Camille Rozan"
+       },
+       {
+        "image": "/assets/sites/demo/hautvernay/album-2.svg",
+        "alt": "Les circuits jeunes au départ",
+        "caption": "Les circuits jeunes au départ",
+        "credit": "dessin d'après Camille Rozan"
+       },
+       {
+        "image": "/assets/sites/demo/hautvernay/album-3.svg",
+        "alt": "Matin de brume sur la Combe-Noire",
+        "caption": "Matin de brume sur la Combe-Noire",
+        "credit": "dessin d'après Camille Rozan"
+       },
+       {
+        "image": "/assets/sites/demo/hautvernay/relay.svg",
+        "alt": "Le relais des familles en fin de journée",
+        "caption": "Le relais des familles en fin de journée",
+        "credit": "dessin d'après Camille Rozan"
+       },
+       {
+        "image": "/assets/sites/demo/hautvernay/punch.svg",
+        "alt": "Arrivée au dernier poste",
+        "caption": "Arrivée au dernier poste",
+        "credit": "dessin d'après Camille Rozan"
+       },
+       {
+        "image": "/assets/sites/demo/hautvernay/album-4.svg",
+        "alt": "La remise des prix",
+        "caption": "La remise des prix",
+        "credit": "dessin d'après Camille Rozan"
+       }
+      ]
+     }
+    },
+    {
+     "id": "lod63",
+     "type": "lodging",
+     "props": {
+      "title": "Se loger en Haute-Vernaie",
+      "intro": "Pour les coureurs venus de loin, des adresses testées par le club. Tarifs négociés pour les 3 Jours avec le code HVO2027.",
+      "items": [
+       {
+        "name": "Gîte des Fonts",
+        "kind": "Gîte",
+        "text": "48 lits en dortoirs, à 600 m de l'arène du jour 3.",
+        "distance": "Grands Essarts"
+       },
+       {
+        "name": "Camping du Lac",
+        "kind": "Camping",
+        "text": "Chalets et emplacements, ouverture anticipée pour les 3 Jours.",
+        "distance": "Étang du Fayard"
+       },
+       {
+        "name": "Hôtel du Prieuré",
+        "kind": "Hôtel",
+        "text": "22 chambres, petit-déjeuner dès 6 h 30 les jours de course.",
+        "distance": "Saint-Élier"
+       },
+       {
+        "name": "Office de tourisme",
+        "kind": "Meublés",
+        "text": "Liste des meublés et chambres d'hôtes · 04 96 22 18 40.",
+        "distance": "Vernay-la-Ville"
+       },
+       {
+        "name": "Chez l'habitant",
+        "kind": "Accueil",
+        "text": "Les familles du club accueillent les jeunes des clubs invités : écrivez-nous."
+       },
+       {
+        "name": "Buvette du club",
+        "kind": "Restauration",
+        "text": "À chaque arène : sandwichs, soupe, gâteaux des bénévoles."
+       }
+      ]
+     }
+    },
+    {
+     "id": "cta64",
+     "type": "cta",
+     "props": {
+      "title": "60 bénévoles *pour les 3 Jours*",
+      "text": "Pas besoin de savoir s'orienter pour aider : parking, départs, arrivée et puces, pose de balises, buvette, secours. Une demi-journée suffit, un t-shirt et un repas vous attendent.",
+      "cta": {
+       "label": "Devenir bénévole",
+       "href": "/hautvernay/3jours/benevoles"
+      },
+      "cta2": {
+       "label": "Nos partenaires",
+       "href": "partenaires"
+      },
+      "tone": "accent"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-actualites",
+   "slug": "actualites",
+   "title": "Actualités",
+   "description": "Récits de course, vie du club, nouvelles cartes : les actualités d'Haut-Vernay Orientation.",
+   "blocks": [
+    {
+     "id": "her65",
+     "type": "hero",
+     "props": {
+      "kicker": "Actualités",
+      "title": "Actualités",
+      "text": "Récits de course, vie du club, nouvelles cartes : écrits par les membres, publiés par Camille Rozan.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "pos66",
+     "type": "posts",
+     "props": {
+      "layout": "featured"
+     }
+    },
+    {
+     "id": "ale67",
+     "type": "alerts",
+     "props": {
+      "title": "Recevoir les nouvelles du club",
+      "text": "Un message quand un article paraît, quand un entraînement est ajouté ou quand les inscriptions d'une course vont fermer : abonnez-vous au fil d'actualités ou ajoutez l'agenda du club à votre calendrier."
+     }
+    },
+    {
+     "id": "soc68",
+     "type": "social",
+     "props": {
+      "title": "Suivre le club"
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-partenaires",
+   "slug": "partenaires",
+   "title": "Partenaires",
+   "description": "Les partenaires d'Haut-Vernay Orientation : collectivités, entreprises du canton et propriétaires forestiers.",
+   "blocks": [
+    {
+     "id": "her69",
+     "type": "hero",
+     "props": {
+      "kicker": "Partenaires",
+      "title": "Ils soutiennent *le club*",
+      "text": "Collectivités, entreprises du canton et propriétaires forestiers : sans eux, pas de cartes, pas de minibus, pas de goûter le samedi.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "par70",
+     "type": "partners",
+     "props": {
+      "items": [
+       {
+        "name": "Conseil départemental de la Haute-Vernaie",
+        "logo": "/assets/sites/demo/hautvernay/p-departement.svg",
+        "tier": "Partenaires institutionnels"
+       },
+       {
+        "name": "Ville de Saint-Élier-le-Vernay",
+        "logo": "/assets/sites/demo/hautvernay/p-ville.svg",
+        "tier": "Partenaires institutionnels"
+       },
+       {
+        "name": "Ligue Val-d'Or–Atlantique de CO",
+        "logo": "/assets/sites/demo/hautvernay/p-ligue.svg",
+        "tier": "Partenaire fédéral"
+       },
+       {
+        "name": "Crédit Vernois",
+        "logo": "/assets/sites/demo/hautvernay/p-credit.svg",
+        "tier": "Partenaires principaux"
+       },
+       {
+        "name": "Cycles Marceau",
+        "logo": "/assets/sites/demo/hautvernay/p-cycles.svg",
+        "tier": "Partenaires principaux"
+       },
+       {
+        "name": "Boulangerie Fayolle",
+        "logo": "/assets/sites/demo/hautvernay/p-boulangerie.svg",
+        "tier": "Partenaires locaux"
+       },
+       {
+        "name": "Pharmacie du Plateau",
+        "logo": "/assets/sites/demo/hautvernay/p-pharmacie.svg",
+        "tier": "Partenaires locaux"
+       },
+       {
+        "name": "Garage Lemaistre",
+        "logo": "/assets/sites/demo/hautvernay/p-garage.svg",
+        "tier": "Partenaires locaux"
+       },
+       {
+        "name": "Imprimerie des Essarts",
+        "logo": "/assets/sites/demo/hautvernay/p-imprimerie.svg",
+        "tier": "Partenaires locaux"
+       },
+       {
+        "name": "Groupement forestier de Combe-Noire",
+        "logo": "/assets/sites/demo/hautvernay/p-groupement.svg",
+        "tier": "Propriétaires et gestionnaires de terrains"
+       }
+      ]
+     }
+    },
+    {
+     "id": "car71",
+     "type": "cards",
+     "props": {
+      "title": "Ce qu'ils nous apportent",
+      "columns": "3",
+      "items": [
+       {
+        "title": "Conseil départemental",
+        "text": "Subvention de fonctionnement et aide aux 3 Jours 2027.",
+        "icon": "heart"
+       },
+       {
+        "title": "Ville de Saint-Élier-le-Vernay",
+        "text": "Local à la Maison des associations, gymnase, Parc du Prieuré.",
+        "icon": "heart"
+       },
+       {
+        "title": "Ligue Val-d'Or–Atlantique",
+        "text": "Aide aux déplacements jeunes et au stage d'hiver.",
+        "icon": "heart"
+       },
+       {
+        "title": "Crédit Vernois",
+        "text": "Maillots du club et dotation des Trophées jeunes.",
+        "icon": "heart"
+       },
+       {
+        "title": "Cycles Marceau",
+        "text": "Atelier VTT-O et lots pour la Course de Noël.",
+        "icon": "heart"
+       },
+       {
+        "title": "Boulangerie Fayolle",
+        "text": "Le goûter des samedis de l'école de CO depuis 2012.",
+        "icon": "heart"
+       },
+       {
+        "title": "Pharmacie du Plateau",
+        "text": "Trousses de secours des organisations.",
+        "icon": "heart"
+       },
+       {
+        "title": "Garage Lemaistre",
+        "text": "Prêt du minibus 9 places pour les déplacements.",
+        "icon": "heart"
+       },
+       {
+        "title": "Imprimerie des Essarts",
+        "text": "Impression des cartes sur papier indéchirable.",
+        "icon": "heart"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cta72",
+     "type": "cta",
+     "props": {
+      "title": "Votre nom sur *1 400 cartes* en mai 2027",
+      "text": "Les 3 Jours de la Haute-Vernaie offrent une visibilité rare : cartes, dossards, arène, site de l'événement. Mécénat déductible à 60 %.",
+      "cta": {
+       "label": "Devenir partenaire",
+       "href": "contact"
+      },
+      "tone": "primary"
+     }
+    },
+    {
+     "id": "pri73",
+     "type": "prices",
+     "props": {
+      "title": "Les formules 2027",
+      "rows": [
+       {
+        "label": "Bronze",
+        "price": "300 €",
+        "note": "Logo sur le site et l'affiche"
+       },
+       {
+        "label": "Argent",
+        "price": "800 €",
+        "note": "+ logo sur les cartes d'un circuit"
+       },
+       {
+        "label": "Or",
+        "price": "2 000 €",
+        "note": "+ banderole d'arène et dossards"
+       },
+       {
+        "label": "Titre",
+        "price": "sur devis",
+        "note": "« Les 3 Jours … présentés par »"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "p-contact",
+   "slug": "contact",
+   "title": "Contact",
+   "description": "Écrire au club, le trouver : formulaire, Maison des associations, réseaux sociaux.",
+   "blocks": [
+    {
+     "id": "her74",
+     "type": "hero",
+     "props": {
+      "kicker": "Contact",
+      "title": "Nous écrire, *nous trouver*",
+      "text": "Choisissez le sujet de votre message : il arrive directement à la bonne personne du bureau.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "con75",
+     "type": "contact",
+     "props": {
+      "title": "Écrire au club",
+      "intro": "Réponse sous trois jours en général. En période d'organisation, un peu plus. Téléphone : 06 12 48 75 30 (le soir).",
+      "subjects": [
+       {
+        "label": "Adhésion, essai, licence · Julien Castérot",
+        "to": "manager"
+       },
+       {
+        "label": "École de CO, jeunes, stages · Hugo Tessandier",
+        "to": "coach"
+       },
+       {
+        "label": "Cartes, demande de carte, parcours permanents · Bernard Malvoisin",
+        "to": "organiser"
+       },
+       {
+        "label": "Nos organisations, bénévolat · Sébastien Malvoisin",
+        "to": "organiser"
+       },
+       {
+        "label": "Partenariat, mécénat · Mathilde Arvier",
+        "to": "manager"
+       },
+       {
+        "label": "Le site web, une erreur, une photo · Camille Rozan",
+        "to": "webmaster"
+       },
+       {
+        "label": "Autre question",
+        "to": "manager"
+       }
+      ]
+     }
+    },
+    {
+     "id": "tex76",
+     "type": "text",
+     "props": {
+      "title": "Maison des associations",
+      "image": "/assets/sites/demo/hautvernay/acces.svg",
+      "imageSide": "right",
+      "body": "<p class=\"lead\">Le local du club et la salle de réunion, au rez-de-chaussée. Permanence le mercredi de 18 h à 19 h.</p><p><strong>En voiture :</strong> D914 sortie Saint-Élier centre, parking du Marché gratuit à 150 m.</p><p><strong>En train :</strong> gare de Saint-Élier-le-Vernay (TER Vernay-la-Ville – Port-Clément), 8 minutes à pied.</p><p><strong>À vélo :</strong> arceaux devant la Maison des associations, voie verte de la Vernaie.</p>"
+     }
+    },
+    {
+     "id": "loc77",
+     "type": "location",
+     "props": {
+      "title": "4 rue des Tanneurs",
+      "address": "Maison des associations\n4 rue des Tanneurs, 96140 Saint-Élier-le-Vernay",
+      "lat": 45.7698,
+      "lon": 3.4232
+     }
+    },
+    {
+     "id": "soc78",
+     "type": "social",
+     "props": {
+      "title": "Suivre le club"
+     }
+    }
+   ]
+  }
+ ],
+ "maps": {
+  "vernaie": {
+   "w": 1000,
+   "h": 640,
+   "outline": [
+    [
+     18,
+     30
+    ],
+    [
+     260,
+     12
+    ],
+    [
+     520,
+     24
+    ],
+    [
+     780,
+     10
+    ],
+    [
+     985,
+     34
+    ],
+    [
+     992,
+     300
+    ],
+    [
+     978,
+     612
+    ],
+    [
+     700,
+     628
+    ],
+    [
+     420,
+     618
+    ],
+    [
+     160,
+     630
+    ],
+    [
+     12,
+     600
+    ],
+    [
+     22,
+     320
+    ]
+   ],
+   "forest": [
+    [
+     [
+      631,
+      230
+     ],
+     [
+      599,
+      292
+     ],
+     [
+      529,
+      328
+     ],
+     [
+      461,
+      360
+     ],
+     [
+      379,
+      360
+     ],
+     [
+      310,
+      329
+     ],
+     [
+      245,
+      291
+     ],
+     [
+      217,
+      230
+     ],
+     [
+      234,
+      165
+     ],
+     [
+      294,
+      116
+     ],
+     [
+      383,
+      113
+     ],
+     [
+      456,
+      116
+     ],
+     [
+      539,
+      122
+     ],
+     [
+      603,
+      167
+     ]
+    ],
+    [
+     [
+      275,
+      400
+     ],
+     [
+      283,
+      436
+     ],
+     [
+      257,
+      470
+     ],
+     [
+      207,
+      486
+     ],
+     [
+      155,
+      479
+     ],
+     [
+      123,
+      452
+     ],
+     [
+      91,
+      431
+     ],
+     [
+      66,
+      400
+     ],
+     [
+      78,
+      365
+     ],
+     [
+      107,
+      334
+     ],
+     [
+      154,
+      319
+     ],
+     [
+      204,
+      323
+     ],
+     [
+      250,
+      337
+     ],
+     [
+      270,
+      369
+     ]
+    ],
+    [
+     [
+      237,
+      220
+     ],
+     [
+      226,
+      253
+     ],
+     [
+      198,
+      281
+     ],
+     [
+      152,
+      290
+     ],
+     [
+      112,
+      277
+     ],
+     [
+      74,
+      271
+     ],
+     [
+      34,
+      253
+     ],
+     [
+      20,
+      220
+     ],
+     [
+      29,
+      185
+     ],
+     [
+      69,
+      165
+     ],
+     [
+      110,
+      157
+     ],
+     [
+      152,
+      150
+     ],
+     [
+      190,
+      166
+     ],
+     [
+      217,
+      190
+     ]
+    ],
+    [
+     [
+      375,
+      120
+     ],
+     [
+      358,
+      154
+     ],
+     [
+      333,
+      186
+     ],
+     [
+      287,
+      204
+     ],
+     [
+      235,
+      198
+     ],
+     [
+      193,
+      181
+     ],
+     [
+      175,
+      149
+     ],
+     [
+      163,
+      120
+     ],
+     [
+      150,
+      82
+     ],
+     [
+      182,
+      49
+     ],
+     [
+      234,
+      38
+     ],
+     [
+      284,
+      45
+     ],
+     [
+      319,
+      67
+     ],
+     [
+      354,
+      87
+     ]
+    ],
+    [
+     [
+      702,
+      470
+     ],
+     [
+      685,
+      499
+     ],
+     [
+      656,
+      521
+     ],
+     [
+      620,
+      534
+     ],
+     [
+      581,
+      530
+     ],
+     [
+      547,
+      518
+     ],
+     [
+      523,
+      497
+     ],
+     [
+      513,
+      470
+     ],
+     [
+      508,
+      438
+     ],
+     [
+      537,
+      413
+     ],
+     [
+      581,
+      409
+     ],
+     [
+      618,
+      413
+     ],
+     [
+      649,
+      425
+     ],
+     [
+      680,
+      442
+     ]
+    ],
+    [
+     [
+      756,
+      90
+     ],
+     [
+      752,
+      129
+     ],
+     [
+      713,
+      156
+     ],
+     [
+      662,
+      159
+     ],
+     [
+      618,
+      160
+     ],
+     [
+      572,
+      151
+     ],
+     [
+      540,
+      125
+     ],
+     [
+      522,
+      90
+     ],
+     [
+      538,
+      55
+     ],
+     [
+      571,
+      28
+     ],
+     [
+      615,
+      10
+     ],
+     [
+      663,
+      18
+     ],
+     [
+      701,
+      35
+     ],
+     [
+      738,
+      56
+     ]
+    ],
+    [
+     [
+      793,
+      360
+     ],
+     [
+      795,
+      386
+     ],
+     [
+      774,
+      408
+     ],
+     [
+      740,
+      422
+     ],
+     [
+      701,
+      419
+     ],
+     [
+      678,
+      398
+     ],
+     [
+      658,
+      381
+     ],
+     [
+      638,
+      360
+     ],
+     [
+      642,
+      333
+     ],
+     [
+      664,
+      309
+     ],
+     [
+      702,
+      302
+     ],
+     [
+      736,
+      309
+     ],
+     [
+      769,
+      316
+     ],
+     [
+      789,
+      336
+     ]
+    ]
+   ],
+   "water": [
+    [
+     [
+      612,
+      470
+     ],
+     [
+      608,
+      482
+     ],
+     [
+      591,
+      491
+     ],
+     [
+      568,
+      492
+     ],
+     [
+      557,
+      480
+     ],
+     [
+      550,
+      470
+     ],
+     [
+      550,
+      457
+     ],
+     [
+      568,
+      448
+     ],
+     [
+      590,
+      452
+     ],
+     [
+      606,
+      459
+     ]
+    ]
+   ],
+   "lines": [
+    {
+     "kind": "river",
+     "pts": [
+      [
+       -10,
+       600
+      ],
+      [
+       120,
+       565
+      ],
+      [
+       300,
+       562
+      ],
+      [
+       470,
+       478
+      ],
+      [
+       580,
+       472
+      ],
+      [
+       760,
+       558
+      ],
+      [
+       1010,
+       520
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       0,
+       548
+      ],
+      [
+       320,
+       560
+      ],
+      [
+       560,
+       590
+      ],
+      [
+       900,
+       520
+      ],
+      [
+       1000,
+       500
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       320,
+       560
+      ],
+      [
+       360,
+       420
+      ],
+      [
+       470,
+       300
+      ],
+      [
+       520,
+       120
+      ],
+      [
+       560,
+       0
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       900,
+       520
+      ],
+      [
+       820,
+       300
+      ],
+      [
+       760,
+       130
+      ]
+     ]
+    },
+    {
+     "kind": "rail",
+     "pts": [
+      [
+       0,
+       600
+      ],
+      [
+       320,
+       585
+      ],
+      [
+       600,
+       610
+      ],
+      [
+       905,
+       548
+      ],
+      [
+       1000,
+       540
+      ]
+     ]
+    }
+   ],
+   "towns": [
+    {
+     "name": "Saint-Élier-le-Vernay",
+     "x": 320,
+     "y": 560,
+     "big": true
+    },
+    {
+     "name": "Vernay-la-Ville",
+     "x": 905,
+     "y": 540,
+     "big": true
+    },
+    {
+     "name": "Les Fonts",
+     "x": 735,
+     "y": 395
+    },
+    {
+     "name": "Tréval",
+     "x": 70,
+     "y": 470
+    },
+    {
+     "name": "Rochebelle",
+     "x": 640,
+     "y": 40
+    }
+   ]
+  }
+ },
+ "settings": {
+  "index": true,
+  "membersArea": true,
+  "contact": true,
+  "publicData": {
+   "results": true,
+   "ranking": "public",
+   "minors": "initial"
+  },
+  "hidden": []
+ },
+ "demoData": {
+  "nextup": {
+   "training": {
+    "id": "t1",
+    "date": "2026-12-02",
+    "time": "14:00",
+    "title": "Lire les couleurs de la carte",
+    "theme": "École de CO",
+    "text": "14 h 00 groupes vert et bleu, 16 h 00 groupes jaune et orange. Jeu des couleurs puis circuit étoile : on retourne au centre après chaque balise.",
+    "place": "Parc du Prieuré, entrée rue du Moulin",
+    "lat": 45.7712,
+    "lon": 3.4198,
+    "coach": "Hugo Tessandier",
+    "going": [
+     "Lison",
+     "Malo",
+     "Inaya",
+     "Gabin",
+     "Zoé",
+     "Raphaël",
+     "Émile",
+     "Nour",
+     "Jeanne",
+     "Sacha",
+     "Louise"
+    ],
+    "count": 11,
+    "open": true
+   },
+   "race": {
+    "id": "e1",
+    "date": "2026-12-05",
+    "name": "Régionale de Noël du Val-d'Ange",
+    "place": "Bois de Saint-Ours, Val-d'Ange",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "deadline": "2026-12-02",
+    "entriesOpen": true,
+    "entered": 11,
+    "seats": 3,
+    "href": "ozimut:entry:e1"
+   }
+  },
+  "agenda": [
+   {
+    "id": "e0",
+    "date": "2026-12-04",
+    "name": "Nocturne urbaine de Port-Clément",
+    "place": "Vieille ville, Port-Clément",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "deadline": "2026-11-27",
+    "entriesOpen": false,
+    "entered": 6
+   },
+   {
+    "id": "e1",
+    "date": "2026-12-05",
+    "name": "Régionale de Noël du Val-d'Ange",
+    "place": "Bois de Saint-Ours, Val-d'Ange",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "deadline": "2026-12-02",
+    "entriesOpen": true,
+    "entered": 11,
+    "seats": 3,
+    "href": "ozimut:entry:e1"
+   },
+   {
+    "id": "e2",
+    "date": "2026-12-13",
+    "name": "Course de Noël du club",
+    "place": "Plateau des Grands Essarts, ferme des Fonts",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Dép.",
+    "organised": true,
+    "deadline": "2026-12-11",
+    "entriesOpen": true,
+    "entered": 34,
+    "href": "ozimut:entry:e2"
+   },
+   {
+    "id": "s1",
+    "date": "2026-12-19",
+    "name": "Galette du club et remise des diplômes de balises",
+    "place": "Maison des associations, Saint-Élier-le-Vernay",
+    "kind": "social"
+   },
+   {
+    "id": "e3",
+    "date": "2027-01-10",
+    "name": "Championnat de ligue de nuit",
+    "place": "Forêt de Marsac, Rochebelle",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "deadline": "2027-01-03",
+    "entriesOpen": true,
+    "entered": 9,
+    "seats": 2,
+    "href": "ozimut:entry:e3"
+   },
+   {
+    "id": "e4",
+    "date": "2027-01-23",
+    "name": "Trophée jeunes 96 — manche 1",
+    "place": "Parc de la Vergne, Tréval",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "deadline": "2027-01-18",
+    "entriesOpen": true,
+    "entered": 14,
+    "seats": 5,
+    "juniors": true,
+    "href": "ozimut:entry:e4"
+   },
+   {
+    "id": "e5",
+    "date": "2027-02-07",
+    "name": "La Combe-Noire d'hiver",
+    "place": "Forêt de Combe-Noire, parking du Pas de l'Ours",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Rég.",
+    "organised": true,
+    "deadline": "2027-02-01",
+    "entriesOpen": true,
+    "entered": 23,
+    "href": "ozimut:entry:e5"
+   },
+   {
+    "id": "e6",
+    "date": "2027-02-15",
+    "name": "Stage d'hiver de l'école de CO",
+    "place": "Plateau des Grands Essarts, gîte des Fonts",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Dép.",
+    "end": "2027-02-17",
+    "organised": true,
+    "deadline": "2027-01-31",
+    "entriesOpen": true,
+    "entered": 18,
+    "juniors": true,
+    "href": "ozimut:entry:e6"
+   },
+   {
+    "id": "e7",
+    "date": "2027-03-06",
+    "name": "Nationale Centre-Ouest",
+    "place": "Brévanne-les-Bois",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Nat.",
+    "end": "2027-03-07",
+    "deadline": "2027-02-20",
+    "entriesOpen": true,
+    "entered": 17,
+    "seats": 6,
+    "href": "ozimut:entry:e7"
+   },
+   {
+    "id": "e8",
+    "date": "2027-03-20",
+    "name": "Championnat de ligue sprint",
+    "place": "Campus de la Corderie, Port-Clément",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "deadline": "2027-03-14",
+    "entriesOpen": true,
+    "entered": 15,
+    "seats": 4,
+    "href": "ozimut:entry:e8"
+   },
+   {
+    "id": "e9",
+    "date": "2027-03-28",
+    "name": "Championnat départemental MD",
+    "place": "Étang du Fayard",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Rég.",
+    "organised": true,
+    "deadline": "2027-03-22",
+    "entriesOpen": false,
+    "entered": 8
+   },
+   {
+    "id": "e10",
+    "date": "2027-04-10",
+    "name": "Trophée jeunes 96 — manche 2",
+    "place": "Les Prés-Salés, Marais-le-Grand",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "deadline": "2027-04-04",
+    "entriesOpen": false,
+    "entered": 4,
+    "seats": 2,
+    "juniors": true
+   },
+   {
+    "id": "e11",
+    "date": "2027-04-24",
+    "name": "Championnats de France MD et sprint",
+    "place": "Massif de la Serre-Haute",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Nat.",
+    "end": "2027-04-25",
+    "deadline": "2027-03-31",
+    "entriesOpen": true,
+    "entered": 12,
+    "seats": 3,
+    "href": "ozimut:entry:e11"
+   },
+   {
+    "id": "e12",
+    "date": "2027-05-15",
+    "name": "Les 3 Jours de la Haute-Vernaie",
+    "place": "Vernay-la-Ville, Combe-Noire, Grands Essarts",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Nat.",
+    "end": "2027-05-17",
+    "organised": true,
+    "deadline": "2027-04-25",
+    "entriesOpen": true,
+    "entered": 41,
+    "href": "/hautvernay/3jours"
+   },
+   {
+    "id": "e13",
+    "date": "2027-05-29",
+    "name": "Trophée jeunes 96 — finale",
+    "place": "Bois de Rochebelle",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "deadline": "2027-05-23",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "e14",
+    "date": "2027-06-13",
+    "name": "Championnat départemental LD",
+    "place": "Forêt de Ferrières, Val-d'Ange",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "deadline": "2027-06-06",
+    "entriesOpen": false
+   },
+   {
+    "id": "e15",
+    "date": "2027-06-26",
+    "name": "Fête de la CO — portes ouvertes",
+    "place": "Parc du Prieuré, Saint-Élier-le-Vernay",
+    "kind": "social",
+    "discipline": "For",
+    "organised": true,
+    "entriesOpen": false,
+    "juniors": true
+   }
+  ],
+  "trainings": [
+   {
+    "id": "t1",
+    "date": "2026-12-02",
+    "time": "14:00",
+    "title": "Lire les couleurs de la carte",
+    "theme": "École de CO",
+    "text": "14 h 00 groupes vert et bleu, 16 h 00 groupes jaune et orange. Jeu des couleurs puis circuit étoile : on retourne au centre après chaque balise.",
+    "place": "Parc du Prieuré, entrée rue du Moulin",
+    "lat": 45.7712,
+    "lon": 3.4198,
+    "coach": "Hugo Tessandier",
+    "going": [
+     "Lison",
+     "Malo",
+     "Inaya",
+     "Gabin",
+     "Zoé",
+     "Raphaël",
+     "Émile",
+     "Nour",
+     "Jeanne",
+     "Sacha",
+     "Louise"
+    ],
+    "count": 11,
+    "open": true
+   },
+   {
+    "id": "t2",
+    "date": "2026-12-03",
+    "time": "19:00",
+    "title": "Suivi de lignes et azimut de nuit",
+    "theme": "Nocturne adultes",
+    "text": "Deux boucles de 4 et 6 km. Frontale obligatoire (prêt possible : 12 frontales au club). Débriefing au parking.",
+    "place": "Bois de la Jarrie, parking de la Croix-Bonnet",
+    "lat": 45.793,
+    "lon": 3.3854,
+    "coach": "Antoine Brissac",
+    "going": [
+     "Antoine",
+     "Margaux",
+     "Sébastien",
+     "Claire",
+     "Maxime",
+     "Pauline",
+     "Julien"
+    ],
+    "count": 7,
+    "open": true,
+    "mine": false
+   },
+   {
+    "id": "t3",
+    "date": "2026-12-05",
+    "time": "09:30",
+    "title": "Relais à trois et départ en masse",
+    "theme": "École de CO",
+    "text": "Tous groupes. Équipes mélangées vert / jaune / orange, chaque relayeur sur son niveau. Goûter offert par la Boulangerie Fayolle.",
+    "place": "Étang du Fayard, parking de la base nautique",
+    "lat": 45.7488,
+    "lon": 3.4421,
+    "coach": "Claire Tessandier",
+    "going": [
+     "Lison",
+     "Malo",
+     "Inaya",
+     "Gabin",
+     "Zoé",
+     "Romane",
+     "Noé",
+     "Léa",
+     "Jules",
+     "Ambre",
+     "Tom",
+     "Nour",
+     "Jeanne",
+     "Sacha",
+     "Louise",
+     "Adèle",
+     "Basile",
+     "Iris",
+     "Côme"
+    ],
+    "count": 19,
+    "open": true
+   },
+   {
+    "id": "t4",
+    "date": "2026-12-06",
+    "time": "09:30",
+    "title": "Courbes de niveau : couloir et fenêtres",
+    "theme": "Entraînement technique",
+    "text": "Trois circuits : orange 3,2 km, violet court 4,5 km, violet long 7,1 km. Carte en couloir : seule une bande de 80 m autour du tracé est imprimée. Mettez votre trace GPS dans l'analyse le soir même.",
+    "place": "Forêt de Combe-Noire, parking du Pas de l'Ours",
+    "lat": 45.8104,
+    "lon": 3.4012,
+    "coach": "Antoine Brissac",
+    "going": [
+     "Lucas",
+     "Inès",
+     "Théo",
+     "Élodie",
+     "Gérard",
+     "Mathilde",
+     "Bernard",
+     "Yvonne",
+     "Antoine",
+     "Camille",
+     "Nadia",
+     "Sébastien"
+    ],
+    "count": 12,
+    "open": true
+   },
+   {
+    "id": "t5",
+    "date": "2026-12-10",
+    "time": "19:00",
+    "title": "Sprint de nuit dans le centre ancien",
+    "theme": "Nocturne adultes",
+    "text": "Circuits de 2,5 et 3,5 km sur la carte Saint-Élier — centre ancien. Gilet réfléchissant demandé : on traverse deux rues ouvertes.",
+    "place": "Saint-Élier-le-Vernay, place du Marché",
+    "lat": 45.7695,
+    "lon": 3.4247,
+    "coach": "Hugo Tessandier",
+    "going": [
+     "Maxime",
+     "Pauline",
+     "Camille",
+     "Julien",
+     "Noé",
+     "Léa"
+    ],
+    "count": 6,
+    "open": true
+   },
+   {
+    "id": "t6",
+    "date": "2026-12-12",
+    "time": "14:00",
+    "title": "Score de Noël et vin chaud",
+    "theme": "Entraînement en famille",
+    "text": "45 minutes pour trouver un maximum de balises, en famille ou entre amis. Les parents non licenciés sont les bienvenus : c'est une séance d'essai.",
+    "place": "Plateau des Grands Essarts, ferme des Fonts",
+    "lat": 45.8259,
+    "lon": 3.4688,
+    "coach": "Mathilde Arvier",
+    "going": [
+     "Mathilde",
+     "Jules",
+     "Nadia",
+     "Noé",
+     "Gérard",
+     "Yvonne",
+     "Claire",
+     "Hugo",
+     "Lison",
+     "Camille",
+     "Bernard",
+     "Malo",
+     "Inaya",
+     "Émile",
+     "Raphaël",
+     "Zoé",
+     "Jeanne",
+     "Sacha",
+     "Côme",
+     "Iris",
+     "Adèle",
+     "Tom"
+    ],
+    "count": 22,
+    "open": true
+   },
+   {
+    "id": "t0",
+    "date": "2026-11-22",
+    "time": "09:30",
+    "title": "Choix d'itinéraire en Combe-Noire Nord",
+    "theme": "Entraînement technique",
+    "place": "Forêt de Combe-Noire, parking du Pas de l'Ours",
+    "coach": "Antoine Brissac",
+    "going": [],
+    "count": 14,
+    "open": false,
+    "past": true,
+    "analysis": "ozimut:analysis:hvo-cn-2211"
+   },
+   {
+    "id": "t00",
+    "date": "2026-11-18",
+    "time": "19:00",
+    "title": "Nocturne : lignes de relief au Bois de la Jarrie",
+    "theme": "Nocturne adultes",
+    "place": "Bois de la Jarrie, parking de la Croix-Bonnet",
+    "coach": "Antoine Brissac",
+    "going": [],
+    "count": 9,
+    "open": false,
+    "past": true
+   }
+  ],
+  "tryouts": [
+   {
+    "id": "t3",
+    "date": "2026-12-05",
+    "time": "09:30",
+    "title": "Relais à trois et départ en masse",
+    "theme": "École de CO · séance d'essai possible",
+    "text": "Tous groupes. Équipes mélangées vert / jaune / orange, chaque relayeur sur son niveau. Goûter offert par la Boulangerie Fayolle.",
+    "place": "Étang du Fayard, parking de la base nautique",
+    "lat": 45.7488,
+    "lon": 3.4421,
+    "coach": "Claire Tessandier",
+    "going": [
+     "Lison",
+     "Malo",
+     "Inaya",
+     "Gabin",
+     "Zoé",
+     "Romane",
+     "Noé",
+     "Léa",
+     "Jules",
+     "Ambre",
+     "Tom",
+     "Nour",
+     "Jeanne",
+     "Sacha",
+     "Louise",
+     "Adèle",
+     "Basile",
+     "Iris",
+     "Côme"
+    ],
+    "count": 19,
+    "open": true
+   },
+   {
+    "id": "t4",
+    "date": "2026-12-06",
+    "time": "09:30",
+    "title": "Courbes de niveau : couloir et fenêtres",
+    "theme": "Entraînement technique · séance d'essai possible",
+    "text": "Trois circuits : orange 3,2 km, violet court 4,5 km, violet long 7,1 km. Carte en couloir : seule une bande de 80 m autour du tracé est imprimée. Mettez votre trace GPS dans l'analyse le soir même.",
+    "place": "Forêt de Combe-Noire, parking du Pas de l'Ours",
+    "lat": 45.8104,
+    "lon": 3.4012,
+    "coach": "Antoine Brissac",
+    "going": [
+     "Lucas",
+     "Inès",
+     "Théo",
+     "Élodie",
+     "Gérard",
+     "Mathilde",
+     "Bernard",
+     "Yvonne",
+     "Antoine",
+     "Camille",
+     "Nadia",
+     "Sébastien"
+    ],
+    "count": 12,
+    "open": true
+   },
+   {
+    "id": "t6",
+    "date": "2026-12-12",
+    "time": "14:00",
+    "title": "Score de Noël et vin chaud",
+    "theme": "Entraînement en famille · séance d'essai possible",
+    "text": "45 minutes pour trouver un maximum de balises, en famille ou entre amis. Les parents non licenciés sont les bienvenus : c'est une séance d'essai.",
+    "place": "Plateau des Grands Essarts, ferme des Fonts",
+    "lat": 45.8259,
+    "lon": 3.4688,
+    "coach": "Mathilde Arvier",
+    "going": [
+     "Mathilde",
+     "Jules",
+     "Nadia",
+     "Noé",
+     "Gérard",
+     "Yvonne",
+     "Claire",
+     "Hugo",
+     "Lison",
+     "Camille",
+     "Bernard",
+     "Malo",
+     "Inaya",
+     "Émile",
+     "Raphaël",
+     "Zoé",
+     "Jeanne",
+     "Sacha",
+     "Côme",
+     "Iris",
+     "Adèle",
+     "Tom"
+    ],
+    "count": 22,
+    "open": true
+   }
+  ],
+  "weekend": {
+   "label": "Week-end des 28 et 29 novembre",
+   "races": 4,
+   "runners": 27,
+   "podiums": 7,
+   "lines": [
+    {
+     "place": 1,
+     "name": "Inès Valadier",
+     "cat": "D18",
+     "race": "Régionale MD de Brossac",
+     "note": "38:12"
+    },
+    {
+     "place": 1,
+     "name": "Lucas Ferrandon",
+     "cat": "H21",
+     "race": "Départemental sprint",
+     "note": "13:52"
+    },
+    {
+     "place": 1,
+     "name": "Lison Tessandier",
+     "cat": "D10",
+     "race": "Trophée des Boussoles",
+     "note": "19:44"
+    },
+    {
+     "place": 2,
+     "name": "Romane Castérot",
+     "cat": "D14",
+     "race": "Régionale MD de Brossac",
+     "note": "31:48"
+    },
+    {
+     "place": 2,
+     "name": "Noé Bellerive",
+     "cat": "H16",
+     "race": "Départemental sprint",
+     "note": "14:40"
+    },
+    {
+     "place": 3,
+     "name": "Gérard Pellissier",
+     "cat": "H65",
+     "race": "Régionale MD de Brossac",
+     "note": "41:55"
+    },
+    {
+     "place": 3,
+     "name": "Jules Arvier",
+     "cat": "H12",
+     "race": "Trophée des Boussoles",
+     "note": "24:05"
+    },
+    {
+     "place": 4,
+     "name": "Margaux Delpierre",
+     "cat": "D21",
+     "race": "Départemental sprint",
+     "note": "15:31"
+    },
+    {
+     "place": 5,
+     "name": "Théo Rambaud",
+     "cat": "H18",
+     "race": "Régionale MD de Brossac",
+     "note": "46:31"
+    },
+    {
+     "place": 6,
+     "name": "Antoine Brissac",
+     "cat": "H21",
+     "race": "Nocturne de Rochebelle",
+     "note": "49:12"
+    }
+   ],
+   "links": [
+    {
+     "label": "Régionale de Brossac",
+     "href": "ozimut:results:r1"
+    },
+    {
+     "label": "Départemental sprint",
+     "href": "ozimut:results:r2"
+    },
+    {
+     "label": "Trophée des Boussoles",
+     "href": "ozimut:results:r3"
+    },
+    {
+     "label": "Nocturne de Rochebelle",
+     "href": "ozimut:results:r4"
+    }
+   ]
+  },
+  "results": [
+   {
+    "id": "r1",
+    "date": "2026-11-28",
+    "race": "Régionale MD de la Forêt de Brossac",
+    "place": "Brossac",
+    "level": "Rég.",
+    "href": "ozimut:results:r1",
+    "rows": [
+     {
+      "place": 1,
+      "name": "Inès Valadier",
+      "cat": "D18",
+      "circuit": "Violet court",
+      "time": "38:12",
+      "score": 7284
+     },
+     {
+      "place": 2,
+      "name": "Romane Castérot",
+      "cat": "D14",
+      "circuit": "Jaune",
+      "time": "31:48",
+      "score": 6020
+     },
+     {
+      "place": 3,
+      "name": "Gérard Pellissier",
+      "cat": "H65",
+      "circuit": "Orange court",
+      "time": "41:55",
+      "score": 5610
+     },
+     {
+      "place": 4,
+      "name": "Lucas Ferrandon",
+      "cat": "H21",
+      "circuit": "Violet long",
+      "time": "52:40",
+      "score": 8105
+     },
+     {
+      "place": 4,
+      "name": "Élodie Garnier",
+      "cat": "D55",
+      "circuit": "Orange court",
+      "time": "41:30",
+      "score": 5902
+     },
+     {
+      "place": 5,
+      "name": "Théo Rambaud",
+      "cat": "H18",
+      "circuit": "Violet moyen",
+      "time": "46:31",
+      "score": 7290
+     },
+     {
+      "place": 5,
+      "name": "Yvonne Marchais",
+      "cat": "D70",
+      "circuit": "Jaune",
+      "time": "39:02",
+      "score": 4940
+     },
+     {
+      "place": 6,
+      "name": "Noé Bellerive",
+      "cat": "H16",
+      "circuit": "Violet court",
+      "time": "44:10",
+      "score": 6410
+     },
+     {
+      "place": 7,
+      "name": "Claire Tessandier",
+      "cat": "D40",
+      "circuit": "Orange long",
+      "time": "44:18",
+      "score": 6095
+     },
+     {
+      "place": 8,
+      "name": "Bernard Malvoisin",
+      "cat": "H70",
+      "circuit": "Jaune",
+      "time": "41:14",
+      "score": 4810
+     },
+     {
+      "place": 9,
+      "name": "Antoine Brissac",
+      "cat": "H35",
+      "circuit": "Violet long",
+      "time": "58:02",
+      "score": 7012
+     },
+     {
+      "place": 11,
+      "name": "Mathilde Arvier",
+      "cat": "D50",
+      "circuit": "Orange court",
+      "time": "47:02",
+      "score": 5480
+     }
+    ]
+   },
+   {
+    "id": "r2",
+    "date": "2026-11-29",
+    "race": "Championnat départemental de sprint",
+    "place": "Marais-le-Grand",
+    "level": "Dép.",
+    "href": "ozimut:results:r2",
+    "rows": [
+     {
+      "place": 1,
+      "name": "Lucas Ferrandon",
+      "cat": "H21",
+      "circuit": "Sprint A",
+      "time": "13:52",
+      "score": 8240
+     },
+     {
+      "place": 2,
+      "name": "Noé Bellerive",
+      "cat": "H16",
+      "circuit": "Sprint B",
+      "time": "14:40",
+      "score": 6655
+     },
+     {
+      "place": 4,
+      "name": "Margaux Delpierre",
+      "cat": "D21",
+      "circuit": "Sprint A",
+      "time": "15:31",
+      "score": 7860
+     },
+     {
+      "place": 4,
+      "name": "Maxime Fayolle",
+      "cat": "H20",
+      "circuit": "Sprint A",
+      "time": "14:58",
+      "score": 7120
+     },
+     {
+      "place": 5,
+      "name": "Léa Rozan",
+      "cat": "D16",
+      "circuit": "Sprint B",
+      "time": "16:20",
+      "score": 6190
+     },
+     {
+      "place": 6,
+      "name": "Camille Rozan",
+      "cat": "D35",
+      "circuit": "Sprint C",
+      "time": "17:44",
+      "score": 5820
+     },
+     {
+      "place": 9,
+      "name": "Sébastien Malvoisin",
+      "cat": "H45",
+      "circuit": "Sprint C",
+      "time": "15:50",
+      "score": 6870
+     },
+     {
+      "place": null,
+      "name": "Julien Castérot",
+      "cat": "H40",
+      "circuit": "Sprint C",
+      "time": "",
+      "score": 0,
+      "status": "mp"
+     }
+    ]
+   },
+   {
+    "id": "r3",
+    "date": "2026-11-29",
+    "race": "Trophée des Boussoles",
+    "place": "Tréval",
+    "level": "Dép.",
+    "href": "ozimut:results:r3",
+    "rows": [
+     {
+      "place": 1,
+      "name": "Lison Tessandier",
+      "cat": "D10",
+      "circuit": "Bleu",
+      "time": "19:44"
+     },
+     {
+      "place": 3,
+      "name": "Jules Arvier",
+      "cat": "H12",
+      "circuit": "Jaune",
+      "time": "24:05"
+     },
+     {
+      "place": 5,
+      "name": "Gabin Rozan",
+      "cat": "H10",
+      "circuit": "Vert",
+      "time": "12:31"
+     },
+     {
+      "place": 7,
+      "name": "Zoé Bellerive",
+      "cat": "D12",
+      "circuit": "Jaune",
+      "time": "29:10"
+     }
+    ]
+   },
+   {
+    "id": "r4",
+    "date": "2026-11-28",
+    "race": "Nocturne de Rochebelle",
+    "place": "Rochebelle",
+    "level": "Rég.",
+    "href": "ozimut:results:r4",
+    "rows": [
+     {
+      "place": 6,
+      "name": "Antoine Brissac",
+      "cat": "H21",
+      "circuit": "Long",
+      "time": "49:12",
+      "score": 6940
+     },
+     {
+      "place": 8,
+      "name": "Pauline Ardouin",
+      "cat": "D21",
+      "circuit": "Moyen",
+      "time": "47:55",
+      "score": 6610
+     },
+     {
+      "place": 12,
+      "name": "Julien Castérot",
+      "cat": "H40",
+      "circuit": "Moyen",
+      "time": "51:20",
+      "score": 5830
+     }
+    ]
+   }
+  ],
+  "ranking": {
+   "asOf": "2026-11-30",
+   "terrain": "For",
+   "ranked": 84,
+   "rows": [
+    {
+     "rank": 1,
+     "name": "Lucas Ferrandon",
+     "cat": "H21",
+     "value": 8312,
+     "delta": 42
+    },
+    {
+     "rank": 2,
+     "name": "Margaux Delpierre",
+     "cat": "D21",
+     "value": 7945,
+     "delta": 12
+    },
+    {
+     "rank": 3,
+     "name": "Théo Rambaud",
+     "cat": "H18",
+     "value": 7410,
+     "delta": 88
+    },
+    {
+     "rank": 4,
+     "name": "Inès Valadier",
+     "cat": "D18",
+     "value": 7120,
+     "delta": 164
+    },
+    {
+     "rank": 5,
+     "name": "Antoine Brissac",
+     "cat": "H35",
+     "value": 7050,
+     "delta": -21
+    },
+    {
+     "rank": 6,
+     "name": "Maxime Fayolle",
+     "cat": "H20",
+     "value": 6990,
+     "delta": 198
+    },
+    {
+     "rank": 7,
+     "name": "Sébastien Malvoisin",
+     "cat": "H45",
+     "value": 6940,
+     "delta": 5
+    },
+    {
+     "rank": 8,
+     "name": "Pauline Ardouin",
+     "cat": "D20",
+     "value": 6880,
+     "delta": 37
+    },
+    {
+     "rank": 9,
+     "name": "Hugo Tessandier",
+     "cat": "H40",
+     "value": 6520,
+     "delta": -8
+    },
+    {
+     "rank": 10,
+     "name": "Noé Bellerive",
+     "cat": "H16",
+     "value": 6450,
+     "delta": 312
+    },
+    {
+     "rank": 11,
+     "name": "Claire Tessandier",
+     "cat": "D40",
+     "value": 6210,
+     "delta": 44
+    },
+    {
+     "rank": 12,
+     "name": "Léa Rozan",
+     "cat": "D16",
+     "value": 6120,
+     "delta": 60
+    },
+    {
+     "rank": 13,
+     "name": "Romane Castérot",
+     "cat": "D14",
+     "value": 5980,
+     "delta": 245
+    },
+    {
+     "rank": 14,
+     "name": "Élodie Garnier",
+     "cat": "D55",
+     "value": 5890,
+     "delta": 121
+    },
+    {
+     "rank": 15,
+     "name": "Camille Rozan",
+     "cat": "D35",
+     "value": 5760,
+     "delta": 15
+    },
+    {
+     "rank": 16,
+     "name": "Mathilde Arvier",
+     "cat": "D50",
+     "value": 5610,
+     "delta": -12
+    },
+    {
+     "rank": 17,
+     "name": "Gérard Pellissier",
+     "cat": "H65",
+     "value": 5420,
+     "delta": 33
+    },
+    {
+     "rank": 18,
+     "name": "Yvonne Marchais",
+     "cat": "D70",
+     "value": 4980,
+     "delta": 9
+    },
+    {
+     "rank": 19,
+     "name": "Bernard Malvoisin",
+     "cat": "H70",
+     "value": 4870,
+     "delta": -40
+    }
+   ],
+   "progress": [
+    {
+     "name": "Noé Bellerive",
+     "cat": "H16",
+     "delta": 312
+    },
+    {
+     "name": "Romane Castérot",
+     "cat": "D14",
+     "delta": 245
+    },
+    {
+     "name": "Maxime Fayolle",
+     "cat": "H20",
+     "delta": 198
+    }
+   ],
+   "cup": {
+    "place": 23,
+    "of": 184
+   }
+  },
+  "palmares": {
+   "titles": [
+    {
+     "year": 2026,
+     "what": "Championne de France moyenne distance · Forêt de Lanvaux",
+     "who": "Inès Valadier",
+     "cat": "D18",
+     "medal": 1
+    },
+    {
+     "year": 2025,
+     "what": "Vice-champion de France longue distance · Massif du Grand-Ballon",
+     "who": "Théo Rambaud",
+     "cat": "H16",
+     "medal": 2
+    },
+    {
+     "year": 2025,
+     "what": "3e du Championnat de France de nuit · Forêt d'Aubières",
+     "who": "Gérard Pellissier",
+     "cat": "H65",
+     "medal": 3
+    },
+    {
+     "year": 2024,
+     "what": "Vice-championne de France longue distance · Plateau de Saugues",
+     "who": "Margaux Delpierre",
+     "cat": "D21",
+     "medal": 2
+    },
+    {
+     "year": 2023,
+     "what": "3e du Championnat de France MD, à 11 ans · Bois de Mérinchal",
+     "who": "Romane Castérot",
+     "cat": "D12",
+     "medal": 3
+    },
+    {
+     "year": 2019,
+     "what": "Championne de France sprint · Montcerf",
+     "who": "Margaux Delpierre",
+     "cat": "D20",
+     "medal": 1
+    },
+    {
+     "year": 2014,
+     "what": "Champion de France moyenne distance · Forêt de Tronçais-Sud",
+     "who": "Sébastien Malvoisin",
+     "cat": "H35",
+     "medal": 1
+    }
+   ],
+   "relays": [
+    {
+     "year": 2026,
+     "what": "Championnat de France des clubs · Nationale 2",
+     "place": 4
+    },
+    {
+     "year": 2026,
+     "what": "CNE · Jeunes",
+     "place": 3,
+     "team": "Haut-Vernay 1"
+    },
+    {
+     "year": 2026,
+     "what": "CNE · Dames",
+     "place": 6
+    },
+    {
+     "year": 2025,
+     "what": "Championnat de France des clubs · Nationale 2",
+     "place": 7
+    },
+    {
+     "year": 2025,
+     "what": "CNE · Jeunes",
+     "place": 7
+    },
+    {
+     "year": 2024,
+     "what": "Championnat de France des clubs · Nationale 3, montée en N2",
+     "place": 1
+    },
+    {
+     "year": 2024,
+     "what": "CNE · Jeunes",
+     "place": 5
+    },
+    {
+     "year": 2023,
+     "what": "Championnat de France des clubs · Nationale 3",
+     "place": 5
+    },
+    {
+     "year": 2022,
+     "what": "Championnat de France des clubs · Nationale 3",
+     "place": 9
+    },
+    {
+     "year": 2019,
+     "what": "Championnat de France des clubs · Nationale 4",
+     "place": 2
+    }
+   ]
+  },
+  "figures": {
+   "members": 142,
+   "juniors": 31,
+   "women": 0.43,
+   "ranked": 84,
+   "seasons": [
+    {
+     "year": 2016,
+     "members": 96
+    },
+    {
+     "year": 2017,
+     "members": 101
+    },
+    {
+     "year": 2018,
+     "members": 108
+    },
+    {
+     "year": 2019,
+     "members": 112
+    },
+    {
+     "year": 2020,
+     "members": 104
+    },
+    {
+     "year": 2021,
+     "members": 98
+    },
+    {
+     "year": 2022,
+     "members": 115
+    },
+    {
+     "year": 2023,
+     "members": 124
+    },
+    {
+     "year": 2024,
+     "members": 131
+    },
+    {
+     "year": 2025,
+     "members": 137
+    },
+    {
+     "year": 2026,
+     "members": 142
+    }
+   ],
+   "pyramid": [
+    {
+     "band": "moins de 10",
+     "w": 4,
+     "m": 5
+    },
+    {
+     "band": "10-14",
+     "w": 9,
+     "m": 11
+    },
+    {
+     "band": "15-19",
+     "w": 6,
+     "m": 8
+    },
+    {
+     "band": "20-34",
+     "w": 7,
+     "m": 10
+    },
+    {
+     "band": "35-49",
+     "w": 13,
+     "m": 18
+    },
+    {
+     "band": "50-64",
+     "w": 14,
+     "m": 17
+    },
+    {
+     "band": "65 et plus",
+     "w": 8,
+     "m": 12
+    }
+   ]
+  },
+  "records": [
+   {
+    "label": "Le plus de courses",
+    "value": "41 courses en 2026",
+    "who": "Gérard Pellissier · devant Bernard Malvoisin (37) et Yvonne Marchais (33)"
+   },
+   {
+    "label": "La plus longue série",
+    "value": "128 courses sans abandon ni PM",
+    "who": "Gérard Pellissier · depuis mars 2021"
+   },
+   {
+    "label": "Le plus de victoires",
+    "value": "9 victoires en 2026",
+    "who": "Lucas Ferrandon · dont 4 en sprint"
+   },
+   {
+    "label": "Le plus de kilomètres",
+    "value": "312 km de circuits",
+    "who": "Antoine Brissac · à vol d'oiseau, entre les postes"
+   },
+   {
+    "label": "Plus jeune podium national",
+    "value": "11 ans, CF MD 2023",
+    "who": "Romane Castérot · record du club"
+   },
+   {
+    "label": "Le club en course",
+    "value": "1 214 départs en 2026",
+    "who": "84 courses différentes, dont 11 à l'étranger"
+   }
+  ],
+  "maps": [
+   {
+    "id": "cn-nord",
+    "name": "Forêt de Combe-Noire — Nord",
+    "year": 2022,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "Bernard Malvoisin",
+    "area": "4,8 km²",
+    "x": 0.43,
+    "y": 0.273,
+    "w": 0.17,
+    "h": 0.175,
+    "thumb": "/assets/sites/demo/hautvernay/map-cn-nord.svg",
+    "price": "0,80 € la carte A4, 1,20 € en A3 · fichier OCAD sur convention"
+   },
+   {
+    "id": "cn-sud",
+    "name": "Forêt de Combe-Noire — Sud",
+    "year": 2026,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "Bernard Malvoisin (relevés LiDAR 2025)",
+    "area": "5,6 km²",
+    "x": 0.455,
+    "y": 0.477,
+    "w": 0.18,
+    "h": 0.181,
+    "thumb": "/assets/sites/demo/hautvernay/map-cn-sud.svg",
+    "embargo": "Les 3 Jours de la Haute-Vernaie · jour 2, moyenne distance. Accès au terrain interdit aux orienteurs jusqu'au 17 mai 2027."
+   },
+   {
+    "id": "ge",
+    "name": "Plateau des Grands Essarts",
+    "year": 2026,
+    "scale": "1:15 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "Bernard Malvoisin et Antoine Brissac",
+    "area": "7,9 km²",
+    "x": 0.745,
+    "y": 0.273,
+    "w": 0.22,
+    "h": 0.213,
+    "thumb": "/assets/sites/demo/hautvernay/map-ge.svg",
+    "embargo": "Les 3 Jours de la Haute-Vernaie · jour 3, longue distance. Accès au terrain interdit aux orienteurs jusqu'au 17 mai 2027."
+   },
+   {
+    "id": "fonts",
+    "name": "Grands Essarts — Les Fonts",
+    "year": 2019,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017",
+    "mapper": "Antoine Brissac",
+    "area": "3,1 km²",
+    "x": 0.7,
+    "y": 0.523,
+    "w": 0.12,
+    "h": 0.134,
+    "thumb": "/assets/sites/demo/hautvernay/map-fonts.svg",
+    "price": "0,80 € la carte A4, 1,20 € en A3 · fichier OCAD sur convention"
+   },
+   {
+    "id": "jarrie",
+    "name": "Bois de la Jarrie",
+    "year": 2021,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "Antoine Brissac",
+    "area": "2,6 km²",
+    "x": 0.205,
+    "y": 0.656,
+    "w": 0.14,
+    "h": 0.166,
+    "thumb": "/assets/sites/demo/hautvernay/map-jarrie.svg",
+    "price": "0,80 € la carte A4, 1,20 € en A3 · fichier OCAD sur convention"
+   },
+   {
+    "id": "fayard",
+    "name": "Étang du Fayard",
+    "year": 2018,
+    "scale": "1:7 500",
+    "norm": "ISOM 2017",
+    "mapper": "Bernard Malvoisin",
+    "area": "1,4 km²",
+    "x": 0.565,
+    "y": 0.731,
+    "w": 0.112,
+    "h": 0.122,
+    "thumb": "/assets/sites/demo/hautvernay/map-fayard.svg",
+    "price": "0,80 € la carte A4, 1,20 € en A3 · fichier OCAD sur convention"
+   },
+   {
+    "id": "fayard-est",
+    "name": "Le Fayard — rive Est",
+    "year": 2015,
+    "scale": "1:5 000",
+    "norm": "ISOM 2000 (ISSOM)",
+    "mapper": "Julien Castérot",
+    "area": "0,6 km²",
+    "x": 0.655,
+    "y": 0.789,
+    "w": 0.07,
+    "h": 0.088,
+    "thumb": "/assets/sites/demo/hautvernay/map-fayard-est.svg",
+    "price": "Écoles : gratuit · clubs : 0,80 € la carte A4"
+   },
+   {
+    "id": "prieure",
+    "name": "Parc du Prieuré",
+    "year": 2023,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Hugo Tessandier",
+    "area": "0,3 km²",
+    "x": 0.345,
+    "y": 0.8,
+    "w": 0.054,
+    "h": 0.066,
+    "thumb": "/assets/sites/demo/hautvernay/map-prieure.svg",
+    "price": "Écoles : gratuit · clubs : 0,80 € la carte A4"
+   },
+   {
+    "id": "se-centre",
+    "name": "Saint-Élier — centre ancien",
+    "year": 2020,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Hugo Tessandier",
+    "area": "0,9 km²",
+    "x": 0.295,
+    "y": 0.875,
+    "w": 0.088,
+    "h": 0.091,
+    "thumb": "/assets/sites/demo/hautvernay/map-se-centre.svg",
+    "price": "Écoles : gratuit · clubs : 0,80 € la carte A4"
+   },
+   {
+    "id": "vernay",
+    "name": "Vernay-la-Ville — centre historique",
+    "year": 2026,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Mapping Vernois et Hugo Tessandier",
+    "area": "1,2 km²",
+    "x": 0.885,
+    "y": 0.813,
+    "w": 0.098,
+    "h": 0.122,
+    "thumb": "/assets/sites/demo/hautvernay/map-vernay.svg",
+    "embargo": "Les 3 Jours de la Haute-Vernaie · jour 1, sprint WRE. Accès interdit aux orienteurs jusqu'au 15 mai 2027."
+   },
+   {
+    "id": "rostand",
+    "name": "Collège Jean-Rostand",
+    "year": 2017,
+    "scale": "1:2 000",
+    "norm": "ISSprOM (école)",
+    "mapper": "Julien Castérot",
+    "area": "0,05 km²",
+    "x": 0.392,
+    "y": 0.916,
+    "w": 0.038,
+    "h": 0.044,
+    "thumb": "/assets/sites/demo/hautvernay/map-rostand.svg",
+    "price": "Écoles : gratuit · clubs : 0,80 € la carte A4"
+   },
+   {
+    "id": "moines",
+    "name": "Bois des Moines",
+    "year": 2016,
+    "scale": "1:10 000",
+    "norm": "ISOM 2000",
+    "mapper": "Bernard Malvoisin",
+    "area": "2,2 km²",
+    "x": 0.115,
+    "y": 0.367,
+    "w": 0.128,
+    "h": 0.163,
+    "thumb": "/assets/sites/demo/hautvernay/map-moines.svg",
+    "price": "0,80 € la carte A4, 1,20 € en A3 · fichier OCAD sur convention"
+   },
+   {
+    "id": "roche",
+    "name": "Roche-Fendue",
+    "year": 2024,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "Bernard Malvoisin",
+    "area": "3,4 km²",
+    "x": 0.255,
+    "y": 0.188,
+    "w": 0.15,
+    "h": 0.153,
+    "thumb": "/assets/sites/demo/hautvernay/map-roche.svg",
+    "price": "0,80 € la carte A4, 1,20 € en A3 · fichier OCAD sur convention"
+   },
+   {
+    "id": "sagnes",
+    "name": "Les Sagnes du Haut",
+    "year": 2014,
+    "scale": "1:15 000",
+    "norm": "ISOM 2000",
+    "mapper": "Bernard Malvoisin",
+    "area": "6,3 km²",
+    "x": 0.6,
+    "y": 0.122,
+    "w": 0.15,
+    "h": 0.134,
+    "thumb": "/assets/sites/demo/hautvernay/map-sagnes.svg",
+    "price": "0,80 € la carte A4, 1,20 € en A3 · fichier OCAD sur convention"
+   }
+  ],
+  "courses": [
+   {
+    "id": "pp1",
+    "name": "Le tour de l'étang",
+    "place": "Étang du Fayard, parking de la base nautique",
+    "x": 0.565,
+    "y": 0.73,
+    "levels": [
+     "vert"
+    ],
+    "km": 2.1,
+    "kind": "parc",
+    "pmr": true,
+    "state": "ok",
+    "checked": "2026-10-12",
+    "text": "8 balises. Familles, enfants dès 6 ans, poussettes tout-terrain. Départ au panneau d'accueil.",
+    "app": true
+   },
+   {
+    "id": "pp2",
+    "name": "Les jardins du Prieuré",
+    "place": "Parc du Prieuré, entrée rue du Moulin",
+    "x": 0.345,
+    "y": 0.8,
+    "levels": [
+     "bleu"
+    ],
+    "km": 1.6,
+    "kind": "urbain",
+    "state": "ok",
+    "checked": "2026-11-02",
+    "text": "10 balises. Découverte, scolaires, première sortie. Départ à côté du kiosque.",
+    "app": true
+   },
+   {
+    "id": "pp3",
+    "name": "Les chemins de la Jarrie",
+    "place": "Bois de la Jarrie, parking de la Croix-Bonnet",
+    "x": 0.205,
+    "y": 0.656,
+    "levels": [
+     "jaune"
+    ],
+    "km": 3.4,
+    "kind": "forêt",
+    "state": "ok",
+    "checked": "2026-11-04",
+    "text": "12 balises. Débutants à l'aise, jeunes de 10 à 14 ans."
+   },
+   {
+    "id": "pp4",
+    "name": "Combe-Noire, versant nord",
+    "place": "Forêt de Combe-Noire, parking du Pas de l'Ours",
+    "x": 0.43,
+    "y": 0.273,
+    "levels": [
+     "orange"
+    ],
+    "km": 5.2,
+    "kind": "forêt",
+    "state": "work",
+    "checked": "2026-09-20",
+    "text": "14 balises. Orienteurs confirmés, courbes de niveau. Deux balises à remplacer après la tempête : carte à jour en décembre."
+   }
+  ],
+  "events": [
+   {
+    "id": "o1",
+    "date": "2027-05-15",
+    "name": "Les 3 Jours de la Haute-Vernaie",
+    "place": "Vernay-la-Ville, Forêt de Combe-Noire, Plateau des Grands Essarts",
+    "level": "Int.",
+    "state": "open",
+    "tabs": [
+     "annonce",
+     "inscriptions"
+    ],
+    "text": "Trois courses, trois terrains, une étape de classement mondial. Sprint WRE le samedi, moyenne distance le dimanche, longue distance le lundi de Pentecôte. Organisé avec le CDCO 96, 1 400 coureurs attendus de toute la France et d'Europe.",
+    "image": "/assets/sites/demo/hautvernay/arena-2.svg",
+    "featured": true,
+    "sub": "3jours"
+   },
+   {
+    "id": "o2",
+    "date": "2026-12-13",
+    "name": "Course de Noël du club",
+    "place": "Plateau des Grands Essarts, ferme des Fonts",
+    "level": "Dép.",
+    "state": "open",
+    "tabs": [
+     "annonce",
+     "inscriptions"
+    ],
+    "text": "Score 45 minutes et relais en famille, ouverte à tous. 34 inscrits.",
+    "href": "ozimut:entry:e2"
+   },
+   {
+    "id": "o3",
+    "date": "2027-02-07",
+    "name": "La Combe-Noire d'hiver",
+    "place": "Forêt de Combe-Noire",
+    "level": "Rég.",
+    "state": "coming",
+    "tabs": [
+     "annonce"
+    ],
+    "text": "Régionale longue distance, 9 circuits."
+   },
+   {
+    "id": "o4",
+    "date": "2026-10-04",
+    "name": "Régionale de la Combe-Noire",
+    "place": "Forêt de Combe-Noire",
+    "level": "Rég.",
+    "state": "done",
+    "tabs": [
+     "annonce",
+     "resultats",
+     "splits",
+     "analyse",
+     "photos"
+    ],
+    "text": "412 coureurs, 38 bénévoles",
+    "href": "ozimut:results:o4"
+   },
+   {
+    "id": "o5",
+    "date": "2025-06-14",
+    "name": "Championnat de ligue MD",
+    "place": "Plateau des Grands Essarts",
+    "level": "Rég.",
+    "state": "done",
+    "tabs": [
+     "resultats",
+     "analyse"
+    ],
+    "text": "538 coureurs"
+   },
+   {
+    "id": "o6",
+    "date": "2025-02-09",
+    "name": "Régionale d'hiver des Grands Essarts",
+    "place": "Plateau des Grands Essarts",
+    "level": "Rég.",
+    "state": "done",
+    "tabs": [
+     "resultats"
+    ],
+    "text": "296 coureurs"
+   },
+   {
+    "id": "o7",
+    "date": "2024-05-25",
+    "name": "Trophée jeunes 96, finale",
+    "place": "Étang du Fayard",
+    "level": "Dép.",
+    "state": "done",
+    "tabs": [
+     "resultats",
+     "photos"
+    ],
+    "text": "164 jeunes"
+   },
+   {
+    "id": "o8",
+    "date": "2023-03-19",
+    "name": "Championnat départemental sprint",
+    "place": "Saint-Élier-le-Vernay",
+    "level": "Dép.",
+    "state": "done",
+    "tabs": [
+     "resultats"
+    ],
+    "text": "201 coureurs"
+   }
+  ],
+  "analyses": [
+   {
+    "id": "a1",
+    "date": "2026-11-22",
+    "title": "Entraînement Combe-Noire Nord — choix d'itinéraire",
+    "runners": 14,
+    "thumb": "/assets/sites/demo/hautvernay/an-1.svg",
+    "href": "ozimut:analysis:hvo-cn-2211"
+   },
+   {
+    "id": "a2",
+    "date": "2026-10-04",
+    "title": "Régionale de la Combe-Noire — violet court",
+    "runners": 23,
+    "thumb": "/assets/sites/demo/hautvernay/an-2.svg",
+    "href": "ozimut:analysis:hvo-reg-cn"
+   },
+   {
+    "id": "a3",
+    "date": "2026-09-27",
+    "title": "Sprint du centre ancien de Saint-Élier",
+    "runners": 9,
+    "thumb": "/assets/sites/demo/hautvernay/an-3.svg",
+    "href": "ozimut:analysis:hvo-sprint-se"
+   }
+  ],
+  "virtual": [
+   {
+    "id": "v1",
+    "name": "Bois de la Jarrie — 6 circuits, du vert au violet",
+    "km": 4.2,
+    "thumb": "/assets/sites/demo/hautvernay/v-jarrie.svg",
+    "href": "https://ozimut.com/#/virtuoz"
+   },
+   {
+    "id": "v2",
+    "name": "Étang du Fayard — 4 circuits, idéal pour les jeunes",
+    "km": 2.6,
+    "thumb": "/assets/sites/demo/hautvernay/v-fayard.svg",
+    "href": "https://ozimut.com/#/virtuoz"
+   }
+  ],
+  "join": {
+   "contact": "Julien Castérot, secrétaire",
+   "season": "2027",
+   "online": true
+  },
+  "members": {
+   "org": {
+    "id": "demo-hautvernay",
+    "name": "Haut-Vernay Orientation",
+    "cc": "FR"
+   },
+   "today": "2026-12-01",
+   "me": "m1",
+   "rights": {
+    "entries": true,
+    "site": true,
+    "manage": false
+   },
+   "members": [
+    {
+     "id": "m1",
+     "first": "Julien",
+     "last": "Castérot",
+     "sex": "H",
+     "cat": "H40",
+     "licence": "641219",
+     "cards": [
+      {
+       "no": "8104735",
+       "label": "SIAC",
+       "def": true
+      },
+      {
+       "no": "512088",
+       "label": "SI-Card 5",
+       "def": false
+      }
+     ],
+     "mail": "julien.casterot@courriel.example",
+     "phone": "07 00 66 64 26",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#3d7f7a"
+    },
+    {
+     "id": "m2",
+     "first": "Sophie",
+     "last": "Castérot",
+     "sex": "D",
+     "cat": "D45",
+     "licence": "641258",
+     "cards": [
+      {
+       "no": "2087311",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "sophie.casterot@courriel.example",
+     "phone": "07 00 84 54 95",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#b4572a",
+     "emergency": {
+      "name": "Julien Castérot (conjoint)",
+      "phone": "07 00 41 22 63"
+     }
+    },
+    {
+     "id": "m3",
+     "first": "Mathilde",
+     "last": "Arvier",
+     "sex": "D",
+     "cat": "D50",
+     "licence": "641262",
+     "cards": [
+      {
+       "no": "8515273",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "mathilde.arvier@courriel.example",
+     "phone": "07 00 66 94 73",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#b4572a",
+     "roles": [
+      "manager"
+     ],
+     "emergency": {
+      "name": "Gérard Gaillard",
+      "phone": "07 00 18 54 90"
+     }
+    },
+    {
+     "id": "m4",
+     "first": "Nadia",
+     "last": "Bellerive",
+     "sex": "D",
+     "cat": "D45",
+     "licence": "641267",
+     "cards": [
+      {
+       "no": "8307809",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "nadia.bellerive@courriel.example",
+     "phone": "07 00 43 17 41",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#5b5f97",
+     "roles": [
+      "treasurer"
+     ]
+    },
+    {
+     "id": "m5",
+     "first": "Antoine",
+     "last": "Brissac",
+     "sex": "H",
+     "cat": "H35",
+     "licence": "641292",
+     "cards": [
+      {
+       "no": "8174849",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "antoine.brissac@courriel.example",
+     "phone": "07 00 76 42 33",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#5b5f97",
+     "roles": [
+      "organiser"
+     ]
+    },
+    {
+     "id": "m6",
+     "first": "Camille",
+     "last": "Rozan",
+     "sex": "D",
+     "cat": "D35",
+     "licence": "641294",
+     "cards": [
+      {
+       "no": "2550897",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "camille.rozan@courriel.example",
+     "phone": "07 00 69 62 67",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#9b3a52",
+     "roles": [
+      "webmaster"
+     ]
+    },
+    {
+     "id": "m7",
+     "first": "Hugo",
+     "last": "Tessandier",
+     "sex": "H",
+     "cat": "H40",
+     "licence": "641316",
+     "cards": [
+      {
+       "no": "2259738",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "hugo.tessandier@courriel.example",
+     "phone": "07 00 31 42 83",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#9b3a52",
+     "roles": [
+      "organiser"
+     ]
+    },
+    {
+     "id": "m8",
+     "first": "Lison",
+     "last": "Tessandier",
+     "sex": "D",
+     "cat": "D10",
+     "licence": "641352",
+     "cards": [
+      {
+       "no": "2320598",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "lison.tessandier@courriel.example",
+     "phone": "07 00 82 94 58",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m9",
+     "first": "Gabin",
+     "last": "Rozan",
+     "sex": "H",
+     "cat": "H10",
+     "licence": "641364",
+     "cards": [],
+     "mail": "gabin.rozan@courriel.example",
+     "phone": "07 00 14 34 22",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m10",
+     "first": "Zoé",
+     "last": "Bellerive",
+     "sex": "D",
+     "cat": "D12",
+     "licence": "641377",
+     "cards": [],
+     "mail": "zoe.bellerive@courriel.example",
+     "phone": "07 00 93 50 19",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m11",
+     "first": "Jules",
+     "last": "Arvier",
+     "sex": "H",
+     "cat": "H12",
+     "licence": "641417",
+     "cards": [
+      {
+       "no": "8141650",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "jules.arvier@courriel.example",
+     "phone": "07 00 89 89 62",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#3d7f7a"
+    },
+    {
+     "id": "m12",
+     "first": "Inès",
+     "last": "Perrin",
+     "sex": "D",
+     "cat": "D12",
+     "licence": "641418",
+     "cards": [
+      {
+       "no": "2639253",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "ines.perrin@courriel.example",
+     "phone": "07 00 61 59 79",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m13",
+     "first": "Benoît",
+     "last": "Colas",
+     "sex": "H",
+     "cat": "H14",
+     "licence": "641450",
+     "cards": [
+      {
+       "no": "8389185",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "benoit.colas@courriel.example",
+     "phone": "07 00 57 31 80",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m14",
+     "first": "Gabriel",
+     "last": "Faure",
+     "sex": "H",
+     "cat": "H14",
+     "licence": "641470",
+     "cards": [
+      {
+       "no": "8167174",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "gabriel.faure@courriel.example",
+     "phone": "07 00 35 90 57",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m15",
+     "first": "Jeanne",
+     "last": "Rivière",
+     "sex": "D",
+     "cat": "D14",
+     "licence": "641506",
+     "cards": [
+      {
+       "no": "8807043",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "jeanne.riviere@courriel.example",
+     "phone": "07 00 56 50 12",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m16",
+     "first": "Arthur",
+     "last": "Vidal",
+     "sex": "H",
+     "cat": "H14",
+     "licence": "641508",
+     "cards": [
+      {
+       "no": "8602668",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "arthur.vidal@courriel.example",
+     "phone": "07 00 21 17 36",
+     "showMail": false,
+     "showPhone": true,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m17",
+     "first": "Léa",
+     "last": "Rozan",
+     "sex": "D",
+     "cat": "D16",
+     "licence": "641511",
+     "cards": [
+      {
+       "no": "8614067",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "lea.rozan@courriel.example",
+     "phone": "07 00 52 36 14",
+     "showMail": false,
+     "showPhone": true,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m18",
+     "first": "Noé",
+     "last": "Bellerive",
+     "sex": "H",
+     "cat": "H16",
+     "licence": "641539",
+     "cards": [
+      {
+       "no": "8938038",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "noe.bellerive@courriel.example",
+     "phone": "07 00 11 72 53",
+     "showMail": false,
+     "showPhone": true,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m19",
+     "first": "Paul",
+     "last": "Tessier",
+     "sex": "H",
+     "cat": "H16",
+     "licence": "641563",
+     "cards": [
+      {
+       "no": "2194291",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "paul.tessier@courriel.example",
+     "phone": "07 00 56 18 83",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m20",
+     "first": "Margaux",
+     "last": "Marchal",
+     "sex": "D",
+     "cat": "D16",
+     "licence": "641576",
+     "cards": [
+      {
+       "no": "2992012",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "margaux.marchal@courriel.example",
+     "phone": "07 00 68 62 30",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m21",
+     "first": "Théo",
+     "last": "Rambaud",
+     "sex": "H",
+     "cat": "H18",
+     "licence": "641581",
+     "cards": [
+      {
+       "no": "8683737",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "theo.rambaud@courriel.example",
+     "phone": "07 00 57 94 35",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m22",
+     "first": "Inès",
+     "last": "Valadier",
+     "sex": "D",
+     "cat": "D18",
+     "licence": "641605",
+     "cards": [
+      {
+       "no": "2327950",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "ines.valadier@courriel.example",
+     "phone": "07 00 61 87 81",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m23",
+     "first": "Maëlle",
+     "last": "Lacroix",
+     "sex": "D",
+     "cat": "D18",
+     "licence": "641622",
+     "cards": [
+      {
+       "no": "8731256",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "maelle.lacroix@courriel.example",
+     "phone": "07 00 55 61 92",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m24",
+     "first": "Maxime",
+     "last": "Fayolle",
+     "sex": "H",
+     "cat": "H20",
+     "licence": "641641",
+     "cards": [
+      {
+       "no": "8053681",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "maxime.fayolle@courriel.example",
+     "phone": "07 00 81 32 23",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#5b5f97"
+    },
+    {
+     "id": "m25",
+     "first": "Jérôme",
+     "last": "Mallet",
+     "sex": "H",
+     "cat": "H20",
+     "licence": "641662",
+     "cards": [
+      {
+       "no": "8876879",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "jerome.mallet@courriel.example",
+     "phone": "07 00 76 82 21",
+     "showMail": false,
+     "showPhone": true,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m26",
+     "first": "Margaux",
+     "last": "Delpierre",
+     "sex": "D",
+     "cat": "D21",
+     "licence": "641664",
+     "cards": [
+      {
+       "no": "8368876",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "margaux.delpierre@courriel.example",
+     "phone": "07 00 19 77 96",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m27",
+     "first": "Jérôme",
+     "last": "Besson",
+     "sex": "H",
+     "cat": "H21",
+     "licence": "641665",
+     "cards": [
+      {
+       "no": "8621865",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "jerome.besson@courriel.example",
+     "phone": "07 00 25 78 43",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m28",
+     "first": "Lucas",
+     "last": "Ferrandon",
+     "sex": "H",
+     "cat": "H21",
+     "licence": "641694",
+     "cards": [
+      {
+       "no": "8028873",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "lucas.ferrandon@courriel.example",
+     "phone": "07 00 24 28 14",
+     "showMail": false,
+     "showPhone": true,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m29",
+     "first": "Nathan",
+     "last": "Marchal",
+     "sex": "H",
+     "cat": "H21",
+     "licence": "641698",
+     "cards": [
+      {
+       "no": "2542946",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "nathan.marchal@courriel.example",
+     "phone": "07 00 70 48 73",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m30",
+     "first": "Hugo",
+     "last": "Deschamps",
+     "sex": "H",
+     "cat": "H21",
+     "licence": "641720",
+     "cards": [
+      {
+       "no": "8911108",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "hugo.deschamps@courriel.example",
+     "phone": "07 00 64 29 52",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m31",
+     "first": "Clémence",
+     "last": "Jacquet",
+     "sex": "D",
+     "cat": "D21",
+     "licence": "641750",
+     "cards": [
+      {
+       "no": "8976509",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "clemence.jacquet@courriel.example",
+     "phone": "07 00 73 79 27",
+     "showMail": false,
+     "showPhone": true,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m32",
+     "first": "Lucie",
+     "last": "Hamon",
+     "sex": "D",
+     "cat": "D35",
+     "licence": "641773",
+     "cards": [
+      {
+       "no": "8536883",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "lucie.hamon@courriel.example",
+     "phone": "07 00 97 23 50",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m33",
+     "first": "Jeanne",
+     "last": "Delmas",
+     "sex": "D",
+     "cat": "D35",
+     "licence": "641807",
+     "cards": [
+      {
+       "no": "8808396",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "jeanne.delmas@courriel.example",
+     "phone": "07 00 67 30 73",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m34",
+     "first": "Loïc",
+     "last": "Renaud",
+     "sex": "H",
+     "cat": "H40",
+     "licence": "641821",
+     "cards": [
+      {
+       "no": "2739631",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "loic.renaud@courriel.example",
+     "phone": "07 00 66 25 52",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#5b5f97"
+    },
+    {
+     "id": "m35",
+     "first": "Claire",
+     "last": "Tessandier",
+     "sex": "D",
+     "cat": "D40",
+     "licence": "641851",
+     "cards": [
+      {
+       "no": "8953744",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "claire.tessandier@courriel.example",
+     "phone": "07 00 79 22 63",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#8a6d1f"
+    },
+    {
+     "id": "m36",
+     "first": "Benoît",
+     "last": "Roux",
+     "sex": "H",
+     "cat": "H40",
+     "licence": "641884",
+     "cards": [
+      {
+       "no": "8644133",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "benoit.roux@courriel.example",
+     "phone": "07 00 77 87 38",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m37",
+     "first": "Sébastien",
+     "last": "Malvoisin",
+     "sex": "H",
+     "cat": "H45",
+     "licence": "641892",
+     "cards": [
+      {
+       "no": "8975498",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "sebastien.malvoisin@courriel.example",
+     "phone": "07 00 72 17 66",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m38",
+     "first": "Antoine",
+     "last": "Faure",
+     "sex": "H",
+     "cat": "H45",
+     "licence": "641912",
+     "cards": [
+      {
+       "no": "8429169",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "antoine.faure@courriel.example",
+     "phone": "07 00 83 61 92",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m39",
+     "first": "Laurent",
+     "last": "Faure",
+     "sex": "H",
+     "cat": "H45",
+     "licence": "641915",
+     "cards": [
+      {
+       "no": "8187943",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "laurent.faure@courriel.example",
+     "phone": "07 00 97 27 37",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m40",
+     "first": "Élise",
+     "last": "Vidal",
+     "sex": "D",
+     "cat": "D50",
+     "licence": "641943",
+     "cards": [
+      {
+       "no": "2872346",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "elise.vidal@courriel.example",
+     "phone": "07 00 97 49 88",
+     "showMail": false,
+     "showPhone": true,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m41",
+     "first": "Hélène",
+     "last": "Weber",
+     "sex": "D",
+     "cat": "D50",
+     "licence": "641959",
+     "cards": [
+      {
+       "no": "8636786",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "helene.weber@courriel.example",
+     "phone": "07 00 49 49 11",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m42",
+     "first": "Jeanne",
+     "last": "Lemaire",
+     "sex": "D",
+     "cat": "D50",
+     "licence": "641998",
+     "cards": [
+      {
+       "no": "8101213",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "jeanne.lemaire@courriel.example",
+     "phone": "07 00 12 23 21",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m43",
+     "first": "Théo",
+     "last": "Granger",
+     "sex": "H",
+     "cat": "H55",
+     "licence": "642035",
+     "cards": [
+      {
+       "no": "8245921",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "theo.granger@courriel.example",
+     "phone": "07 00 40 62 55",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#2f6f4e"
+    },
+    {
+     "id": "m44",
+     "first": "Élodie",
+     "last": "Garnier",
+     "sex": "D",
+     "cat": "D55",
+     "licence": "642070",
+     "cards": [
+      {
+       "no": "2833892",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "elodie.garnier@courriel.example",
+     "phone": "07 00 74 74 59",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m45",
+     "first": "Yannick",
+     "last": "Arnoux",
+     "sex": "H",
+     "cat": "H55",
+     "licence": "642081",
+     "cards": [
+      {
+       "no": "2608757",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "yannick.arnoux@courriel.example",
+     "phone": "07 00 27 10 42",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m46",
+     "first": "Anaïs",
+     "last": "Deschamps",
+     "sex": "D",
+     "cat": "D60",
+     "licence": "642115",
+     "cards": [
+      {
+       "no": "8157333",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "anais.deschamps@courriel.example",
+     "phone": "07 00 36 60 60",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#b4572a"
+    },
+    {
+     "id": "m47",
+     "first": "Jérôme",
+     "last": "Lambert",
+     "sex": "H",
+     "cat": "H60",
+     "licence": "642125",
+     "cards": [
+      {
+       "no": "2910479",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "jerome.lambert@courriel.example",
+     "phone": "07 00 88 49 65",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#3d7f7a"
+    },
+    {
+     "id": "m48",
+     "first": "Gérard",
+     "last": "Pellissier",
+     "sex": "H",
+     "cat": "H65",
+     "licence": "642132",
+     "cards": [
+      {
+       "no": "8501340",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "gerard.pellissier@courriel.example",
+     "phone": "07 00 95 85 14",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m49",
+     "first": "Étienne",
+     "last": "Lambert",
+     "sex": "H",
+     "cat": "H65",
+     "licence": "642161",
+     "cards": [
+      {
+       "no": "8713807",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "etienne.lambert@courriel.example",
+     "phone": "07 00 28 61 73",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m50",
+     "first": "Bernard",
+     "last": "Malvoisin",
+     "sex": "H",
+     "cat": "H70",
+     "licence": "642172",
+     "cards": [
+      {
+       "no": "8516910",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "bernard.malvoisin@courriel.example",
+     "phone": "07 00 94 40 28",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m51",
+     "first": "Yvonne",
+     "last": "Marchais",
+     "sex": "D",
+     "cat": "D70",
+     "licence": "642183",
+     "cards": [
+      {
+       "no": "8287719",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "yvonne.marchais@courriel.example",
+     "phone": "07 00 78 40 76",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#5b5f97"
+    },
+    {
+     "id": "m52",
+     "first": "Maëlle",
+     "last": "Gilles",
+     "sex": "D",
+     "cat": "D75",
+     "licence": "642205",
+     "cards": [
+      {
+       "no": "8682248",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "maelle.gilles@courriel.example",
+     "phone": "07 00 48 78 46",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#7a4f9a"
+    },
+    {
+     "id": "m53",
+     "first": "Emma",
+     "last": "Bouvier",
+     "sex": "D",
+     "cat": "D75",
+     "licence": "642220",
+     "cards": [
+      {
+       "no": "8930298",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "emma.bouvier@courriel.example",
+     "phone": "07 00 78 26 96",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#2b6c9e"
+    },
+    {
+     "id": "m54",
+     "first": "Robin",
+     "last": "Rivière",
+     "sex": "H",
+     "cat": "H50",
+     "licence": "642236",
+     "cards": [
+      {
+       "no": "2486488",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "robin.riviere@courriel.example",
+     "phone": "07 00 54 79 64",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m55",
+     "first": "Anaïs",
+     "last": "Barthe",
+     "sex": "D",
+     "cat": "D45",
+     "licence": "642245",
+     "cards": [
+      {
+       "no": "8438505",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "anais.barthe@courriel.example",
+     "phone": "07 00 26 57 87",
+     "showMail": true,
+     "showPhone": true,
+     "color": "#3d7f7a"
+    },
+    {
+     "id": "m56",
+     "first": "Pauline",
+     "last": "Ardouin",
+     "sex": "D",
+     "cat": "D21",
+     "licence": "642266",
+     "cards": [
+      {
+       "no": "8117198",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "pauline.ardouin@courriel.example",
+     "phone": "07 00 35 35 81",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#5b5f97"
+    },
+    {
+     "id": "m57",
+     "first": "Robin",
+     "last": "Jacquet",
+     "sex": "H",
+     "cat": "H16",
+     "licence": "642297",
+     "cards": [
+      {
+       "no": "8804269",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "robin.jacquet@courriel.example",
+     "phone": "07 00 80 75 98",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m58",
+     "first": "Laurent",
+     "last": "Picard",
+     "sex": "H",
+     "cat": "H14",
+     "licence": "642335",
+     "cards": [
+      {
+       "no": "2421688",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "laurent.picard@courriel.example",
+     "phone": "07 00 24 91 85",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m59",
+     "first": "Simon",
+     "last": "Mallet",
+     "sex": "H",
+     "cat": "H60",
+     "licence": "642356",
+     "cards": [
+      {
+       "no": "8903359",
+       "label": "SIAC",
+       "def": true
+      }
+     ],
+     "mail": "simon.mallet@courriel.example",
+     "phone": "07 00 80 56 74",
+     "showMail": true,
+     "showPhone": false,
+     "color": "#9b3a52"
+    },
+    {
+     "id": "m60",
+     "first": "Raphaël",
+     "last": "Vidal",
+     "sex": "H",
+     "cat": "H40",
+     "licence": "642393",
+     "cards": [
+      {
+       "no": "8362802",
+       "label": "SI-Card 8",
+       "def": true
+      }
+     ],
+     "mail": "raphael.vidal@courriel.example",
+     "phone": "07 00 11 14 70",
+     "showMail": false,
+     "showPhone": false,
+     "color": "#2f6f4e"
+    }
+   ],
+   "runners": [
+    {
+     "id": "r1",
+     "first": "Romane",
+     "last": "Castérot",
+     "licence": "641198",
+     "cat": "D14",
+     "card": "8213390"
+    },
+    {
+     "id": "r2",
+     "first": "Émile",
+     "last": "Castérot",
+     "licence": "641199",
+     "cat": "H12",
+     "card": ""
+    }
+   ],
+   "collects": [
+    {
+     "id": "c-essarts",
+     "race": {
+      "id": "",
+      "name": "Régionale de Noël du Val-d'Ange",
+      "date": "2026-12-05",
+      "place": "Bois de Saint-Ours, Val-d'Ange",
+      "discipline": "Moyenne distance",
+      "level": "Régionale"
+     },
+     "kind": "race",
+     "circuits": [
+      {
+       "name": "Violet long",
+       "km": "8,9 km"
+      },
+      {
+       "name": "Violet moyen",
+       "km": "6,4 km"
+      },
+      {
+       "name": "Violet court",
+       "km": "4,8 km"
+      },
+      {
+       "name": "Orange long",
+       "km": "5,2 km"
+      },
+      {
+       "name": "Orange court",
+       "km": "3,6 km"
+      },
+      {
+       "name": "Jaune",
+       "km": "3,1 km"
+      },
+      {
+       "name": "Bleu",
+       "km": "2,4 km"
+      },
+      {
+       "name": "Vert",
+       "km": "1,8 km"
+      }
+     ],
+     "deadline": "2026-11-30",
+     "clubDeadline": "2026-11-26",
+     "prices": {
+      "adult": 9,
+      "young": 5,
+      "rent": 2,
+      "lodging": null,
+      "meal": null
+     },
+     "options": {
+      "carshare": true,
+      "lodging": false,
+      "meal": false
+     },
+     "note": "Régionale de la ligue en moyenne distance. Neuf circuits de couleur, départs de 10 h à 12 h.",
+     "state": "sent",
+     "sentAt": "2026-11-27T20:14:00Z",
+     "sentByName": "Antoine Brissac",
+     "byName": "Antoine Brissac",
+     "entries": [
+      {
+       "id": "e1",
+       "kind": "self",
+       "uid": "m2",
+       "runner": "",
+       "first": "Sophie",
+       "last": "Castérot",
+       "licence": "641258",
+       "cat": "D45",
+       "circuit": "Violet court",
+       "card": "2087311",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m2",
+       "byName": "Sophie Castérot",
+       "at": "2026-11-25T19:28:00Z",
+       "sent": true
+      },
+      {
+       "id": "e2",
+       "kind": "self",
+       "uid": "m3",
+       "runner": "",
+       "first": "Mathilde",
+       "last": "Arvier",
+       "licence": "641262",
+       "cat": "D50",
+       "circuit": "Orange long",
+       "card": "8515273",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m3",
+       "byName": "Mathilde Arvier",
+       "at": "2026-11-25T19:52:00Z",
+       "sent": true
+      },
+      {
+       "id": "e3",
+       "kind": "self",
+       "uid": "m7",
+       "runner": "",
+       "first": "Hugo",
+       "last": "Tessandier",
+       "licence": "641316",
+       "cat": "H40",
+       "circuit": "Violet moyen",
+       "card": "2259738",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m7",
+       "byName": "Hugo Tessandier",
+       "at": "2026-11-21T19:13:00Z",
+       "sent": true
+      },
+      {
+       "id": "e4",
+       "kind": "member",
+       "uid": "m43",
+       "runner": "",
+       "first": "Théo",
+       "last": "Granger",
+       "licence": "642035",
+       "cat": "H55",
+       "circuit": "Violet court",
+       "card": "8245921",
+       "rent": false,
+       "options": {
+        "seats": 3,
+        "from": "Saint-Élier-le-Vernay, gymnase"
+       },
+       "remark": "",
+       "by": "m5",
+       "byName": "Antoine Brissac",
+       "at": "2026-11-23T19:30:00Z",
+       "sent": true
+      },
+      {
+       "id": "e5",
+       "kind": "self",
+       "uid": "m32",
+       "runner": "",
+       "first": "Lucie",
+       "last": "Hamon",
+       "licence": "641773",
+       "cat": "D35",
+       "circuit": "Violet court",
+       "card": "8536883",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m32",
+       "byName": "Lucie Hamon",
+       "at": "2026-11-25T19:24:00Z",
+       "sent": true
+      },
+      {
+       "id": "e6",
+       "kind": "member",
+       "uid": "m49",
+       "runner": "",
+       "first": "Étienne",
+       "last": "Lambert",
+       "licence": "642161",
+       "cat": "H65",
+       "circuit": "Orange court",
+       "card": "8713807",
+       "rent": false,
+       "options": {
+        "need": true,
+        "from": "Port-Clément"
+       },
+       "remark": "",
+       "by": "m5",
+       "byName": "Antoine Brissac",
+       "at": "2026-11-21T19:47:00Z",
+       "sent": true
+      },
+      {
+       "id": "e7",
+       "kind": "self",
+       "uid": "m60",
+       "runner": "",
+       "first": "Raphaël",
+       "last": "Vidal",
+       "licence": "642393",
+       "cat": "H40",
+       "circuit": "Violet moyen",
+       "card": "8362802",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m60",
+       "byName": "Raphaël Vidal",
+       "at": "2026-11-24T19:41:00Z",
+       "sent": true
+      },
+      {
+       "id": "e8",
+       "kind": "self",
+       "uid": "m44",
+       "runner": "",
+       "first": "Élodie",
+       "last": "Garnier",
+       "licence": "642070",
+       "cat": "D55",
+       "circuit": "Orange long",
+       "card": "2833892",
+       "rent": false,
+       "options": {},
+       "remark": "Départ après 11 h si possible (je fais l'aller-retour depuis Lyon).",
+       "by": "m44",
+       "byName": "Élodie Garnier",
+       "at": "2026-11-21T19:51:00Z",
+       "sent": true
+      },
+      {
+       "id": "e9",
+       "kind": "self",
+       "uid": "m38",
+       "runner": "",
+       "first": "Antoine",
+       "last": "Faure",
+       "licence": "641912",
+       "cat": "H45",
+       "circuit": "Violet moyen",
+       "card": "8429169",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m38",
+       "byName": "Antoine Faure",
+       "at": "2026-11-21T19:14:00Z",
+       "sent": true
+      },
+      {
+       "id": "e10",
+       "kind": "self",
+       "uid": "m55",
+       "runner": "",
+       "first": "Anaïs",
+       "last": "Barthe",
+       "licence": "642245",
+       "cat": "D45",
+       "circuit": "Violet court",
+       "card": "8438505",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m55",
+       "byName": "Anaïs Barthe",
+       "at": "2026-11-24T19:34:00Z",
+       "sent": true
+      },
+      {
+       "id": "e11",
+       "kind": "self",
+       "uid": "m37",
+       "runner": "",
+       "first": "Sébastien",
+       "last": "Malvoisin",
+       "licence": "641892",
+       "cat": "H45",
+       "circuit": "Violet moyen",
+       "card": "8975498",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m37",
+       "byName": "Sébastien Malvoisin",
+       "at": "2026-11-22T19:58:00Z",
+       "sent": true
+      },
+      {
+       "id": "e12",
+       "kind": "self",
+       "uid": "m45",
+       "runner": "",
+       "first": "Yannick",
+       "last": "Arnoux",
+       "licence": "642081",
+       "cat": "H55",
+       "circuit": "Violet court",
+       "card": "2608757",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m45",
+       "byName": "Yannick Arnoux",
+       "at": "2026-11-25T19:31:00Z",
+       "sent": true
+      },
+      {
+       "id": "e13",
+       "kind": "self",
+       "uid": "m40",
+       "runner": "",
+       "first": "Élise",
+       "last": "Vidal",
+       "licence": "641943",
+       "cat": "D50",
+       "circuit": "Orange long",
+       "card": "2872346",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m40",
+       "byName": "Élise Vidal",
+       "at": "2026-11-23T19:31:00Z",
+       "sent": true
+      },
+      {
+       "id": "e14",
+       "kind": "self",
+       "uid": "m36",
+       "runner": "",
+       "first": "Benoît",
+       "last": "Roux",
+       "licence": "641884",
+       "cat": "H40",
+       "circuit": "Violet moyen",
+       "card": "8644133",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m36",
+       "byName": "Benoît Roux",
+       "at": "2026-11-23T19:35:00Z",
+       "sent": true
+      },
+      {
+       "id": "e15",
+       "kind": "member",
+       "uid": "m22",
+       "runner": "",
+       "first": "Pauline",
+       "last": "Lambert",
+       "licence": "641605",
+       "cat": "D18",
+       "circuit": "Orange long",
+       "card": "2327950",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m5",
+       "byName": "Antoine Brissac",
+       "at": "2026-11-21T19:49:00Z",
+       "sent": true
+      },
+      {
+       "id": "e16",
+       "kind": "self",
+       "uid": "m14",
+       "runner": "",
+       "first": "Gabriel",
+       "last": "Faure",
+       "licence": "641470",
+       "cat": "H14",
+       "circuit": "Jaune",
+       "card": "8167174",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m14",
+       "byName": "Gabriel Faure",
+       "at": "2026-11-25T19:13:00Z",
+       "sent": true
+      },
+      {
+       "id": "e17",
+       "kind": "self",
+       "uid": "m19",
+       "runner": "",
+       "first": "Paul",
+       "last": "Tessier",
+       "licence": "641563",
+       "cat": "H16",
+       "circuit": "Orange court",
+       "card": "2194291",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m19",
+       "byName": "Paul Tessier",
+       "at": "2026-11-23T19:50:00Z",
+       "sent": true
+      },
+      {
+       "id": "e18",
+       "kind": "self",
+       "uid": "m15",
+       "runner": "",
+       "first": "Jeanne",
+       "last": "Rivière",
+       "licence": "641506",
+       "cat": "D14",
+       "circuit": "Jaune",
+       "card": "8807043",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m15",
+       "byName": "Jeanne Rivière",
+       "at": "2026-11-21T19:26:00Z",
+       "sent": true
+      },
+      {
+       "id": "e19",
+       "kind": "runner",
+       "uid": "",
+       "runner": "r1",
+       "first": "Romane",
+       "last": "Castérot",
+       "licence": "641198",
+       "cat": "D14",
+       "circuit": "Jaune",
+       "card": "8213390",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m1",
+       "byName": "Julien Castérot",
+       "at": "2026-11-22T18:02:00Z",
+       "sent": true
+      },
+      {
+       "id": "e20",
+       "kind": "self",
+       "uid": "m50",
+       "runner": "",
+       "first": "Bernard",
+       "last": "Malvoisin",
+       "licence": "642172",
+       "cat": "H70",
+       "circuit": "Orange court",
+       "card": "8516910",
+       "rent": false,
+       "options": {},
+       "remark": "Désolé, je viens de voir que la liste est partie !",
+       "by": "m50",
+       "byName": "Bernard Malvoisin",
+       "at": "2026-11-29T08:41:00Z",
+       "late": true,
+       "afterSent": true
+      }
+     ]
+    },
+    {
+     "id": "c-vaucelles",
+     "race": {
+      "id": "",
+      "name": "Régionale MD de la Forêt de Marsac",
+      "date": "2026-12-13",
+      "place": "Forêt de Marsac, Rochebelle",
+      "discipline": "Moyenne distance",
+      "level": "Régionale"
+     },
+     "kind": "race",
+     "circuits": [
+      {
+       "name": "Violet long",
+       "km": "8,9 km"
+      },
+      {
+       "name": "Violet moyen",
+       "km": "6,4 km"
+      },
+      {
+       "name": "Violet court",
+       "km": "4,8 km"
+      },
+      {
+       "name": "Orange long",
+       "km": "5,2 km"
+      },
+      {
+       "name": "Orange court",
+       "km": "3,6 km"
+      },
+      {
+       "name": "Jaune",
+       "km": "3,1 km"
+      },
+      {
+       "name": "Bleu",
+       "km": "2,4 km"
+      },
+      {
+       "name": "Vert",
+       "km": "1,8 km"
+      }
+     ],
+     "deadline": "2026-12-09",
+     "clubDeadline": "2026-12-06",
+     "prices": {
+      "adult": 9,
+      "young": 5,
+      "rent": 2,
+      "lodging": null,
+      "meal": null
+     },
+     "options": {
+      "carshare": true,
+      "lodging": false,
+      "meal": false
+     },
+     "note": "Choisissez votre circuit dans la liste, pas dans la remarque ! Le gymnase est ouvert à 8 h 30 pour le covoiturage.",
+     "state": "open",
+     "byName": "Antoine Brissac",
+     "entries": [
+      {
+       "id": "e21",
+       "kind": "self",
+       "uid": "m2",
+       "runner": "",
+       "first": "Sophie",
+       "last": "Castérot",
+       "licence": "641258",
+       "cat": "D45",
+       "circuit": "Violet court",
+       "card": "2087311",
+       "rent": false,
+       "options": {
+        "seats": 2,
+        "from": "Saint-Élier-le-Vernay"
+       },
+       "remark": "",
+       "by": "m2",
+       "byName": "Sophie Castérot",
+       "at": "2026-11-23T8:27:00Z"
+      },
+      {
+       "id": "e22",
+       "kind": "self",
+       "uid": "m7",
+       "runner": "",
+       "first": "Hugo",
+       "last": "Tessandier",
+       "licence": "641316",
+       "cat": "H40",
+       "circuit": "Violet moyen",
+       "card": "2259738",
+       "rent": false,
+       "options": {
+        "seats": 4,
+        "from": "Saint-Élier-le-Vernay, parking du stade"
+       },
+       "remark": "",
+       "by": "m7",
+       "byName": "Hugo Tessandier",
+       "at": "2026-11-23T14:34:00Z"
+      },
+      {
+       "id": "e23",
+       "kind": "self",
+       "uid": "m5",
+       "runner": "",
+       "first": "Antoine",
+       "last": "Brissac",
+       "licence": "641292",
+       "cat": "H35",
+       "circuit": "Violet court",
+       "card": "8174849",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m5",
+       "byName": "Antoine Brissac",
+       "at": "2026-11-25T19:55:00Z"
+      },
+      {
+       "id": "e24",
+       "kind": "self",
+       "uid": "m60",
+       "runner": "",
+       "first": "Raphaël",
+       "last": "Vidal",
+       "licence": "642393",
+       "cat": "H40",
+       "circuit": "Violet moyen",
+       "card": "8362802",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m60",
+       "byName": "Raphaël Vidal",
+       "at": "2026-11-28T15:37:00Z"
+      },
+      {
+       "id": "e25",
+       "kind": "self",
+       "uid": "m35",
+       "runner": "",
+       "first": "Claire",
+       "last": "Tessandier",
+       "licence": "641851",
+       "cat": "D40",
+       "circuit": "Violet court",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m35",
+       "byName": "Claire Tessandier",
+       "at": "2026-11-24T15:18:00Z"
+      },
+      {
+       "id": "e26",
+       "kind": "self",
+       "uid": "m53",
+       "runner": "",
+       "first": "Emma",
+       "last": "Bouvier",
+       "licence": "642220",
+       "cat": "D75",
+       "circuit": "Orange court",
+       "card": "8930298",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m53",
+       "byName": "Emma Bouvier",
+       "at": "2026-11-26T9:51:00Z"
+      },
+      {
+       "id": "e27",
+       "kind": "self",
+       "uid": "m47",
+       "runner": "",
+       "first": "Jérôme",
+       "last": "Lambert",
+       "licence": "642125",
+       "cat": "H60",
+       "circuit": "Violet court",
+       "card": "2910479",
+       "rent": false,
+       "options": {
+        "need": true,
+        "from": "Ferrières"
+       },
+       "remark": "",
+       "by": "m47",
+       "byName": "Jérôme Lambert",
+       "at": "2026-11-24T11:53:00Z"
+      },
+      {
+       "id": "e28",
+       "kind": "member",
+       "uid": "m43",
+       "runner": "",
+       "first": "Théo",
+       "last": "Granger",
+       "licence": "642035",
+       "cat": "H55",
+       "circuit": "Violet court",
+       "card": "8245921",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m3",
+       "byName": "Mathilde Arvier",
+       "at": "2026-11-29T10:16:00Z"
+      },
+      {
+       "id": "e29",
+       "kind": "self",
+       "uid": "m56",
+       "runner": "",
+       "first": "Pauline",
+       "last": "Ardouin",
+       "licence": "642266",
+       "cat": "D21",
+       "circuit": "Violet moyen",
+       "card": "8117198",
+       "rent": false,
+       "options": {},
+       "remark": "Je ne connais pas encore mon circuit, je confirme jeudi.",
+       "by": "m56",
+       "byName": "Pauline Ardouin",
+       "at": "2026-11-20T12:15:00Z"
+      },
+      {
+       "id": "e30",
+       "kind": "self",
+       "uid": "m49",
+       "runner": "",
+       "first": "Étienne",
+       "last": "Lambert",
+       "licence": "642161",
+       "cat": "H65",
+       "circuit": "Orange court",
+       "card": "8713807",
+       "rent": false,
+       "options": {
+        "need": true,
+        "from": "Saint-Élier-le-Vernay"
+       },
+       "remark": "",
+       "by": "m49",
+       "byName": "Étienne Lambert",
+       "at": "2026-11-21T12:23:00Z"
+      },
+      {
+       "id": "e31",
+       "kind": "self",
+       "uid": "m59",
+       "runner": "",
+       "first": "Simon",
+       "last": "Mallet",
+       "licence": "642356",
+       "cat": "H60",
+       "circuit": "Violet court",
+       "card": "8903359",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m59",
+       "byName": "Simon Mallet",
+       "at": "2026-11-25T9:28:00Z"
+      },
+      {
+       "id": "e32",
+       "kind": "self",
+       "uid": "m30",
+       "runner": "",
+       "first": "Hugo",
+       "last": "Deschamps",
+       "licence": "641720",
+       "cat": "H21",
+       "circuit": "Violet long",
+       "card": "8911108",
+       "rent": false,
+       "options": {},
+       "remark": "Accompagne deux jeunes de l'école de CO.",
+       "by": "m30",
+       "byName": "Hugo Deschamps",
+       "at": "2026-11-26T16:27:00Z"
+      },
+      {
+       "id": "e33",
+       "kind": "self",
+       "uid": "m34",
+       "runner": "",
+       "first": "Loïc",
+       "last": "Renaud",
+       "licence": "641821",
+       "cat": "H40",
+       "circuit": "Violet moyen",
+       "card": "2739631",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m34",
+       "byName": "Loïc Renaud",
+       "at": "2026-11-29T11:57:00Z"
+      },
+      {
+       "id": "e34",
+       "kind": "member",
+       "uid": "m46",
+       "runner": "",
+       "first": "Anaïs",
+       "last": "Deschamps",
+       "licence": "642115",
+       "cat": "D60",
+       "circuit": "Orange long",
+       "card": "8157333",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m3",
+       "byName": "Mathilde Arvier",
+       "at": "2026-11-23T16:49:00Z"
+      },
+      {
+       "id": "e35",
+       "kind": "self",
+       "uid": "m38",
+       "runner": "",
+       "first": "Antoine",
+       "last": "Faure",
+       "licence": "641912",
+       "cat": "H45",
+       "circuit": "Violet moyen",
+       "card": "8429169",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m38",
+       "byName": "Antoine Faure",
+       "at": "2026-11-29T16:55:00Z"
+      },
+      {
+       "id": "e36",
+       "kind": "member",
+       "uid": "m21",
+       "runner": "",
+       "first": "Maxence",
+       "last": "Delmas",
+       "licence": "641581",
+       "cat": "H18",
+       "circuit": "Violet moyen",
+       "card": "8683737",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m3",
+       "byName": "Mathilde Arvier",
+       "at": "2026-11-26T18:48:00Z"
+      },
+      {
+       "id": "e37",
+       "kind": "self",
+       "uid": "m14",
+       "runner": "",
+       "first": "Gabriel",
+       "last": "Faure",
+       "licence": "641470",
+       "cat": "H14",
+       "circuit": "Jaune",
+       "card": "8167174",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m14",
+       "byName": "Gabriel Faure",
+       "at": "2026-11-26T8:57:00Z"
+      },
+      {
+       "id": "e38",
+       "kind": "self",
+       "uid": "m18",
+       "runner": "",
+       "first": "Noé",
+       "last": "Bellerive",
+       "licence": "641539",
+       "cat": "H16",
+       "circuit": "Orange court",
+       "card": "8938038",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m18",
+       "byName": "Noé Bellerive",
+       "at": "2026-11-29T15:40:00Z"
+      },
+      {
+       "id": "e39",
+       "kind": "member",
+       "uid": "m23",
+       "runner": "",
+       "first": "Maëlle",
+       "last": "Lacroix",
+       "licence": "641622",
+       "cat": "D18",
+       "circuit": "Orange long",
+       "card": "8731256",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m3",
+       "byName": "Mathilde Arvier",
+       "at": "2026-11-22T12:49:00Z"
+      },
+      {
+       "id": "e40",
+       "kind": "self",
+       "uid": "m9",
+       "runner": "",
+       "first": "Gabin",
+       "last": "Rozan",
+       "licence": "641364",
+       "cat": "H10",
+       "circuit": "Vert",
+       "card": "",
+       "rent": true,
+       "options": {},
+       "remark": "",
+       "by": "m9",
+       "byName": "Gabin Rozan",
+       "at": "2026-11-29T18:23:00Z"
+      },
+      {
+       "id": "e41",
+       "kind": "self",
+       "uid": "m19",
+       "runner": "",
+       "first": "Paul",
+       "last": "Tessier",
+       "licence": "641563",
+       "cat": "H16",
+       "circuit": "Orange court",
+       "card": "2194291",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m19",
+       "byName": "Paul Tessier",
+       "at": "2026-11-22T11:52:00Z"
+      },
+      {
+       "id": "e42",
+       "kind": "runner",
+       "uid": "",
+       "runner": "r1",
+       "first": "Romane",
+       "last": "Castérot",
+       "licence": "641198",
+       "cat": "D14",
+       "circuit": "Jaune",
+       "card": "8213390",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m1",
+       "byName": "Julien Castérot",
+       "at": "2026-11-28T20:30:00Z"
+      }
+     ]
+    },
+    {
+     "id": "c-noel",
+     "race": {
+      "id": "",
+      "name": "La Départementale de Noël du CDCO 96",
+      "date": "2026-12-20",
+      "place": "Parc de la Vergne, Tréval",
+      "discipline": "Moyenne distance",
+      "level": "Départementale"
+     },
+     "kind": "race",
+     "circuits": [
+      {
+       "name": "Long",
+       "km": "6 km"
+      },
+      {
+       "name": "Moyen",
+       "km": "4 km"
+      },
+      {
+       "name": "Court",
+       "km": "2,5 km"
+      },
+      {
+       "name": "Jalonné",
+       "km": "1,5 km"
+      }
+     ],
+     "deadline": "2026-12-16",
+     "clubDeadline": "2026-12-13",
+     "prices": {
+      "adult": 7,
+      "young": 4,
+      "rent": 2,
+      "lodging": null,
+      "meal": null
+     },
+     "options": {
+      "carshare": true,
+      "lodging": false,
+      "meal": false
+     },
+     "onOzimut": true,
+     "note": "La course du comité, en déguisement de Noël pour qui veut. L'organisateur prend ses inscriptions sur Ozimut.",
+     "state": "open",
+     "byName": "Antoine Brissac",
+     "entries": [
+      {
+       "id": "e43",
+       "kind": "self",
+       "uid": "m1",
+       "runner": "",
+       "first": "Julien",
+       "last": "Castérot",
+       "licence": "641219",
+       "cat": "H40",
+       "circuit": "Long",
+       "card": "8104735",
+       "rent": false,
+       "options": {
+        "seats": 3,
+        "from": "Saint-Élier-le-Vernay"
+       },
+       "remark": "",
+       "by": "m1",
+       "byName": "Julien Castérot",
+       "at": "2026-11-30T16:15:00Z"
+      },
+      {
+       "id": "e44",
+       "kind": "self",
+       "uid": "m30",
+       "runner": "",
+       "first": "Hugo",
+       "last": "Deschamps",
+       "licence": "641720",
+       "cat": "H21",
+       "circuit": "Moyen",
+       "card": "8911108",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m30",
+       "byName": "Hugo Deschamps",
+       "at": "2026-11-30T14:15:00Z"
+      },
+      {
+       "id": "e45",
+       "kind": "self",
+       "uid": "m34",
+       "runner": "",
+       "first": "Loïc",
+       "last": "Renaud",
+       "licence": "641821",
+       "cat": "H40",
+       "circuit": "Moyen",
+       "card": "2739631",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m34",
+       "byName": "Loïc Renaud",
+       "at": "2026-11-30T10:15:00Z"
+      },
+      {
+       "id": "e46",
+       "kind": "self",
+       "uid": "m26",
+       "runner": "",
+       "first": "Margaux",
+       "last": "Delpierre",
+       "licence": "641664",
+       "cat": "D21",
+       "circuit": "Jalonné",
+       "card": "8368876",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m26",
+       "byName": "Margaux Delpierre",
+       "at": "2026-11-30T11:15:00Z"
+      },
+      {
+       "id": "e47",
+       "kind": "self",
+       "uid": "m40",
+       "runner": "",
+       "first": "Élise",
+       "last": "Vidal",
+       "licence": "641943",
+       "cat": "D50",
+       "circuit": "Jalonné",
+       "card": "2872346",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m40",
+       "byName": "Élise Vidal",
+       "at": "2026-11-30T11:15:00Z"
+      },
+      {
+       "id": "e48",
+       "kind": "self",
+       "uid": "m20",
+       "runner": "",
+       "first": "Margaux",
+       "last": "Marchal",
+       "licence": "641576",
+       "cat": "D16",
+       "circuit": "Jalonné",
+       "card": "2992012",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m20",
+       "byName": "Margaux Marchal",
+       "at": "2026-11-30T12:15:00Z"
+      },
+      {
+       "id": "e49",
+       "kind": "self",
+       "uid": "m10",
+       "runner": "",
+       "first": "Zoé",
+       "last": "Bellerive",
+       "licence": "641377",
+       "cat": "D12",
+       "circuit": "Court",
+       "card": "",
+       "rent": true,
+       "options": {},
+       "remark": "",
+       "by": "m10",
+       "byName": "Zoé Bellerive",
+       "at": "2026-11-30T10:15:00Z"
+      },
+      {
+       "id": "e50",
+       "kind": "self",
+       "uid": "m16",
+       "runner": "",
+       "first": "Arthur",
+       "last": "Vidal",
+       "licence": "641508",
+       "cat": "H14",
+       "circuit": "Court",
+       "card": "8602668",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m16",
+       "byName": "Arthur Vidal",
+       "at": "2026-11-30T12:15:00Z"
+      },
+      {
+       "id": "e51",
+       "kind": "runner",
+       "uid": "",
+       "runner": "r2",
+       "first": "Émile",
+       "last": "Castérot",
+       "licence": "641199",
+       "cat": "H12",
+       "circuit": "Jalonné",
+       "card": "",
+       "rent": true,
+       "options": {},
+       "remark": "Première course : je l'accompagne.",
+       "by": "m1",
+       "byName": "Julien Castérot",
+       "at": "2026-11-30T20:05:00Z"
+      }
+     ]
+    },
+    {
+     "id": "c-jura",
+     "race": {
+      "id": "",
+      "name": "Nationale Centre-Ouest — sprint et moyenne distance",
+      "date": "2027-03-06",
+      "end": "2027-03-14",
+      "place": "Brévanne-les-Bois",
+      "discipline": "Moyenne et longue distance",
+      "level": "Nationale"
+     },
+     "kind": "race",
+     "circuits": [
+      {
+       "name": "A",
+       "km": "",
+       "note": "H21E, H20E"
+      },
+      {
+       "name": "B",
+       "km": "",
+       "note": "D21E, D20E, H35, H40"
+      },
+      {
+       "name": "C",
+       "km": "",
+       "note": "H45, H50, D18, H18"
+      },
+      {
+       "name": "D",
+       "km": "",
+       "note": "D35, D40, D45, H55"
+      },
+      {
+       "name": "E",
+       "km": "",
+       "note": "D50, D55, H60, H16"
+      },
+      {
+       "name": "F",
+       "km": "",
+       "note": "D60, D65, H65, H70, D16"
+      },
+      {
+       "name": "G",
+       "km": "",
+       "note": "D70, D75, H75, H80, D14, H14"
+      },
+      {
+       "name": "H",
+       "km": "",
+       "note": "jeunes et loisir"
+      }
+     ],
+     "deadline": "2027-02-24",
+     "clubDeadline": "2027-02-14",
+     "prices": {
+      "adult": 24,
+      "young": 14,
+      "rent": 3,
+      "lodging": 18,
+      "meal": 14
+     },
+     "options": {
+      "carshare": true,
+      "lodging": true,
+      "meal": true
+     },
+     "note": "Deux courses nationales et une nuit au gîte des Bruyères pour le club. Le gîte a 24 places : inscrivez-vous tôt.",
+     "state": "open",
+     "byName": "Antoine Brissac",
+     "entries": [
+      {
+       "id": "e52",
+       "kind": "self",
+       "uid": "m2",
+       "runner": "",
+       "first": "Sophie",
+       "last": "Castérot",
+       "licence": "641258",
+       "cat": "D45",
+       "circuit": "D",
+       "card": "2087311",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true,
+        "seats": 3,
+        "from": "Saint-Élier-le-Vernay"
+       },
+       "remark": "",
+       "by": "m2",
+       "byName": "Sophie Castérot",
+       "at": "2026-11-26T20:00:00Z"
+      },
+      {
+       "id": "e53",
+       "kind": "self",
+       "uid": "m3",
+       "runner": "",
+       "first": "Mathilde",
+       "last": "Arvier",
+       "licence": "641262",
+       "cat": "D50",
+       "circuit": "F",
+       "card": "8515273",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": false
+       },
+       "remark": "",
+       "by": "m3",
+       "byName": "Mathilde Arvier",
+       "at": "2026-11-13T20:00:00Z"
+      },
+      {
+       "id": "e54",
+       "kind": "self",
+       "uid": "m7",
+       "runner": "",
+       "first": "Hugo",
+       "last": "Tessandier",
+       "licence": "641316",
+       "cat": "H40",
+       "circuit": "B",
+       "card": "2259738",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true,
+        "seats": 4,
+        "from": "Port-Clément"
+       },
+       "remark": "",
+       "by": "m7",
+       "byName": "Hugo Tessandier",
+       "at": "2026-11-10T20:00:00Z"
+      },
+      {
+       "id": "e55",
+       "kind": "self",
+       "uid": "m32",
+       "runner": "",
+       "first": "Lucie",
+       "last": "Hamon",
+       "licence": "641773",
+       "cat": "D35",
+       "circuit": "D",
+       "card": "8536883",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true
+       },
+       "remark": "",
+       "by": "m32",
+       "byName": "Lucie Hamon",
+       "at": "2026-11-13T20:00:00Z"
+      },
+      {
+       "id": "e56",
+       "kind": "self",
+       "uid": "m35",
+       "runner": "",
+       "first": "Claire",
+       "last": "Tessandier",
+       "licence": "641851",
+       "cat": "D40",
+       "circuit": "D",
+       "card": "8953744",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": false
+       },
+       "remark": "",
+       "by": "m35",
+       "byName": "Claire Tessandier",
+       "at": "2026-11-25T20:00:00Z"
+      },
+      {
+       "id": "e57",
+       "kind": "self",
+       "uid": "m50",
+       "runner": "",
+       "first": "Bernard",
+       "last": "Malvoisin",
+       "licence": "642172",
+       "cat": "H70",
+       "circuit": "F",
+       "card": "8516910",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": false
+       },
+       "remark": "",
+       "by": "m50",
+       "byName": "Bernard Malvoisin",
+       "at": "2026-11-27T20:00:00Z"
+      },
+      {
+       "id": "e58",
+       "kind": "self",
+       "uid": "m52",
+       "runner": "",
+       "first": "Maëlle",
+       "last": "Gilles",
+       "licence": "642205",
+       "cat": "D75",
+       "circuit": "G",
+       "card": "8682248",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true
+       },
+       "remark": "",
+       "by": "m52",
+       "byName": "Maëlle Gilles",
+       "at": "2026-11-26T20:00:00Z"
+      },
+      {
+       "id": "e59",
+       "kind": "self",
+       "uid": "m55",
+       "runner": "",
+       "first": "Anaïs",
+       "last": "Barthe",
+       "licence": "642245",
+       "cat": "D45",
+       "circuit": "D",
+       "card": "8438505",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": false
+       },
+       "remark": "",
+       "by": "m55",
+       "byName": "Anaïs Barthe",
+       "at": "2026-11-27T20:00:00Z"
+      },
+      {
+       "id": "e60",
+       "kind": "self",
+       "uid": "m26",
+       "runner": "",
+       "first": "Margaux",
+       "last": "Delpierre",
+       "licence": "641664",
+       "cat": "D21",
+       "circuit": "D",
+       "card": "8368876",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true
+       },
+       "remark": "",
+       "by": "m26",
+       "byName": "Margaux Delpierre",
+       "at": "2026-11-12T20:00:00Z"
+      },
+      {
+       "id": "e61",
+       "kind": "self",
+       "uid": "m48",
+       "runner": "",
+       "first": "Gérard",
+       "last": "Pellissier",
+       "licence": "642132",
+       "cat": "H65",
+       "circuit": "F",
+       "card": "8501340",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true
+       },
+       "remark": "",
+       "by": "m48",
+       "byName": "Gérard Pellissier",
+       "at": "2026-11-22T20:00:00Z"
+      },
+      {
+       "id": "e62",
+       "kind": "self",
+       "uid": "m17",
+       "runner": "",
+       "first": "Léa",
+       "last": "Rozan",
+       "licence": "641511",
+       "cat": "D16",
+       "circuit": "F",
+       "card": "8614067",
+       "rent": false,
+       "options": {
+        "lodging": false,
+        "meal": false
+       },
+       "remark": "",
+       "by": "m17",
+       "byName": "Léa Rozan",
+       "at": "2026-11-10T20:00:00Z"
+      },
+      {
+       "id": "e63",
+       "kind": "self",
+       "uid": "m19",
+       "runner": "",
+       "first": "Paul",
+       "last": "Tessier",
+       "licence": "641563",
+       "cat": "H16",
+       "circuit": "E",
+       "card": "2194291",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true
+       },
+       "remark": "",
+       "by": "m19",
+       "byName": "Paul Tessier",
+       "at": "2026-11-13T20:00:00Z"
+      },
+      {
+       "id": "e64",
+       "kind": "self",
+       "uid": "m21",
+       "runner": "",
+       "first": "Théo",
+       "last": "Rambaud",
+       "licence": "641581",
+       "cat": "H18",
+       "circuit": "C",
+       "card": "8683737",
+       "rent": false,
+       "options": {
+        "lodging": true,
+        "meal": true
+       },
+       "remark": "",
+       "by": "m21",
+       "byName": "Théo Rambaud",
+       "at": "2026-11-13T20:00:00Z"
+      }
+     ]
+    },
+    {
+     "id": "c-cfc",
+     "race": {
+      "id": "",
+      "name": "CFC — Championnat de France des clubs",
+      "date": "2027-05-30",
+      "place": "Lieu à confirmer",
+      "discipline": "Relais",
+      "level": "Championnat de France"
+     },
+     "kind": "relay",
+     "circuits": [],
+     "deadline": "2027-04-30",
+     "clubDeadline": "2027-04-15",
+     "prices": null,
+     "options": {
+      "carshare": false,
+      "lodging": false,
+      "meal": false
+     },
+     "note": "Le relais des clubs. Donnez vos disponibilités : les capitaines composent les équipes à la mi-avril.",
+     "state": "open",
+     "byName": "Hugo Tessandier",
+     "entries": [
+      {
+       "id": "e65",
+       "kind": "self",
+       "uid": "m55",
+       "runner": "",
+       "first": "Anaïs",
+       "last": "Barthe",
+       "licence": "642245",
+       "cat": "D45",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m55",
+       "byName": "Anaïs Barthe",
+       "at": "2026-11-21T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e66",
+       "kind": "self",
+       "uid": "m54",
+       "runner": "",
+       "first": "Robin",
+       "last": "Rivière",
+       "licence": "642236",
+       "cat": "H50",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m54",
+       "byName": "Robin Rivière",
+       "at": "2026-11-28T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e67",
+       "kind": "self",
+       "uid": "m19",
+       "runner": "",
+       "first": "Paul",
+       "last": "Tessier",
+       "licence": "641563",
+       "cat": "H16",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "Disponible le dimanche seulement.",
+       "by": "m19",
+       "byName": "Paul Tessier",
+       "at": "2026-11-23T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e68",
+       "kind": "self",
+       "uid": "m16",
+       "runner": "",
+       "first": "Arthur",
+       "last": "Vidal",
+       "licence": "641508",
+       "cat": "H14",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m16",
+       "byName": "Arthur Vidal",
+       "at": "2026-11-18T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e69",
+       "kind": "self",
+       "uid": "m41",
+       "runner": "",
+       "first": "Hélène",
+       "last": "Weber",
+       "licence": "641959",
+       "cat": "D50",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m41",
+       "byName": "Hélène Weber",
+       "at": "2026-11-15T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e70",
+       "kind": "self",
+       "uid": "m38",
+       "runner": "",
+       "first": "Antoine",
+       "last": "Faure",
+       "licence": "641912",
+       "cat": "H45",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m38",
+       "byName": "Antoine Faure",
+       "at": "2026-11-16T12:00:00Z",
+       "avail": "no"
+      },
+      {
+       "id": "e71",
+       "kind": "self",
+       "uid": "m24",
+       "runner": "",
+       "first": "Maxime",
+       "last": "Fayolle",
+       "licence": "641641",
+       "cat": "H20",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m24",
+       "byName": "Maxime Fayolle",
+       "at": "2026-11-26T12:00:00Z",
+       "avail": "no"
+      },
+      {
+       "id": "e72",
+       "kind": "self",
+       "uid": "m42",
+       "runner": "",
+       "first": "Jeanne",
+       "last": "Lemaire",
+       "licence": "641998",
+       "cat": "D50",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m42",
+       "byName": "Jeanne Lemaire",
+       "at": "2026-11-28T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e73",
+       "kind": "self",
+       "uid": "m29",
+       "runner": "",
+       "first": "Nathan",
+       "last": "Marchal",
+       "licence": "641698",
+       "cat": "H21",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m29",
+       "byName": "Nathan Marchal",
+       "at": "2026-11-26T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e74",
+       "kind": "self",
+       "uid": "m27",
+       "runner": "",
+       "first": "Jérôme",
+       "last": "Besson",
+       "licence": "641665",
+       "cat": "H21",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m27",
+       "byName": "Jérôme Besson",
+       "at": "2026-11-17T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e75",
+       "kind": "self",
+       "uid": "m51",
+       "runner": "",
+       "first": "Yvonne",
+       "last": "Marchais",
+       "licence": "642183",
+       "cat": "D70",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m51",
+       "byName": "Yvonne Marchais",
+       "at": "2026-11-21T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e76",
+       "kind": "self",
+       "uid": "m58",
+       "runner": "",
+       "first": "Laurent",
+       "last": "Picard",
+       "licence": "642335",
+       "cat": "H14",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m58",
+       "byName": "Laurent Picard",
+       "at": "2026-11-23T12:00:00Z",
+       "avail": "no"
+      },
+      {
+       "id": "e77",
+       "kind": "self",
+       "uid": "m60",
+       "runner": "",
+       "first": "Raphaël",
+       "last": "Vidal",
+       "licence": "642393",
+       "cat": "H40",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m60",
+       "byName": "Raphaël Vidal",
+       "at": "2026-11-26T12:00:00Z",
+       "avail": "maybe"
+      },
+      {
+       "id": "e78",
+       "kind": "self",
+       "uid": "m22",
+       "runner": "",
+       "first": "Inès",
+       "last": "Valadier",
+       "licence": "641605",
+       "cat": "D18",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m22",
+       "byName": "Inès Valadier",
+       "at": "2026-11-17T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e79",
+       "kind": "self",
+       "uid": "m35",
+       "runner": "",
+       "first": "Claire",
+       "last": "Tessandier",
+       "licence": "641851",
+       "cat": "D40",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m35",
+       "byName": "Claire Tessandier",
+       "at": "2026-11-27T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e80",
+       "kind": "self",
+       "uid": "m57",
+       "runner": "",
+       "first": "Robin",
+       "last": "Jacquet",
+       "licence": "642297",
+       "cat": "H16",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m57",
+       "byName": "Robin Jacquet",
+       "at": "2026-11-15T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e81",
+       "kind": "self",
+       "uid": "m21",
+       "runner": "",
+       "first": "Théo",
+       "last": "Rambaud",
+       "licence": "641581",
+       "cat": "H18",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m21",
+       "byName": "Théo Rambaud",
+       "at": "2026-11-24T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e82",
+       "kind": "self",
+       "uid": "m31",
+       "runner": "",
+       "first": "Clémence",
+       "last": "Jacquet",
+       "licence": "641750",
+       "cat": "D21",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m31",
+       "byName": "Clémence Jacquet",
+       "at": "2026-11-25T12:00:00Z",
+       "avail": "maybe"
+      },
+      {
+       "id": "e83",
+       "kind": "self",
+       "uid": "m45",
+       "runner": "",
+       "first": "Yannick",
+       "last": "Arnoux",
+       "licence": "642081",
+       "cat": "H55",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m45",
+       "byName": "Yannick Arnoux",
+       "at": "2026-11-23T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e84",
+       "kind": "self",
+       "uid": "m26",
+       "runner": "",
+       "first": "Margaux",
+       "last": "Delpierre",
+       "licence": "641664",
+       "cat": "D21",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m26",
+       "byName": "Margaux Delpierre",
+       "at": "2026-11-15T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e85",
+       "kind": "self",
+       "uid": "m25",
+       "runner": "",
+       "first": "Jérôme",
+       "last": "Mallet",
+       "licence": "641662",
+       "cat": "H20",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m25",
+       "byName": "Jérôme Mallet",
+       "at": "2026-11-19T12:00:00Z",
+       "avail": "no"
+      },
+      {
+       "id": "e86",
+       "kind": "self",
+       "uid": "m43",
+       "runner": "",
+       "first": "Théo",
+       "last": "Granger",
+       "licence": "642035",
+       "cat": "H55",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m43",
+       "byName": "Théo Granger",
+       "at": "2026-11-17T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e87",
+       "kind": "self",
+       "uid": "m28",
+       "runner": "",
+       "first": "Lucas",
+       "last": "Ferrandon",
+       "licence": "641694",
+       "cat": "H21",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m28",
+       "byName": "Lucas Ferrandon",
+       "at": "2026-11-16T12:00:00Z",
+       "avail": "no"
+      },
+      {
+       "id": "e88",
+       "kind": "self",
+       "uid": "m56",
+       "runner": "",
+       "first": "Pauline",
+       "last": "Ardouin",
+       "licence": "642266",
+       "cat": "D21",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m56",
+       "byName": "Pauline Ardouin",
+       "at": "2026-11-22T12:00:00Z",
+       "avail": "maybe"
+      },
+      {
+       "id": "e89",
+       "kind": "self",
+       "uid": "m7",
+       "runner": "",
+       "first": "Hugo",
+       "last": "Tessandier",
+       "licence": "641316",
+       "cat": "H40",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m7",
+       "byName": "Hugo Tessandier",
+       "at": "2026-11-19T12:00:00Z",
+       "avail": "yes"
+      },
+      {
+       "id": "e90",
+       "kind": "self",
+       "uid": "m5",
+       "runner": "",
+       "first": "Antoine",
+       "last": "Brissac",
+       "licence": "641292",
+       "cat": "H35",
+       "circuit": "",
+       "card": "",
+       "rent": false,
+       "options": {},
+       "remark": "",
+       "by": "m5",
+       "byName": "Antoine Brissac",
+       "at": "2026-11-24T12:00:00Z",
+       "avail": "yes"
+      }
+     ]
+    }
+   ],
+   "past": [
+    {
+     "id": "c-ligue-md",
+     "name": "Championnat de ligue moyenne distance",
+     "date": "2026-11-15",
+     "state": "sent",
+     "kind": "race",
+     "n": 23
+    },
+    {
+     "id": "c-nuit",
+     "name": "Régionale de nuit — Les Sagnes",
+     "date": "2026-10-24",
+     "state": "sent",
+     "kind": "race",
+     "n": 14
+    },
+    {
+     "id": "c-relais-cat",
+     "name": "Relais par catégorie",
+     "date": "2026-10-04",
+     "state": "sent",
+     "kind": "relay",
+     "n": 18
+    }
+   ],
+   "agenda": [
+    {
+     "id": "a1",
+     "date": "2027-01-10",
+     "name": "Régionale moyenne distance — la Jarrie",
+     "place": "Bois de la Jarrie",
+     "discipline": "Moyenne distance",
+     "level": "Régionale",
+     "deadline": "2027-01-03"
+    },
+    {
+     "id": "a2",
+     "date": "2027-01-24",
+     "name": "Départementale d'hiver",
+     "place": "Forêt de Ferrières",
+     "discipline": "Moyenne distance",
+     "level": "Départementale",
+     "deadline": "2027-01-17"
+    },
+    {
+     "id": "a3",
+     "date": "2027-02-07",
+     "name": "Championnat de ligue longue distance",
+     "place": "Plateau des Grands Essarts",
+     "discipline": "Longue distance",
+     "level": "Championnat de ligue",
+     "deadline": "2027-01-31"
+    },
+    {
+     "id": "a4",
+     "date": "2027-02-21",
+     "name": "Sprint urbain de Port-Clément",
+     "place": "Vieille ville de Port-Clément",
+     "discipline": "Sprint",
+     "level": "Régionale",
+     "deadline": "2027-02-14"
+    }
+   ],
+   "trainings": [
+    {
+     "id": "t1",
+     "date": "2026-12-02",
+     "time": "14:00",
+     "title": "Lire les couleurs de la carte",
+     "place": "Parc du Prieuré, entrée rue du Moulin",
+     "lat": 45.7712,
+     "lon": 3.4198,
+     "coach": "Hugo Tessandier",
+     "note": "14 h 00 groupes vert et bleu, 16 h 00 groupes jaune et orange. Jeu des couleurs puis circuit étoile : on retourne au centre après chaque balise.",
+     "going": [
+      "m45",
+      "m9",
+      "m31",
+      "m50",
+      "m21",
+      "m7",
+      "m40",
+      "m11",
+      "m55",
+      "m52",
+      "m1"
+     ]
+    },
+    {
+     "id": "t2",
+     "date": "2026-12-03",
+     "time": "19:00",
+     "title": "Suivi de lignes et azimut de nuit",
+     "place": "Bois de la Jarrie, parking de la Croix-Bonnet",
+     "lat": 45.793,
+     "lon": 3.3854,
+     "coach": "Antoine Brissac",
+     "note": "Deux boucles de 4 et 6 km. Frontale obligatoire (prêt possible : 12 frontales au club). Débriefing au parking.",
+     "going": [
+      "m4",
+      "m14",
+      "m19",
+      "m26",
+      "m9",
+      "m39"
+     ]
+    },
+    {
+     "id": "t3",
+     "date": "2026-12-05",
+     "time": "09:30",
+     "title": "Relais à trois et départ en masse",
+     "place": "Étang du Fayard, parking de la base nautique",
+     "lat": 45.7488,
+     "lon": 3.4421,
+     "coach": "Claire Tessandier",
+     "note": "Tous groupes. Équipes mélangées vert / jaune / orange, chaque relayeur sur son niveau. Goûter offert par la Boulangerie Fayolle.",
+     "going": [
+      "m57",
+      "m15",
+      "m42",
+      "m18",
+      "m43",
+      "m27",
+      "m5",
+      "m11"
+     ]
+    },
+    {
+     "id": "t4",
+     "date": "2026-12-09",
+     "time": "14:00",
+     "title": "École de CO — jeux de carte",
+     "place": "Parc du Prieuré",
+     "lat": 46.229,
+     "lon": 4.867,
+     "coach": "Hugo Tessandier",
+     "note": "Pour les 8-14 ans, parents bienvenus.",
+     "going": [
+      "m45",
+      "m4",
+      "m33",
+      "m53",
+      "m56",
+      "m60"
+     ]
+    },
+    {
+     "id": "t5",
+     "date": "2026-12-12",
+     "time": "14:00",
+     "title": "Score de Noël et vin chaud",
+     "place": "Plateau des Grands Essarts, ferme des Fonts",
+     "lat": 45.8259,
+     "lon": 3.4688,
+     "coach": "Mathilde Arvier",
+     "note": "45 minutes pour trouver un maximum de balises, en famille ou entre amis. Les parents non licenciés sont les bienvenus : c'est une séance d'essai.",
+     "going": [
+      "m37",
+      "m14",
+      "m50",
+      "m34",
+      "m27",
+      "m52",
+      "m54",
+      "m59",
+      "m35",
+      "m18",
+      "m55",
+      "m40",
+      "m9"
+     ]
+    },
+    {
+     "id": "t6",
+     "date": "2026-12-16",
+     "time": "14:00",
+     "title": "Courbes de niveau et dépressions",
+     "place": "Forêt de Combe-Noire, parking du Pas de l'Ours",
+     "lat": 46.212,
+     "lon": 4.818,
+     "coach": "Hugo Tessandier",
+     "note": "",
+     "going": [
+      "m58",
+      "m43",
+      "m2",
+      "m22",
+      "m57",
+      "m33",
+      "m11",
+      "m24",
+      "m50",
+      "m39",
+      "m53",
+      "m16"
+     ]
+    }
+   ],
+   "docs": [
+    {
+     "id": "d1",
+     "title": "Compte rendu de l'assemblée générale 2026",
+     "kind": "ag",
+     "name": "cr-ag-2026.pdf",
+     "type": "application/pdf",
+     "size": 412000,
+     "at": "2026-01-28T20:00:00Z",
+     "by": "Mathilde Arvier"
+    },
+    {
+     "id": "d2",
+     "title": "Compte rendu de l'assemblée générale 2025",
+     "kind": "ag",
+     "name": "cr-ag-2025.pdf",
+     "type": "application/pdf",
+     "size": 388000,
+     "at": "2025-01-30T20:00:00Z",
+     "by": "Mathilde Arvier"
+    },
+    {
+     "id": "d3",
+     "title": "Bilan sportif 2025",
+     "kind": "report",
+     "name": "bilan-sportif-2025.pdf",
+     "type": "application/pdf",
+     "size": 1820000,
+     "at": "2025-12-20T10:00:00Z",
+     "by": "Mathilde Arvier"
+    },
+    {
+     "id": "d4",
+     "title": "Bilan financier 2025",
+     "kind": "report",
+     "name": "bilan-financier-2025.pdf",
+     "type": "application/pdf",
+     "size": 240000,
+     "at": "2026-01-20T10:00:00Z",
+     "by": "Mathilde Arvier"
+    },
+    {
+     "id": "d5",
+     "title": "Statuts du club",
+     "kind": "rules",
+     "name": "statuts.pdf",
+     "type": "application/pdf",
+     "size": 160000,
+     "at": "2024-09-10T10:00:00Z",
+     "by": "Mathilde Arvier"
+    },
+    {
+     "id": "d6",
+     "title": "Règlement intérieur",
+     "kind": "rules",
+     "name": "reglement-interieur.pdf",
+     "type": "application/pdf",
+     "size": 98000,
+     "at": "2025-09-02T10:00:00Z",
+     "by": "Mathilde Arvier"
+    },
+    {
+     "id": "d7",
+     "title": "Autorisation parentale et fiche sanitaire",
+     "kind": "forms",
+     "name": "autorisation-parentale.pdf",
+     "type": "application/pdf",
+     "size": 72000,
+     "at": "2026-09-01T10:00:00Z",
+     "by": "Mathilde Arvier"
+    }
+   ],
+   "board": {
+    "ads": [
+     {
+      "id": "ad1",
+      "uid": "m3",
+      "name": "Mathilde Arvier",
+      "title": "Vends boussole pouce, peu servie",
+      "text": "Taille main droite, 25 €. À voir à l'entraînement de jeudi.",
+      "at": "2026-11-28T18:00:00Z"
+     },
+     {
+      "id": "ad2",
+      "uid": "m11",
+      "name": "Jules Arvier",
+      "title": "Cherche chaussures à pointes, pointure 38",
+      "text": "Pour ma fille qui commence la forêt. Merci !",
+      "at": "2026-11-24T09:00:00Z"
+     },
+     {
+      "id": "ad3",
+      "uid": "m7",
+      "name": "Hugo Tessandier",
+      "title": "Frontales à prêter pour la nuit du 5 décembre",
+      "text": "J'en ai deux, 900 lumens. Demandez-moi.",
+      "at": "2026-11-22T21:00:00Z"
+     },
+     {
+      "id": "ad4",
+      "uid": "m18",
+      "name": "Noé Bellerive",
+      "title": "Donne maillots du club, taille 10-12 ans",
+      "text": "Trois maillots de l'ancien modèle.",
+      "at": "2026-11-15T12:00:00Z"
+     }
+    ],
+    "seats": [
+     {
+      "collect": "c-vaucelles",
+      "entry": "e22",
+      "uid": "m28",
+      "name": "Lucas Ferrandon",
+      "at": "2026-11-29T10:00:00Z"
+     }
+    ]
+   },
+   "messages": {
+    "all": [
+     {
+      "id": "g1",
+      "uid": "m3",
+      "name": "Mathilde Arvier",
+      "text": "L'assemblée générale aura lieu le samedi 23 janvier à 18 h à la Maison des associations. La convocation et l'ordre du jour arriveront ici et par e-mail.",
+      "at": "2026-11-20T18:00:00Z"
+     },
+     {
+      "id": "g2",
+      "uid": "m7",
+      "name": "Hugo Tessandier",
+      "text": "Samedi 5 décembre : entraînement de nuit à Bois de la Jarrie. Frontale obligatoire, rendez-vous 18 h 30 au parking forestier.",
+      "at": "2026-11-29T12:00:00Z"
+     },
+     {
+      "id": "g3",
+      "uid": "m5",
+      "name": "Antoine Brissac",
+      "text": "Marsac (13 décembre) : clôture des inscriptions du club dimanche 6 décembre. Choisissez votre circuit dans la liste, pas dans les remarques !",
+      "at": "2026-11-30T09:00:00Z"
+     }
+    ],
+    "juniors": [
+     {
+      "id": "j1",
+      "uid": "m7",
+      "name": "Hugo Tessandier",
+      "text": "École de CO : pas de séance le mercredi 23 décembre. Reprise le 6 janvier.",
+      "at": "2026-11-25T17:00:00Z"
+     },
+     {
+      "id": "j2",
+      "uid": "m13",
+      "name": "Benoît Colas",
+      "text": "Quelqu'un passe par Port-Clément mercredi pour emmener deux enfants à l'entraînement ?",
+      "at": "2026-11-26T08:00:00Z"
+     }
+    ],
+    "competitors": [
+     {
+      "id": "k1",
+      "uid": "m7",
+      "name": "Hugo Tessandier",
+      "text": "Bravo à tous pour la saison : neuf podiums régionaux et deux nationaux. Le bilan sportif arrive dans les documents.",
+      "at": "2026-11-27T21:00:00Z"
+     },
+     {
+      "id": "k2",
+      "uid": "m5",
+      "name": "Antoine Brissac",
+      "text": "Week-end national de mars : le gîte a 24 places, inscrivez-vous tôt.",
+      "at": "2026-12-01T07:30:00Z"
+     }
+    ],
+    "committee": [
+     {
+      "id": "b1",
+      "uid": "m4",
+      "name": "Nadia Bellerive",
+      "text": "Les comptes de novembre sont à jour. Il reste trois cotisations à relancer.",
+      "at": "2026-11-28T20:00:00Z"
+     },
+     {
+      "id": "b2",
+      "uid": "m6",
+      "name": "Camille Rozan",
+      "text": "Le nouveau site est en ligne : relisez la page « Adhérer » avant la rentrée de janvier.",
+      "at": "2026-11-30T19:00:00Z"
+     }
+    ]
+   }
+  }
+ }
+}

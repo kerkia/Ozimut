@@ -1,0 +1,46 @@
+{
+ "posts": [
+  {
+   "id": "n1",
+   "slug": "3-jours-inscriptions",
+   "title": "Les 3 Jours de la Haute-Vernaie : les inscriptions ouvrent le 15 janvier",
+   "summary": "Trois étapes, un sprint comptant pour le classement mondial dans la vieille ville de Vernay et deux forêts sous embargo depuis l'automne. Les bénévoles des six clubs sont attendus : 180 postes à pourvoir.",
+   "html": "<p>Trois étapes, un sprint comptant pour le classement mondial dans la vieille ville de Vernay et deux forêts sous embargo depuis l'automne.</p><h2>Les bénévoles</h2><p>Les six clubs sont attendus : <strong>180 postes</strong> à pourvoir, du parking à l'arrivée. Inscriptions des bénévoles auprès de votre club.</p>",
+   "cover": "/assets/sites/demo/cdco96/news-3jours.svg",
+   "cats": [
+    "Événements"
+   ],
+   "state": "published",
+   "at": "2026-11-20",
+   "author": "Camille Rozan"
+  },
+  {
+   "id": "n2",
+   "slug": "unss-chantiers",
+   "title": "412 collégiens au parc des Chantiers",
+   "summary": "Record pour la rencontre UNSS de district, avec onze collèges et un circuit sprint tracé par les élèves de seconde du lycée maritime.",
+   "html": "<p>Record pour la rencontre UNSS de district : <strong>412 collégiens</strong> de onze collèges au parc des Chantiers, à Port-Clément.</p><p>Le circuit sprint avait été tracé par les élèves de seconde du lycée maritime, avec l'aide de Port-Clément Sprint Orientation.</p>",
+   "cover": "/assets/sites/demo/cdco96/news-unss.svg",
+   "cats": [
+    "Scolaires"
+   ],
+   "state": "published",
+   "at": "2026-11-18",
+   "author": "Claire Vasseur"
+  },
+  {
+   "id": "n3",
+   "slug": "parcours-fayard",
+   "title": "Un onzième parcours à l'étang du Fayard",
+   "summary": "Dix-huit bornes, trois circuits dont un vert praticable en fauteuil : inauguré avec la commune de Saint-Élier et Haut-Vernay Orientation.",
+   "html": "<p>Dix-huit bornes, trois circuits dont un vert praticable en fauteuil : le parcours n° 5 a été inauguré avec la commune de Saint-Élier-le-Vernay et Haut-Vernay Orientation.</p><p>Coût : 8 900 €, aide départementale de 40 %. L'entretien est assuré par HVO.</p>",
+   "cover": "/assets/sites/demo/cdco96/news-fayard.svg",
+   "cats": [
+    "Parcours permanents"
+   ],
+   "state": "published",
+   "at": "2026-10-17",
+   "author": "Bernard Malvoisin"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+  "v": 1, "kind": "club", "name": "Haut-Vernay Orientation", "short": "Haut-Vernay", "tagline": "Course d'orientation depuis 1987",
+  "slug": "sample", "lang": "fr", "langs": ["fr", "en"],
+  "demo": true, "demoNote": "club fictif · échantillon du kit de rendu",
+  "identity": { "logo": "", "address": "Maison des associations\n12 rue du Moulin, 96100 Vernay-la-Ville", "mail": "contact@hautvernay.example",
+    "org": "9604VA", "socials": { "instagram": "https://instagram.com/example", "strava": "https://strava.com/clubs/example", "youtube": "https://youtube.com/@example" },
+    "legal": { "publisher": "Haut-Vernay Orientation (association loi 1901)", "director": "Claire Dumontel" } },
+  "theme": { "preset": "sousbois" },
+  "nav": [{ "page": "" , "label": "Accueil" }, { "page": "club" }, { "page": "ecole" }, { "page": "venir" }, { "page": "actualites" }, { "page": "contact" }, { "page": "rejoindre", "cta": true }],
+  "pages": [
+    { "id": "p1", "slug": "accueil", "title": "Accueil", "blocks": [
+      { "id": "h1", "type": "hero", "props": { "kicker": "Course d'orientation · Haute-Vernaie", "title": "La forêt se lit\n*comme une carte.*",
+        "text": "Depuis 1987, Haut-Vernay Orientation fait courir petits et grands sur quatorze cartes dessinées par le club. Trois séances d'essai gratuites, boussole et puce prêtées.",
+        "cta": { "label": "Essayer gratuitement", "href": "rejoindre" }, "cta2": { "label": "Voir les entraînements", "href": "ecole" }, "style": "theme", "mapSeed": 42 },
+        "tr": { "en": { "kicker": "Orienteering · Haute-Vernaie", "title": "Read the forest\n*like a map.*", "text": "Since 1987 Haut-Vernay Orientation has had young and old running on fourteen maps drawn by the club.", "cta": { "label": "Try it for free", "href": "rejoindre" } } } },
+      { "id": "bn", "type": "banner", "props": { "text": "Inscriptions ouvertes pour la *Régionale de Noël* jusqu'au 3 décembre", "link": { "label": "S'inscrire", "href": "ozimut:entry:812" }, "tone": "accent" } },
+      { "id": "nx", "type": "nextup", "props": {} },
+      { "id": "dr", "type": "doors", "props": { "title": "Par où commencer ?", "items": [
+        { "title": "Je découvre", "text": "Une sortie en famille, une première course, l'envie de rejoindre un club.", "icon": "compass", "link": { "label": "Première séance", "href": "rejoindre" } },
+        { "title": "J'ai un enfant", "text": "L'école de CO du mercredi : 31 jeunes de 9 à 16 ans, encadrés par trois moniteurs.", "icon": "school", "link": { "label": "L'école de CO", "href": "ecole" } },
+        { "title": "Je cours déjà", "text": "Entraînements techniques, déplacements groupés, covoiturage et hébergements.", "icon": "route", "link": { "label": "Le club", "href": "club" } },
+        { "title": "J'organise", "text": "Nous aidons écoles et communes à créer un parcours permanent.", "icon": "map", "link": { "label": "Nous écrire", "href": "contact" } } ] } },
+      { "id": "fg", "type": "figures", "props": { "title": "Le club en chiffres", "items": [{ "value": "142", "label": "licenciés" }, { "value": "31", "label": "jeunes à l'école de CO" }, { "value": "14", "label": "cartes du club" }, { "value": "38", "label": "ans de course" }] } },
+      { "id": "ps", "type": "posts", "props": { "title": "Ce qui s'est passé au club", "count": 3, "layout": "cards" } },
+      { "id": "ct", "type": "cta", "props": { "title": "Trois séances *pour essayer*", "text": "Boussole et puce prêtées, aucune licence à prendre avant de savoir si vous aimez.", "cta": { "label": "Venir essayer", "href": "rejoindre" }, "cta2": { "label": "Nous écrire", "href": "contact" }, "tone": "primary" } },
+      { "id": "pt", "type": "partners", "props": { "title": "Ils nous soutiennent", "items": [{ "name": "Vernay-la-Ville", "tier": "Partenaires publics" }, { "name": "Département de la Haute-Vernaie", "tier": "Partenaires publics" }, { "name": "Boulangerie du Prieuré", "tier": "Commerces" }, { "name": "Cycles Fourmont", "tier": "Commerces" }, { "name": "Garage Valadier", "tier": "Commerces" }] } }
+    ] },
+    { "id": "p2", "slug": "club", "title": "Le club", "description": "L'histoire, l'équipe et les documents du club.", "blocks": [
+      { "id": "t1", "type": "text", "props": { "title": "Un club de forêt et de ville", "body": "<p class=\"lead\">Haut-Vernay Orientation est né en <strong>1987</strong> d'une poignée d'enseignants qui couraient avec une carte du parc du Prieuré.</p><p>Le club compte aujourd'hui 142 licenciés, quatorze cartes et organise chaque année une dizaine de courses, dont les <a href=\"https://example.org\">3 Jours de la Haute-Vernaie</a>.</p><ul><li>une école de CO le mercredi</li><li>des entraînements techniques le samedi</li></ul>", "image": "", "imageSide": "right" } },
+      { "id": "tl", "type": "timeline", "props": { "title": "Repères", "items": [{ "year": "1987", "title": "Fondation", "text": "Première carte du parc du Prieuré." }, { "year": "2004", "title": "Combe-Noire", "text": "La grande carte de forêt, 5,6 km²." }, { "year": "2019", "title": "Label École de CO", "text": "Trois moniteurs diplômés." }, { "year": "2027", "title": "Les 3 Jours", "text": "Trois étapes, 1 400 coureurs attendus." }] } },
+      { "id": "tm", "type": "team", "props": { "title": "Le bureau", "intro": "Bénévoles, tous coureurs.", "people": [{ "name": "Claire Dumontel", "role": "Présidente", "text": "Traceuse et cartographe." }, { "name": "Bernard Malvoisin", "role": "Cartographe" }, { "name": "Inès Valadier", "role": "Responsable jeunes" }, { "name": "Romain Pellissier", "role": "Trésorier" }] } },
+      { "id": "q1", "type": "quote", "props": { "text": "On ne court pas plus vite que les autres : on se trompe moins souvent.", "author": "Bernard Malvoisin", "role": "cartographe du club" } },
+      { "id": "dc", "type": "documents", "props": { "title": "Documents", "items": [{ "label": "Statuts du club", "file": "/assets/sites/demo/statuts.pdf", "date": "2024-09-14" }, { "label": "Compte rendu de l'assemblée générale", "file": "/assets/sites/demo/ag.pdf", "date": "2026-11-18", "note": "12 pages" }, { "label": "Annuaire des membres", "file": "/x.pdf", "members": true }] } },
+      { "id": "gl", "type": "gallery", "props": { "title": "En images", "layout": "mosaic", "images": [{ "image": "", "alt": "" }, { "image": "/assets/nope.jpg", "caption": "Nocturne" }] } }
+    ] },
+    { "id": "p3", "slug": "ecole", "title": "École de CO", "blocks": [
+      { "id": "h3", "type": "hero", "props": { "kicker": "Le mercredi, de 14 h à 16 h", "title": "L'école de CO", "text": "Lire une carte, choisir son itinéraire, courir en forêt : de 9 à 16 ans.", "style": "split", "mapSeed": 7, "cta": { "label": "Inscrire mon enfant", "href": "contact" } } },
+      { "id": "sc", "type": "schedule", "props": { "title": "Les créneaux", "rows": [{ "day": "Mercredi", "time": "14:00", "title": "École de CO — débutants", "place": "Parc du Prieuré", "note": "9-12 ans" }, { "day": "Mercredi", "time": "15:00", "title": "École de CO — confirmés", "place": "Bois de Saint-Ours" }, { "day": "Samedi", "time": "09:30", "title": "Entraînement technique", "place": "Combe-Noire", "note": "tous" }] } },
+      { "id": "st", "type": "steps", "props": { "title": "Comment s'inscrire", "items": [{ "title": "Venir essayer", "text": "Trois séances gratuites, matériel prêté." }, { "title": "Remplir la fiche", "text": "Dans l'espace membres, en cinq minutes." }, { "title": "Prendre la licence", "text": "Jeune : 62 € la saison, tout compris." }] } },
+      { "id": "pr", "type": "prices", "props": { "title": "Licence et cotisation", "rows": [{ "label": "Jeune (−19 ans)", "price": "62 €", "note": "licence FFCO incluse" }, { "label": "Adulte", "price": "98 €" }, { "label": "Famille", "price": "190 €", "note": "à partir de 3 personnes" }, { "label": "Découverte", "price": "gratuit", "note": "3 séances" }], "footnote": "Pass'Sport accepté. Paiement en trois fois possible." } },
+      { "id": "fq", "type": "faq", "props": { "title": "Questions fréquentes", "items": [{ "q": "Faut-il savoir lire une carte ?", "a": "<p>Non. On apprend en courant, d'abord dans le parc, puis en forêt.</p>" }, { "q": "Et s'il pleut ?", "a": "<p>On court quand même. Prévoir des chaussures qui accrochent.</p>" }, { "q": "Quel matériel ?", "a": "<p>Une tenue de sport, des chaussures de trail. La boussole et la puce sont prêtées.</p>" }] } },
+      { "id": "lx", "type": "lexicon", "props": { "title": "Petit lexique", "items": [{ "term": "Poste", "def": "La balise orange et blanche à trouver." }, { "term": "Puce", "def": "Elle enregistre votre passage à chaque poste." }, { "term": "Définitions", "def": "Les symboles qui décrivent où est le poste." }] } }
+    ] },
+    { "id": "p4", "slug": "venir", "title": "Venir", "blocks": [
+      { "id": "cd", "type": "countdown", "props": { "title": "Premier départ des 3 Jours", "date": "2027-05-15", "time": "10:00" } },
+      { "id": "sg", "type": "stages", "props": { "title": "Trois terrains, trois jours", "items": [
+        { "tag": "Étape 1", "title": "Sprint", "date": "sam. 15 mai", "place": "Vernay-la-Ville", "text": "Ruelles médiévales, passages couverts, escaliers des remparts.", "facts": "3,4 km circuit A; 35 m dénivelé; 2,5 m équidistance", "tone": "a" },
+        { "tag": "Étape 2", "title": "Moyenne distance", "date": "dim. 16 mai", "place": "Forêt de Combe-Noire", "text": "Combes encaissées, éperons, chaos de blocs.", "facts": "5,8 km circuit A; 260 m dénivelé; 5 m équidistance", "tone": "b" },
+        { "tag": "Étape 3", "title": "Longue distance", "date": "lun. 17 mai", "place": "Plateau des Grands Essarts", "text": "Grands espaces ouverts, murets de pierre sèche.", "facts": "14,2 km circuit A; 520 m dénivelé; 5 m équidistance", "tone": "c" } ] } },
+      { "id": "pg", "type": "programme", "props": { "title": "Programme", "days": [{ "day": "Samedi 15", "items": [{ "time": "10:00", "title": "Premiers départs du sprint", "text": "Centre-ville, place du Marché." }, { "time": "18:30", "title": "Remise des dossards" }] }, { "day": "Dimanche 16", "items": [{ "time": "09:30", "title": "Moyenne distance" }] }] } },
+      { "id": "am", "type": "areamap", "props": { "title": "Se repérer", "intro": "Le centre de course, les parkings et les hébergements.", "map": "region", "markers": [{ "label": "Centre de course", "x": 0.48, "y": 0.52, "kind": "arrivée", "text": "Gymnase des Remparts" }, { "label": "Départ du sprint", "x": 0.55, "y": 0.45, "kind": "départ" }, { "label": "Camping des Essarts", "x": 0.72, "y": 0.7, "kind": "camping" }] } },
+      { "id": "lg", "type": "lodging", "props": { "title": "Dormir", "items": [{ "name": "Camping des Essarts", "kind": "Camping", "text": "46 emplacements réservés aux coureurs.", "distance": "4 km", "href": "https://example.org" }, { "name": "Gîte du Prieuré", "kind": "Gîte", "distance": "1,2 km" }, { "name": "Hôtel de la Poste", "kind": "Hôtel", "distance": "600 m" }] } },
+      { "id": "lo", "type": "location", "props": { "title": "Le gymnase des Remparts", "address": "Gymnase des Remparts\nAvenue de la Gare, 96100 Vernay-la-Ville", "lat": 47.123, "lon": -1.456, "access": "<p>Parking gratuit à 300 m, place de la Gare.</p>" } },
+      { "id": "tb", "type": "table", "props": { "title": "Circuits", "columns": "Circuit;Catégories;Longueur;Dénivelé", "rows": [{ "cells": "A;H21E;14,2 km;520 m" }, { "cells": "B;H20 H35 D21E;10,8 km;380 m" }, { "cells": "C;D20 H45;8,1 km;260 m" }] } }
+    ] },
+    { "id": "p5", "slug": "actualites", "title": "Actualités", "blocks": [
+      { "id": "ps2", "type": "posts", "props": { "title": "Actualités", "layout": "featured" } },
+      { "id": "al", "type": "alerts", "props": { "text": "Recevez le calendrier du club dans votre agenda et les nouvelles dans votre lecteur." } },
+      { "id": "nt", "type": "notices", "props": { "title": "Vie du club", "items": [{ "tag": "À vendre", "title": "Chaussures VJ taille 42", "text": "Portées une saison, 40 €." }, { "tag": "Covoiturage", "title": "Nationale de Brossac", "text": "Deux places au départ de Vernay samedi 7 h." }] } },
+      { "id": "so", "type": "social", "props": { "title": "Sur les réseaux" } },
+      { "id": "sh", "type": "shop", "props": { "title": "La boutique", "items": [{ "name": "Maillot du club", "price": "45 €" }, { "name": "Coupe-vent", "price": "38 €", "note": "tailles S à XXL" }, { "name": "Gourde", "price": "12 €" }, { "name": "Porte-définitions", "price": "8 €" }] } }
+    ] },
+    { "id": "p6", "slug": "contact", "title": "Contact", "blocks": [
+      { "id": "cf", "type": "contact", "props": { "title": "Nous écrire", "intro": "Une question sur l'école de CO, une course, un parcours ? Le bon bénévole vous répond.", "subjects": [{ "label": "Renseignements", "to": "manager" }, { "label": "École de CO", "to": "coach" }, { "label": "Le site", "to": "webmaster" }] } },
+      { "id": "vd", "type": "video", "props": { "title": "Le club en vidéo", "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "caption": "Le Sprint de Vernay 2026" } }
+    ] },
+    { "id": "p7", "slug": "rejoindre", "title": "Nous rejoindre", "blocks": [
+      { "id": "h7", "type": "hero", "props": { "kicker": "Saison 2026-2027", "title": "Rejoindre *le club*", "text": "Trois séances d'essai, puis une licence pour toute la saison.", "style": "type" } },
+      { "id": "cr", "type": "cards", "props": { "title": "Trois façons de courir", "columns": "3", "items": [{ "title": "En loisir", "text": "Une course par mois, à son rythme.", "icon": "tree" }, { "title": "En compétition", "text": "Le classement national, les championnats.", "icon": "trophy" }, { "title": "En famille", "text": "Des circuits courts pour les petits.", "icon": "users" }] } },
+      { "id": "im", "type": "image", "props": { "image": "", "alt": "", "caption": "Départ du sprint de Vernay", "wide": true } },
+      { "id": "hx", "type": "html", "props": { "html": "<h3>Bon à savoir</h3><p>Le club prête <strong>boussoles</strong> et puces.</p><script>alert(1)</script>" } }
+    ] }
+  ],
+  "maps": { "region": { "w": 1000, "h": 640, "outline": [[60,80],[380,30],[720,60],[940,180],[960,420],[820,600],[420,620],[120,540],[40,320]],
+    "water": [[[600,380],[680,350],[720,400],[650,440]], { "kind": "river", "pts": [[100,500],[300,420],[480,330],[700,260],[940,240]] }],
+    "forest": [[[150,150],[320,110],[380,220],[240,300],[140,260]], [[700,420],[860,380],[900,520],[760,560]]],
+    "lines": [{ "kind": "road", "pts": [[40,330],[480,330],[960,300]] }, { "kind": "rail", "pts": [[200,620],[480,330],[700,40]] }],
+    "towns": [{ "name": "Vernay-la-Ville", "x": 480, "y": 330, "big": true }, { "name": "Saint-Ours", "x": 260, "y": 200 }, { "name": "Les Essarts", "x": 720, "y": 450 }] } },
+  "settings": { "index": true, "membersArea": true, "contact": true, "publicData": { "results": true, "ranking": "members", "minors": "initial" }, "hidden": [] }
+}

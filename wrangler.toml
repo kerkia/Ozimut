@@ -73,6 +73,11 @@ REGISTRATION_OPEN = "1"
 # « Nutrition » (Coach, functions/api/nutrition): "1" lets every account read its articles; "0" only those given the right on the
 # admin page, its authors and the administrators (owner, 2026-11-01)
 NUTRITION_OPEN = "0"
+# the clubs' public websites (docs/sites/design.md; functions/api/sites, functions/[site]): "0" the builder (« Mon club › Site
+# web ») is the administrators' only, "1" every org's managers, webmasters and editors; published sites are public either way
+SITES_OPEN = "0"
+# a club site's quota: its uploaded images and articles, in MB
+SITES_QUOTA_MB = "500"
 # "1": registration without France (the countries, migration 0014); "0" until the site's access follows the countries
 WORLD_OPEN = "1"
 # Ozimut's own plans (docs/billing/design.md §1): "off" nothing shows to anyone (the limits are still enforced, as today),

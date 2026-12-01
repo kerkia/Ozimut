@@ -1,0 +1,46 @@
+{
+ "posts": [
+  {
+   "id": "p1",
+   "slug": "nouvelle-carte-mole",
+   "title": "Nouvelle carte : le quartier du Môle",
+   "summary": "Gaëtan et Malo ont levé la jetée, les cales et les passages couverts du Môle au 1:3000. Première séance dessus le 3 décembre.",
+   "html": "<p>Gaëtan et Malo ont levé la jetée, les cales de carénage et les passages couverts du Môle au <strong>1:3000</strong>, pendant les vacances de la Toussaint.</p><h2>Ce qui change</h2><p>Trente-huit passages sous les entrepôts, deux escaliers qui comptent et la jetée elle-même, où l'on court entre les bollards. La carte est dessinée dans Ozimut Carto.</p><p>Première séance dessus le <strong>jeudi 3 décembre</strong> : choix d'itinéraire, départs toutes les 30 secondes.</p>",
+   "cover": "/assets/sites/demo/portclement/mapmole.svg",
+   "cats": [
+    "Cartes"
+   ],
+   "state": "published",
+   "at": "2026-11-26",
+   "author": "Gaëtan Riou"
+  },
+  {
+   "id": "p2",
+   "slug": "guivarch-equipe-de-france",
+   "title": "Maël Guivarc'h en équipe de France de sprint",
+   "summary": "Champion de France en juin, Maël rejoint le groupe sprint pour la saison 2027. Prochain stage : février, dans les ruelles.",
+   "html": "<p>Champion de France de sprint élite en juin, Maël rejoint le groupe sprint de l'équipe de France pour la saison 2027.</p><blockquote><p>Tout ce que je sais du sprint, je l'ai appris le jeudi soir dans les ruelles.</p></blockquote><p>Son prochain stage aura lieu en février, et il animera deux séances du jeudi d'ici là.</p>",
+   "cover": "/assets/sites/demo/portclement/podium.svg",
+   "cats": [
+    "Résultats"
+   ],
+   "state": "published",
+   "at": "2026-10-14",
+   "author": "Yanis Morvalec"
+  },
+  {
+   "id": "p3",
+   "slug": "section-etudiante-22",
+   "title": "La section étudiante passe à 22",
+   "summary": "Rentrée record à la Corderie : la pause midi sprint du mercredi affiche complet. Deuxième créneau à l'étude.",
+   "html": "<p>Rentrée record au campus de la Corderie : vingt-deux étudiants inscrits, et la pause midi sprint du mercredi affiche complet.</p><p>Anouk étudie un deuxième créneau le vendredi midi, sur la carte du parc des Chantiers.</p>",
+   "cover": "/assets/sites/demo/portclement/campus.svg",
+   "cats": [
+    "Vie du club"
+   ],
+   "state": "published",
+   "at": "2026-09-22",
+   "author": "Anouk Lemarié"
+  }
+ ]
+}

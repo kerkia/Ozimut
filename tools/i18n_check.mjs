@@ -76,6 +76,7 @@ const inline = [], typo = [];
 for (const f of files) {
   if (/\.(fr|en|de|es)\.js$/.test(f)) continue;
   if (/[\\/]js[\\/]chrono[\\/]/.test(f)) continue;       // Chronoz: a copy of its own repository, checked there (tools/chrono_sync.mjs)
+  if (/[\\/]js[\\/]sitekit[\\/]schema\.js$/.test(f)) continue;   // the club sites' block catalogue: data, no text shown
   const src = readFileSync(f, "utf8");
   if (/i18n-ignore-file/.test(src.slice(0, 600))) continue;
   const lines = src.split("\n");
@@ -139,6 +140,30 @@ for (const f of files) {
     const t2 = tplText.find((x) => /\s[:;](\s|$)/.test(x.replace(/<[^>]*>/g, " ")) && !/^\s*[;:{}]\s*$/.test(x) || /^ %/.test(x));
     if (t2 != null && !inline.some((x) => x.startsWith(`${relative(JS, f)}:${i + 1}:`))) typo.push(`${relative(JS, f)}:${i + 1}: ${line.trim().slice(0, 110)}`);
   });
+}
+// The club sites' kit (js/sitekit/i18n/<core|live|members>.<lang>.js): catalogues of their own, read by sitekit/texts.js
+// with t(ctx, key) — the same keys and placeholders in the four languages, file by file.
+{
+  const KIT = join(JS, "sitekit", "i18n");
+  let kitFiles = [];
+  try { kitFiles = readdirSync(KIT); } catch { /* no kit */ }
+  const groups = {};
+  for (const f of kitFiles) { const m = /^([\w-]+)\.(fr|en|de|es)\.js$/.exec(f); if (m) (groups[m[1]] = groups[m[1]] || {})[m[2]] = f; }
+  const kit = [];
+  for (const [g, byLang] of Object.entries(groups)) {
+    if (!byLang.fr) { kit.push(`sitekit/i18n/${g}: no French file`); continue; }
+    const fr = (await import(pathToFileURL(join(KIT, byLang.fr)).href)).default || {};
+    for (const l of LANGS) {
+      if (!byLang[l]) { kit.push(`sitekit/i18n/${g}.${l}.js missing`); continue; }
+      const tr = (await import(pathToFileURL(join(KIT, byLang[l])).href)).default || {};
+      for (const k of Object.keys(fr)) {
+        if (!(k in tr)) kit.push(`sitekit/i18n/${g}.${l}.js: missing ${k}`);
+        else if (marks(fr[k], /\{(\w+)\}/g) !== marks(tr[k], /\{(\w+)\}/g)) kit.push(`sitekit/i18n/${g}.${l}.js: ${k} placeholders differ`);
+      }
+      for (const k of Object.keys(tr)) if (!(k in fr)) kit.push(`sitekit/i18n/${g}.${l}.js: ${k} not in French`);
+    }
+  }
+  report("Club sites' kit catalogues (sitekit/i18n)", kit);
 }
 report("French written in the code", inline);
 report("French typography in templates", typo);

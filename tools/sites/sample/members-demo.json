@@ -1,0 +1,3655 @@
+{
+ "org": {
+  "id": "demo-gresbruyeres",
+  "name": "CO Gresbruyères",
+  "cc": "FR"
+ },
+ "today": "2026-12-01",
+ "me": "m1",
+ "rights": {
+  "entries": true,
+  "site": true,
+  "manage": false
+ },
+ "members": [
+  {
+   "id": "m1",
+   "first": "Julien",
+   "last": "Ferrand",
+   "sex": "H",
+   "cat": "H45",
+   "licence": "641219",
+   "cards": [
+    {
+     "no": "8104735",
+     "label": "SIAC",
+     "def": true
+    },
+    {
+     "no": "512088",
+     "label": "SI-Card 5",
+     "def": false
+    }
+   ],
+   "mail": "julien.ferrand@exemple.fr",
+   "phone": "07 00 66 64 26",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#3d7f7a"
+  },
+  {
+   "id": "m2",
+   "first": "Sophie",
+   "last": "Ferrand",
+   "sex": "D",
+   "cat": "D45",
+   "licence": "641258",
+   "cards": [
+    {
+     "no": "2087311",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "sophie.ferrand@exemple.fr",
+   "phone": "07 00 84 54 95",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#b4572a",
+   "emergency": {
+    "name": "Julien Ferrand (conjoint)",
+    "phone": "07 00 41 22 63"
+   }
+  },
+  {
+   "id": "m3",
+   "first": "Martine",
+   "last": "Gaillard",
+   "sex": "D",
+   "cat": "D60",
+   "licence": "641262",
+   "cards": [
+    {
+     "no": "8515273",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "martine.gaillard@exemple.fr",
+   "phone": "07 00 66 94 73",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#b4572a",
+   "roles": [
+    "manager"
+   ],
+   "emergency": {
+    "name": "Gérard Gaillard",
+    "phone": "07 00 18 54 90"
+   }
+  },
+  {
+   "id": "m4",
+   "first": "Thierry",
+   "last": "Morvan",
+   "sex": "H",
+   "cat": "H55",
+   "licence": "641267",
+   "cards": [
+    {
+     "no": "8307809",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "thierry.morvan@exemple.fr",
+   "phone": "07 00 43 17 41",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#5b5f97",
+   "roles": [
+    "treasurer"
+   ]
+  },
+  {
+   "id": "m5",
+   "first": "Nadia",
+   "last": "Benali",
+   "sex": "D",
+   "cat": "D35",
+   "licence": "641292",
+   "cards": [
+    {
+     "no": "8174849",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "nadia.benali@exemple.fr",
+   "phone": "07 00 76 42 33",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#5b5f97",
+   "roles": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "m6",
+   "first": "Pascal",
+   "last": "Leroux",
+   "sex": "H",
+   "cat": "H50",
+   "licence": "641294",
+   "cards": [
+    {
+     "no": "2550897",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "pascal.leroux@exemple.fr",
+   "phone": "07 00 69 62 67",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#9b3a52",
+   "roles": [
+    "webmaster"
+   ]
+  },
+  {
+   "id": "m7",
+   "first": "Éric",
+   "last": "Royer",
+   "sex": "H",
+   "cat": "H40",
+   "licence": "641316",
+   "cards": [
+    {
+     "no": "2259738",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "eric.royer@exemple.fr",
+   "phone": "07 00 31 42 83",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#9b3a52",
+   "roles": [
+    "organiser"
+   ]
+  },
+  {
+   "id": "m8",
+   "first": "Emma",
+   "last": "Besson",
+   "sex": "D",
+   "cat": "D10",
+   "licence": "641352",
+   "cards": [
+    {
+     "no": "2320598",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "emma.besson@exemple.fr",
+   "phone": "07 00 82 94 58",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m9",
+   "first": "Cédric",
+   "last": "Hamon",
+   "sex": "H",
+   "cat": "H10",
+   "licence": "641364",
+   "cards": [],
+   "mail": "cedric.hamon@exemple.fr",
+   "phone": "07 00 14 34 22",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m10",
+   "first": "Hélène",
+   "last": "Vallée",
+   "sex": "D",
+   "cat": "D12",
+   "licence": "641377",
+   "cards": [],
+   "mail": "helene.vallee@exemple.fr",
+   "phone": "07 00 93 50 19",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m11",
+   "first": "Cédric",
+   "last": "Bouvier",
+   "sex": "H",
+   "cat": "H12",
+   "licence": "641417",
+   "cards": [
+    {
+     "no": "8141650",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "cedric.bouvier@exemple.fr",
+   "phone": "07 00 89 89 62",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#3d7f7a"
+  },
+  {
+   "id": "m12",
+   "first": "Inès",
+   "last": "Perrin",
+   "sex": "D",
+   "cat": "D12",
+   "licence": "641418",
+   "cards": [
+    {
+     "no": "2639253",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "ines.perrin@exemple.fr",
+   "phone": "07 00 61 59 79",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m13",
+   "first": "Benoît",
+   "last": "Colas",
+   "sex": "H",
+   "cat": "H14",
+   "licence": "641450",
+   "cards": [
+    {
+     "no": "8389185",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "benoit.colas@exemple.fr",
+   "phone": "07 00 57 31 80",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m14",
+   "first": "Gabriel",
+   "last": "Faure",
+   "sex": "H",
+   "cat": "H14",
+   "licence": "641470",
+   "cards": [
+    {
+     "no": "8167174",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "gabriel.faure@exemple.fr",
+   "phone": "07 00 35 90 57",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m15",
+   "first": "Jeanne",
+   "last": "Rivière",
+   "sex": "D",
+   "cat": "D14",
+   "licence": "641506",
+   "cards": [
+    {
+     "no": "8807043",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "jeanne.riviere@exemple.fr",
+   "phone": "07 00 56 50 12",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m16",
+   "first": "Arthur",
+   "last": "Vidal",
+   "sex": "H",
+   "cat": "H14",
+   "licence": "641508",
+   "cards": [
+    {
+     "no": "8602668",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "arthur.vidal@exemple.fr",
+   "phone": "07 00 21 17 36",
+   "showMail": false,
+   "showPhone": true,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m17",
+   "first": "Béatrice",
+   "last": "Perrin",
+   "sex": "D",
+   "cat": "D16",
+   "licence": "641511",
+   "cards": [
+    {
+     "no": "8614067",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "beatrice.perrin@exemple.fr",
+   "phone": "07 00 52 36 14",
+   "showMail": false,
+   "showPhone": true,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m18",
+   "first": "Étienne",
+   "last": "Lacroix",
+   "sex": "H",
+   "cat": "H16",
+   "licence": "641539",
+   "cards": [
+    {
+     "no": "8938038",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "etienne.lacroix@exemple.fr",
+   "phone": "07 00 11 72 53",
+   "showMail": false,
+   "showPhone": true,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m19",
+   "first": "Paul",
+   "last": "Tessier",
+   "sex": "H",
+   "cat": "H16",
+   "licence": "641563",
+   "cards": [
+    {
+     "no": "2194291",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "paul.tessier@exemple.fr",
+   "phone": "07 00 56 18 83",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m20",
+   "first": "Margaux",
+   "last": "Marchal",
+   "sex": "D",
+   "cat": "D16",
+   "licence": "641576",
+   "cards": [
+    {
+     "no": "2992012",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "margaux.marchal@exemple.fr",
+   "phone": "07 00 68 62 30",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m21",
+   "first": "Maxence",
+   "last": "Delmas",
+   "sex": "H",
+   "cat": "H18",
+   "licence": "641581",
+   "cards": [
+    {
+     "no": "8683737",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "maxence.delmas@exemple.fr",
+   "phone": "07 00 57 94 35",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m22",
+   "first": "Pauline",
+   "last": "Lambert",
+   "sex": "D",
+   "cat": "D18",
+   "licence": "641605",
+   "cards": [
+    {
+     "no": "2327950",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "pauline.lambert@exemple.fr",
+   "phone": "07 00 61 87 81",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m23",
+   "first": "Maëlle",
+   "last": "Lacroix",
+   "sex": "D",
+   "cat": "D18",
+   "licence": "641622",
+   "cards": [
+    {
+     "no": "8731256",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "maelle.lacroix@exemple.fr",
+   "phone": "07 00 55 61 92",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m24",
+   "first": "Gabriel",
+   "last": "Carrel",
+   "sex": "H",
+   "cat": "H20",
+   "licence": "641641",
+   "cards": [
+    {
+     "no": "8053681",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "gabriel.carrel@exemple.fr",
+   "phone": "07 00 81 32 23",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#5b5f97"
+  },
+  {
+   "id": "m25",
+   "first": "Jérôme",
+   "last": "Mallet",
+   "sex": "H",
+   "cat": "H20",
+   "licence": "641662",
+   "cards": [
+    {
+     "no": "8876879",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "jerome.mallet@exemple.fr",
+   "phone": "07 00 76 82 21",
+   "showMail": false,
+   "showPhone": true,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m26",
+   "first": "Chloé",
+   "last": "Perrin",
+   "sex": "D",
+   "cat": "D21",
+   "licence": "641664",
+   "cards": [
+    {
+     "no": "8368876",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "chloe.perrin@exemple.fr",
+   "phone": "07 00 19 77 96",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m27",
+   "first": "Jérôme",
+   "last": "Besson",
+   "sex": "H",
+   "cat": "H21",
+   "licence": "641665",
+   "cards": [
+    {
+     "no": "8621865",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "jerome.besson@exemple.fr",
+   "phone": "07 00 25 78 43",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m28",
+   "first": "Laurent",
+   "last": "Chauvin",
+   "sex": "H",
+   "cat": "H21",
+   "licence": "641694",
+   "cards": [
+    {
+     "no": "8028873",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "laurent.chauvin@exemple.fr",
+   "phone": "07 00 24 28 14",
+   "showMail": false,
+   "showPhone": true,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m29",
+   "first": "Nathan",
+   "last": "Marchal",
+   "sex": "H",
+   "cat": "H21",
+   "licence": "641698",
+   "cards": [
+    {
+     "no": "2542946",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "nathan.marchal@exemple.fr",
+   "phone": "07 00 70 48 73",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m30",
+   "first": "Hugo",
+   "last": "Deschamps",
+   "sex": "H",
+   "cat": "H21",
+   "licence": "641720",
+   "cards": [
+    {
+     "no": "8911108",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "hugo.deschamps@exemple.fr",
+   "phone": "07 00 64 29 52",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m31",
+   "first": "Clémence",
+   "last": "Jacquet",
+   "sex": "D",
+   "cat": "D21",
+   "licence": "641750",
+   "cards": [
+    {
+     "no": "8976509",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "clemence.jacquet@exemple.fr",
+   "phone": "07 00 73 79 27",
+   "showMail": false,
+   "showPhone": true,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m32",
+   "first": "Lucie",
+   "last": "Hamon",
+   "sex": "D",
+   "cat": "D35",
+   "licence": "641773",
+   "cards": [
+    {
+     "no": "8536883",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "lucie.hamon@exemple.fr",
+   "phone": "07 00 97 23 50",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m33",
+   "first": "Jeanne",
+   "last": "Delmas",
+   "sex": "D",
+   "cat": "D35",
+   "licence": "641807",
+   "cards": [
+    {
+     "no": "8808396",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "jeanne.delmas@exemple.fr",
+   "phone": "07 00 67 30 73",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m34",
+   "first": "Loïc",
+   "last": "Renaud",
+   "sex": "H",
+   "cat": "H40",
+   "licence": "641821",
+   "cards": [
+    {
+     "no": "2739631",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "loic.renaud@exemple.fr",
+   "phone": "07 00 66 25 52",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#5b5f97"
+  },
+  {
+   "id": "m35",
+   "first": "Emma",
+   "last": "Picard",
+   "sex": "D",
+   "cat": "D40",
+   "licence": "641851",
+   "cards": [
+    {
+     "no": "8953744",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "emma.picard@exemple.fr",
+   "phone": "07 00 79 22 63",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#8a6d1f"
+  },
+  {
+   "id": "m36",
+   "first": "Benoît",
+   "last": "Roux",
+   "sex": "H",
+   "cat": "H40",
+   "licence": "641884",
+   "cards": [
+    {
+     "no": "8644133",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "benoit.roux@exemple.fr",
+   "phone": "07 00 77 87 38",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m37",
+   "first": "Paul",
+   "last": "Fabre",
+   "sex": "H",
+   "cat": "H45",
+   "licence": "641892",
+   "cards": [
+    {
+     "no": "8975498",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "paul.fabre@exemple.fr",
+   "phone": "07 00 72 17 66",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m38",
+   "first": "Antoine",
+   "last": "Faure",
+   "sex": "H",
+   "cat": "H45",
+   "licence": "641912",
+   "cards": [
+    {
+     "no": "8429169",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "antoine.faure@exemple.fr",
+   "phone": "07 00 83 61 92",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m39",
+   "first": "Laurent",
+   "last": "Faure",
+   "sex": "H",
+   "cat": "H45",
+   "licence": "641915",
+   "cards": [
+    {
+     "no": "8187943",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "laurent.faure@exemple.fr",
+   "phone": "07 00 97 27 37",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m40",
+   "first": "Élise",
+   "last": "Vidal",
+   "sex": "D",
+   "cat": "D50",
+   "licence": "641943",
+   "cards": [
+    {
+     "no": "2872346",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "elise.vidal@exemple.fr",
+   "phone": "07 00 97 49 88",
+   "showMail": false,
+   "showPhone": true,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m41",
+   "first": "Hélène",
+   "last": "Weber",
+   "sex": "D",
+   "cat": "D50",
+   "licence": "641959",
+   "cards": [
+    {
+     "no": "8636786",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "helene.weber@exemple.fr",
+   "phone": "07 00 49 49 11",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m42",
+   "first": "Jeanne",
+   "last": "Lemaire",
+   "sex": "D",
+   "cat": "D50",
+   "licence": "641998",
+   "cards": [
+    {
+     "no": "8101213",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "jeanne.lemaire@exemple.fr",
+   "phone": "07 00 12 23 21",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m43",
+   "first": "Théo",
+   "last": "Granger",
+   "sex": "H",
+   "cat": "H55",
+   "licence": "642035",
+   "cards": [
+    {
+     "no": "8245921",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "theo.granger@exemple.fr",
+   "phone": "07 00 40 62 55",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#2f6f4e"
+  },
+  {
+   "id": "m44",
+   "first": "Léa",
+   "last": "Besson",
+   "sex": "D",
+   "cat": "D55",
+   "licence": "642070",
+   "cards": [
+    {
+     "no": "2833892",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "lea.besson@exemple.fr",
+   "phone": "07 00 74 74 59",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m45",
+   "first": "Yannick",
+   "last": "Arnoux",
+   "sex": "H",
+   "cat": "H55",
+   "licence": "642081",
+   "cards": [
+    {
+     "no": "2608757",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "yannick.arnoux@exemple.fr",
+   "phone": "07 00 27 10 42",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m46",
+   "first": "Anaïs",
+   "last": "Deschamps",
+   "sex": "D",
+   "cat": "D60",
+   "licence": "642115",
+   "cards": [
+    {
+     "no": "8157333",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "anais.deschamps@exemple.fr",
+   "phone": "07 00 36 60 60",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#b4572a"
+  },
+  {
+   "id": "m47",
+   "first": "Jérôme",
+   "last": "Lambert",
+   "sex": "H",
+   "cat": "H60",
+   "licence": "642125",
+   "cards": [
+    {
+     "no": "2910479",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "jerome.lambert@exemple.fr",
+   "phone": "07 00 88 49 65",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#3d7f7a"
+  },
+  {
+   "id": "m48",
+   "first": "Vincent",
+   "last": "Perrin",
+   "sex": "H",
+   "cat": "H65",
+   "licence": "642132",
+   "cards": [
+    {
+     "no": "8501340",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "vincent.perrin@exemple.fr",
+   "phone": "07 00 95 85 14",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m49",
+   "first": "Étienne",
+   "last": "Lambert",
+   "sex": "H",
+   "cat": "H65",
+   "licence": "642161",
+   "cards": [
+    {
+     "no": "8713807",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "etienne.lambert@exemple.fr",
+   "phone": "07 00 28 61 73",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m50",
+   "first": "Nathan",
+   "last": "Poulain",
+   "sex": "H",
+   "cat": "H70",
+   "licence": "642172",
+   "cards": [
+    {
+     "no": "8516910",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "nathan.poulain@exemple.fr",
+   "phone": "07 00 94 40 28",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m51",
+   "first": "Camille",
+   "last": "Marchal",
+   "sex": "D",
+   "cat": "D70",
+   "licence": "642183",
+   "cards": [
+    {
+     "no": "8287719",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "camille.marchal@exemple.fr",
+   "phone": "07 00 78 40 76",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#5b5f97"
+  },
+  {
+   "id": "m52",
+   "first": "Maëlle",
+   "last": "Gilles",
+   "sex": "D",
+   "cat": "D75",
+   "licence": "642205",
+   "cards": [
+    {
+     "no": "8682248",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "maelle.gilles@exemple.fr",
+   "phone": "07 00 48 78 46",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#7a4f9a"
+  },
+  {
+   "id": "m53",
+   "first": "Emma",
+   "last": "Bouvier",
+   "sex": "D",
+   "cat": "D75",
+   "licence": "642220",
+   "cards": [
+    {
+     "no": "8930298",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "emma.bouvier@exemple.fr",
+   "phone": "07 00 78 26 96",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#2b6c9e"
+  },
+  {
+   "id": "m54",
+   "first": "Robin",
+   "last": "Rivière",
+   "sex": "H",
+   "cat": "H50",
+   "licence": "642236",
+   "cards": [
+    {
+     "no": "2486488",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "robin.riviere@exemple.fr",
+   "phone": "07 00 54 79 64",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m55",
+   "first": "Anaïs",
+   "last": "Barthe",
+   "sex": "D",
+   "cat": "D45",
+   "licence": "642245",
+   "cards": [
+    {
+     "no": "8438505",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "anais.barthe@exemple.fr",
+   "phone": "07 00 26 57 87",
+   "showMail": true,
+   "showPhone": true,
+   "color": "#3d7f7a"
+  },
+  {
+   "id": "m56",
+   "first": "Lucie",
+   "last": "Vallée",
+   "sex": "D",
+   "cat": "D21",
+   "licence": "642266",
+   "cards": [
+    {
+     "no": "8117198",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "lucie.vallee@exemple.fr",
+   "phone": "07 00 35 35 81",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#5b5f97"
+  },
+  {
+   "id": "m57",
+   "first": "Robin",
+   "last": "Jacquet",
+   "sex": "H",
+   "cat": "H16",
+   "licence": "642297",
+   "cards": [
+    {
+     "no": "8804269",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "robin.jacquet@exemple.fr",
+   "phone": "07 00 80 75 98",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m58",
+   "first": "Laurent",
+   "last": "Picard",
+   "sex": "H",
+   "cat": "H14",
+   "licence": "642335",
+   "cards": [
+    {
+     "no": "2421688",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "laurent.picard@exemple.fr",
+   "phone": "07 00 24 91 85",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m59",
+   "first": "Simon",
+   "last": "Mallet",
+   "sex": "H",
+   "cat": "H60",
+   "licence": "642356",
+   "cards": [
+    {
+     "no": "8903359",
+     "label": "SIAC",
+     "def": true
+    }
+   ],
+   "mail": "simon.mallet@exemple.fr",
+   "phone": "07 00 80 56 74",
+   "showMail": true,
+   "showPhone": false,
+   "color": "#9b3a52"
+  },
+  {
+   "id": "m60",
+   "first": "Raphaël",
+   "last": "Vidal",
+   "sex": "H",
+   "cat": "H40",
+   "licence": "642393",
+   "cards": [
+    {
+     "no": "8362802",
+     "label": "SI-Card 8",
+     "def": true
+    }
+   ],
+   "mail": "raphael.vidal@exemple.fr",
+   "phone": "07 00 11 14 70",
+   "showMail": false,
+   "showPhone": false,
+   "color": "#2f6f4e"
+  }
+ ],
+ "runners": [
+  {
+   "id": "r1",
+   "first": "Lou",
+   "last": "Ferrand",
+   "licence": "641198",
+   "cat": "D14",
+   "card": "8213390"
+  },
+  {
+   "id": "r2",
+   "first": "Émile",
+   "last": "Ferrand",
+   "licence": "641199",
+   "cat": "H12",
+   "card": ""
+  }
+ ],
+ "collects": [
+  {
+   "id": "c-essarts",
+   "race": {
+    "id": "",
+    "name": "Régionale longue distance — Bois des Essarts",
+    "date": "2026-12-06",
+    "place": "Bois des Essarts, Villers-sous-Roche",
+    "discipline": "Longue distance",
+    "level": "Régionale"
+   },
+   "kind": "race",
+   "circuits": [
+    {
+     "name": "Violet long",
+     "km": "8,9 km"
+    },
+    {
+     "name": "Violet moyen",
+     "km": "6,4 km"
+    },
+    {
+     "name": "Violet court",
+     "km": "4,8 km"
+    },
+    {
+     "name": "Orange long",
+     "km": "5,2 km"
+    },
+    {
+     "name": "Orange court",
+     "km": "3,6 km"
+    },
+    {
+     "name": "Jaune",
+     "km": "3,1 km"
+    },
+    {
+     "name": "Bleu",
+     "km": "2,4 km"
+    },
+    {
+     "name": "Vert",
+     "km": "1,8 km"
+    }
+   ],
+   "deadline": "2026-11-30",
+   "clubDeadline": "2026-11-26",
+   "prices": {
+    "adult": 9,
+    "young": 5,
+    "rent": 2,
+    "lodging": null,
+    "meal": null
+   },
+   "options": {
+    "carshare": true,
+    "lodging": false,
+    "meal": false
+   },
+   "note": "Régionale de la ligue en longue distance. Neuf circuits de couleur, départs de 10 h à 12 h.",
+   "state": "sent",
+   "sentAt": "2026-11-27T20:14:00Z",
+   "sentByName": "Nadia Benali",
+   "byName": "Nadia Benali",
+   "entries": [
+    {
+     "id": "e1",
+     "kind": "self",
+     "uid": "m2",
+     "runner": "",
+     "first": "Sophie",
+     "last": "Ferrand",
+     "licence": "641258",
+     "cat": "D45",
+     "circuit": "Violet court",
+     "card": "2087311",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m2",
+     "byName": "Sophie Ferrand",
+     "at": "2026-11-25T19:28:00Z",
+     "sent": true
+    },
+    {
+     "id": "e2",
+     "kind": "self",
+     "uid": "m3",
+     "runner": "",
+     "first": "Martine",
+     "last": "Gaillard",
+     "licence": "641262",
+     "cat": "D60",
+     "circuit": "Orange long",
+     "card": "8515273",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m3",
+     "byName": "Martine Gaillard",
+     "at": "2026-11-25T19:52:00Z",
+     "sent": true
+    },
+    {
+     "id": "e3",
+     "kind": "self",
+     "uid": "m7",
+     "runner": "",
+     "first": "Éric",
+     "last": "Royer",
+     "licence": "641316",
+     "cat": "H40",
+     "circuit": "Violet moyen",
+     "card": "2259738",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m7",
+     "byName": "Éric Royer",
+     "at": "2026-11-21T19:13:00Z",
+     "sent": true
+    },
+    {
+     "id": "e4",
+     "kind": "member",
+     "uid": "m43",
+     "runner": "",
+     "first": "Théo",
+     "last": "Granger",
+     "licence": "642035",
+     "cat": "H55",
+     "circuit": "Violet court",
+     "card": "8245921",
+     "rent": false,
+     "options": {
+      "seats": 3,
+      "from": "Gresbruyères, gymnase"
+     },
+     "remark": "",
+     "by": "m5",
+     "byName": "Nadia Benali",
+     "at": "2026-11-23T19:30:00Z",
+     "sent": true
+    },
+    {
+     "id": "e5",
+     "kind": "self",
+     "uid": "m32",
+     "runner": "",
+     "first": "Lucie",
+     "last": "Hamon",
+     "licence": "641773",
+     "cat": "D35",
+     "circuit": "Violet court",
+     "card": "8536883",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m32",
+     "byName": "Lucie Hamon",
+     "at": "2026-11-25T19:24:00Z",
+     "sent": true
+    },
+    {
+     "id": "e6",
+     "kind": "member",
+     "uid": "m49",
+     "runner": "",
+     "first": "Étienne",
+     "last": "Lambert",
+     "licence": "642161",
+     "cat": "H65",
+     "circuit": "Orange court",
+     "card": "8713807",
+     "rent": false,
+     "options": {
+      "need": true,
+      "from": "Saint-Aubin"
+     },
+     "remark": "",
+     "by": "m5",
+     "byName": "Nadia Benali",
+     "at": "2026-11-21T19:47:00Z",
+     "sent": true
+    },
+    {
+     "id": "e7",
+     "kind": "self",
+     "uid": "m60",
+     "runner": "",
+     "first": "Raphaël",
+     "last": "Vidal",
+     "licence": "642393",
+     "cat": "H40",
+     "circuit": "Violet moyen",
+     "card": "8362802",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m60",
+     "byName": "Raphaël Vidal",
+     "at": "2026-11-24T19:41:00Z",
+     "sent": true
+    },
+    {
+     "id": "e8",
+     "kind": "self",
+     "uid": "m44",
+     "runner": "",
+     "first": "Léa",
+     "last": "Besson",
+     "licence": "642070",
+     "cat": "D55",
+     "circuit": "Orange long",
+     "card": "2833892",
+     "rent": false,
+     "options": {},
+     "remark": "Départ après 11 h si possible (je fais l'aller-retour depuis Lyon).",
+     "by": "m44",
+     "byName": "Léa Besson",
+     "at": "2026-11-21T19:51:00Z",
+     "sent": true
+    },
+    {
+     "id": "e9",
+     "kind": "self",
+     "uid": "m38",
+     "runner": "",
+     "first": "Antoine",
+     "last": "Faure",
+     "licence": "641912",
+     "cat": "H45",
+     "circuit": "Violet moyen",
+     "card": "8429169",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m38",
+     "byName": "Antoine Faure",
+     "at": "2026-11-21T19:14:00Z",
+     "sent": true
+    },
+    {
+     "id": "e10",
+     "kind": "self",
+     "uid": "m55",
+     "runner": "",
+     "first": "Anaïs",
+     "last": "Barthe",
+     "licence": "642245",
+     "cat": "D45",
+     "circuit": "Violet court",
+     "card": "8438505",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m55",
+     "byName": "Anaïs Barthe",
+     "at": "2026-11-24T19:34:00Z",
+     "sent": true
+    },
+    {
+     "id": "e11",
+     "kind": "self",
+     "uid": "m37",
+     "runner": "",
+     "first": "Paul",
+     "last": "Fabre",
+     "licence": "641892",
+     "cat": "H45",
+     "circuit": "Violet moyen",
+     "card": "8975498",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m37",
+     "byName": "Paul Fabre",
+     "at": "2026-11-22T19:58:00Z",
+     "sent": true
+    },
+    {
+     "id": "e12",
+     "kind": "self",
+     "uid": "m45",
+     "runner": "",
+     "first": "Yannick",
+     "last": "Arnoux",
+     "licence": "642081",
+     "cat": "H55",
+     "circuit": "Violet court",
+     "card": "2608757",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m45",
+     "byName": "Yannick Arnoux",
+     "at": "2026-11-25T19:31:00Z",
+     "sent": true
+    },
+    {
+     "id": "e13",
+     "kind": "self",
+     "uid": "m40",
+     "runner": "",
+     "first": "Élise",
+     "last": "Vidal",
+     "licence": "641943",
+     "cat": "D50",
+     "circuit": "Orange long",
+     "card": "2872346",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m40",
+     "byName": "Élise Vidal",
+     "at": "2026-11-23T19:31:00Z",
+     "sent": true
+    },
+    {
+     "id": "e14",
+     "kind": "self",
+     "uid": "m36",
+     "runner": "",
+     "first": "Benoît",
+     "last": "Roux",
+     "licence": "641884",
+     "cat": "H40",
+     "circuit": "Violet moyen",
+     "card": "8644133",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m36",
+     "byName": "Benoît Roux",
+     "at": "2026-11-23T19:35:00Z",
+     "sent": true
+    },
+    {
+     "id": "e15",
+     "kind": "member",
+     "uid": "m22",
+     "runner": "",
+     "first": "Pauline",
+     "last": "Lambert",
+     "licence": "641605",
+     "cat": "D18",
+     "circuit": "Orange long",
+     "card": "2327950",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m5",
+     "byName": "Nadia Benali",
+     "at": "2026-11-21T19:49:00Z",
+     "sent": true
+    },
+    {
+     "id": "e16",
+     "kind": "self",
+     "uid": "m14",
+     "runner": "",
+     "first": "Gabriel",
+     "last": "Faure",
+     "licence": "641470",
+     "cat": "H14",
+     "circuit": "Jaune",
+     "card": "8167174",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m14",
+     "byName": "Gabriel Faure",
+     "at": "2026-11-25T19:13:00Z",
+     "sent": true
+    },
+    {
+     "id": "e17",
+     "kind": "self",
+     "uid": "m19",
+     "runner": "",
+     "first": "Paul",
+     "last": "Tessier",
+     "licence": "641563",
+     "cat": "H16",
+     "circuit": "Orange court",
+     "card": "2194291",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m19",
+     "byName": "Paul Tessier",
+     "at": "2026-11-23T19:50:00Z",
+     "sent": true
+    },
+    {
+     "id": "e18",
+     "kind": "self",
+     "uid": "m15",
+     "runner": "",
+     "first": "Jeanne",
+     "last": "Rivière",
+     "licence": "641506",
+     "cat": "D14",
+     "circuit": "Jaune",
+     "card": "8807043",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m15",
+     "byName": "Jeanne Rivière",
+     "at": "2026-11-21T19:26:00Z",
+     "sent": true
+    },
+    {
+     "id": "e19",
+     "kind": "runner",
+     "uid": "",
+     "runner": "r1",
+     "first": "Lou",
+     "last": "Ferrand",
+     "licence": "641198",
+     "cat": "D14",
+     "circuit": "Jaune",
+     "card": "8213390",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m1",
+     "byName": "Julien Ferrand",
+     "at": "2026-11-22T18:02:00Z",
+     "sent": true
+    },
+    {
+     "id": "e20",
+     "kind": "self",
+     "uid": "m50",
+     "runner": "",
+     "first": "Nathan",
+     "last": "Poulain",
+     "licence": "642172",
+     "cat": "H70",
+     "circuit": "Orange court",
+     "card": "8516910",
+     "rent": false,
+     "options": {},
+     "remark": "Désolé, je viens de voir que la liste est partie !",
+     "by": "m50",
+     "byName": "Nathan Poulain",
+     "at": "2026-11-29T08:41:00Z",
+     "late": true,
+     "afterSent": true
+    }
+   ]
+  },
+  {
+   "id": "c-vaucelles",
+   "race": {
+    "id": "",
+    "name": "Régionale moyenne distance — Forêt de Vaucelles",
+    "date": "2026-12-13",
+    "place": "Forêt de Vaucelles, Roche-Fontaine",
+    "discipline": "Moyenne distance",
+    "level": "Régionale"
+   },
+   "kind": "race",
+   "circuits": [
+    {
+     "name": "Violet long",
+     "km": "8,9 km"
+    },
+    {
+     "name": "Violet moyen",
+     "km": "6,4 km"
+    },
+    {
+     "name": "Violet court",
+     "km": "4,8 km"
+    },
+    {
+     "name": "Orange long",
+     "km": "5,2 km"
+    },
+    {
+     "name": "Orange court",
+     "km": "3,6 km"
+    },
+    {
+     "name": "Jaune",
+     "km": "3,1 km"
+    },
+    {
+     "name": "Bleu",
+     "km": "2,4 km"
+    },
+    {
+     "name": "Vert",
+     "km": "1,8 km"
+    }
+   ],
+   "deadline": "2026-12-09",
+   "clubDeadline": "2026-12-06",
+   "prices": {
+    "adult": 9,
+    "young": 5,
+    "rent": 2,
+    "lodging": null,
+    "meal": null
+   },
+   "options": {
+    "carshare": true,
+    "lodging": false,
+    "meal": false
+   },
+   "note": "Choisissez votre circuit dans la liste, pas dans la remarque ! Le gymnase est ouvert à 8 h 30 pour le covoiturage.",
+   "state": "open",
+   "byName": "Nadia Benali",
+   "entries": [
+    {
+     "id": "e21",
+     "kind": "self",
+     "uid": "m2",
+     "runner": "",
+     "first": "Sophie",
+     "last": "Ferrand",
+     "licence": "641258",
+     "cat": "D45",
+     "circuit": "Violet court",
+     "card": "2087311",
+     "rent": false,
+     "options": {
+      "seats": 2,
+      "from": "Gresbruyères"
+     },
+     "remark": "",
+     "by": "m2",
+     "byName": "Sophie Ferrand",
+     "at": "2026-11-23T8:27:00Z"
+    },
+    {
+     "id": "e22",
+     "kind": "self",
+     "uid": "m7",
+     "runner": "",
+     "first": "Éric",
+     "last": "Royer",
+     "licence": "641316",
+     "cat": "H40",
+     "circuit": "Violet moyen",
+     "card": "2259738",
+     "rent": false,
+     "options": {
+      "seats": 4,
+      "from": "Gresbruyères, parking du stade"
+     },
+     "remark": "",
+     "by": "m7",
+     "byName": "Éric Royer",
+     "at": "2026-11-23T14:34:00Z"
+    },
+    {
+     "id": "e23",
+     "kind": "self",
+     "uid": "m5",
+     "runner": "",
+     "first": "Nadia",
+     "last": "Benali",
+     "licence": "641292",
+     "cat": "D35",
+     "circuit": "Violet court",
+     "card": "8174849",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m5",
+     "byName": "Nadia Benali",
+     "at": "2026-11-25T19:55:00Z"
+    },
+    {
+     "id": "e24",
+     "kind": "self",
+     "uid": "m60",
+     "runner": "",
+     "first": "Raphaël",
+     "last": "Vidal",
+     "licence": "642393",
+     "cat": "H40",
+     "circuit": "Violet moyen",
+     "card": "8362802",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m60",
+     "byName": "Raphaël Vidal",
+     "at": "2026-11-28T15:37:00Z"
+    },
+    {
+     "id": "e25",
+     "kind": "self",
+     "uid": "m35",
+     "runner": "",
+     "first": "Emma",
+     "last": "Picard",
+     "licence": "641851",
+     "cat": "D40",
+     "circuit": "Violet court",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m35",
+     "byName": "Emma Picard",
+     "at": "2026-11-24T15:18:00Z"
+    },
+    {
+     "id": "e26",
+     "kind": "self",
+     "uid": "m53",
+     "runner": "",
+     "first": "Emma",
+     "last": "Bouvier",
+     "licence": "642220",
+     "cat": "D75",
+     "circuit": "Orange court",
+     "card": "8930298",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m53",
+     "byName": "Emma Bouvier",
+     "at": "2026-11-26T9:51:00Z"
+    },
+    {
+     "id": "e27",
+     "kind": "self",
+     "uid": "m47",
+     "runner": "",
+     "first": "Jérôme",
+     "last": "Lambert",
+     "licence": "642125",
+     "cat": "H60",
+     "circuit": "Violet court",
+     "card": "2910479",
+     "rent": false,
+     "options": {
+      "need": true,
+      "from": "Montbrisson"
+     },
+     "remark": "",
+     "by": "m47",
+     "byName": "Jérôme Lambert",
+     "at": "2026-11-24T11:53:00Z"
+    },
+    {
+     "id": "e28",
+     "kind": "member",
+     "uid": "m43",
+     "runner": "",
+     "first": "Théo",
+     "last": "Granger",
+     "licence": "642035",
+     "cat": "H55",
+     "circuit": "Violet court",
+     "card": "8245921",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m3",
+     "byName": "Martine Gaillard",
+     "at": "2026-11-29T10:16:00Z"
+    },
+    {
+     "id": "e29",
+     "kind": "self",
+     "uid": "m56",
+     "runner": "",
+     "first": "Lucie",
+     "last": "Vallée",
+     "licence": "642266",
+     "cat": "D21",
+     "circuit": "Violet moyen",
+     "card": "8117198",
+     "rent": false,
+     "options": {},
+     "remark": "Je ne connais pas encore mon circuit, je confirme jeudi.",
+     "by": "m56",
+     "byName": "Lucie Vallée",
+     "at": "2026-11-20T12:15:00Z"
+    },
+    {
+     "id": "e30",
+     "kind": "self",
+     "uid": "m49",
+     "runner": "",
+     "first": "Étienne",
+     "last": "Lambert",
+     "licence": "642161",
+     "cat": "H65",
+     "circuit": "Orange court",
+     "card": "8713807",
+     "rent": false,
+     "options": {
+      "need": true,
+      "from": "Gresbruyères"
+     },
+     "remark": "",
+     "by": "m49",
+     "byName": "Étienne Lambert",
+     "at": "2026-11-21T12:23:00Z"
+    },
+    {
+     "id": "e31",
+     "kind": "self",
+     "uid": "m59",
+     "runner": "",
+     "first": "Simon",
+     "last": "Mallet",
+     "licence": "642356",
+     "cat": "H60",
+     "circuit": "Violet court",
+     "card": "8903359",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m59",
+     "byName": "Simon Mallet",
+     "at": "2026-11-25T9:28:00Z"
+    },
+    {
+     "id": "e32",
+     "kind": "self",
+     "uid": "m30",
+     "runner": "",
+     "first": "Hugo",
+     "last": "Deschamps",
+     "licence": "641720",
+     "cat": "H21",
+     "circuit": "Violet long",
+     "card": "8911108",
+     "rent": false,
+     "options": {},
+     "remark": "Accompagne deux jeunes de l'école de CO.",
+     "by": "m30",
+     "byName": "Hugo Deschamps",
+     "at": "2026-11-26T16:27:00Z"
+    },
+    {
+     "id": "e33",
+     "kind": "self",
+     "uid": "m34",
+     "runner": "",
+     "first": "Loïc",
+     "last": "Renaud",
+     "licence": "641821",
+     "cat": "H40",
+     "circuit": "Violet moyen",
+     "card": "2739631",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m34",
+     "byName": "Loïc Renaud",
+     "at": "2026-11-29T11:57:00Z"
+    },
+    {
+     "id": "e34",
+     "kind": "member",
+     "uid": "m46",
+     "runner": "",
+     "first": "Anaïs",
+     "last": "Deschamps",
+     "licence": "642115",
+     "cat": "D60",
+     "circuit": "Orange long",
+     "card": "8157333",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m3",
+     "byName": "Martine Gaillard",
+     "at": "2026-11-23T16:49:00Z"
+    },
+    {
+     "id": "e35",
+     "kind": "self",
+     "uid": "m38",
+     "runner": "",
+     "first": "Antoine",
+     "last": "Faure",
+     "licence": "641912",
+     "cat": "H45",
+     "circuit": "Violet moyen",
+     "card": "8429169",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m38",
+     "byName": "Antoine Faure",
+     "at": "2026-11-29T16:55:00Z"
+    },
+    {
+     "id": "e36",
+     "kind": "member",
+     "uid": "m21",
+     "runner": "",
+     "first": "Maxence",
+     "last": "Delmas",
+     "licence": "641581",
+     "cat": "H18",
+     "circuit": "Violet moyen",
+     "card": "8683737",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m3",
+     "byName": "Martine Gaillard",
+     "at": "2026-11-26T18:48:00Z"
+    },
+    {
+     "id": "e37",
+     "kind": "self",
+     "uid": "m14",
+     "runner": "",
+     "first": "Gabriel",
+     "last": "Faure",
+     "licence": "641470",
+     "cat": "H14",
+     "circuit": "Jaune",
+     "card": "8167174",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m14",
+     "byName": "Gabriel Faure",
+     "at": "2026-11-26T8:57:00Z"
+    },
+    {
+     "id": "e38",
+     "kind": "self",
+     "uid": "m18",
+     "runner": "",
+     "first": "Étienne",
+     "last": "Lacroix",
+     "licence": "641539",
+     "cat": "H16",
+     "circuit": "Orange court",
+     "card": "8938038",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m18",
+     "byName": "Étienne Lacroix",
+     "at": "2026-11-29T15:40:00Z"
+    },
+    {
+     "id": "e39",
+     "kind": "member",
+     "uid": "m23",
+     "runner": "",
+     "first": "Maëlle",
+     "last": "Lacroix",
+     "licence": "641622",
+     "cat": "D18",
+     "circuit": "Orange long",
+     "card": "8731256",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m3",
+     "byName": "Martine Gaillard",
+     "at": "2026-11-22T12:49:00Z"
+    },
+    {
+     "id": "e40",
+     "kind": "self",
+     "uid": "m9",
+     "runner": "",
+     "first": "Cédric",
+     "last": "Hamon",
+     "licence": "641364",
+     "cat": "H10",
+     "circuit": "Vert",
+     "card": "",
+     "rent": true,
+     "options": {},
+     "remark": "",
+     "by": "m9",
+     "byName": "Cédric Hamon",
+     "at": "2026-11-29T18:23:00Z"
+    },
+    {
+     "id": "e41",
+     "kind": "self",
+     "uid": "m19",
+     "runner": "",
+     "first": "Paul",
+     "last": "Tessier",
+     "licence": "641563",
+     "cat": "H16",
+     "circuit": "Orange court",
+     "card": "2194291",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m19",
+     "byName": "Paul Tessier",
+     "at": "2026-11-22T11:52:00Z"
+    },
+    {
+     "id": "e42",
+     "kind": "runner",
+     "uid": "",
+     "runner": "r1",
+     "first": "Lou",
+     "last": "Ferrand",
+     "licence": "641198",
+     "cat": "D14",
+     "circuit": "Jaune",
+     "card": "8213390",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m1",
+     "byName": "Julien Ferrand",
+     "at": "2026-11-28T20:30:00Z"
+    }
+   ]
+  },
+  {
+   "id": "c-noel",
+   "race": {
+    "id": "",
+    "name": "La Départementale de Noël",
+    "date": "2026-12-20",
+    "place": "Parc du château de Montbrisson",
+    "discipline": "Moyenne distance",
+    "level": "Départementale"
+   },
+   "kind": "race",
+   "circuits": [
+    {
+     "name": "Long",
+     "km": "6 km"
+    },
+    {
+     "name": "Moyen",
+     "km": "4 km"
+    },
+    {
+     "name": "Court",
+     "km": "2,5 km"
+    },
+    {
+     "name": "Jalonné",
+     "km": "1,5 km"
+    }
+   ],
+   "deadline": "2026-12-16",
+   "clubDeadline": "2026-12-13",
+   "prices": {
+    "adult": 7,
+    "young": 4,
+    "rent": 2,
+    "lodging": null,
+    "meal": null
+   },
+   "options": {
+    "carshare": true,
+    "lodging": false,
+    "meal": false
+   },
+   "onOzimut": true,
+   "note": "La course du comité, en déguisement de Noël pour qui veut. L'organisateur prend ses inscriptions sur Ozimut.",
+   "state": "open",
+   "byName": "Nadia Benali",
+   "entries": [
+    {
+     "id": "e43",
+     "kind": "self",
+     "uid": "m1",
+     "runner": "",
+     "first": "Julien",
+     "last": "Ferrand",
+     "licence": "641219",
+     "cat": "H45",
+     "circuit": "Long",
+     "card": "8104735",
+     "rent": false,
+     "options": {
+      "seats": 3,
+      "from": "Gresbruyères"
+     },
+     "remark": "",
+     "by": "m1",
+     "byName": "Julien Ferrand",
+     "at": "2026-11-30T16:15:00Z"
+    },
+    {
+     "id": "e44",
+     "kind": "self",
+     "uid": "m30",
+     "runner": "",
+     "first": "Hugo",
+     "last": "Deschamps",
+     "licence": "641720",
+     "cat": "H21",
+     "circuit": "Moyen",
+     "card": "8911108",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m30",
+     "byName": "Hugo Deschamps",
+     "at": "2026-11-30T14:15:00Z"
+    },
+    {
+     "id": "e45",
+     "kind": "self",
+     "uid": "m34",
+     "runner": "",
+     "first": "Loïc",
+     "last": "Renaud",
+     "licence": "641821",
+     "cat": "H40",
+     "circuit": "Moyen",
+     "card": "2739631",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m34",
+     "byName": "Loïc Renaud",
+     "at": "2026-11-30T10:15:00Z"
+    },
+    {
+     "id": "e46",
+     "kind": "self",
+     "uid": "m26",
+     "runner": "",
+     "first": "Chloé",
+     "last": "Perrin",
+     "licence": "641664",
+     "cat": "D21",
+     "circuit": "Jalonné",
+     "card": "8368876",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m26",
+     "byName": "Chloé Perrin",
+     "at": "2026-11-30T11:15:00Z"
+    },
+    {
+     "id": "e47",
+     "kind": "self",
+     "uid": "m40",
+     "runner": "",
+     "first": "Élise",
+     "last": "Vidal",
+     "licence": "641943",
+     "cat": "D50",
+     "circuit": "Jalonné",
+     "card": "2872346",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m40",
+     "byName": "Élise Vidal",
+     "at": "2026-11-30T11:15:00Z"
+    },
+    {
+     "id": "e48",
+     "kind": "self",
+     "uid": "m20",
+     "runner": "",
+     "first": "Margaux",
+     "last": "Marchal",
+     "licence": "641576",
+     "cat": "D16",
+     "circuit": "Jalonné",
+     "card": "2992012",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m20",
+     "byName": "Margaux Marchal",
+     "at": "2026-11-30T12:15:00Z"
+    },
+    {
+     "id": "e49",
+     "kind": "self",
+     "uid": "m10",
+     "runner": "",
+     "first": "Hélène",
+     "last": "Vallée",
+     "licence": "641377",
+     "cat": "D12",
+     "circuit": "Court",
+     "card": "",
+     "rent": true,
+     "options": {},
+     "remark": "",
+     "by": "m10",
+     "byName": "Hélène Vallée",
+     "at": "2026-11-30T10:15:00Z"
+    },
+    {
+     "id": "e50",
+     "kind": "self",
+     "uid": "m16",
+     "runner": "",
+     "first": "Arthur",
+     "last": "Vidal",
+     "licence": "641508",
+     "cat": "H14",
+     "circuit": "Court",
+     "card": "8602668",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m16",
+     "byName": "Arthur Vidal",
+     "at": "2026-11-30T12:15:00Z"
+    },
+    {
+     "id": "e51",
+     "kind": "runner",
+     "uid": "",
+     "runner": "r2",
+     "first": "Émile",
+     "last": "Ferrand",
+     "licence": "641199",
+     "cat": "H12",
+     "circuit": "Jalonné",
+     "card": "",
+     "rent": true,
+     "options": {},
+     "remark": "Première course : je l'accompagne.",
+     "by": "m1",
+     "byName": "Julien Ferrand",
+     "at": "2026-11-30T20:05:00Z"
+    }
+   ]
+  },
+  {
+   "id": "c-jura",
+   "race": {
+    "id": "",
+    "name": "Week-end national — Nationale MD et LD",
+    "date": "2027-03-13",
+    "end": "2027-03-14",
+    "place": "Plateau des Fourches (39)",
+    "discipline": "Moyenne et longue distance",
+    "level": "Nationale"
+   },
+   "kind": "race",
+   "circuits": [
+    {
+     "name": "A",
+     "km": "",
+     "note": "H21E, H20E"
+    },
+    {
+     "name": "B",
+     "km": "",
+     "note": "D21E, D20E, H35, H40"
+    },
+    {
+     "name": "C",
+     "km": "",
+     "note": "H45, H50, D18, H18"
+    },
+    {
+     "name": "D",
+     "km": "",
+     "note": "D35, D40, D45, H55"
+    },
+    {
+     "name": "E",
+     "km": "",
+     "note": "D50, D55, H60, H16"
+    },
+    {
+     "name": "F",
+     "km": "",
+     "note": "D60, D65, H65, H70, D16"
+    },
+    {
+     "name": "G",
+     "km": "",
+     "note": "D70, D75, H75, H80, D14, H14"
+    },
+    {
+     "name": "H",
+     "km": "",
+     "note": "jeunes et loisir"
+    }
+   ],
+   "deadline": "2027-02-24",
+   "clubDeadline": "2027-02-14",
+   "prices": {
+    "adult": 24,
+    "young": 14,
+    "rent": 3,
+    "lodging": 18,
+    "meal": 14
+   },
+   "options": {
+    "carshare": true,
+    "lodging": true,
+    "meal": true
+   },
+   "note": "Deux courses nationales et une nuit au gîte de la Combe pour le club. Le gîte a 24 places : inscrivez-vous tôt.",
+   "state": "open",
+   "byName": "Nadia Benali",
+   "entries": [
+    {
+     "id": "e52",
+     "kind": "self",
+     "uid": "m2",
+     "runner": "",
+     "first": "Sophie",
+     "last": "Ferrand",
+     "licence": "641258",
+     "cat": "D45",
+     "circuit": "D",
+     "card": "2087311",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true,
+      "seats": 3,
+      "from": "Gresbruyères"
+     },
+     "remark": "",
+     "by": "m2",
+     "byName": "Sophie Ferrand",
+     "at": "2026-11-26T20:00:00Z"
+    },
+    {
+     "id": "e53",
+     "kind": "self",
+     "uid": "m3",
+     "runner": "",
+     "first": "Martine",
+     "last": "Gaillard",
+     "licence": "641262",
+     "cat": "D60",
+     "circuit": "F",
+     "card": "8515273",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": false
+     },
+     "remark": "",
+     "by": "m3",
+     "byName": "Martine Gaillard",
+     "at": "2026-11-13T20:00:00Z"
+    },
+    {
+     "id": "e54",
+     "kind": "self",
+     "uid": "m7",
+     "runner": "",
+     "first": "Éric",
+     "last": "Royer",
+     "licence": "641316",
+     "cat": "H40",
+     "circuit": "B",
+     "card": "2259738",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true,
+      "seats": 4,
+      "from": "Saint-Aubin"
+     },
+     "remark": "",
+     "by": "m7",
+     "byName": "Éric Royer",
+     "at": "2026-11-10T20:00:00Z"
+    },
+    {
+     "id": "e55",
+     "kind": "self",
+     "uid": "m32",
+     "runner": "",
+     "first": "Lucie",
+     "last": "Hamon",
+     "licence": "641773",
+     "cat": "D35",
+     "circuit": "D",
+     "card": "8536883",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true
+     },
+     "remark": "",
+     "by": "m32",
+     "byName": "Lucie Hamon",
+     "at": "2026-11-13T20:00:00Z"
+    },
+    {
+     "id": "e56",
+     "kind": "self",
+     "uid": "m35",
+     "runner": "",
+     "first": "Emma",
+     "last": "Picard",
+     "licence": "641851",
+     "cat": "D40",
+     "circuit": "D",
+     "card": "8953744",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": false
+     },
+     "remark": "",
+     "by": "m35",
+     "byName": "Emma Picard",
+     "at": "2026-11-25T20:00:00Z"
+    },
+    {
+     "id": "e57",
+     "kind": "self",
+     "uid": "m50",
+     "runner": "",
+     "first": "Nathan",
+     "last": "Poulain",
+     "licence": "642172",
+     "cat": "H70",
+     "circuit": "F",
+     "card": "8516910",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": false
+     },
+     "remark": "",
+     "by": "m50",
+     "byName": "Nathan Poulain",
+     "at": "2026-11-27T20:00:00Z"
+    },
+    {
+     "id": "e58",
+     "kind": "self",
+     "uid": "m52",
+     "runner": "",
+     "first": "Maëlle",
+     "last": "Gilles",
+     "licence": "642205",
+     "cat": "D75",
+     "circuit": "G",
+     "card": "8682248",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true
+     },
+     "remark": "",
+     "by": "m52",
+     "byName": "Maëlle Gilles",
+     "at": "2026-11-26T20:00:00Z"
+    },
+    {
+     "id": "e59",
+     "kind": "self",
+     "uid": "m55",
+     "runner": "",
+     "first": "Anaïs",
+     "last": "Barthe",
+     "licence": "642245",
+     "cat": "D45",
+     "circuit": "D",
+     "card": "8438505",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": false
+     },
+     "remark": "",
+     "by": "m55",
+     "byName": "Anaïs Barthe",
+     "at": "2026-11-27T20:00:00Z"
+    },
+    {
+     "id": "e60",
+     "kind": "self",
+     "uid": "m26",
+     "runner": "",
+     "first": "Chloé",
+     "last": "Perrin",
+     "licence": "641664",
+     "cat": "D21",
+     "circuit": "D",
+     "card": "8368876",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true
+     },
+     "remark": "",
+     "by": "m26",
+     "byName": "Chloé Perrin",
+     "at": "2026-11-12T20:00:00Z"
+    },
+    {
+     "id": "e61",
+     "kind": "self",
+     "uid": "m48",
+     "runner": "",
+     "first": "Vincent",
+     "last": "Perrin",
+     "licence": "642132",
+     "cat": "H65",
+     "circuit": "F",
+     "card": "8501340",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true
+     },
+     "remark": "",
+     "by": "m48",
+     "byName": "Vincent Perrin",
+     "at": "2026-11-22T20:00:00Z"
+    },
+    {
+     "id": "e62",
+     "kind": "self",
+     "uid": "m17",
+     "runner": "",
+     "first": "Béatrice",
+     "last": "Perrin",
+     "licence": "641511",
+     "cat": "D16",
+     "circuit": "F",
+     "card": "8614067",
+     "rent": false,
+     "options": {
+      "lodging": false,
+      "meal": false
+     },
+     "remark": "",
+     "by": "m17",
+     "byName": "Béatrice Perrin",
+     "at": "2026-11-10T20:00:00Z"
+    },
+    {
+     "id": "e63",
+     "kind": "self",
+     "uid": "m19",
+     "runner": "",
+     "first": "Paul",
+     "last": "Tessier",
+     "licence": "641563",
+     "cat": "H16",
+     "circuit": "E",
+     "card": "2194291",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true
+     },
+     "remark": "",
+     "by": "m19",
+     "byName": "Paul Tessier",
+     "at": "2026-11-13T20:00:00Z"
+    },
+    {
+     "id": "e64",
+     "kind": "self",
+     "uid": "m21",
+     "runner": "",
+     "first": "Maxence",
+     "last": "Delmas",
+     "licence": "641581",
+     "cat": "H18",
+     "circuit": "C",
+     "card": "8683737",
+     "rent": false,
+     "options": {
+      "lodging": true,
+      "meal": true
+     },
+     "remark": "",
+     "by": "m21",
+     "byName": "Maxence Delmas",
+     "at": "2026-11-13T20:00:00Z"
+    }
+   ]
+  },
+  {
+   "id": "c-cfc",
+   "race": {
+    "id": "",
+    "name": "CFC — Championnat de France des clubs",
+    "date": "2027-05-30",
+    "place": "Lieu à confirmer",
+    "discipline": "Relais",
+    "level": "Championnat de France"
+   },
+   "kind": "relay",
+   "circuits": [],
+   "deadline": "2027-04-30",
+   "clubDeadline": "2027-04-15",
+   "prices": null,
+   "options": {
+    "carshare": false,
+    "lodging": false,
+    "meal": false
+   },
+   "note": "Le relais des clubs. Donnez vos disponibilités : les capitaines composent les équipes à la mi-avril.",
+   "state": "open",
+   "byName": "Éric Royer",
+   "entries": [
+    {
+     "id": "e65",
+     "kind": "self",
+     "uid": "m55",
+     "runner": "",
+     "first": "Anaïs",
+     "last": "Barthe",
+     "licence": "642245",
+     "cat": "D45",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m55",
+     "byName": "Anaïs Barthe",
+     "at": "2026-11-21T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e66",
+     "kind": "self",
+     "uid": "m54",
+     "runner": "",
+     "first": "Robin",
+     "last": "Rivière",
+     "licence": "642236",
+     "cat": "H50",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m54",
+     "byName": "Robin Rivière",
+     "at": "2026-11-28T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e67",
+     "kind": "self",
+     "uid": "m19",
+     "runner": "",
+     "first": "Paul",
+     "last": "Tessier",
+     "licence": "641563",
+     "cat": "H16",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "Disponible le dimanche seulement.",
+     "by": "m19",
+     "byName": "Paul Tessier",
+     "at": "2026-11-23T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e68",
+     "kind": "self",
+     "uid": "m16",
+     "runner": "",
+     "first": "Arthur",
+     "last": "Vidal",
+     "licence": "641508",
+     "cat": "H14",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m16",
+     "byName": "Arthur Vidal",
+     "at": "2026-11-18T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e69",
+     "kind": "self",
+     "uid": "m41",
+     "runner": "",
+     "first": "Hélène",
+     "last": "Weber",
+     "licence": "641959",
+     "cat": "D50",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m41",
+     "byName": "Hélène Weber",
+     "at": "2026-11-15T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e70",
+     "kind": "self",
+     "uid": "m38",
+     "runner": "",
+     "first": "Antoine",
+     "last": "Faure",
+     "licence": "641912",
+     "cat": "H45",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m38",
+     "byName": "Antoine Faure",
+     "at": "2026-11-16T12:00:00Z",
+     "avail": "no"
+    },
+    {
+     "id": "e71",
+     "kind": "self",
+     "uid": "m24",
+     "runner": "",
+     "first": "Gabriel",
+     "last": "Carrel",
+     "licence": "641641",
+     "cat": "H20",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m24",
+     "byName": "Gabriel Carrel",
+     "at": "2026-11-26T12:00:00Z",
+     "avail": "no"
+    },
+    {
+     "id": "e72",
+     "kind": "self",
+     "uid": "m42",
+     "runner": "",
+     "first": "Jeanne",
+     "last": "Lemaire",
+     "licence": "641998",
+     "cat": "D50",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m42",
+     "byName": "Jeanne Lemaire",
+     "at": "2026-11-28T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e73",
+     "kind": "self",
+     "uid": "m29",
+     "runner": "",
+     "first": "Nathan",
+     "last": "Marchal",
+     "licence": "641698",
+     "cat": "H21",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m29",
+     "byName": "Nathan Marchal",
+     "at": "2026-11-26T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e74",
+     "kind": "self",
+     "uid": "m27",
+     "runner": "",
+     "first": "Jérôme",
+     "last": "Besson",
+     "licence": "641665",
+     "cat": "H21",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m27",
+     "byName": "Jérôme Besson",
+     "at": "2026-11-17T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e75",
+     "kind": "self",
+     "uid": "m51",
+     "runner": "",
+     "first": "Camille",
+     "last": "Marchal",
+     "licence": "642183",
+     "cat": "D70",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m51",
+     "byName": "Camille Marchal",
+     "at": "2026-11-21T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e76",
+     "kind": "self",
+     "uid": "m58",
+     "runner": "",
+     "first": "Laurent",
+     "last": "Picard",
+     "licence": "642335",
+     "cat": "H14",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m58",
+     "byName": "Laurent Picard",
+     "at": "2026-11-23T12:00:00Z",
+     "avail": "no"
+    },
+    {
+     "id": "e77",
+     "kind": "self",
+     "uid": "m60",
+     "runner": "",
+     "first": "Raphaël",
+     "last": "Vidal",
+     "licence": "642393",
+     "cat": "H40",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m60",
+     "byName": "Raphaël Vidal",
+     "at": "2026-11-26T12:00:00Z",
+     "avail": "maybe"
+    },
+    {
+     "id": "e78",
+     "kind": "self",
+     "uid": "m22",
+     "runner": "",
+     "first": "Pauline",
+     "last": "Lambert",
+     "licence": "641605",
+     "cat": "D18",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m22",
+     "byName": "Pauline Lambert",
+     "at": "2026-11-17T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e79",
+     "kind": "self",
+     "uid": "m35",
+     "runner": "",
+     "first": "Emma",
+     "last": "Picard",
+     "licence": "641851",
+     "cat": "D40",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m35",
+     "byName": "Emma Picard",
+     "at": "2026-11-27T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e80",
+     "kind": "self",
+     "uid": "m57",
+     "runner": "",
+     "first": "Robin",
+     "last": "Jacquet",
+     "licence": "642297",
+     "cat": "H16",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m57",
+     "byName": "Robin Jacquet",
+     "at": "2026-11-15T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e81",
+     "kind": "self",
+     "uid": "m21",
+     "runner": "",
+     "first": "Maxence",
+     "last": "Delmas",
+     "licence": "641581",
+     "cat": "H18",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m21",
+     "byName": "Maxence Delmas",
+     "at": "2026-11-24T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e82",
+     "kind": "self",
+     "uid": "m31",
+     "runner": "",
+     "first": "Clémence",
+     "last": "Jacquet",
+     "licence": "641750",
+     "cat": "D21",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m31",
+     "byName": "Clémence Jacquet",
+     "at": "2026-11-25T12:00:00Z",
+     "avail": "maybe"
+    },
+    {
+     "id": "e83",
+     "kind": "self",
+     "uid": "m45",
+     "runner": "",
+     "first": "Yannick",
+     "last": "Arnoux",
+     "licence": "642081",
+     "cat": "H55",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m45",
+     "byName": "Yannick Arnoux",
+     "at": "2026-11-23T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e84",
+     "kind": "self",
+     "uid": "m26",
+     "runner": "",
+     "first": "Chloé",
+     "last": "Perrin",
+     "licence": "641664",
+     "cat": "D21",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m26",
+     "byName": "Chloé Perrin",
+     "at": "2026-11-15T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e85",
+     "kind": "self",
+     "uid": "m25",
+     "runner": "",
+     "first": "Jérôme",
+     "last": "Mallet",
+     "licence": "641662",
+     "cat": "H20",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m25",
+     "byName": "Jérôme Mallet",
+     "at": "2026-11-19T12:00:00Z",
+     "avail": "no"
+    },
+    {
+     "id": "e86",
+     "kind": "self",
+     "uid": "m43",
+     "runner": "",
+     "first": "Théo",
+     "last": "Granger",
+     "licence": "642035",
+     "cat": "H55",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m43",
+     "byName": "Théo Granger",
+     "at": "2026-11-17T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e87",
+     "kind": "self",
+     "uid": "m28",
+     "runner": "",
+     "first": "Laurent",
+     "last": "Chauvin",
+     "licence": "641694",
+     "cat": "H21",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m28",
+     "byName": "Laurent Chauvin",
+     "at": "2026-11-16T12:00:00Z",
+     "avail": "no"
+    },
+    {
+     "id": "e88",
+     "kind": "self",
+     "uid": "m56",
+     "runner": "",
+     "first": "Lucie",
+     "last": "Vallée",
+     "licence": "642266",
+     "cat": "D21",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m56",
+     "byName": "Lucie Vallée",
+     "at": "2026-11-22T12:00:00Z",
+     "avail": "maybe"
+    },
+    {
+     "id": "e89",
+     "kind": "self",
+     "uid": "m7",
+     "runner": "",
+     "first": "Éric",
+     "last": "Royer",
+     "licence": "641316",
+     "cat": "H40",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m7",
+     "byName": "Éric Royer",
+     "at": "2026-11-19T12:00:00Z",
+     "avail": "yes"
+    },
+    {
+     "id": "e90",
+     "kind": "self",
+     "uid": "m5",
+     "runner": "",
+     "first": "Nadia",
+     "last": "Benali",
+     "licence": "641292",
+     "cat": "D35",
+     "circuit": "",
+     "card": "",
+     "rent": false,
+     "options": {},
+     "remark": "",
+     "by": "m5",
+     "byName": "Nadia Benali",
+     "at": "2026-11-24T12:00:00Z",
+     "avail": "yes"
+    }
+   ]
+  }
+ ],
+ "past": [
+  {
+   "id": "c-ligue-md",
+   "name": "Championnat de ligue moyenne distance",
+   "date": "2026-11-15",
+   "state": "sent",
+   "kind": "race",
+   "n": 23
+  },
+  {
+   "id": "c-nuit",
+   "name": "Régionale de nuit — Les Gorges",
+   "date": "2026-10-24",
+   "state": "sent",
+   "kind": "race",
+   "n": 14
+  },
+  {
+   "id": "c-relais-cat",
+   "name": "Relais par catégorie",
+   "date": "2026-10-04",
+   "state": "sent",
+   "kind": "relay",
+   "n": 18
+  }
+ ],
+ "agenda": [
+  {
+   "id": "a1",
+   "date": "2027-01-10",
+   "name": "Régionale moyenne distance — Trois-Fontaines",
+   "place": "Bois de Trois-Fontaines",
+   "discipline": "Moyenne distance",
+   "level": "Régionale",
+   "deadline": "2027-01-03"
+  },
+  {
+   "id": "a2",
+   "date": "2027-01-24",
+   "name": "Départementale d'hiver",
+   "place": "Forêt de Montbrisson",
+   "discipline": "Moyenne distance",
+   "level": "Départementale",
+   "deadline": "2027-01-17"
+  },
+  {
+   "id": "a3",
+   "date": "2027-02-07",
+   "name": "Championnat de ligue longue distance",
+   "place": "Massif des Aiguilles",
+   "discipline": "Longue distance",
+   "level": "Championnat de ligue",
+   "deadline": "2027-01-31"
+  },
+  {
+   "id": "a4",
+   "date": "2027-02-21",
+   "name": "Sprint urbain de Saint-Aubin",
+   "place": "Vieille ville de Saint-Aubin",
+   "discipline": "Sprint",
+   "level": "Régionale",
+   "deadline": "2027-02-14"
+  }
+ ],
+ "trainings": [
+  {
+   "id": "t1",
+   "date": "2026-12-02",
+   "time": "14:00",
+   "title": "Technique en forêt — lignes de rochers",
+   "place": "Bois des Charmes, parking de la Croix-Blanche",
+   "lat": 46.212,
+   "lon": 4.818,
+   "coach": "Nadia Benali",
+   "note": "",
+   "going": [
+    "m45",
+    "m9",
+    "m31",
+    "m50",
+    "m21",
+    "m7",
+    "m40",
+    "m11",
+    "m55",
+    "m52",
+    "m1"
+   ]
+  },
+  {
+   "id": "t2",
+   "date": "2026-12-03",
+   "time": "18:30",
+   "title": "Physique et simulation",
+   "place": "Stade municipal de Gresbruyères",
+   "lat": 46.231,
+   "lon": 4.871,
+   "coach": "Éric Royer",
+   "note": "",
+   "going": [
+    "m4",
+    "m14",
+    "m19",
+    "m26",
+    "m9",
+    "m39"
+   ]
+  },
+  {
+   "id": "t3",
+   "date": "2026-12-05",
+   "time": "18:30",
+   "title": "Nuit en forêt — frontale obligatoire",
+   "place": "Combe aux Loups, parking forestier",
+   "lat": 46.198,
+   "lon": 4.791,
+   "coach": "Nadia Benali",
+   "note": "Circuits de 3 et 5 km. Gilet ou brassard réfléchissant conseillé.",
+   "going": [
+    "m57",
+    "m15",
+    "m42",
+    "m18",
+    "m43",
+    "m27",
+    "m5",
+    "m11"
+   ]
+  },
+  {
+   "id": "t4",
+   "date": "2026-12-09",
+   "time": "14:00",
+   "title": "École de CO — jeux de carte",
+   "place": "Parc de la mairie",
+   "lat": 46.229,
+   "lon": 4.867,
+   "coach": "Éric Royer",
+   "note": "Pour les 8-14 ans, parents bienvenus.",
+   "going": [
+    "m45",
+    "m4",
+    "m33",
+    "m53",
+    "m56",
+    "m60"
+   ]
+  },
+  {
+   "id": "t5",
+   "date": "2026-12-12",
+   "time": "10:00",
+   "title": "Course au score",
+   "place": "Forêt de Vaucelles, carrefour du Chêne",
+   "lat": 46.176,
+   "lon": 4.902,
+   "coach": "Nadia Benali",
+   "note": "",
+   "going": [
+    "m37",
+    "m14",
+    "m50",
+    "m34",
+    "m27",
+    "m52",
+    "m54",
+    "m59",
+    "m35",
+    "m18",
+    "m55",
+    "m40",
+    "m9"
+   ]
+  },
+  {
+   "id": "t6",
+   "date": "2026-12-16",
+   "time": "14:00",
+   "title": "Courbes de niveau et dépressions",
+   "place": "Bois des Charmes, parking de la Croix-Blanche",
+   "lat": 46.212,
+   "lon": 4.818,
+   "coach": "Éric Royer",
+   "note": "",
+   "going": [
+    "m58",
+    "m43",
+    "m2",
+    "m22",
+    "m57",
+    "m33",
+    "m11",
+    "m24",
+    "m50",
+    "m39",
+    "m53",
+    "m16"
+   ]
+  }
+ ],
+ "docs": [
+  {
+   "id": "d1",
+   "title": "Compte rendu de l'assemblée générale 2026",
+   "kind": "ag",
+   "name": "cr-ag-2026.pdf",
+   "type": "application/pdf",
+   "size": 412000,
+   "at": "2026-01-28T20:00:00Z",
+   "by": "Martine Gaillard"
+  },
+  {
+   "id": "d2",
+   "title": "Compte rendu de l'assemblée générale 2025",
+   "kind": "ag",
+   "name": "cr-ag-2025.pdf",
+   "type": "application/pdf",
+   "size": 388000,
+   "at": "2025-01-30T20:00:00Z",
+   "by": "Martine Gaillard"
+  },
+  {
+   "id": "d3",
+   "title": "Bilan sportif 2025",
+   "kind": "report",
+   "name": "bilan-sportif-2025.pdf",
+   "type": "application/pdf",
+   "size": 1820000,
+   "at": "2025-12-20T10:00:00Z",
+   "by": "Martine Gaillard"
+  },
+  {
+   "id": "d4",
+   "title": "Bilan financier 2025",
+   "kind": "report",
+   "name": "bilan-financier-2025.pdf",
+   "type": "application/pdf",
+   "size": 240000,
+   "at": "2026-01-20T10:00:00Z",
+   "by": "Martine Gaillard"
+  },
+  {
+   "id": "d5",
+   "title": "Statuts du club",
+   "kind": "rules",
+   "name": "statuts.pdf",
+   "type": "application/pdf",
+   "size": 160000,
+   "at": "2024-09-10T10:00:00Z",
+   "by": "Martine Gaillard"
+  },
+  {
+   "id": "d6",
+   "title": "Règlement intérieur",
+   "kind": "rules",
+   "name": "reglement-interieur.pdf",
+   "type": "application/pdf",
+   "size": 98000,
+   "at": "2025-09-02T10:00:00Z",
+   "by": "Martine Gaillard"
+  },
+  {
+   "id": "d7",
+   "title": "Autorisation parentale et fiche sanitaire",
+   "kind": "forms",
+   "name": "autorisation-parentale.pdf",
+   "type": "application/pdf",
+   "size": 72000,
+   "at": "2026-09-01T10:00:00Z",
+   "by": "Martine Gaillard"
+  }
+ ],
+ "board": {
+  "ads": [
+   {
+    "id": "ad1",
+    "uid": "m3",
+    "name": "Martine Gaillard",
+    "title": "Vends boussole pouce, peu servie",
+    "text": "Taille main droite, 25 €. À voir à l'entraînement de jeudi.",
+    "at": "2026-11-28T18:00:00Z"
+   },
+   {
+    "id": "ad2",
+    "uid": "m11",
+    "name": "Cédric Bouvier",
+    "title": "Cherche chaussures à pointes, pointure 38",
+    "text": "Pour ma fille qui commence la forêt. Merci !",
+    "at": "2026-11-24T09:00:00Z"
+   },
+   {
+    "id": "ad3",
+    "uid": "m7",
+    "name": "Éric Royer",
+    "title": "Frontales à prêter pour la nuit du 5 décembre",
+    "text": "J'en ai deux, 900 lumens. Demandez-moi.",
+    "at": "2026-11-22T21:00:00Z"
+   },
+   {
+    "id": "ad4",
+    "uid": "m18",
+    "name": "Étienne Lacroix",
+    "title": "Donne maillots du club, taille 10-12 ans",
+    "text": "Trois maillots de l'ancien modèle.",
+    "at": "2026-11-15T12:00:00Z"
+   }
+  ],
+  "seats": [
+   {
+    "collect": "c-vaucelles",
+    "entry": "e22",
+    "uid": "m28",
+    "name": "Laurent Chauvin",
+    "at": "2026-11-29T10:00:00Z"
+   }
+  ]
+ },
+ "messages": {
+  "all": [
+   {
+    "id": "g1",
+    "uid": "m3",
+    "name": "Martine Gaillard",
+    "text": "L'assemblée générale aura lieu le samedi 23 janvier à 18 h à la salle des fêtes. La convocation et l'ordre du jour arriveront ici et par e-mail.",
+    "at": "2026-11-20T18:00:00Z"
+   },
+   {
+    "id": "g2",
+    "uid": "m7",
+    "name": "Éric Royer",
+    "text": "Samedi 5 décembre : entraînement de nuit à la Combe aux Loups. Frontale obligatoire, rendez-vous 18 h 30 au parking forestier.",
+    "at": "2026-11-29T12:00:00Z"
+   },
+   {
+    "id": "g3",
+    "uid": "m5",
+    "name": "Nadia Benali",
+    "text": "Vaucelles (13 décembre) : clôture des inscriptions du club dimanche 6 décembre. Choisissez votre circuit dans la liste, pas dans les remarques !",
+    "at": "2026-11-30T09:00:00Z"
+   }
+  ],
+  "juniors": [
+   {
+    "id": "j1",
+    "uid": "m7",
+    "name": "Éric Royer",
+    "text": "École de CO : pas de séance le mercredi 23 décembre. Reprise le 6 janvier.",
+    "at": "2026-11-25T17:00:00Z"
+   },
+   {
+    "id": "j2",
+    "uid": "m13",
+    "name": "Benoît Colas",
+    "text": "Quelqu'un passe par Saint-Aubin mercredi pour emmener deux enfants à l'entraînement ?",
+    "at": "2026-11-26T08:00:00Z"
+   }
+  ],
+  "competitors": [
+   {
+    "id": "k1",
+    "uid": "m7",
+    "name": "Éric Royer",
+    "text": "Bravo à tous pour la saison : neuf podiums régionaux et deux nationaux. Le bilan sportif arrive dans les documents.",
+    "at": "2026-11-27T21:00:00Z"
+   },
+   {
+    "id": "k2",
+    "uid": "m5",
+    "name": "Nadia Benali",
+    "text": "Week-end national de mars : le gîte a 24 places, inscrivez-vous tôt.",
+    "at": "2026-12-01T07:30:00Z"
+   }
+  ],
+  "committee": [
+   {
+    "id": "b1",
+    "uid": "m4",
+    "name": "Thierry Morvan",
+    "text": "Les comptes de novembre sont à jour. Il reste trois cotisations à relancer.",
+    "at": "2026-11-28T20:00:00Z"
+   },
+   {
+    "id": "b2",
+    "uid": "m6",
+    "name": "Pascal Leroux",
+    "text": "Le nouveau site est en ligne : relisez la page « Adhérer » avant la rentrée de janvier.",
+    "at": "2026-11-30T19:00:00Z"
+   }
+  ]
+ }
+}

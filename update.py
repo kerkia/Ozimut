@@ -95,7 +95,8 @@ ENGINE_VERSION = 14
 #   6 (2026-10-14): evaluation.json, the duels called right weighted by each circuit's runners (not once per circuit)
 #   7 (2026-10-15): ask/*.parquet, the tables « IA » queries in the browser (site_ask.py)
 #   8 (2026-11-15): mostraces.json, the runners with the most races (Statistiques › « Les plus actifs »)
-EXTRAS_VERSION = 8
+#   9 (2026-12-01): clubsite/p<n>.json, the clubs' websites' public digest (site_clubsite.py, docs/sites/design.md)
+EXTRAS_VERSION = 9
 COMPUTED = ("fair", "top6w")   # in this order: the Ozimut method (top6w) is derived from the usual level (fair)
 
 
@@ -118,6 +119,7 @@ def migrate(db: Path, out: Path) -> bool:
         print("migration: second-stage site data rebuilt")
         import site_extras
         site_extras.main(out)
+        _clubsite(out)                                  # (after site_extras: the digest reads its files)
         _set_versions(db)
         DEPLOY_PENDING.touch()
         print(f"migration done in {time.monotonic() - t0:.0f}s")
@@ -549,8 +551,18 @@ def _provisional(args) -> None:
         print(f"provisional: {st}")
         if st.get("changed") or st.get("added") or st.get("reshaped"):
             DEPLOY_PENDING.touch()
+            _clubsite(france.COUNTRY.data_dir(args.out))   # the clubs' sites show the organisers' lists just found
     except Exception as e:                       # the pilot must never stop the site's update
         print(f"provisional: failed — {type(e).__name__}: {e}")
+
+
+def _clubsite(out: Path) -> None:
+    """The clubs' websites' digest (site_clubsite.py) of a country's folder; a failure never stops the run."""
+    try:
+        import site_clubsite
+        site_clubsite.safe_build(out)
+    except Exception as e:
+        print(f"club sites' digest: not built — {type(e).__name__}: {e}")
 
 
 def day_point_due(out: Path) -> bool:

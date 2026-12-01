@@ -1326,6 +1326,8 @@ export async function signedIn(s) {
   if (s.lic && data.loadedCountry() === "FR") store.set({ lastRunner: s.lic });
   let next = null;
   try { next = sessionStorage.getItem("ocn.after"); sessionStorage.removeItem("ocn.after"); } catch (e) {}
+  // a club site's members' page (/<name>/membres…, docs/sites/design.md) asked for before the login: back to it
+  if (next && /^\/[a-z0-9][a-z0-9-]{2,39}\/membres(\/[a-z0-9-]*)?(\?[^#]*)?$/.test(next)) { location.assign(next); return; }
   // the page asked for before the login, else the modules page (homeOf)
   location.hash = next && next.startsWith("#/") && next !== "#/" ? next : homeOf(s);
   pushBoot();

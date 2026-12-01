@@ -9,6 +9,8 @@ import { managersOf, orgsOf, ready as orgsReady } from "../../_lib/orgs.js";
 import { dropAccount } from "../../_lib/billing.js";
 import { forgetUser as forgetTrainings } from "../../_lib/trainings.js";
 import { forgetUser as forgetShares } from "../../_lib/shares.js";
+import { forgetUser as forgetClubhub } from "../../_lib/clubhub.js";
+import { forgetSiteUser } from "../../_lib/sites.js";
 
 export const onRequestPost = withUser(async ({ request, env }, user) => {
   const b = await readBody(request);
@@ -249,6 +251,12 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
   try { await forgetTrainings(env, user.id); } catch (e) { /* the account goes all the same */ }
   // the analyses shared with it (docs/analyses/sharing.md): its place in each record; what it shared goes with its runs and tracks
   try { await forgetShares(env, user.id); } catch (e) { /* the account goes all the same */ }
+  // the clubs' members' areas (api/clubhub): its cards and photos, its entries to come and its ads go; the entries it made
+  // for others stay, unsigned; its messages stay under « ancien membre »
+  try { await forgetClubhub(env, user.id); } catch (e) { /* the account goes all the same */ }
+  // the clubs' websites (docs/sites/design.md): nothing of a club's site goes; its name and number leave their logs, versions
+  // and uploads, its articles lose their `by` (their public byline stays)
+  try { await forgetSiteUser(env, user.id); } catch (e) { /* the account goes all the same */ }
   // the relay simulator's added runners (a table that may not exist yet: migration 0008)
   try { await env.DB.prepare("DELETE FROM relay_runners WHERE user_id = ?").bind(user.id).run(); } catch (e) {}
   // the entries (migration 0031; docs/clubs/design.md §3): its runners (« Mes coureurs ») go, its entries to come — its own and

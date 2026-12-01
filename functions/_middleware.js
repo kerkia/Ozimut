@@ -12,6 +12,7 @@
 import { DATA_ACCESS, adminOnly } from "./_lib/access.js";
 import { turnstileOn } from "./_lib/turnstile.js";
 import { countRefused } from "./_lib/robots.js";
+import { isSitePath } from "./_lib/sitenames.js";
 
 export const COOKIE = "cnx_session";
 // Deny by default: only these (canonical) paths are served without a session.
@@ -31,6 +32,7 @@ const PUBLIC = [/^\/$/, /^\/index\.html$/, /^\/robots\.txt$/, /^\/assets\//, /^\
   // Ozimut's own billing (docs/billing/design.md): Stripe's webhook — no session, its signature is its proof — and the pricing
   // page's figures, which answer 404 « off » until the switch is live (both checked in api/billing)
   /^\/api\/billing\/(webhook|offer)$/,
+  /^\/api\/sites\/contact$/,   // a club site's contact form: Turnstile, its limits and the site checked there (api/sites)
   /^\/e\/[A-Za-z0-9-]{1,40}$/,   // /e/<name>: a club's trainings, a redirect to the page (functions/e)
   /^\/t\/[A-Za-z0-9]{0,12}$/, /^\/\.well-known\/(assetlinks\.json|apple-app-site-association)$/];
 const RECHECK_MS = 3600e3;       // how often a session is re-validated against the accounts database
@@ -184,6 +186,9 @@ export async function onRequest(context) {
     return new Response(JSON.stringify({ error: "app" }), { status: 403, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
   }
   if (PUBLIC.some((re) => re.test(path))) return next();
+  // the clubs' public sites (docs/sites/design.md): /<name>… read by anyone, no guest pass; their Function reads the session
+  // itself (functions/[site]/[[path]].js). Only a first segment that is a site's name and none of the app's (_lib/sitenames.js)
+  if ((request.method === "GET" || request.method === "HEAD") && isSitePath(path)) return next();
   const s = await readSession(request, env.SESSION_SECRET);
   if (!s?.uid) {                      // only account sessions count (the name+licence login is gone)
     if ((request.method === "GET" || request.method === "HEAD") && guestMay(path)) {

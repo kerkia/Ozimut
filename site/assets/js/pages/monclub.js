@@ -17,6 +17,8 @@ import * as offers from "../offers.js";
 
 const BASE = "#/monclub";
 const ROLES = ["manager", "organiser", "mapper", "treasurer", "coach"];
+// the website's roles (docs/sites/design.md « Roles and rights »): offered while the builder is the administrators' (SITES_OPEN)
+const rolesShown = () => (auth.session()?.admin ? [...ROLES, "webmaster", "editor"] : ROLES);
 const MODES = ["self", "champ", "all", "case"];
 
 async function api(path = "", { method = "GET", body } = {}) {
@@ -136,6 +138,8 @@ async function clubPage(main, pick, shown, mine, q) {
   catch (e) { main.innerHTML = html`<div class="notice">${errText(e)}</div>`; return { title: t("mc.title") }; }
   const org = D.org, R = D.rights || {}, me = D.me;
   const tabs = [["membres", t("mc.tab.membres")], ["evenements", t("mc.tab.evenements")], ["cartes", t("mc.tab.cartes")], ["comptes", t("mc.tab.comptes")]];
+  // « Site web » (docs/sites/design.md): the administrators' only for now, on a club that has a manager
+  if (auth.session()?.admin && org.state === "claimed") tabs.push(["site", t("mc.tab.site")]);
   if (R.manage || R.treasure) tabs.push(["reglages", t("mc.tab.reglages")]);
   // « Formule » (docs/billing/design.md §6, §9): the purchase gate's tab, to the managers and treasurers, when billing is on
   if (R.manage || R.treasure) { await offers.ready(); const name = offers.clubTab(); if (name) tabs.push(["formule", name]); }
@@ -168,6 +172,7 @@ async function clubPage(main, pick, shown, mine, q) {
     else if (k === "evenements") eventsTab(panel, ctx);
     else if (k === "cartes") otherModule(panel, ctx, () => import("./clubmaps.js"));
     else if (k === "comptes") otherModule(panel, ctx, () => import("./clubaccounts.js"));
+    else if (k === "site") otherModule(panel, ctx, () => import("./clubsite.js"));
     else if (k === "reglages") settingsTab(panel, ctx);
     else if (k === "formule") { panel.innerHTML = offers.clubSection(org); offers.bindClub(panel, org).catch(() => {}); }
   };
@@ -190,7 +195,7 @@ function membersTab(panel, { org, D, R, me, redraw }) {
   const list = D.members || [];
   const ok = list.filter((m) => m.state === "ok"), waiting = list.filter((m) => m.state === "pending");
   const chips = (m) => (R.manage
-    ? html`<span class="chips">${ROLES.map((r) => html`<button type="button" class="chip toggle" data-role="${r}" data-uid="${m.uid}" aria-pressed="${m.roles.includes(r)}" title="${t(`mc.role.${r}.hint`)}"><span class="tick"></span>${roleLabel(r)}</button>`)}</span>`
+    ? html`<span class="chips">${rolesShown().map((r) => html`<button type="button" class="chip toggle" data-role="${r}" data-uid="${m.uid}" aria-pressed="${m.roles.includes(r)}" title="${t(`mc.role.${r}.hint`)}"><span class="tick"></span>${roleLabel(r)}</button>`)}</span>`
     : m.roles.length ? m.roles.map((r) => html`<span class="tag mc-role">${roleLabel(r)}</span> `) : html`<span class="muted">—</span>`);
   panel.innerHTML = html`
     ${!R.member ? html`<div class="notice info">${t("mc.notMember")}</div>` : ""}
@@ -211,7 +216,7 @@ function membersTab(panel, { org, D, R, me, redraw }) {
     ${R.manage ? html`<section class="card"><div class="card-head"><div><h2>${t("mc.inv.title")}</h2><div class="hint">${t("mc.inv.hint")}</div></div></div>
       <div class="card-body stack" style="gap:10px">
         <div class="row" style="align-items:flex-end">
-          <div class="field"><span>${t("mc.inv.roles")}</span><span class="chips">${ROLES.map((r) => html`<button type="button" class="chip toggle" data-inv-role="${r}" aria-pressed="false"><span class="tick"></span>${roleLabel(r)}</button>`)}</span></div>
+          <div class="field"><span>${t("mc.inv.roles")}</span><span class="chips">${rolesShown().map((r) => html`<button type="button" class="chip toggle" data-inv-role="${r}" aria-pressed="false"><span class="tick"></span>${roleLabel(r)}</button>`)}</span></div>
           <label class="field"><span>${t("mc.inv.until")}</span><input type="date" id="mc-inv-until"></label>
           <label class="field"><span>${t("mc.inv.days")}</span><input type="number" id="mc-inv-days" min="1" max="60" value="14" style="width:80px"></label>
           <button type="button" class="btn btn-primary" id="mc-inv-make">${t("mc.inv.make")}</button></div>

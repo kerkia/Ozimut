@@ -175,6 +175,67 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         y marcadas, para marcar los pagos. La compensación entre dos clubes que la han aceptado ambos es solo informativa. Cuando se
         elimina una cuenta, las líneas de las cuentas de los clubes que le conciernen permanecen en esas cuentas, sin vínculo con la
         cuenta.</p>
+      <h2 style="font-size:16px">Sitios web de los clubes</h2>
+      <p>Un club, un comité, una federación regional o un evento puede tener su sitio web público en ${SITE}, en la dirección
+        ozimut.com/&lt;nombre&gt; (desde el 1 de diciembre de 2026; por ahora solo los administradores del sitio los construyen).
+        <b>El club es el editor de su sitio</b>: elige su contenido, responde de él, y su aviso legal nombra a la asociación y a su
+        director de la publicación; ${SITE} es su alojamiento. Para cada sitio se guardan, en el almacenamiento del sitio (Cloudflare):
+        sus páginas, su apariencia y sus ajustes, el borrador en curso y las 30 últimas versiones publicadas (con la fecha, el nombre de
+        quien las publicó y una nota opcional); sus artículos, con el nombre del autor que se muestra bajo el artículo; las imágenes
+        subidas, con su texto alternativo, su crédito, quién las subió y cuándo, y una casilla con la que el club afirma que los padres de
+        los menores reconocibles han dado su permiso; un registro de las 200 últimas acciones (quién publicó o cambió qué, y cuándo). Lo
+        que el club escribe y muestra allí — textos, fotos, nombres de personas — es responsabilidad suya: solo publica una foto o un
+        nombre con el permiso de las personas afectadas. El registro y las versiones solo los ven los responsables y webmasters del
+        club.</p>
+      <p>Una parte de los bloques de un sitio se rellena sola con lo que ${SITE} ya sabe del club: su agenda, sus eventos y
+        entrenamientos, las inscripciones abiertas, sus mapas cuyos derechos permiten mostrar una miniatura, los análisis abiertos a los
+        visitantes, su palmarés, cifras de conjunto y los resultados de sus socios tal como los publican los organizadores y la
+        federación, solo durante el periodo que la federación muestra sin iniciar sesión. Un corredor anonimizado (ver «Tus derechos»)
+        nunca aparece en ellos. Los menores aparecen con su nombre y la inicial de su apellido, salvo si el club elige el nombre completo.
+        La clasificación de los socios solo la ven los socios del club con la sesión iniciada, salvo si el club la hace pública o no la
+        muestra; el club puede también no mostrar los resultados de sus socios. Un entrenamiento que no está abierto a todos solo aparece,
+        para quien no es socio del club, con su nombre, su fecha y el número de inscritos. Un socio que no quiere aparecer se lo pide al
+        webmaster de su club, que lo retira de todos los bloques; también puede dirigirse a ${SITE} (ver «Tus derechos»).</p>
+      <p><b>Recuento de visitas:</b> un sitio cuenta sus visitas por día y por página, y el nombre del sitio del que viene el visitante
+        (un buscador, por ejemplo); nada más — ni dirección IP, ni cookie, ni identificador, ni navegador. Estas cifras se guardan con el
+        sitio y solo las ven sus responsables y webmasters. Un sitio público no instala ninguna cookie; el navegador solo puede recordar
+        allí la elección del tema claro u oscuro.</p>
+      <p><b>Formulario de contacto:</b> el mensaje de un visitante (su nombre, su correo electrónico, el asunto y el texto) se envía por
+        correo a los miembros de la junta del club que el asunto designa (a sus responsables, si no), y su respuesta va directamente a la
+        dirección del visitante. ${SITE} no guarda el mensaje. El servicio Turnstile de Cloudflare comprueba que lo envía una persona, y el
+        número de mensajes está limitado por dirección IP, con un contador que se borra al cabo de un día aproximadamente.</p>
+      <p>Un sitio se guarda hasta que el club lo elimina, con todo lo que contiene. Cuando se elimina una cuenta, nada del sitio de un
+        club desaparece: el nombre y el número de la cuenta se retiran del registro, de las versiones y de las imágenes, y sus artículos
+        siguen con el nombre de autor que muestran, salvo que se pida al club retirarlos. Los sitios de demostración son totalmente
+        inventados: sus personas, clubes y lugares no existen.</p>
+      <h2 style="font-size:16px">Área de socios de los clubes</h2>
+      <p>El área de socios de un sitio (ozimut.com/&lt;nombre&gt;/membres, desde el 1 de diciembre de 2026) solo está abierta a los socios
+        del club que han iniciado sesión con su cuenta de ${SITE}; los buscadores no la indexan. Contiene:</p>
+      <ul>
+        <li><b>Mi perfil</b>: tu teléfono y una dirección de correo, que muestras o no a los demás socios (cada uno por separado, ocultos
+          por defecto), tu sexo (para tu categoría), tus números de pinza SportIdent (cinco como máximo), una foto y una persona a la que
+          avisar en caso de urgencia (nombre y teléfono), que solo ven los responsables del club.</li>
+        <li><b>El directorio</b>: los socios del club, con su nombre, su categoría, sus funciones, sus números de pinza, su foto, y su
+          correo y su teléfono solo si han elegido mostrarlos.</li>
+        <li><b>Inscripciones a carreras</b>: el responsable de inscripciones del club abre una carrera; cada socio se inscribe, o
+          inscribe a uno de sus corredores («Mis corredores») o a otro socio del club. Una inscripción guarda el nombre, el número de
+          licencia, la categoría, el recorrido, la pinza o su alquiler, las opciones (plazas ofrecidas o pedidas en coche compartido y
+          lugar de salida, alojamiento, comida), una observación, quién la hizo y cuándo, y quién la paga según las reglas del club; se
+          marca «fuera de plazo» o «modificada» cuando lo es. Los socios del club ven la lista de inscritos; el responsable la exporta y
+          la teclea él mismo en el sitio de la federación, y luego la marca como enviada (con su nombre y la hora): ${SITE} no envía nada
+          a la federación. Las listas quedan en el área hasta que el responsable las elimina.</li>
+        <li><b>Documentos</b> reservados a los socios (actas, reglamentos, formularios) que los responsables y webmasters dejan allí, con
+          el nombre de quién los dejó y cuándo; los retiran en cualquier momento.</li>
+        <li><b>Coche compartido y anuncios</b>: los anuncios de los socios (los 120 últimos, firmados con su nombre) y las plazas pedidas
+          en los coches que ofrecen los inscritos.</li>
+        <li><b>Mensajes</b>: los mensajes del club, por grupos (todos, jóvenes, competidores, junta), firmados por su autor; se guardan
+          los 200 últimos de cada grupo. Cada uno retira los suyos; los responsables pueden retirar cualquier anuncio o mensaje.</li>
+      </ul>
+      <p>Base legal: la ejecución del servicio que el club presta a sus socios. Lo que un socio no quiere mostrar en el área, pide al club
+        (a sus responsables) que lo retire, o lo quita él mismo de su perfil. Cuando se elimina una cuenta, su ficha y su foto en cada club,
+        sus inscripciones a carreras futuras, sus anuncios y sus peticiones de plaza se borran; las inscripciones que hizo para otros
+        quedan, sin su nombre; sus mensajes quedan, firmados «antiguo socio». El área de socios de un sitio de demostración funciona en el
+        navegador, con personas inventadas: no se envía nada.</p>
       <h2 style="font-size:16px">Desde tu móvil</h2>
       <p>«Desde mi móvil» lleva una foto del mapa o un archivo (un track) de tu móvil a tu ordenador: el archivo espera en el almacenamiento del sitio (Cloudflare) con un enlace de un solo uso, válido 15 minutos, y se borra en cuanto el ordenador lo ha recibido o cierras la ventana del código; un archivo nunca recibido se borra como muy tarde al día siguiente. Ni el enlace ni el archivo llevan tu nombre, y no hace falta cuenta en el móvil.</p>
       <h2 style="font-size:16px">Salud: artículos y derechos de autor</h2>

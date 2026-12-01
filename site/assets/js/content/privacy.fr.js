@@ -177,6 +177,67 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         les références reconnues et cochées le sont, pour marquer les paiements. La compensation entre deux clubs qui l'ont acceptée
         l'un et l'autre n'est qu'une information. Lorsqu'un compte est supprimé, les lignes des comptes des clubs qui le concernent restent
         dans leurs comptes, sans plus être liées au compte.</p>
+      <h2 style="font-size:16px">Sites des clubs</h2>
+      <p>Un club, un comité, une ligue ou un événement peut avoir son site web public sur ${SITE}, à l'adresse ozimut.com/&lt;nom&gt;
+        (depuis le 1er décembre 2026 ; leur construction est réservée pour l'instant aux administrateurs du site). <b>Le club est
+        l'éditeur de son site</b> : il en choisit le contenu, en répond, et ses mentions légales nomment l'association et son directeur de
+        la publication ; ${SITE} en est l'hébergeur. Pour chaque site sont gardés, dans l'espace de stockage du site (Cloudflare) : ses
+        pages, son apparence et ses réglages, le brouillon en cours et les 30 dernières versions publiées (avec la date, le nom de qui les
+        a publiées et une note facultative) ; ses articles, avec le nom d'auteur affiché sous l'article ; les images envoyées, avec leur
+        texte alternatif, leur crédit, qui les a envoyées et quand, et une case par laquelle le club atteste que les parents des mineurs
+        reconnaissables ont donné leur accord ; un journal des 200 dernières actions (qui a publié ou changé quoi, et quand). Ce que le club
+        y écrit et y montre — textes, photos, noms de personnes — relève de sa responsabilité : il ne publie une photo ou un nom qu'avec
+        l'accord des personnes concernées. Le journal et les versions ne sont vus que des responsables et des webmasters du club.</p>
+      <p>Une partie des blocs d'un site se remplit d'elle-même avec ce qu'${SITE} sait déjà du club : son agenda, ses événements et
+        ses entraînements, les inscriptions ouvertes, ses cartes dont les droits permettent de montrer une vignette, les analyses ouvertes
+        aux visiteurs, ses palmarès, des chiffres d'ensemble, et les résultats de ses membres tels que les organisateurs et la fédération
+        les publient, sur la seule période que la fédération montre sans connexion. Un coureur anonymisé (voir « Vos droits ») n'y
+        paraît jamais. Les mineurs y sont nommés par leur prénom et l'initiale de leur nom, sauf si le club choisit le nom complet. Le
+        classement des membres n'est montré qu'aux membres du club connectés, sauf si le club le rend public ou ne le montre pas du tout ;
+        le club peut aussi ne pas montrer les résultats de ses membres. Un entraînement qui n'est pas ouvert à tous n'y paraît, pour qui
+        n'est pas membre du club, que par son nom, sa date et le nombre d'inscrits. Un membre qui ne veut pas y paraître le demande au
+        webmaster de son club, qui le retire de tous les blocs ; il peut aussi s'adresser à ${SITE} (voir « Vos droits »).</p>
+      <p><b>Mesure des visites :</b> un site compte ses visites par jour et par page, et le nom du site d'où vient le visiteur (par exemple
+        un moteur de recherche) ; rien d'autre — ni adresse IP, ni cookie, ni identifiant, ni navigateur. Ces nombres sont gardés avec le
+        site et ne sont vus que de ses responsables et webmasters. Un site public ne dépose aucun cookie ; le navigateur peut seulement y
+        retenir le choix du thème clair ou sombre.</p>
+      <p><b>Formulaire de contact :</b> le message d'un visiteur (son nom, son adresse e-mail, l'objet et le texte) est envoyé par e-mail
+        aux membres du bureau du club que le sujet désigne (ses responsables, sinon), et leur réponse part directement à l'adresse du
+        visiteur. ${SITE} ne garde pas le message. Le service Turnstile de Cloudflare vérifie que l'envoi vient d'une personne, et le
+        nombre de messages est limité par adresse IP, avec un compteur effacé au bout d'un jour environ.</p>
+      <p>Un site est gardé jusqu'à ce que le club le supprime, avec tout ce qu'il contient. À la suppression d'un compte, rien du site
+        d'un club ne part : le nom et le numéro du compte sont retirés du journal, des versions et des images, et ses articles restent
+        sous le nom d'auteur qu'ils affichent, sauf demande de retrait au club. Les sites de démonstration sont entièrement inventés :
+        personnes, clubs et lieux n'existent pas.</p>
+      <h2 style="font-size:16px">Espace membres des clubs</h2>
+      <p>L'espace adhérents d'un site (ozimut.com/&lt;nom&gt;/membres, depuis le 1er décembre 2026) n'est ouvert qu'aux membres du club
+        connectés à leur compte ${SITE} ; il n'est pas indexé par les moteurs de recherche. On y trouve :</p>
+      <ul>
+        <li><b>Mon profil</b> : votre téléphone et une adresse e-mail, que vous montrez ou non aux autres membres (chacun séparément,
+          masqués par défaut), votre sexe (pour votre catégorie), vos numéros de puce SportIdent (cinq au plus), une photo, et une
+          personne à prévenir en cas d'urgence (nom et téléphone), que seuls les responsables du club voient.</li>
+        <li><b>L'annuaire</b> : les membres du club, avec leur nom, leur catégorie, leurs rôles, leurs numéros de puce, leur photo, et leur
+          e-mail et leur téléphone seulement s'ils ont choisi de les montrer.</li>
+        <li><b>Les inscriptions aux courses</b> : le responsable des inscriptions du club ouvre une course ; chaque membre s'y inscrit, ou
+          inscrit un de ses coureurs (« Mes coureurs ») ou un autre membre du club. Une inscription garde le nom, le numéro de licence, la
+          catégorie, le circuit, la puce ou sa location, les options (places offertes ou demandées en covoiturage et ville de départ,
+          hébergement, repas), une remarque, qui l'a faite et quand, et qui la paie selon les règles du club ; elle est marquée
+          « tardive » ou « modifiée » quand c'est le cas. Les membres du club voient la liste des inscrits ; le responsable l'exporte et la
+          saisit lui-même sur le site de la fédération, puis la marque comme transmise (avec son nom et l'heure) : ${SITE} n'envoie rien
+          à la fédération. Les listes restent dans l'espace jusqu'à ce que le responsable les supprime.</li>
+        <li><b>Les documents</b> réservés (comptes rendus, règlements, formulaires) que les responsables et webmasters y déposent, avec le
+          nom de qui les a déposés et quand ; ils les retirent à tout moment.</li>
+        <li><b>Covoiturage et annonces</b> : les petites annonces des membres (les 120 dernières, signées de leur nom) et les places
+          demandées dans les voitures que proposent les inscrits.</li>
+        <li><b>Messages</b> : les messages du club, par groupe (tous, jeunes, compétiteurs, bureau), signés de leur auteur ; les 200
+          derniers de chaque groupe sont gardés. Chacun retire les siens ; les responsables peuvent retirer n'importe quelle annonce ou
+          n'importe quel message.</li>
+      </ul>
+      <p>Base légale : l'exécution du service que le club rend à ses membres. Ce qu'un membre ne veut pas voir dans l'espace, il le
+        demande au club (ses responsables), ou le retire lui-même de son profil. À la suppression d'un compte, sa fiche et sa photo dans
+        chaque club, ses inscriptions aux courses à venir, ses annonces et ses demandes de place sont effacées ; les inscriptions qu'il a
+        faites pour d'autres restent, sans son nom ; ses messages restent, signés « ancien membre ». L'espace d'un site de démonstration
+        fonctionne dans le navigateur, avec des personnes inventées : rien n'y est envoyé.</p>
       <h2 style="font-size:16px">Depuis votre téléphone</h2>
       <p>« Depuis mon téléphone » fait passer une photo de la carte ou un fichier (une trace) de votre téléphone à votre ordinateur : le fichier attend dans l'espace de stockage du site (Cloudflare) sous un lien à usage unique, valable 15 minutes, et il est effacé dès que l'ordinateur l'a reçu ou que vous fermez la fenêtre du code ; un fichier jamais reçu est effacé au plus tard le lendemain. Ni le lien ni le fichier ne portent votre nom, et aucun compte n'est demandé sur le téléphone.</p>
       <h2 style="font-size:16px">Santé : articles et droits d'auteur</h2>

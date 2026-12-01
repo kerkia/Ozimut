@@ -1,0 +1,6453 @@
+{
+ "v": 1,
+ "kind": "committee",
+ "name": "CDCO 96 Haute-Vernaie",
+ "short": "CDCO 96",
+ "tagline": "Haute-Vernaie",
+ "lang": "fr",
+ "langs": [
+  "fr"
+ ],
+ "demo": true,
+ "demoNote": "comité fictif · modèle « Institution » · ozimut.com/cdco96",
+ "identity": {
+  "logo": "/assets/sites/demo/cdco96/logo.svg",
+  "address": "Maison départementale des sports\n14 rue des Tanneurs, bureau 207, 96000 Vernay-la-Ville",
+  "mail": "contact@cdco96.example",
+  "org": "96",
+  "socials": {
+   "facebook": "https://facebook.com/cdco96.example",
+   "instagram": "https://instagram.com/cdco96.example"
+  },
+  "legal": {
+   "publisher": "Comité départemental de course d'orientation de la Haute-Vernaie (CDCO 96), association loi 1901",
+   "director": "Étienne Lagrave, président"
+  }
+ },
+ "theme": {
+  "preset": "institution",
+  "primary": "#0F4B5B",
+  "accent": "#D2561A",
+  "header": "bar",
+  "hero": "split",
+  "motif": "symbols",
+  "mode": "auto",
+  "radius": 6
+ },
+ "nav": [
+  {
+   "page": "clubs"
+  },
+  {
+   "page": "calendrier"
+  },
+  {
+   "page": "parcours",
+   "label": "Parcours"
+  },
+  {
+   "page": "scolaires"
+  },
+  {
+   "page": "collectivites"
+  },
+  {
+   "page": "challenge",
+   "label": "Challenge"
+  },
+  {
+   "page": "comite"
+  },
+  {
+   "page": "contact",
+   "cta": true
+  }
+ ],
+ "pages": [
+  {
+   "id": "accueil",
+   "slug": "accueil",
+   "title": "Accueil",
+   "description": "Le comité départemental de course d'orientation de la Haute-Vernaie : six clubs, onze parcours permanents, l'orientation à l'école et dans les communes.",
+   "blocks": [
+    {
+     "id": "her1",
+     "type": "hero",
+     "props": {
+      "kicker": "Comité départemental · affilié à la FFCO",
+      "title": "La course d'orientation *partout en Haute-Vernaie*",
+      "text": "Six clubs, onze parcours permanents en accès libre, vingt-trois écoles cartographiées. Le comité fédère les clubs, forme les bénévoles, prête le matériel et accompagne écoles et communes.",
+      "style": "split",
+      "image": "/assets/sites/demo/cdco96/departement.svg",
+      "cta": {
+       "label": "Essayer un parcours permanent",
+       "href": "parcours"
+      },
+      "cta2": {
+       "label": "Trouver un club",
+       "href": "clubs"
+      }
+     }
+    },
+    {
+     "id": "doo2",
+     "type": "doors",
+     "props": {
+      "title": "Par où commencer ?",
+      "items": [
+       {
+        "title": "Je découvre",
+        "text": "Une sortie en famille, une première course, l'envie de rejoindre un club : un parcours permanent près de chez vous, le club le plus proche.",
+        "icon": "compass",
+        "link": {
+         "label": "Les parcours permanents",
+         "href": "parcours"
+        }
+       },
+       {
+        "title": "Je suis enseignant·e",
+        "text": "Cycles clés en main, carte de votre école, malles à emprunter, rencontres USEP et UNSS.",
+        "icon": "school",
+        "link": {
+         "label": "L'offre pour les écoles",
+         "href": "scolaires"
+        }
+       },
+       {
+        "title": "Je suis une collectivité",
+        "text": "Créer un parcours permanent ou cartographier une école : méthode, délais, coûts, aides.",
+        "icon": "map",
+        "link": {
+         "label": "Créer un parcours",
+         "href": "collectivites"
+        }
+       },
+       {
+        "title": "Je suis licencié·e",
+        "text": "Calendrier de tous les clubs, Challenge, formations, prêt de matériel, cartes.",
+        "icon": "users",
+        "link": {
+         "label": "Calendrier départemental",
+         "href": "calendrier"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "car3",
+     "type": "cards",
+     "props": {
+      "title": "Pour les licenciés et les clubs",
+      "columns": "4",
+      "items": [
+       {
+        "title": "Challenge départemental",
+        "text": "Huit étapes et une finale : les classements par catégorie et par club, calculés par Ozimut.",
+        "icon": "trophy",
+        "link": {
+         "label": "Les classements",
+         "href": "challenge"
+        }
+       },
+       {
+        "title": "Formations et équipe jeunes",
+        "text": "Animateur, traceur, cartographe, gestion électronique de course ; l'équipe départementale.",
+        "icon": "school",
+        "link": {
+         "label": "Les formations",
+         "href": "formations"
+        }
+       },
+       {
+        "title": "Prêt de matériel",
+        "text": "SPORTident, balises, arche, tentes, minibus : les disponibilités semaine par semaine.",
+        "icon": "flag",
+        "link": {
+         "label": "Réserver",
+         "href": "materiel"
+        }
+       },
+       {
+        "title": "Cartographie",
+        "text": "La cartothèque des 38 cartes, les projets en cours et les zones sous embargo.",
+        "icon": "map",
+        "link": {
+         "label": "La cartothèque",
+         "href": "cartographie"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "cal4",
+     "type": "calendar",
+     "props": {
+      "title": "Ce week-end en Haute-Vernaie",
+      "count": 4,
+      "view": "list",
+      "filters": false
+     }
+    },
+    {
+     "id": "wee5",
+     "type": "weekend",
+     "props": {
+      "title": "Le week-end dernier"
+     }
+    },
+    {
+     "id": "fig6",
+     "type": "figures",
+     "props": {
+      "title": "La course d'orientation en Haute-Vernaie",
+      "items": [
+       {
+        "value": "6",
+        "label": "clubs affiliés, dont 4 écoles de CO labellisées"
+       },
+       {
+        "value": "612",
+        "label": "licenciés, +9 sur un an · 129 jeunes en école de CO"
+       },
+       {
+        "value": "11",
+        "label": "parcours permanents, 133 km de circuits en accès libre"
+       },
+       {
+        "value": "38",
+        "label": "cartes de CO, dont 23 à jour"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cta7",
+     "type": "cta",
+     "props": {
+      "title": "Les 3 Jours de la Haute-Vernaie · *15-17 mai 2027*",
+      "text": "Organisés par Haut-Vernay Orientation avec le comité : environ 1 400 coureurs, une étape comptant pour le classement mondial et trois terrains inédits ou remis à jour. J1 sprint WRE à Vernay-la-Ville, J2 moyenne distance à Combe-Noire, J3 longue distance aux Grands Essarts.",
+      "cta": {
+       "label": "ozimut.com/hautvernay/3jours",
+       "href": "/hautvernay/3jours"
+      },
+      "cta2": {
+       "label": "Devenir bénévole",
+       "href": "contact"
+      },
+      "tone": "primary"
+     }
+    },
+    {
+     "id": "pos8",
+     "type": "posts",
+     "props": {
+      "title": "Actualités du comité",
+      "count": 3,
+      "layout": "featured"
+     }
+    },
+    {
+     "id": "tab9",
+     "type": "table",
+     "props": {
+      "title": "Challenge départemental · après 3 étapes sur 8",
+      "intro": "Huit étapes chez les six clubs, une finale au lac de Lanvry le 2 mai. Prochaine étape dimanche à Combe-Noire.",
+      "columns": "Rang;Club;Ville;Points",
+      "rows": [
+       {
+        "cells": "1;Haut-Vernay Orientation;Saint-Élier-le-Vernay;3 070"
+       },
+       {
+        "cells": "2;Val-d'Ange Orientation;Val-d'Ange;2 908"
+       },
+       {
+        "cells": "3;Azimut Rochebelle;Rochebelle;2 624"
+       },
+       {
+        "cells": "4;Les Boussoles de Tréval;Tréval;2 521"
+       },
+       {
+        "cells": "5;Port-Clément Sprint Orientation;Port-Clément;2 459"
+       }
+      ],
+      "footnote": "Somme des 10 meilleurs totaux de chaque club + 5 points par participation. Le classement par catégorie est sur la page du Challenge."
+     }
+    },
+    {
+     "id": "par10",
+     "type": "partners",
+     "props": {
+      "title": "Ils soutiennent le comité",
+      "items": [
+       {
+        "name": "Conseil départemental de la Haute-Vernaie",
+        "logo": "/assets/sites/demo/cdco96/partenaire-1.svg",
+        "tier": "Partenaires publics"
+       },
+       {
+        "name": "Agence nationale du Sport",
+        "logo": "/assets/sites/demo/cdco96/partenaire-2.svg",
+        "tier": "Partenaires publics"
+       },
+       {
+        "name": "SDJES 96 Jeunesse et sports",
+        "logo": "/assets/sites/demo/cdco96/partenaire-3.svg",
+        "tier": "Partenaires publics"
+       },
+       {
+        "name": "Crédit Vernois Partenaire des jeunes",
+        "logo": "/assets/sites/demo/cdco96/partenaire-4.svg",
+        "tier": "Partenaires"
+       },
+       {
+        "name": "Vernay-la-Ville",
+        "logo": "/assets/sites/demo/cdco96/partenaire-5.svg",
+        "tier": "Partenaires"
+       },
+       {
+        "name": "Office de tourisme Haute-Vernaie",
+        "logo": "/assets/sites/demo/cdco96/partenaire-6.svg",
+        "tier": "Partenaires"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "clubs",
+   "slug": "clubs",
+   "title": "Les clubs",
+   "description": "Les six clubs de course d'orientation de la Haute-Vernaie, sur la carte, et le plus proche de chez vous.",
+   "blocks": [
+    {
+     "id": "her11",
+     "type": "hero",
+     "props": {
+      "kicker": "6 clubs · 612 licenciés",
+      "title": "Six clubs, *de la côte au plateau*",
+      "text": "Sprint dans les ruelles de Port-Clément, forêts de moyenne montagne autour de Saint-Élier, marais, chaos rocheux : chaque club a ses terrains et son école de course d'orientation. Les essais sont gratuits.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "clu12",
+     "type": "clubs",
+     "props": {
+      "title": "Trouver un club près de chez moi",
+      "intro": "Choisissez votre commune : la carte montre le club le plus proche. Prêt de boussole, séance découverte gratuite et sans engagement.",
+      "map": "dept",
+      "finder": true
+     }
+    },
+    {
+     "id": "faq13",
+     "type": "faq",
+     "props": {
+      "title": "Avant de vous lancer",
+      "items": [
+       {
+        "q": "À partir de quel âge ?",
+        "a": "<p>Dès 7 ans dans les écoles de CO, et sans limite : la catégorie la plus âgée du Challenge est H80.</p>"
+       },
+       {
+        "q": "Combien coûte une licence ?",
+        "a": "<p>Entre 45 et 110 € selon l'âge et le club, assurance comprise. Le Pass'Sport et la carte « Jeunes 96 » sont acceptés partout.</p>"
+       },
+       {
+        "q": "Faut-il savoir lire une carte ?",
+        "a": "<p>Non. Les circuits verts se courent sur des chemins ; on apprend à orienter la carte dès la première séance.</p>"
+       },
+       {
+        "q": "Quel matériel ?",
+        "a": "<p>Une tenue de sport et des chaussures qui accrochent. Boussole et puce électronique sont prêtées par le club.</p>"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "calendrier",
+   "slug": "calendrier",
+   "title": "Calendrier",
+   "description": "Toutes les courses, rencontres et stages des six clubs et du comité, de décembre 2026 à juin 2027.",
+   "blocks": [
+    {
+     "id": "her14",
+     "type": "hero",
+     "props": {
+      "kicker": "Décembre 2026 – juin 2027",
+      "title": "Calendrier départemental",
+      "text": "Toutes les courses, rencontres et stages des six clubs et du comité. Chaque date vient directement des événements déclarés sur Ozimut : un changement fait par un club apparaît ici aussitôt.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "cal15",
+     "type": "calendar",
+     "props": {
+      "title": "28 événements",
+      "count": 40,
+      "view": "list",
+      "filters": true
+     }
+    },
+    {
+     "id": "ban16",
+     "type": "banner",
+     "props": {
+      "text": "Clubs : les dates de la saison 2027-2028 se demandent *jusqu'au 15 mars 2027*. La commission calendrier (Paul Mérindol) arbitre les week-ends en conflit le 3 avril.",
+      "link": {
+       "label": "Écrire à la commission",
+       "href": "contact"
+      },
+      "tone": "plain"
+     }
+    },
+    {
+     "id": "ale17",
+     "type": "alerts",
+     "props": {
+      "title": "S'abonner au calendrier",
+      "text": "Votre agenda (téléphone, Outlook, Thunderbird) se met à jour tout seul."
+     }
+    }
+   ]
+  },
+  {
+   "id": "parcours",
+   "slug": "parcours",
+   "title": "Parcours permanents",
+   "description": "Onze parcours d'orientation en accès libre et gratuit, en parc, en ville ou en forêt.",
+   "blocks": [
+    {
+     "id": "her18",
+     "type": "hero",
+     "props": {
+      "kicker": "11 parcours · accès libre et gratuit",
+      "title": "Parcours *permanents*",
+      "text": "Des bornes fixes, une carte à télécharger, des circuits de 1 à 10 kilomètres : en parc, en ville ou en forêt, l'orientation se pratique tous les jours de l'année, seul, en famille ou avec une classe.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "ste19",
+     "type": "steps",
+     "props": {
+      "title": "Comment ça marche",
+      "items": [
+       {
+        "title": "Préparer",
+        "text": "Choisissez un parcours et un circuit à votre niveau, téléchargez la carte ou scannez le QR code du panneau."
+       },
+       {
+        "title": "Trouver",
+        "text": "Chaque borne porte une plaque orange et blanche avec un numéro et un code de deux lettres."
+       },
+       {
+        "title": "Valider",
+        "text": "Notez les codes sur la carte, ou validez avec une application GPS d'orientation : chaque borne se valide à moins de 10 m."
+       }
+      ]
+     }
+    },
+    {
+     "id": "cou20",
+     "type": "courses",
+     "props": {
+      "title": "Les onze parcours",
+      "intro": "Plaque arrachée, borne couchée, panneau illisible ? Le signalement part au club gestionnaire et à la commune ; l'état du parcours s'affiche sur sa fiche jusqu'à la réparation.",
+      "map": "dept",
+      "filters": true,
+      "report": true
+     }
+    },
+    {
+     "id": "ima21",
+     "type": "image",
+     "props": {
+      "image": "/assets/sites/demo/cdco96/exemple-3.svg",
+      "alt": "Carte du parcours de l'étang du Fayard",
+      "caption": "Parcours n° 5, étang du Fayard : trois circuits, dont un vert praticable en fauteuil.",
+      "wide": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "scolaires",
+   "slug": "scolaires",
+   "title": "Scolaires",
+   "description": "L'orientation à l'école, de la maternelle au lycée : interventions, cartes d'établissement, matériel, rencontres USEP et UNSS.",
+   "blocks": [
+    {
+     "id": "her22",
+     "type": "hero",
+     "props": {
+      "kicker": "Avec l'USEP 96, l'UNSS 96 et les conseillers pédagogiques EPS",
+      "title": "L'orientation à l'école, *de la maternelle au lycée*",
+      "text": "La course d'orientation se pratique dans la cour, au parc voisin puis en forêt. Le comité vous fournit la carte de votre établissement, du matériel, des séances prêtes à l'emploi et, si vous le souhaitez, un éducateur diplômé.",
+      "style": "split",
+      "image": "/assets/sites/demo/cdco96/ecole.svg",
+      "cta": {
+       "label": "Demander une intervention",
+       "href": "contact"
+      },
+      "cta2": {
+       "label": "Mon école est-elle cartographiée ?",
+       "href": "scolaires#b-sch"
+      }
+     }
+    },
+    {
+     "id": "car23",
+     "type": "cards",
+     "props": {
+      "title": "Ce que nous proposons, cycle par cycle",
+      "columns": "3",
+      "items": [
+       {
+        "title": "Cycle 1 · maternelle",
+        "text": "Se repérer dans l'école : jeux de photos-indices, plan de la classe puis de la cour. 4 à 6 séances de 30 min.",
+        "icon": "school"
+       },
+       {
+        "title": "Cycle 2 · CP–CE2",
+        "text": "Lire un plan simple : orienter le plan, suivre un itinéraire, parcours en étoile dans la cour. 6 séances de 45 min.",
+        "icon": "map"
+       },
+       {
+        "title": "Cycle 3 · CM1–6e",
+        "text": "Choisir son itinéraire : lignes directrices, points d'attaque, course au score au parc, première sortie en forêt.",
+        "icon": "route"
+       },
+       {
+        "title": "Cycle 4 · 5e–3e",
+        "text": "Course en forêt : boussole, gestion de l'effort, relais, puces électroniques ; préparation des rencontres UNSS.",
+        "icon": "compass"
+       },
+       {
+        "title": "Lycée",
+        "text": "Champ d'apprentissage 2 : projet de course, évaluation au baccalauréat. Cycle et évaluation sur mesure.",
+        "icon": "trophy"
+       }
+      ]
+     }
+    },
+    {
+     "id": "pri24",
+     "type": "prices",
+     "props": {
+      "title": "Interventions et prêt de matériel",
+      "rows": [
+       {
+        "label": "Cycle encadré par un éducateur du comité",
+        "price": "45 € / séance",
+        "note": "Lucie Brunel (DEJEPS) ou un éducateur de club ; l'enseignant reste responsable de la classe"
+       },
+       {
+        "label": "Écoles en REP et communes de moins de 2 000 habitants",
+        "price": "gratuit",
+        "note": "pris en charge par le Conseil départemental, 40 cycles par an"
+       },
+       {
+        "label": "Animation pédagogique pour enseignants",
+        "price": "gratuit",
+        "note": "trois heures, en circonscription, avec les conseillers pédagogiques EPS"
+       },
+       {
+        "label": "Carte de votre établissement",
+        "price": "650 à 900 €",
+        "note": "relevé, dessin aux normes, fichiers modifiables · subvention départementale de 50 %"
+       },
+       {
+        "label": "Malle « Mon école s'oriente »",
+        "price": "gratuit",
+        "note": "30 balises, 30 pinces, 15 boussoles, fiches séances · 3 semaines"
+       },
+       {
+        "label": "Kit électronique collèges et lycées",
+        "price": "caution 300 €",
+        "note": "25 boîtiers SPORTident, station de lecture, logiciel · 2 semaines"
+       }
+      ],
+      "footnote": "Retrait et retour à la Maison départementale des sports, mardi et jeudi de 14 h à 18 h, ou livraison groupée par circonscription."
+     }
+    },
+    {
+     "id": "sch",
+     "type": "schools",
+     "props": {
+      "title": "Établissements cartographiés",
+      "intro": "Votre école a déjà sa carte ? Elle vous est fournie gratuitement, mise à jour, en PDF et en fichier modifiable.",
+      "map": "dept"
+     }
+    },
+    {
+     "id": "doc26",
+     "type": "documents",
+     "props": {
+      "title": "Ressources pour les enseignants",
+      "items": [
+       {
+        "label": "Douze séances pour le cycle 2",
+        "note": "Objectifs, déroulé, variantes · 24 pages"
+       },
+       {
+        "label": "Huit séances pour le cycle 3",
+        "note": "Du plan de la cour au parc · 28 pages"
+       },
+       {
+        "label": "Le plan de ma cour",
+        "note": "Gabarit à compléter avec les élèves · A3"
+       },
+       {
+        "label": "Légende simplifiée des cartes",
+        "note": "Fiche couleur à plastifier · A4"
+       },
+       {
+        "label": "Grilles d'évaluation",
+        "note": "Compétences du socle commun, modifiables"
+       },
+       {
+        "label": "Sécurité en milieu naturel",
+        "note": "Taux d'encadrement, consignes, autorisations"
+       },
+       {
+        "label": "Une classe sur un parcours permanent",
+        "note": "Préparer la sortie, la carte, les binômes"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "collectivites",
+   "slug": "collectivites",
+   "title": "Collectivités",
+   "description": "Un parcours d'orientation dans votre commune : méthode, délais, coûts indicatifs et aides.",
+   "blocks": [
+    {
+     "id": "her27",
+     "type": "hero",
+     "props": {
+      "kicker": "Communes, intercommunalités, gestionnaires d'espaces naturels",
+      "title": "Un parcours d'orientation *dans votre commune*",
+      "text": "Un parcours permanent coûte moins qu'une aire de jeux et sert toute l'année : familles, écoles, clubs, touristes. Le comité vous accompagne de l'idée à l'inauguration, puis contrôle les bornes chaque année.",
+      "style": "split",
+      "image": "/assets/sites/demo/cdco96/collectivite.svg",
+      "cta": {
+       "label": "Prendre rendez-vous",
+       "href": "contact"
+      },
+      "cta2": {
+       "label": "Coûts indicatifs",
+       "href": "collectivites#b-cost"
+      }
+     }
+    },
+    {
+     "id": "ste28",
+     "type": "steps",
+     "props": {
+      "title": "Comment se déroule un projet",
+      "intro": "Six étapes, validées avec vos services : un élu référent et un technicien suffisent de votre côté. Délibération en février, inauguration avant l'été. Pour une carte d'école seule, comptez les étapes 1, 4 et 5 : environ six semaines.",
+      "items": [
+       {
+        "title": "Premier échange · semaine 1, gratuit",
+        "text": "Vos objectifs (scolaires, tourisme, santé), le site pressenti, les publics. Nous venons en mairie."
+       },
+       {
+        "title": "Visite et faisabilité · semaines 2 à 4",
+        "text": "Repérage avec vos services et le gestionnaire du site : accès, sécurité, accessibilité, emplacements des bornes."
+       },
+       {
+        "title": "Convention et financement · semaines 4 à 9",
+        "text": "Devis, délibération du conseil, demande d'aide « Sport nature 96 » auprès du Département."
+       },
+       {
+        "title": "Cartographie · semaines 9 à 20",
+        "text": "Fond LiDAR de l'IGN, relevés sur le terrain, carte aux normes internationales, dessinée dans Ozimut Carto."
+       },
+       {
+        "title": "Tracé et pose des bornes · semaines 20 à 26",
+        "text": "Trois circuits (vert, bleu, rouge), bornes en bois de robinier avec plaque et QR code, panneau de départ."
+       },
+       {
+        "title": "Inauguration et suivi · semaine 26 et au-delà",
+        "text": "Fiche en ligne sur ce site, cartes pour l'office de tourisme, contrôle annuel des bornes, signalements traités."
+       }
+      ]
+     }
+    },
+    {
+     "id": "car29",
+     "type": "cards",
+     "props": {
+      "title": "Ce que d'autres communes ont fait",
+      "columns": "3",
+      "items": [
+       {
+        "title": "Lac de Lanvry",
+        "text": "Commune de Lanvry, 1 900 habitants · inauguré en 2023. 6 200 €, aide départementale 40 %. 16 bornes, 3 circuits, vert accessible PMR.",
+        "image": "/assets/sites/demo/cdco96/exemple-1.svg",
+        "link": {
+         "label": "Voir le parcours",
+         "href": "parcours"
+        }
+       },
+       {
+        "title": "Vieille ville de Vernay",
+        "text": "Ville de Vernay-la-Ville · inauguré en 2024. 4 800 €, financé par la ville et l'office de tourisme. 16 bornes, sprint urbain, carte en 4 langues.",
+        "image": "/assets/sites/demo/cdco96/exemple-2.svg",
+        "link": {
+         "label": "Voir le parcours",
+         "href": "parcours"
+        }
+       },
+       {
+        "title": "Étang du Fayard",
+        "text": "Commune de Saint-Élier-le-Vernay · inauguré en 2026. 8 900 €, aide départementale 40 %. 18 bornes, 3 circuits, entretien par HVO.",
+        "image": "/assets/sites/demo/cdco96/exemple-3.svg",
+        "link": {
+         "label": "Voir le parcours",
+         "href": "parcours"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "id": "quo30",
+     "type": "quote",
+     "props": {
+      "text": "Le parcours du lac est utilisé toute l'année. Au printemps, les trois écoles de la commune y viennent chaque semaine, et l'été ce sont les familles du camping. Pour un budget d'aire de jeux.",
+      "author": "Dominique Peyrac",
+      "role": "maire de Lanvry · parcours inauguré en juin 2023"
+     }
+    },
+    {
+     "id": "cost",
+     "type": "table",
+     "props": {
+      "title": "Coûts indicatifs et aides",
+      "intro": "Hors taxes, tarifs 2027. Le comité est une association : ses prix couvrent le travail des cartographes et le matériel, sans marge. Aide « Sport nature 96 » du Conseil départemental : jusqu'à 40 % d'un parcours permanent, 50 % d'une carte d'école.",
+      "columns": "Projet;Coût;Délai",
+      "rows": [
+       {
+        "cells": "Carte d'une école élémentaire;500 – 800 €;3 à 6 semaines"
+       },
+       {
+        "cells": "Carte d'un collège ou lycée avec abords;800 – 1 400 €;1 à 2 mois"
+       },
+       {
+        "cells": "Parcours urbain ou parc (≤ 1 km²);3 500 – 6 000 €;4 à 6 mois"
+       },
+       {
+        "cells": "Espace forestier (2 à 4 km², 30 bornes);6 000 – 11 000 €;6 à 9 mois"
+       },
+       {
+        "cells": "Contrôle annuel et réimpression;150 – 300 € / an;—"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cta32",
+     "type": "cta",
+     "props": {
+      "title": "Premier échange *gratuit*",
+      "text": "Étienne Lagrave, président, et Bernard Malvoisin, responsable de la cartographie, viennent vous rencontrer. collectivites@cdco96.example · 05 00 96 12 40",
+      "cta": {
+       "label": "Demander un rendez-vous",
+       "href": "contact"
+      },
+      "tone": "accent"
+     }
+    }
+   ]
+  },
+  {
+   "id": "challenge",
+   "slug": "challenge",
+   "title": "Challenge départemental",
+   "description": "Le Challenge départemental 2026-2027 : huit étapes et une finale, classements par catégorie et par club.",
+   "blocks": [
+    {
+     "id": "her33",
+     "type": "hero",
+     "props": {
+      "kicker": "Saison 2026-2027 · 8 étapes et une finale",
+      "title": "Challenge *départemental*",
+      "text": "Ouvert à tous les licenciés des clubs de la Haute-Vernaie, de 10 à 80 ans. Un circuit par catégorie à chaque étape, les points calculés et publiés par Ozimut dès que les résultats sont en ligne.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "cha34",
+     "type": "challenge",
+     "props": {
+      "title": "Classements après l'étape 3",
+      "intro": "Points = 100 × temps du premier ÷ temps du coureur, arrondis · « — » = absent · bonus de 10 % sur la finale."
+     }
+    },
+    {
+     "id": "ste35",
+     "type": "steps",
+     "props": {
+      "title": "Règlement en bref",
+      "intro": "Adopté à l'assemblée générale du 14 novembre 2026.",
+      "items": [
+       {
+        "title": "Qui est classé",
+        "text": "Licence FFCO dans un club de la Haute-Vernaie ; les licenciés d'autres départements courent sans être classés."
+       },
+       {
+        "title": "Les catégories",
+        "text": "Celles de la FFCO pour la saison ; un coureur peut courir dans une catégorie plus âgée, ses points comptent alors dans celle-ci."
+       },
+       {
+        "title": "Les points",
+        "text": "À chaque étape : 100 × temps du premier ÷ temps du coureur. Abandon ou poste manquant : 0 point."
+       },
+       {
+        "title": "Le classement final",
+        "text": "Les 5 meilleures étapes sur 8, plus la finale du 2 mai (points majorés de 10 %)."
+       },
+       {
+        "title": "Les clubs",
+        "text": "Somme des 10 meilleurs totaux individuels, plus 5 points par participation, pour valoriser le nombre."
+       },
+       {
+        "title": "Les récompenses",
+        "text": "À la finale au lac de Lanvry : les trois premiers de chaque catégorie, le club vainqueur et le club le plus progressant."
+       }
+      ]
+     }
+    },
+    {
+     "id": "doc36",
+     "type": "documents",
+     "props": {
+      "title": "À télécharger",
+      "items": [
+       {
+        "label": "Règlement complet du Challenge 2026-2027",
+        "note": "PDF, 4 pages",
+        "date": "2026-11-14"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "formations",
+   "slug": "formations",
+   "title": "Formations et équipe jeunes",
+   "description": "Formations de bénévoles (animateur, traceur, cartographe, GEC) et équipe départementale jeunes.",
+   "blocks": [
+    {
+     "id": "her37",
+     "type": "hero",
+     "props": {
+      "kicker": "Bénévoles, entraîneurs, enseignants",
+      "title": "Formations et *équipe départementale*",
+      "text": "Encadrer une séance, tracer une course, dessiner une carte, chronométrer une compétition : le comité forme chaque saison une quarantaine de bénévoles. Les frais pédagogiques sont pris en charge pour les licenciés des clubs du 96.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "for38",
+     "type": "formations",
+     "props": {
+      "title": "Formations à venir",
+      "intro": "Inscriptions en ligne avec votre compte Ozimut."
+     }
+    },
+    {
+     "id": "car39",
+     "type": "cards",
+     "props": {
+      "title": "Où mène chaque formation",
+      "columns": "3",
+      "items": [
+       {
+        "title": "Encadrer",
+        "text": "Animateur·rice de club → Entraîneur·e fédéral·e 1 → Entraîneur·e fédéral·e 2 (ligue).",
+        "icon": "users"
+       },
+       {
+        "title": "Organiser",
+        "text": "Traceur·se départemental·e → Traceur·se régional·e → Contrôleur·se des circuits. Et la gestion électronique de course (GEC).",
+        "icon": "flag"
+       },
+       {
+        "title": "Cartographier",
+        "text": "Initiation : LiDAR et relevés → Carte d'école et de parc → Cartographe de club (forêt).",
+        "icon": "map"
+       }
+      ]
+     }
+    },
+    {
+     "id": "squ40",
+     "type": "squad",
+     "props": {
+      "title": "Équipe départementale jeunes",
+      "intro": "Sélection 2026-2027 : 14 jeunes de 13 à 18 ans. Entraîneurs : Hugo Tessandier (HVO) et Solène Kerbrat (PCSO). Objectif : le Trophée des départements de la Ligue Val-d'Or–Atlantique, le 6 juin 2027. Sélection établie à partir des résultats Ozimut des 12 derniers mois et de l'avis des entraîneurs de club."
+     }
+    }
+   ]
+  },
+  {
+   "id": "materiel",
+   "slug": "materiel",
+   "title": "Prêt de matériel",
+   "description": "Le parc de matériel du comité : chronométrage électronique, balises, arche, tentes, minibus, et ses disponibilités.",
+   "blocks": [
+    {
+     "id": "her41",
+     "type": "hero",
+     "props": {
+      "kicker": "Réservé aux clubs du 96 et aux structures conventionnées",
+      "title": "Prêt de *matériel*",
+      "text": "Chronométrage électronique, balises, arche, tentes, minibus : le parc du comité équipe les courses des six clubs. Gratuit pour les dates au calendrier départemental, selon la charte de prêt adoptée en 2025.",
+      "style": "split",
+      "image": "/assets/sites/demo/cdco96/materiel.svg",
+      "cta": {
+       "label": "Réserver",
+       "href": "materiel#b-gear"
+      }
+     }
+    },
+    {
+     "id": "gear",
+     "type": "gear",
+     "props": {
+      "title": "Disponibilités sur dix semaines",
+      "intro": "Touchez une case libre pour préparer une réservation. La demande est validée par Martine Odier, responsable du matériel, sous 48 heures ; le prêt apparaît aussitôt dans la grille et dans l'onglet « Matériel » de votre événement sur Ozimut.",
+      "booking": true
+     }
+    },
+    {
+     "id": "ste43",
+     "type": "steps",
+     "props": {
+      "title": "Charte de prêt",
+      "intro": "Adoptée en comité directeur le 12 mars 2025, signée par les six clubs.",
+      "items": [
+       {
+        "title": "Demander à temps",
+        "text": "Au moins trois semaines avant l'événement ; priorité aux dates du calendrier départemental, puis à l'ordre des demandes."
+       },
+       {
+        "title": "Ce que ça coûte",
+        "text": "Gratuit pour les courses au calendrier départemental ; 30 € par week-end pour les autres usages, 0,32 € / km pour le minibus."
+       },
+       {
+        "title": "La caution",
+        "text": "500 € par club et par an, encaissée uniquement en cas de perte ou de casse non déclarée."
+       },
+       {
+        "title": "Retrait et retour",
+        "text": "Maison départementale des sports, mardi et jeudi de 14 h à 18 h ; inventaire signé dans les deux sens."
+       },
+       {
+        "title": "Au retour",
+        "text": "Boîtiers vidés et piles contrôlées ; tout boîtier manquant est signalé dans les 48 heures."
+       }
+      ]
+     }
+    },
+    {
+     "id": "doc44",
+     "type": "documents",
+     "props": {
+      "title": "À télécharger",
+      "items": [
+       {
+        "label": "Charte de prêt complète",
+        "note": "PDF",
+        "date": "2025-03-12"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "cartographie",
+   "slug": "cartographie",
+   "title": "Cartographie",
+   "description": "La cartothèque départementale : 38 cartes, leur état, les projets en cours et les zones sous embargo.",
+   "blocks": [
+    {
+     "id": "her45",
+     "type": "hero",
+     "props": {
+      "kicker": "38 cartes · 6 clubs et le comité",
+      "title": "Cartothèque *départementale*",
+      "text": "Toutes les cartes de course d'orientation du département, leur date, leur échelle et leur état. Les cartes appartiennent aux clubs qui les ont financées : le comité les recense, coordonne les projets et publie les zones interdites avant les championnats.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "car46",
+     "type": "cartotheque",
+     "props": {
+      "title": "Les cartes",
+      "intro": "Les zones hachurées sont sous embargo : avant un championnat ou une course classante, toute pratique de l'orientation y est interdite, entraînements compris.",
+      "map": "dept",
+      "embargo": true
+     }
+    },
+    {
+     "id": "tab47",
+     "type": "table",
+     "props": {
+      "title": "Qui peut utiliser une carte, et à quel prix",
+      "intro": "Tarifs 2027, décidés par chaque club propriétaire. Les fichiers sources (OCAD, Ozimut Carto) ne sont jamais cédés : une carte reste la propriété du club et de son cartographe.",
+      "columns": "Demandeur;Usage;Prix indicatif",
+      "rows": [
+       {
+        "cells": "Particulier;Entraînement personnel, carte imprimée;2 € la carte"
+       },
+       {
+        "cells": "Établissement scolaire sous convention;Séances EPS, fichiers PDF;gratuit"
+       },
+       {
+        "cells": "Club du département;Entraînement, course au calendrier;gratuit"
+       },
+       {
+        "cells": "Club hors département;Stage, course sur autorisation;0,50 € par coureur"
+       },
+       {
+        "cells": "Collectivité;Parcours, animation, tourisme;sur convention"
+       },
+       {
+        "cells": "Entreprise, événementiel;Animation commerciale;sur devis"
+       }
+      ]
+     }
+    },
+    {
+     "id": "ste48",
+     "type": "steps",
+     "props": {
+      "title": "Demander une carte",
+      "items": [
+       {
+        "title": "Demande",
+        "text": "Le bouton « Demander » de la carte, ou le formulaire de contact."
+       },
+       {
+        "title": "Avis du club",
+        "text": "Le club propriétaire répond sous 7 jours."
+       },
+       {
+        "title": "Accord",
+        "text": "Conditions, dates et zones exclues."
+       },
+       {
+        "title": "Mise à disposition",
+        "text": "Le fichier dans « Mes cartes » sur Ozimut."
+       }
+      ]
+     }
+    },
+    {
+     "id": "not49",
+     "type": "notices",
+     "props": {
+      "title": "Projets en cours",
+      "items": [
+       {
+        "tag": "HVO · 85 %",
+        "title": "Plateau des Grands Essarts",
+        "text": "Mise à jour pour les 3 Jours · B. Malvoisin · livraison mars 2027."
+       },
+       {
+        "tag": "CDCO · 70 %",
+        "title": "Vieille ville de Vernay-la-Ville",
+        "text": "Sprint WRE, normes ISSprOM · Atelier Topo-Vernaie · livraison février 2027."
+       },
+       {
+        "tag": "BDT · 40 %",
+        "title": "Forêt de Tréval Nord",
+        "text": "Nouvelle carte, LiDAR traité · R. Aubertin · livraison avril 2027."
+       },
+       {
+        "tag": "CDCO · 100 %",
+        "title": "Collège Louise-Michel et parc",
+        "text": "Carte scolaire · L. Brunel · en validation par l'établissement."
+       },
+       {
+        "tag": "PCSO · 20 %",
+        "title": "Port-Clément, les Quais",
+        "text": "Reprise du sprint de 2017 · G. Le Bihan · livraison juin 2027."
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "comite",
+   "slug": "comite",
+   "title": "Le comité",
+   "description": "Missions, bureau, licenciés, projet de développement, financeurs et documents du CDCO 96.",
+   "blocks": [
+    {
+     "id": "her50",
+     "type": "hero",
+     "props": {
+      "kicker": "Association loi 1901 · organe déconcentré de la FFCO",
+      "title": "Le comité *départemental*",
+      "text": "Le CDCO 96 réunit les six clubs de course d'orientation de la Haute-Vernaie. Il ne remplace pas les clubs : il fait ce qu'un club seul ne peut pas faire.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "tex51",
+     "type": "text",
+     "props": {
+      "title": "Nos missions",
+      "body": "<ul><li><strong>Développer</strong> la pratique partout dans le département, en particulier là où il n'existe pas de club.</li><li><strong>Accompagner les clubs</strong> : formation des bénévoles, prêt de matériel, dossiers de subvention.</li><li><strong>Coordonner</strong> le calendrier départemental et le Challenge.</li><li><strong>Porter l'action scolaire</strong> avec l'USEP, l'UNSS et l'Éducation nationale.</li><li><strong>Créer et entretenir</strong> les parcours permanents avec les collectivités.</li><li><strong>Tenir la cartothèque</strong> et publier les zones sous embargo.</li><li><strong>Repérer et accompagner</strong> les jeunes au sein de l'équipe départementale.</li></ul>",
+      "narrow": true
+     }
+    },
+    {
+     "id": "tea52",
+     "type": "team",
+     "props": {
+      "title": "Bureau, commissions et salariée",
+      "intro": "Élus à l'assemblée générale du 14 novembre 2026 pour la mandature 2025-2028.",
+      "people": [
+       {
+        "name": "Étienne Lagrave",
+        "role": "Président",
+        "text": "Val-d'Ange Orientation"
+       },
+       {
+        "name": "Agnès Ferrandier",
+        "role": "Vice-présidente",
+        "text": "Azimut Rochebelle"
+       },
+       {
+        "name": "Loïc Fontanel",
+        "role": "Secrétaire",
+        "text": "Port-Clément Sprint Orientation"
+       },
+       {
+        "name": "Martine Odier",
+        "role": "Trésorière · matériel",
+        "text": "Balise des Marais"
+       },
+       {
+        "name": "Hugo Tessandier",
+        "role": "Jeunes et équipe départementale",
+        "text": "Haut-Vernay Orientation"
+       },
+       {
+        "name": "Claire Vasseur",
+        "role": "Scolaire, USEP et UNSS",
+        "text": "Professeure d'EPS, Port-Clément"
+       },
+       {
+        "name": "Bernard Malvoisin",
+        "role": "Cartographie et parcours",
+        "text": "Haut-Vernay Orientation"
+       },
+       {
+        "name": "Régis Aubertin",
+        "role": "Formation",
+        "text": "Les Boussoles de Tréval"
+       },
+       {
+        "name": "Paul Mérindol",
+        "role": "Calendrier et arbitrage",
+        "text": "Azimut Rochebelle"
+       },
+       {
+        "name": "Camille Rozan",
+        "role": "Communication et site",
+        "text": "Haut-Vernay Orientation"
+       },
+       {
+        "name": "Lucie Brunel",
+        "role": "Agente de développement",
+        "text": "Salariée, DEJEPS"
+       },
+       {
+        "name": "Solène Kerbrat",
+        "role": "Représentante de la ligue",
+        "text": "Port-Clément Sprint Orientation"
+       }
+      ]
+     }
+    },
+    {
+     "id": "clu53",
+     "type": "clubfigures",
+     "props": {
+      "title": "Les licenciés, saison après saison",
+      "pyramid": true,
+      "seasons": true
+     }
+    },
+    {
+     "id": "tab54",
+     "type": "table",
+     "props": {
+      "title": "Licences des six clubs",
+      "intro": "Saison 2026-2027, au 30 novembre.",
+      "columns": "Club;Licenciés;Moins de 20 ans;Femmes;Évolution",
+      "rows": [
+       {
+        "cells": "Haut-Vernay Orientation;142;55;41 %;+6"
+       },
+       {
+        "cells": "Port-Clément Sprint Orientation;78;30;45 %;+4"
+       },
+       {
+        "cells": "Balise des Marais;96;37;43 %;−3"
+       },
+       {
+        "cells": "Azimut Rochebelle;118;46;40 %;+5"
+       },
+       {
+        "cells": "Val-d'Ange Orientation;87;34;45 %;−2"
+       },
+       {
+        "cells": "Les Boussoles de Tréval;91;35;42 %;−1"
+       },
+       {
+        "cells": "Haute-Vernaie;612;236;42 %;+9"
+       }
+      ]
+     }
+    },
+    {
+     "id": "car55",
+     "type": "cards",
+     "props": {
+      "title": "Projet de développement 2025-2028",
+      "intro": "Adopté à l'assemblée générale de novembre 2025.",
+      "columns": "4",
+      "items": [
+       {
+        "title": "Axe 1 · Pratiquer partout",
+        "text": "Un parcours permanent à moins de 20 minutes de chaque habitant. 11 parcours sur 15 visés.",
+        "icon": "compass"
+       },
+       {
+        "title": "Axe 2 · Jeunes et scolaires",
+        "text": "La CO dans les programmes d'EPS de chaque circonscription. 23 établissements cartographiés sur 30.",
+        "icon": "school"
+       },
+       {
+        "title": "Axe 3 · Clubs et bénévoles",
+        "text": "Former des traceurs et des cartographes dans chaque club. 13 traceurs formés sur 20.",
+        "icon": "users"
+       },
+       {
+        "title": "Axe 4 · Grands événements",
+        "text": "Les 3 Jours 2027, puis une candidature nationale en 2028. 1 400 coureurs attendus.",
+        "icon": "trophy"
+       }
+      ]
+     }
+    },
+    {
+     "id": "tab56",
+     "type": "table",
+     "props": {
+      "title": "Nos financeurs et l'usage des fonds",
+      "intro": "Budget 2026 : 84 600 €. Le comité rend compte chaque année de l'utilisation des aides publiques ; les bilans sont joints aux documents d'assemblée générale.",
+      "columns": "Financeur;Montant;Usage",
+      "rows": [
+       {
+        "cells": "Conseil départemental de la Haute-Vernaie;31 000 €;Convention 2025-2028 : action scolaire, poste d'agente de développement à 50 %, aide « Sport nature 96 »"
+       },
+       {
+        "cells": "Agence nationale du Sport (PSF);9 500 €;Équipe départementale jeunes, formation de 12 traceurs et cartographes, kit SPORTident collèges"
+       },
+       {
+        "cells": "Partenaires privés et recettes propres;44 100 €;Interventions scolaires, cartes d'écoles, prestations aux collectivités, Crédit Vernois, cotisations des clubs"
+       }
+      ]
+     }
+    },
+    {
+     "id": "doc57",
+     "type": "documents",
+     "props": {
+      "title": "Documents",
+      "items": [
+       {
+        "label": "Procès-verbal de l'AG du 14 novembre 2026",
+        "note": "Rapports moral, sportif et financier · élection du bureau",
+        "date": "2026-11-14"
+       },
+       {
+        "label": "Procès-verbal de l'AG du 15 novembre 2025",
+        "note": "Adoption du projet de développement 2025-2028",
+        "date": "2025-11-15"
+       },
+       {
+        "label": "Projet de développement 2025-2028",
+        "note": "Quatre axes, indicateurs, budget pluriannuel · 2,4 Mo",
+        "date": "2025-11-15"
+       },
+       {
+        "label": "Budget prévisionnel 2027",
+        "note": "Adopté le 14 novembre 2026",
+        "date": "2026-11-14"
+       },
+       {
+        "label": "Comptes 2025-2026",
+        "note": "Bilan et compte de résultat, rapport du vérificateur",
+        "date": "2026-11-14"
+       },
+       {
+        "label": "Bilan de la convention d'objectifs 2025-2026",
+        "note": "Remis au Conseil départemental le 30 septembre 2026",
+        "date": "2026-09-30"
+       },
+       {
+        "label": "Statuts et règlement intérieur",
+        "note": "Version du 15 novembre 2025",
+        "date": "2025-11-15"
+       }
+      ]
+     }
+    },
+    {
+     "id": "cta58",
+     "type": "cta",
+     "props": {
+      "title": "Candidatures à l'organisation 2028 · *clôture le 31 janvier 2027*",
+      "text": "Les clubs candidatent pour accueillir en 2028 le championnat départemental (sprint, moyenne distance, nuit), la finale du Challenge et la Fête de l'orientation. Une candidature nationale du comité est à l'étude.",
+      "cta": {
+       "label": "Déposer une candidature",
+       "href": "contact"
+      },
+      "tone": "plain"
+     }
+    }
+   ]
+  },
+  {
+   "id": "contact",
+   "slug": "contact",
+   "title": "Contact",
+   "description": "Écrire au comité : chaque message part directement à la bonne personne.",
+   "blocks": [
+    {
+     "id": "her59",
+     "type": "hero",
+     "props": {
+      "kicker": "Maison départementale des sports · Vernay-la-Ville",
+      "title": "Contacter *le comité*",
+      "text": "Choisissez l'objet de votre message : il part directement à la bonne personne.",
+      "style": "type"
+     }
+    },
+    {
+     "id": "con60",
+     "type": "contact",
+     "props": {
+      "title": "Écrire au comité",
+      "intro": "Découvrir la course d'orientation : Lucie Brunel · scolaires : Claire Vasseur et Lucie Brunel · collectivités : Étienne Lagrave et Bernard Malvoisin · matériel : Martine Odier · cartographie : Bernard Malvoisin · formations : Régis Aubertin.",
+      "subjects": [
+       {
+        "label": "Découvrir la course d'orientation",
+        "to": "manager"
+       },
+       {
+        "label": "Scolaires",
+        "to": "coach"
+       },
+       {
+        "label": "Collectivités et parcours permanents",
+        "to": "manager"
+       },
+       {
+        "label": "Matériel",
+        "to": "treasurer"
+       },
+       {
+        "label": "Cartographie",
+        "to": "organiser"
+       },
+       {
+        "label": "Formations",
+        "to": "coach"
+       },
+       {
+        "label": "Autre",
+        "to": "webmaster"
+       }
+      ]
+     }
+    },
+    {
+     "id": "loc61",
+     "type": "location",
+     "props": {
+      "title": "Nous trouver",
+      "address": "Maison départementale des sports\n14 rue des Tanneurs, bureau 207\n96000 Vernay-la-Ville",
+      "access": "<p><strong>Accueil</strong> : mardi et jeudi, 9 h – 12 h 30 et 14 h – 18 h. Autres jours sur rendez-vous.</p><p><strong>Accès</strong> : gare de Vernay-la-Ville à 8 minutes à pied ; bus 4 et 7, arrêt « Tanneurs » ; parking de la Maison des sports (gratuit, 60 places).</p><p><strong>Téléphone</strong> : 05 00 96 12 40</p>"
+     }
+    }
+   ]
+  }
+ ],
+ "maps": {
+  "dept": {
+   "w": 620,
+   "h": 520,
+   "outline": [
+    [
+     120,
+     40
+    ],
+    [
+     200,
+     30
+    ],
+    [
+     270,
+     48
+    ],
+    [
+     340,
+     30
+    ],
+    [
+     410,
+     45
+    ],
+    [
+     470,
+     30
+    ],
+    [
+     530,
+     60
+    ],
+    [
+     565,
+     110
+    ],
+    [
+     550,
+     170
+    ],
+    [
+     580,
+     230
+    ],
+    [
+     560,
+     300
+    ],
+    [
+     575,
+     360
+    ],
+    [
+     540,
+     420
+    ],
+    [
+     480,
+     470
+    ],
+    [
+     410,
+     455
+    ],
+    [
+     350,
+     490
+    ],
+    [
+     280,
+     470
+    ],
+    [
+     220,
+     480
+    ],
+    [
+     160,
+     450
+    ],
+    [
+     120,
+     400
+    ],
+    [
+     95,
+     350
+    ],
+    [
+     110,
+     320
+    ],
+    [
+     80,
+     290
+    ],
+    [
+     100,
+     262
+    ],
+    [
+     72,
+     230
+    ],
+    [
+     95,
+     190
+    ],
+    [
+     80,
+     150
+    ],
+    [
+     105,
+     110
+    ],
+    [
+     90,
+     75
+    ]
+   ],
+   "forest": [
+    [
+     [
+      515,
+      226
+     ],
+     [
+      508,
+      239.5
+     ],
+     [
+      494.8,
+      247.4
+     ],
+     [
+      483.4,
+      253.8
+     ],
+     [
+      470,
+      253.2
+     ],
+     [
+      457.1,
+      252.8
+     ],
+     [
+      440.6,
+      251.3
+     ],
+     [
+      435.9,
+      238.1
+     ],
+     [
+      441,
+      226
+     ],
+     [
+      437,
+      214.3
+     ],
+     [
+      440.6,
+      200.7
+     ],
+     [
+      455.1,
+      195.1
+     ],
+     [
+      470,
+      193
+     ],
+     [
+      482.8,
+      199.4
+     ],
+     [
+      488.1,
+      210.4
+     ],
+     [
+      500.6,
+      215.1
+     ]
+    ],
+    [
+     [
+      446.9,
+      148
+     ],
+     [
+      439.4,
+      157.8
+     ],
+     [
+      433.1,
+      166.1
+     ],
+     [
+      422.4,
+      169.7
+     ],
+     [
+      412,
+      171.7
+     ],
+     [
+      399,
+      175.1
+     ],
+     [
+      389.7,
+      167.2
+     ],
+     [
+      389.9,
+      155.9
+     ],
+     [
+      383.8,
+      148
+     ],
+     [
+      380,
+      136.6
+     ],
+     [
+      388.5,
+      127.8
+     ],
+     [
+      399.5,
+      122.1
+     ],
+     [
+      412,
+      122.7
+     ],
+     [
+      420.3,
+      130.8
+     ],
+     [
+      430,
+      132.5
+     ],
+     [
+      445.4,
+      136.1
+     ]
+    ],
+    [
+     [
+      362,
+      436
+     ],
+     [
+      359.1,
+      449.2
+     ],
+     [
+      348.7,
+      458.9
+     ],
+     [
+      336,
+      465
+     ],
+     [
+      322,
+      474.4
+     ],
+     [
+      305.5,
+      470.3
+     ],
+     [
+      299.5,
+      455.3
+     ],
+     [
+      289.4,
+      447.6
+     ],
+     [
+      276.6,
+      436
+     ],
+     [
+      280.3,
+      421.2
+     ],
+     [
+      290.6,
+      409
+     ],
+     [
+      306.2,
+      403.3
+     ],
+     [
+      322,
+      410.3
+     ],
+     [
+      334.1,
+      410.9
+     ],
+     [
+      354.6,
+      408
+     ],
+     [
+      365.4,
+      420.5
+     ]
+    ],
+    [
+     [
+      540.2,
+      404
+     ],
+     [
+      536.8,
+      414.3
+     ],
+     [
+      528.7,
+      421.8
+     ],
+     [
+      521.5,
+      432
+     ],
+     [
+      508,
+      434.5
+     ],
+     [
+      498.1,
+      424.5
+     ],
+     [
+      489.3,
+      420.1
+     ],
+     [
+      475.5,
+      415.6
+     ],
+     [
+      471.6,
+      404
+     ],
+     [
+      474.8,
+      392.2
+     ],
+     [
+      483.6,
+      383
+     ],
+     [
+      498.3,
+      383.8
+     ],
+     [
+      508,
+      383.5
+     ],
+     [
+      521.4,
+      376.2
+     ],
+     [
+      534.6,
+      381.1
+     ],
+     [
+      537.7,
+      393.4
+     ]
+    ],
+    [
+     [
+      254,
+      186
+     ],
+     [
+      250.8,
+      192.7
+     ],
+     [
+      248.9,
+      200.6
+     ],
+     [
+      241.6,
+      206
+     ],
+     [
+      232,
+      201.8
+     ],
+     [
+      225.5,
+      199.6
+     ],
+     [
+      215.6,
+      200.1
+     ],
+     [
+      208.9,
+      194.2
+     ],
+     [
+      207.1,
+      186
+     ],
+     [
+      209.2,
+      177.9
+     ],
+     [
+      218.8,
+      174.6
+     ],
+     [
+      225.9,
+      173.4
+     ],
+     [
+      232,
+      166.4
+     ],
+     [
+      241.9,
+      165.5
+     ],
+     [
+      247.7,
+      172.5
+     ],
+     [
+      252.3,
+      178.8
+     ]
+    ],
+    [
+     [
+      280.8,
+      124
+     ],
+     [
+      281.9,
+      131.1
+     ],
+     [
+      278.6,
+      138.3
+     ],
+     [
+      268.7,
+      137.9
+     ],
+     [
+      262,
+      136.7
+     ],
+     [
+      254.4,
+      139.9
+     ],
+     [
+      246.1,
+      137.7
+     ],
+     [
+      241.1,
+      131.5
+     ],
+     [
+      238.8,
+      124
+     ],
+     [
+      245,
+      118
+     ],
+     [
+      251.8,
+      115.3
+     ],
+     [
+      254.5,
+      108.4
+     ],
+     [
+      262,
+      104
+     ],
+     [
+      269.7,
+      108
+     ],
+     [
+      275.9,
+      112.1
+     ],
+     [
+      280.7,
+      117.3
+     ]
+    ],
+    [
+     [
+      368.4,
+      82
+     ],
+     [
+      369.5,
+      90.7
+     ],
+     [
+      359.5,
+      94.5
+     ],
+     [
+      351,
+      94.5
+     ],
+     [
+      345,
+      99.8
+     ],
+     [
+      335.7,
+      101.3
+     ],
+     [
+      327.5,
+      97
+     ],
+     [
+      321,
+      90.5
+     ],
+     [
+      323.3,
+      82
+     ],
+     [
+      330.1,
+      76.7
+     ],
+     [
+      330.5,
+      69.5
+     ],
+     [
+      335.3,
+      61.8
+     ],
+     [
+      345,
+      62.8
+     ],
+     [
+      353.1,
+      65.3
+     ],
+     [
+      360.8,
+      68.4
+     ],
+     [
+      364.3,
+      75.1
+     ]
+    ]
+   ],
+   "water": [
+    [
+     [
+      497.6,
+      243
+     ],
+     [
+      497.8,
+      250.4
+     ],
+     [
+      491,
+      256.2
+     ],
+     [
+      481.7,
+      254.4
+     ],
+     [
+      474.9,
+      249.9
+     ],
+     [
+      470.5,
+      243
+     ],
+     [
+      475.4,
+      236.3
+     ],
+     [
+      481.8,
+      231.9
+     ],
+     [
+      491.1,
+      229.5
+     ],
+     [
+      498.2,
+      235.4
+     ]
+    ],
+    [
+     [
+      234.2,
+      214
+     ],
+     [
+      232.6,
+      220.6
+     ],
+     [
+      226.4,
+      225.8
+     ],
+     [
+      218.6,
+      222.9
+     ],
+     [
+      210.2,
+      221.4
+     ],
+     [
+      210.1,
+      214
+     ],
+     [
+      212.2,
+      207.9
+     ],
+     [
+      218.1,
+      203.7
+     ],
+     [
+      226.9,
+      201
+     ],
+     [
+      230.5,
+      208.7
+     ]
+    ],
+    [
+     [
+      295.9,
+      394
+     ],
+     [
+      295.2,
+      398.5
+     ],
+     [
+      290.3,
+      400.2
+     ],
+     [
+      285.5,
+      400.6
+     ],
+     [
+      281.1,
+      398.3
+     ],
+     [
+      280.8,
+      394
+     ],
+     [
+      282.1,
+      390.3
+     ],
+     [
+      285.1,
+      386.3
+     ],
+     [
+      290.6,
+      387.2
+     ],
+     [
+      293.4,
+      390.6
+     ]
+    ]
+   ],
+   "lines": [
+    {
+     "kind": "road",
+     "pts": [
+      [
+       112,
+       268
+      ],
+      [
+       200,
+       256
+      ],
+      [
+       300,
+       250
+      ],
+      [
+       380,
+       232
+      ],
+      [
+       448,
+       205
+      ],
+      [
+       520,
+       196
+      ],
+      [
+       566,
+       200
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       300,
+       250
+      ],
+      [
+       310,
+       180
+      ],
+      [
+       318,
+       98
+      ],
+      [
+       332,
+       38
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       300,
+       250
+      ],
+      [
+       305,
+       330
+      ],
+      [
+       318,
+       410
+      ],
+      [
+       330,
+       478
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       300,
+       250
+      ],
+      [
+       384,
+       300
+      ],
+      [
+       480,
+       372
+      ],
+      [
+       566,
+       384
+      ]
+     ]
+    },
+    {
+     "kind": "road",
+     "pts": [
+      [
+       112,
+       268
+      ],
+      [
+       140,
+       200
+      ],
+      [
+       175,
+       128
+      ],
+      [
+       250,
+       112
+      ],
+      [
+       318,
+       98
+      ]
+     ]
+    },
+    {
+     "kind": "river",
+     "pts": [
+      [
+       580,
+       175
+      ],
+      [
+       540,
+       182
+      ],
+      [
+       505,
+       195
+      ],
+      [
+       470,
+       212
+      ],
+      [
+       430,
+       228
+      ],
+      [
+       385,
+       240
+      ],
+      [
+       340,
+       248
+      ],
+      [
+       300,
+       256
+      ],
+      [
+       258,
+       262
+      ],
+      [
+       215,
+       258
+      ],
+      [
+       170,
+       268
+      ],
+      [
+       130,
+       272
+      ],
+      [
+       92,
+       278
+      ]
+     ]
+    },
+    {
+     "kind": "river",
+     "pts": [
+      [
+       345,
+       28
+      ],
+      [
+       330,
+       62
+      ],
+      [
+       322,
+       96
+      ],
+      [
+       316,
+       140
+      ],
+      [
+       312,
+       190
+      ],
+      [
+       305,
+       230
+      ],
+      [
+       300,
+       256
+      ]
+     ]
+    },
+    {
+     "kind": "river",
+     "pts": [
+      [
+       540,
+       432
+      ],
+      [
+       505,
+       410
+      ],
+      [
+       482,
+       380
+      ],
+      [
+       445,
+       345
+      ],
+      [
+       400,
+       310
+      ],
+      [
+       350,
+       276
+      ],
+      [
+       305,
+       258
+      ]
+     ]
+    },
+    {
+     "kind": "river",
+     "pts": [
+      [
+       430,
+       118
+      ],
+      [
+       425,
+       170
+      ],
+      [
+       420,
+       212
+      ],
+      [
+       430,
+       228
+      ]
+     ]
+    }
+   ],
+   "towns": [
+    {
+     "name": "Port-Clément",
+     "x": 112,
+     "y": 268
+    },
+    {
+     "name": "Marais-le-Grand",
+     "x": 175,
+     "y": 128
+    },
+    {
+     "name": "Val-d'Ange",
+     "x": 318,
+     "y": 98
+    },
+    {
+     "name": "Vernay-la-Ville",
+     "x": 300,
+     "y": 250,
+     "big": true
+    },
+    {
+     "name": "Saint-Élier-le-Vernay",
+     "x": 448,
+     "y": 205
+    },
+    {
+     "name": "Rochebelle",
+     "x": 318,
+     "y": 410
+    },
+    {
+     "name": "Tréval",
+     "x": 480,
+     "y": 372
+    },
+    {
+     "name": "Lanvry",
+     "x": 222,
+     "y": 200
+    },
+    {
+     "name": "Sainte-Odile-des-Prés",
+     "x": 384,
+     "y": 300
+    },
+    {
+     "name": "Courtemanche",
+     "x": 252,
+     "y": 348
+    },
+    {
+     "name": "Montjarrie",
+     "x": 420,
+     "y": 168
+    },
+    {
+     "name": "Pontchâtel",
+     "x": 236,
+     "y": 440
+    },
+    {
+     "name": "Saint-Aubin-sur-Ange",
+     "x": 352,
+     "y": 56
+    },
+    {
+     "name": "Brézolles-le-Haut",
+     "x": 540,
+     "y": 330
+    },
+    {
+     "name": "Villeneuve-du-Marais",
+     "x": 146,
+     "y": 186
+    },
+    {
+     "name": "Sauvagine-Plage",
+     "x": 104,
+     "y": 334
+    },
+    {
+     "name": "Ormelle",
+     "x": 268,
+     "y": 140
+    },
+    {
+     "name": "La Fayardière",
+     "x": 505,
+     "y": 262
+    }
+   ]
+  }
+ },
+ "settings": {
+  "index": true,
+  "membersArea": false,
+  "contact": true,
+  "publicData": {
+   "results": true,
+   "ranking": "public",
+   "minors": "initial"
+  },
+  "hidden": []
+ },
+ "demoData": {
+  "calendar": [
+   {
+    "id": "c1",
+    "date": "2026-12-05",
+    "name": "Nocturne de la Corderie",
+    "place": "Campus de la Corderie, Port-Clément",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Port-Clément Sprint Orientation",
+    "entriesOpen": true,
+    "deadline": "2026-12-02",
+    "href": "ozimut:entry:c1",
+    "juniors": true
+   },
+   {
+    "id": "c2",
+    "date": "2026-12-06",
+    "name": "Régionale de Combe-Noire · Challenge, étape 4",
+    "place": "Forêt de Combe-Noire, Saint-Élier",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "club": "Haut-Vernay Orientation",
+    "entriesOpen": true,
+    "deadline": "2026-12-03",
+    "href": "ozimut:entry:c2",
+    "juniors": true
+   },
+   {
+    "id": "c3",
+    "date": "2026-12-06",
+    "name": "Rencontre interclubs des écoles de CO",
+    "place": "Bois de la Chapelle, Val-d'Ange",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Val-d'Ange Orientation",
+    "entriesOpen": true,
+    "deadline": "2026-12-03",
+    "href": "ozimut:entry:c3",
+    "juniors": true
+   },
+   {
+    "id": "c4",
+    "date": "2026-12-13",
+    "name": "Course au score de Noël",
+    "place": "Marais-le-Grand, le bourg",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Balise des Marais",
+    "entriesOpen": true,
+    "deadline": "2026-12-10",
+    "href": "ozimut:entry:c4",
+    "juniors": true
+   },
+   {
+    "id": "c5",
+    "date": "2026-12-19",
+    "name": "Entraînement nocturne ouvert à tous",
+    "place": "Forêt de Rochebelle Sud",
+    "kind": "training",
+    "discipline": "For",
+    "club": "Azimut Rochebelle",
+    "entriesOpen": false
+   },
+   {
+    "id": "c6",
+    "date": "2027-01-10",
+    "name": "Galette-O · Challenge, étape 5",
+    "place": "Plateau du Moulin, Tréval",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Les Boussoles de Tréval",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c7",
+    "date": "2027-01-17",
+    "name": "Sprint de Rochebelle",
+    "place": "Rochebelle centre",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Dép.",
+    "club": "Azimut Rochebelle",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c8",
+    "date": "2027-01-24",
+    "name": "Stage hivernal de l'équipe départementale",
+    "place": "Forêt de Combe-Noire",
+    "kind": "own",
+    "discipline": "For",
+    "club": "CDCO 96",
+    "entriesOpen": false,
+    "juniors": true,
+    "organised": true
+   },
+   {
+    "id": "c9",
+    "date": "2027-01-31",
+    "name": "Régionale sprint de Port-Clément",
+    "place": "Vieille ville de Port-Clément",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Rég.",
+    "club": "Port-Clément Sprint Orientation",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c10",
+    "date": "2027-02-07",
+    "name": "Championnat départemental de nuit",
+    "place": "Bois de la Jarrie",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Haut-Vernay Orientation",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c11",
+    "date": "2027-02-21",
+    "name": "Gorges de l'Ange · Challenge, étape 6",
+    "place": "Gorges de l'Ange, Val-d'Ange",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Val-d'Ange Orientation",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c12",
+    "date": "2027-02-28",
+    "name": "Course des Courlis",
+    "place": "Pointe des Courlis",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Balise des Marais",
+    "entriesOpen": false
+   },
+   {
+    "id": "c13",
+    "date": "2027-03-07",
+    "name": "Championnat départemental sprint",
+    "place": "Campus universitaire de Vernay",
+    "kind": "own",
+    "discipline": "Spr",
+    "level": "Dép.",
+    "club": "CDCO 96",
+    "entriesOpen": false,
+    "juniors": true,
+    "organised": true
+   },
+   {
+    "id": "c14",
+    "date": "2027-03-13",
+    "end": "2027-03-14",
+    "name": "Week-end de Tréval (MD et LD)",
+    "place": "Forêt de Tréval",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "club": "Les Boussoles de Tréval",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c15",
+    "date": "2027-03-21",
+    "name": "Dunes de la Sauvagine · Challenge, étape 7",
+    "place": "Dunes de la Sauvagine",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Port-Clément Sprint Orientation",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c16",
+    "date": "2027-03-28",
+    "name": "Raid'O jeunes",
+    "place": "Lac et bois de Lanvry",
+    "kind": "own",
+    "discipline": "Raid",
+    "level": "Dép.",
+    "club": "CDCO 96",
+    "entriesOpen": false,
+    "juniors": true,
+    "organised": true
+   },
+   {
+    "id": "c17",
+    "date": "2027-04-11",
+    "name": "Championnat de ligue longue distance",
+    "place": "Forêt de Tréval",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Rég.",
+    "club": "Les Boussoles de Tréval",
+    "entriesOpen": false
+   },
+   {
+    "id": "c18",
+    "date": "2027-04-18",
+    "name": "Chaos des Belles-Roches · Challenge, étape 8",
+    "place": "Chaos des Belles-Roches",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Azimut Rochebelle",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c19",
+    "date": "2027-04-25",
+    "name": "VTT-O de la Jarrie",
+    "place": "Bois de la Jarrie",
+    "kind": "race",
+    "discipline": "VTT",
+    "level": "Dép.",
+    "club": "Haut-Vernay Orientation",
+    "entriesOpen": false
+   },
+   {
+    "id": "c20",
+    "date": "2027-05-02",
+    "name": "Finale du Challenge départemental",
+    "place": "Lac et bois de Lanvry",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "CDCO 96",
+    "entriesOpen": false,
+    "juniors": true,
+    "organised": true
+   },
+   {
+    "id": "c21",
+    "date": "2027-05-15",
+    "name": "3 Jours · J1 sprint (WRE)",
+    "place": "Vieille ville de Vernay-la-Ville",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Nat.",
+    "club": "Haut-Vernay Orientation",
+    "entriesOpen": false,
+    "juniors": true,
+    "href": "/hautvernay/3jours"
+   },
+   {
+    "id": "c22",
+    "date": "2027-05-16",
+    "name": "3 Jours · J2 moyenne distance",
+    "place": "Forêt de Combe-Noire",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Nat.",
+    "club": "Haut-Vernay Orientation",
+    "entriesOpen": false,
+    "juniors": true,
+    "href": "/hautvernay/3jours"
+   },
+   {
+    "id": "c23",
+    "date": "2027-05-17",
+    "name": "3 Jours · J3 longue distance",
+    "place": "Plateau des Grands Essarts",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Nat.",
+    "club": "Haut-Vernay Orientation",
+    "entriesOpen": false,
+    "juniors": true,
+    "href": "/hautvernay/3jours"
+   },
+   {
+    "id": "c24",
+    "date": "2027-05-29",
+    "name": "Fête de l'orientation",
+    "place": "Les 11 parcours permanents",
+    "kind": "social",
+    "discipline": "For",
+    "club": "CDCO 96",
+    "entriesOpen": false,
+    "juniors": true,
+    "organised": true
+   },
+   {
+    "id": "c25",
+    "date": "2027-06-05",
+    "name": "Sprint des Quais",
+    "place": "Port-Clément, les Quais",
+    "kind": "race",
+    "discipline": "Spr",
+    "level": "Dép.",
+    "club": "Port-Clément Sprint Orientation",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c26",
+    "date": "2027-06-13",
+    "name": "Championnat départemental moyenne distance",
+    "place": "Bois de Villeneuve",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Balise des Marais",
+    "entriesOpen": false,
+    "juniors": true
+   },
+   {
+    "id": "c27",
+    "date": "2027-06-20",
+    "name": "Nocturne de la Saint-Jean",
+    "place": "Le Pas-de-Rochebelle",
+    "kind": "race",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "Azimut Rochebelle",
+    "entriesOpen": false
+   },
+   {
+    "id": "c28",
+    "date": "2027-06-27",
+    "name": "Fête des écoles de CO",
+    "place": "Parc de la Maison des sports",
+    "kind": "own",
+    "discipline": "For",
+    "level": "Dép.",
+    "club": "CDCO 96",
+    "entriesOpen": false,
+    "juniors": true,
+    "organised": true
+   }
+  ],
+  "challenge": {
+   "season": "2026-2027",
+   "stages": [
+    {
+     "date": "2026-09-27",
+     "name": "Bois de la Chapelle",
+     "state": "done"
+    },
+    {
+     "date": "2026-10-18",
+     "name": "Forêt de Rochebelle Sud",
+     "state": "done"
+    },
+    {
+     "date": "2026-11-15",
+     "name": "Marais-le-Grand",
+     "state": "done"
+    },
+    {
+     "date": "2026-12-06",
+     "name": "Combe-Noire",
+     "state": "next"
+    },
+    {
+     "date": "2027-01-10",
+     "name": "Plateau du Moulin",
+     "state": "coming"
+    },
+    {
+     "date": "2027-02-21",
+     "name": "Gorges de l'Ange",
+     "state": "coming"
+    },
+    {
+     "date": "2027-03-21",
+     "name": "Dunes de la Sauvagine",
+     "state": "coming"
+    },
+    {
+     "date": "2027-04-18",
+     "name": "Belles-Roches",
+     "state": "coming"
+    },
+    {
+     "date": "2027-05-02",
+     "name": "Finale · Lanvry",
+     "state": "coming"
+    }
+   ],
+   "rows": [
+    {
+     "rank": 1,
+     "name": "Salomé Esnault",
+     "club": "BDT",
+     "cat": "D12",
+     "points": 300,
+     "stages": [
+      100,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Romane Séguin",
+     "club": "PCSO",
+     "cat": "D12",
+     "points": 189,
+     "stages": [
+      90,
+      null,
+      99,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Agathe Hervieu",
+     "club": "HVO",
+     "cat": "D12",
+     "points": 160,
+     "stages": [
+      null,
+      81,
+      79,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Inès Marchal",
+     "club": "BDT",
+     "cat": "D12",
+     "points": 120,
+     "stages": [
+      null,
+      59,
+      61,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Agathe Rigal",
+     "club": "BDM",
+     "cat": "D12",
+     "points": 111,
+     "stages": [
+      57,
+      null,
+      54,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Zoé Séguin",
+     "club": "AR",
+     "cat": "D12",
+     "points": 78,
+     "stages": [
+      null,
+      null,
+      78,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Louise Ferrand",
+     "club": "BDM",
+     "cat": "D12",
+     "points": 71,
+     "stages": [
+      null,
+      71,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 8,
+     "name": "Louise Perrot",
+     "club": "PCSO",
+     "cat": "D12",
+     "points": 62,
+     "stages": [
+      62,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Hugo Ferrand",
+     "club": "AR",
+     "cat": "H12",
+     "points": 284,
+     "stages": [
+      89,
+      100,
+      95,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Lucas Huet",
+     "club": "BDT",
+     "cat": "H12",
+     "points": 221,
+     "stages": [
+      81,
+      66,
+      74,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Noé Quéré",
+     "club": "BDM",
+     "cat": "H12",
+     "points": 196,
+     "stages": [
+      66,
+      62,
+      68,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Tom Perrot",
+     "club": "HVO",
+     "cat": "H12",
+     "points": 192,
+     "stages": [
+      null,
+      92,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Théo Fauchier",
+     "club": "BDM",
+     "cat": "H12",
+     "points": 100,
+     "stages": [
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Louise Tissot",
+     "club": "VAO",
+     "cat": "D14",
+     "points": 292,
+     "stages": [
+      92,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Louise Garnier",
+     "club": "HVO",
+     "cat": "D14",
+     "points": 287,
+     "stages": [
+      100,
+      92,
+      95,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Romane Perrot",
+     "club": "VAO",
+     "cat": "D14",
+     "points": 250,
+     "stages": [
+      82,
+      88,
+      80,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Maëlys Esnault",
+     "club": "HVO",
+     "cat": "D14",
+     "points": 235,
+     "stages": [
+      83,
+      76,
+      76,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Nora Chabert",
+     "club": "BDM",
+     "cat": "D14",
+     "points": 192,
+     "stages": [
+      69,
+      62,
+      61,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Louise Joly",
+     "club": "HVO",
+     "cat": "D14",
+     "points": 182,
+     "stages": [
+      64,
+      56,
+      62,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Elsa Rigal",
+     "club": "BDT",
+     "cat": "D14",
+     "points": 171,
+     "stages": [
+      null,
+      86,
+      85,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Baptiste Lacombe",
+     "club": "HVO",
+     "cat": "H14",
+     "points": 300,
+     "stages": [
+      100,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Paul Laborde",
+     "club": "VAO",
+     "cat": "H14",
+     "points": 211,
+     "stages": [
+      75,
+      71,
+      65,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Victor Perrot",
+     "club": "VAO",
+     "cat": "H14",
+     "points": 190,
+     "stages": [
+      94,
+      null,
+      96,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Louis Delorme",
+     "club": "HVO",
+     "cat": "H14",
+     "points": 94,
+     "stages": [
+      null,
+      null,
+      94,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Baptiste Bouvier",
+     "club": "HVO",
+     "cat": "H14",
+     "points": 93,
+     "stages": [
+      93,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Nora Hervieu",
+     "club": "VAO",
+     "cat": "D16",
+     "points": 298,
+     "stages": [
+      100,
+      100,
+      98,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Elsa Mounier",
+     "club": "AR",
+     "cat": "D16",
+     "points": 276,
+     "stages": [
+      92,
+      94,
+      90,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Léa Morel",
+     "club": "BDT",
+     "cat": "D16",
+     "points": 273,
+     "stages": [
+      87,
+      98,
+      88,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Clara Dupré",
+     "club": "BDM",
+     "cat": "D16",
+     "points": 218,
+     "stages": [
+      72,
+      67,
+      79,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Inès Roussel",
+     "club": "VAO",
+     "cat": "D16",
+     "points": 193,
+     "stages": [
+      93,
+      null,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Jade Esnault",
+     "club": "AR",
+     "cat": "D16",
+     "points": 183,
+     "stages": [
+      67,
+      66,
+      50,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Agathe Duval",
+     "club": "BDM",
+     "cat": "D16",
+     "points": 128,
+     "stages": [
+      null,
+      71,
+      57,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Jules Delorme",
+     "club": "PCSO",
+     "cat": "H16",
+     "points": 223,
+     "stages": [
+      74,
+      76,
+      73,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Raphaël Laborde",
+     "club": "VAO",
+     "cat": "H16",
+     "points": 212,
+     "stages": [
+      75,
+      62,
+      75,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Victor Garnier",
+     "club": "AR",
+     "cat": "H16",
+     "points": 201,
+     "stages": [
+      67,
+      68,
+      66,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Jules Sabatier",
+     "club": "BDM",
+     "cat": "H16",
+     "points": 200,
+     "stages": [
+      null,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Tom Rigal",
+     "club": "AR",
+     "cat": "H16",
+     "points": 194,
+     "stages": [
+      100,
+      94,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Victor Colin",
+     "club": "BDT",
+     "cat": "H16",
+     "points": 185,
+     "stages": [
+      64,
+      58,
+      63,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Lina Imbert",
+     "club": "AR",
+     "cat": "D18",
+     "points": 295,
+     "stages": [
+      95,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Manon Garnier",
+     "club": "HVO",
+     "cat": "D18",
+     "points": 284,
+     "stages": [
+      100,
+      100,
+      84,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Juliette Joly",
+     "club": "VAO",
+     "cat": "D18",
+     "points": 261,
+     "stages": [
+      99,
+      84,
+      78,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Maëlys Ferrand",
+     "club": "HVO",
+     "cat": "D18",
+     "points": 240,
+     "stages": [
+      87,
+      76,
+      77,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Salomé Laborde",
+     "club": "HVO",
+     "cat": "D18",
+     "points": 87,
+     "stages": [
+      null,
+      87,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Clara Jacquemin",
+     "club": "HVO",
+     "cat": "D18",
+     "points": 86,
+     "stages": [
+      null,
+      null,
+      86,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Victor Cazenave",
+     "club": "AR",
+     "cat": "H18",
+     "points": 260,
+     "stages": [
+      100,
+      79,
+      81,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Théo Colin",
+     "club": "AR",
+     "cat": "H18",
+     "points": 200,
+     "stages": [
+      null,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Hugo Imbert",
+     "club": "BDM",
+     "cat": "H18",
+     "points": 182,
+     "stages": [
+      96,
+      null,
+      86,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Noé Thibault",
+     "club": "HVO",
+     "cat": "H18",
+     "points": 168,
+     "stages": [
+      91,
+      77,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Hugo Joly",
+     "club": "VAO",
+     "cat": "H18",
+     "points": 151,
+     "stages": [
+      null,
+      75,
+      76,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Tom Séguin",
+     "club": "PCSO",
+     "cat": "H18",
+     "points": 134,
+     "stages": [
+      82,
+      52,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Louis Lacombe",
+     "club": "AR",
+     "cat": "H18",
+     "points": 80,
+     "stages": [
+      null,
+      80,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Maëlys Tissot",
+     "club": "BDM",
+     "cat": "D21",
+     "points": 300,
+     "stages": [
+      100,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Chloé Noyer",
+     "club": "HVO",
+     "cat": "D21",
+     "points": 202,
+     "stages": [
+      62,
+      74,
+      66,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Romane Tissot",
+     "club": "PCSO",
+     "cat": "D21",
+     "points": 184,
+     "stages": [
+      null,
+      95,
+      89,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Margaux Noyer",
+     "club": "HVO",
+     "cat": "D21",
+     "points": 147,
+     "stages": [
+      71,
+      76,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Lina Séguin",
+     "club": "BDT",
+     "cat": "D21",
+     "points": 134,
+     "stages": [
+      65,
+      null,
+      69,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Salomé Tissot",
+     "club": "BDM",
+     "cat": "D21",
+     "points": 70,
+     "stages": [
+      70,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Juliette Roussel",
+     "club": "BDM",
+     "cat": "D21",
+     "points": 70,
+     "stages": [
+      null,
+      null,
+      70,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Hugo Lacombe",
+     "club": "HVO",
+     "cat": "H21",
+     "points": 292,
+     "stages": [
+      100,
+      92,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Théo Imbert",
+     "club": "BDT",
+     "cat": "H21",
+     "points": 226,
+     "stages": [
+      90,
+      67,
+      69,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Corentin Hervieu",
+     "club": "BDT",
+     "cat": "H21",
+     "points": 225,
+     "stages": [
+      79,
+      67,
+      79,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Hugo Cazenave",
+     "club": "BDT",
+     "cat": "H21",
+     "points": 207,
+     "stages": [
+      79,
+      58,
+      70,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Noé Hervieu",
+     "club": "BDT",
+     "cat": "H21",
+     "points": 200,
+     "stages": [
+      null,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Victor Hervieu",
+     "club": "VAO",
+     "cat": "H21",
+     "points": 165,
+     "stages": [
+      82,
+      null,
+      83,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Paul Cazenave",
+     "club": "BDT",
+     "cat": "H21",
+     "points": 157,
+     "stages": [
+      88,
+      null,
+      69,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Christine Renaud",
+     "club": "AR",
+     "cat": "D35",
+     "points": 295,
+     "stages": [
+      97,
+      98,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Sylvie Dupré",
+     "club": "HVO",
+     "cat": "D35",
+     "points": 287,
+     "stages": [
+      100,
+      92,
+      95,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Nathalie Orsini",
+     "club": "HVO",
+     "cat": "D35",
+     "points": 271,
+     "stages": [
+      95,
+      86,
+      90,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Delphine Lacombe",
+     "club": "HVO",
+     "cat": "D35",
+     "points": 202,
+     "stages": [
+      62,
+      77,
+      63,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Isabelle Fauchier",
+     "club": "HVO",
+     "cat": "D35",
+     "points": 192,
+     "stages": [
+      null,
+      100,
+      92,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Sylvie Imbert",
+     "club": "BDT",
+     "cat": "D35",
+     "points": 168,
+     "stages": [
+      88,
+      null,
+      80,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Laurent Lacombe",
+     "club": "VAO",
+     "cat": "H35",
+     "points": 286,
+     "stages": [
+      100,
+      94,
+      92,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Philippe Fauchier",
+     "club": "VAO",
+     "cat": "H35",
+     "points": 283,
+     "stages": [
+      88,
+      95,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Bruno Quéré",
+     "club": "VAO",
+     "cat": "H35",
+     "points": 220,
+     "stages": [
+      67,
+      77,
+      76,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Pascal Huet",
+     "club": "VAO",
+     "cat": "H35",
+     "points": 199,
+     "stages": [
+      null,
+      100,
+      99,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Éric Chabert",
+     "club": "VAO",
+     "cat": "H35",
+     "points": 153,
+     "stages": [
+      72,
+      null,
+      81,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Didier Marchal",
+     "club": "AR",
+     "cat": "H35",
+     "points": 88,
+     "stages": [
+      88,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Gilles Sabatier",
+     "club": "BDT",
+     "cat": "H35",
+     "points": 63,
+     "stages": [
+      null,
+      null,
+      63,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Laurence Chabert",
+     "club": "VAO",
+     "cat": "D45",
+     "points": 255,
+     "stages": [
+      74,
+      99,
+      82,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Hélène Chabert",
+     "club": "PCSO",
+     "cat": "D45",
+     "points": 228,
+     "stages": [
+      68,
+      83,
+      77,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Brigitte Nadaud",
+     "club": "BDT",
+     "cat": "D45",
+     "points": 200,
+     "stages": [
+      100,
+      null,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Christine Jacquemin",
+     "club": "VAO",
+     "cat": "D45",
+     "points": 174,
+     "stages": [
+      74,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Nathalie Tissot",
+     "club": "BDM",
+     "cat": "D45",
+     "points": 173,
+     "stages": [
+      79,
+      94,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Franck Gauthier",
+     "club": "PCSO",
+     "cat": "H45",
+     "points": 300,
+     "stages": [
+      100,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Olivier Tissot",
+     "club": "VAO",
+     "cat": "H45",
+     "points": 163,
+     "stages": [
+      null,
+      85,
+      78,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Thierry Bouvier",
+     "club": "PCSO",
+     "cat": "H45",
+     "points": 137,
+     "stages": [
+      64,
+      73,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Olivier Barthe",
+     "club": "HVO",
+     "cat": "H45",
+     "points": 137,
+     "stages": [
+      64,
+      73,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Hervé Colin",
+     "club": "BDT",
+     "cat": "H45",
+     "points": 107,
+     "stages": [
+      57,
+      null,
+      50,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Olivier Morel",
+     "club": "BDM",
+     "cat": "H45",
+     "points": 98,
+     "stages": [
+      null,
+      98,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Christine Garnier",
+     "club": "HVO",
+     "cat": "D55",
+     "points": 296,
+     "stages": [
+      100,
+      100,
+      96,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Anne Chabert",
+     "club": "PCSO",
+     "cat": "D55",
+     "points": 194,
+     "stages": [
+      59,
+      70,
+      65,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Hélène Fauchier",
+     "club": "PCSO",
+     "cat": "D55",
+     "points": 193,
+     "stages": [
+      93,
+      null,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Sophie Noyer",
+     "club": "BDT",
+     "cat": "D55",
+     "points": 175,
+     "stages": [
+      null,
+      92,
+      83,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Laurence Noyer",
+     "club": "VAO",
+     "cat": "D55",
+     "points": 125,
+     "stages": [
+      70,
+      null,
+      55,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Gilles Tissot",
+     "club": "PCSO",
+     "cat": "H55",
+     "points": 300,
+     "stages": [
+      100,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Bruno Laborde",
+     "club": "HVO",
+     "cat": "H55",
+     "points": 273,
+     "stages": [
+      85,
+      97,
+      91,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Franck Vernet",
+     "club": "AR",
+     "cat": "H55",
+     "points": 266,
+     "stages": [
+      86,
+      90,
+      90,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Patrick Renaud",
+     "club": "VAO",
+     "cat": "H55",
+     "points": 210,
+     "stages": [
+      63,
+      71,
+      76,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Thierry Vasseur",
+     "club": "PCSO",
+     "cat": "H55",
+     "points": 183,
+     "stages": [
+      57,
+      56,
+      70,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Pascal Hervieu",
+     "club": "VAO",
+     "cat": "H55",
+     "points": 174,
+     "stages": [
+      50,
+      64,
+      60,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Stéphane Duval",
+     "club": "AR",
+     "cat": "H55",
+     "points": 144,
+     "stages": [
+      null,
+      76,
+      68,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Catherine Renaud",
+     "club": "BDT",
+     "cat": "D65",
+     "points": 269,
+     "stages": [
+      88,
+      83,
+      98,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Delphine Huet",
+     "club": "VAO",
+     "cat": "D65",
+     "points": 256,
+     "stages": [
+      79,
+      91,
+      86,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Anne Huet",
+     "club": "VAO",
+     "cat": "D65",
+     "points": 200,
+     "stages": [
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Valérie Duval",
+     "club": "BDM",
+     "cat": "D65",
+     "points": 100,
+     "stages": [
+      null,
+      null,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Isabelle Laborde",
+     "club": "BDM",
+     "cat": "D65",
+     "points": 70,
+     "stages": [
+      70,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 1,
+     "name": "Patrick Joly",
+     "club": "PCSO",
+     "cat": "H65",
+     "points": 300,
+     "stages": [
+      100,
+      100,
+      100,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Jean-Marc Huet",
+     "club": "BDM",
+     "cat": "H65",
+     "points": 231,
+     "stages": [
+      75,
+      81,
+      75,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Gilles Joly",
+     "club": "HVO",
+     "cat": "H65",
+     "points": 228,
+     "stages": [
+      76,
+      77,
+      75,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Olivier Quéré",
+     "club": "HVO",
+     "cat": "H65",
+     "points": 208,
+     "stages": [
+      59,
+      76,
+      73,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Hervé Renaud",
+     "club": "AR",
+     "cat": "H65",
+     "points": 89,
+     "stages": [
+      89,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Franck Dupré",
+     "club": "PCSO",
+     "cat": "H65",
+     "points": 87,
+     "stages": [
+      null,
+      87,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   ],
+   "clubs": [
+    {
+     "rank": 1,
+     "club": "Haut-Vernay Orientation",
+     "points": 3070
+    },
+    {
+     "rank": 2,
+     "club": "Val-d'Ange Orientation",
+     "points": 2908
+    },
+    {
+     "rank": 3,
+     "club": "Azimut Rochebelle",
+     "points": 2624
+    },
+    {
+     "rank": 4,
+     "club": "Les Boussoles de Tréval",
+     "points": 2521
+    },
+    {
+     "rank": 5,
+     "club": "Port-Clément Sprint Orientation",
+     "points": 2459
+    },
+    {
+     "rank": 6,
+     "club": "Balise des Marais",
+     "points": 2091
+    }
+   ]
+  },
+  "schools": {
+   "count": 23,
+   "rows": [
+    {
+     "name": "École Jules-Ferry",
+     "town": "Vernay-la-Ville",
+     "x": 309,
+     "y": 250,
+     "year": 2019
+    },
+    {
+     "name": "École des Tilleuls",
+     "town": "Vernay-la-Ville",
+     "x": 293,
+     "y": 256,
+     "year": 2022
+    },
+    {
+     "name": "Collège Louise-Michel",
+     "town": "Vernay-la-Ville",
+     "x": 301,
+     "y": 241,
+     "year": "en validation"
+    },
+    {
+     "name": "Lycée Simone-Veil",
+     "town": "Vernay-la-Ville",
+     "x": 305,
+     "y": 257,
+     "year": 2021
+    },
+    {
+     "name": "École du Port",
+     "town": "Port-Clément",
+     "x": 103,
+     "y": 266,
+     "year": 2020
+    },
+    {
+     "name": "Collège des Dunes",
+     "town": "Port-Clément",
+     "x": 120,
+     "y": 263,
+     "year": 2023
+    },
+    {
+     "name": "Lycée professionnel maritime",
+     "town": "Port-Clément",
+     "x": 110,
+     "y": 277,
+     "year": 2018
+    },
+    {
+     "name": "École du Bourg",
+     "town": "Saint-Élier-le-Vernay",
+     "x": 444,
+     "y": 197,
+     "year": 2021
+    },
+    {
+     "name": "Collège du Fayard",
+     "town": "Saint-Élier-le-Vernay",
+     "x": 456,
+     "y": 208,
+     "year": 2024
+    },
+    {
+     "name": "École Marie-Curie",
+     "town": "Rochebelle",
+     "x": 310,
+     "y": 413,
+     "year": 2022
+    },
+    {
+     "name": "Collège des Belles-Roches",
+     "town": "Rochebelle",
+     "x": 322,
+     "y": 402,
+     "year": 2019
+    },
+    {
+     "name": "École de la Chapelle",
+     "town": "Val-d'Ange",
+     "x": 321,
+     "y": 107,
+     "year": 2023
+    },
+    {
+     "name": "Collège du Val",
+     "town": "Val-d'Ange",
+     "x": 310,
+     "y": 93,
+     "year": 2020
+    },
+    {
+     "name": "École des Courlis",
+     "town": "Marais-le-Grand",
+     "x": 184,
+     "y": 126,
+     "year": 2024
+    },
+    {
+     "name": "Collège Georges-Brassens",
+     "town": "Marais-le-Grand",
+     "x": 170,
+     "y": 135,
+     "year": 2017
+    },
+    {
+     "name": "École du Moulin",
+     "town": "Tréval",
+     "x": 479,
+     "y": 363,
+     "year": 2025
+    },
+    {
+     "name": "Lycée agricole de Tréval",
+     "town": "Tréval",
+     "x": 487,
+     "y": 378,
+     "year": 2022
+    },
+    {
+     "name": "École du Lac",
+     "town": "Lanvry",
+     "x": 213,
+     "y": 200,
+     "year": 2023
+    },
+    {
+     "name": "École de Courtemanche",
+     "town": "Courtemanche",
+     "x": 258,
+     "y": 342,
+     "year": 2025
+    },
+    {
+     "name": "École de Sainte-Odile",
+     "town": "Sainte-Odile-des-Prés",
+     "x": 384,
+     "y": 309,
+     "year": 2024
+    },
+    {
+     "name": "École de Montjarrie",
+     "town": "Montjarrie",
+     "x": 414,
+     "y": 161,
+     "year": 2026
+    },
+    {
+     "name": "École de Pontchâtel",
+     "town": "Pontchâtel",
+     "x": 245,
+     "y": 441,
+     "year": 2021
+    },
+    {
+     "name": "Collège de l'Ange",
+     "town": "Saint-Aubin-sur-Ange",
+     "x": 345,
+     "y": 61,
+     "year": 2025
+    }
+   ],
+   "meets": [
+    {
+     "date": "2026-12-09",
+     "name": "Rencontre district Nord",
+     "place": "Bois de la Chapelle, Val-d'Ange",
+     "who": "Collégiens · 186 inscrits"
+    },
+    {
+     "date": "2027-01-20",
+     "name": "Championnat départemental UNSS",
+     "place": "Parc de la Maison des sports",
+     "who": "Collèges · inscriptions ouvertes"
+    },
+    {
+     "date": "2027-03-11",
+     "name": "« P'tits orienteurs » USEP",
+     "place": "Chaos des Belles-Roches, Rochebelle",
+     "who": "Cycle 3 · 14 classes"
+    },
+    {
+     "date": "2027-04-07",
+     "name": "Championnat UNSS lycées",
+     "place": "Lac de Lanvry",
+     "who": "Lycées · inscriptions ouvertes"
+    },
+    {
+     "date": "2027-05-18",
+     "name": "Rencontre départementale USEP",
+     "place": "Étang du Fayard, Saint-Élier",
+     "who": "Cycle 2 · 9 classes"
+    },
+    {
+     "date": "2027-06-02",
+     "name": "Raid nature « Raid'O 96 »",
+     "place": "Plateau du Moulin, Tréval",
+     "who": "Collégiens, 4 par équipe"
+    }
+   ]
+  },
+  "gear": {
+   "items": [
+    {
+     "id": "kA",
+     "name": "Kit SPORTident « Comité A »",
+     "note": "60 boîtiers, 2 stations, imprimante thermique"
+    },
+    {
+     "id": "kB",
+     "name": "Kit SPORTident « Comité B »",
+     "note": "30 boîtiers, 1 station de lecture"
+    },
+    {
+     "id": "bal",
+     "name": "Balises tissu et piquets",
+     "note": "Lot de 80"
+    },
+    {
+     "id": "arc",
+     "name": "Arche départ / arrivée",
+     "note": "Gonflable 5 m, souffleur"
+    },
+    {
+     "id": "ten",
+     "name": "Tentes du comité",
+     "note": "2 barnums 3 × 3 m lestés"
+    },
+    {
+     "id": "hor",
+     "name": "Horloge de départ",
+     "note": "Affichage 20 cm, bips"
+    },
+    {
+     "id": "imp",
+     "name": "Imprimante et ordinateur de course",
+     "note": "Laser A4/A3, PC avec Chronoz"
+    },
+    {
+     "id": "bus",
+     "name": "Minibus 9 places",
+     "note": "Permis B, carte carburant"
+    },
+    {
+     "id": "ksc",
+     "name": "Malles scolaires",
+     "note": "3 malles « Mon école s'oriente »"
+    }
+   ],
+   "weeks": [
+    "S49 · 30 nov.",
+    "S50 · 7 déc.",
+    "S51 · 14 déc.",
+    "S52 · 21 déc.",
+    "S53 · 28 déc.",
+    "S1 · 4 janv.",
+    "S2 · 11 janv.",
+    "S3 · 18 janv.",
+    "S4 · 25 janv.",
+    "S5 · 1 févr."
+   ],
+   "taken": {
+    "kA": [
+     {
+      "week": 0,
+      "by": "HVO"
+     },
+     {
+      "week": 5,
+      "by": "BDT"
+     },
+     {
+      "week": 6,
+      "by": "AR"
+     },
+     {
+      "week": 8,
+      "by": "PCSO"
+     },
+     {
+      "week": 9,
+      "by": "HVO"
+     }
+    ],
+    "kB": [
+     {
+      "week": 0,
+      "by": "PCSO"
+     },
+     {
+      "week": 1,
+      "by": "BDM"
+     },
+     {
+      "week": 2,
+      "by": "AR"
+     }
+    ],
+    "arc": [
+     {
+      "week": 0,
+      "by": "HVO"
+     },
+     {
+      "week": 6,
+      "by": "AR"
+     },
+     {
+      "week": 8,
+      "by": "PCSO"
+     }
+    ],
+    "hor": [
+     {
+      "week": 0,
+      "by": "HVO"
+     },
+     {
+      "week": 6,
+      "by": "AR"
+     },
+     {
+      "week": 8,
+      "by": "PCSO"
+     }
+    ],
+    "bal": [
+     {
+      "week": 0,
+      "by": "VAO"
+     },
+     {
+      "week": 1,
+      "by": "BDM"
+     },
+     {
+      "week": 7,
+      "by": "CDCO"
+     },
+     {
+      "week": 9,
+      "by": "HVO"
+     }
+    ],
+    "ten": [
+     {
+      "week": 0,
+      "by": "HVO"
+     },
+     {
+      "week": 5,
+      "by": "BDT"
+     },
+     {
+      "week": 8,
+      "by": "PCSO"
+     }
+    ],
+    "imp": [
+     {
+      "week": 0,
+      "by": "HVO"
+     },
+     {
+      "week": 8,
+      "by": "PCSO"
+     }
+    ],
+    "ksc": [
+     {
+      "week": 0,
+      "by": "École"
+     },
+     {
+      "week": 1,
+      "by": "École"
+     },
+     {
+      "week": 2,
+      "by": "École"
+     },
+     {
+      "week": 5,
+      "by": "École"
+     },
+     {
+      "week": 6,
+      "by": "École"
+     },
+     {
+      "week": 7,
+      "by": "École"
+     },
+     {
+      "week": 9,
+      "by": "École"
+     }
+    ],
+    "bus": [
+     {
+      "week": 0,
+      "by": "VAO"
+     },
+     {
+      "week": 7,
+      "by": "CDCO"
+     }
+    ]
+   }
+  },
+  "formations": [
+   {
+    "id": "f1",
+    "date": "2027-01-23",
+    "title": "Animateur·rice de club",
+    "place": "Maison départementale des sports",
+    "seats": 12,
+    "taken": 7,
+    "text": "Deux week-ends : 23-24 janvier et 6-7 février. Encadrer une séance pour jeunes et adultes, sécurité, pédagogie de la carte. Diplôme fédéral, licenciés dès 16 ans, 60 € pris en charge pour les clubs du 96."
+   },
+   {
+    "id": "f2",
+    "date": "2027-01-30",
+    "title": "Initiation à la cartographie",
+    "place": "Rochebelle, salle du Chaos",
+    "seats": 8,
+    "taken": 8,
+    "text": "30-31 janvier et terrain le 13 février. LiDAR de l'IGN, relevés, dessin dans Ozimut Carto : chaque stagiaire repart avec la carte d'un parc."
+   },
+   {
+    "id": "f3",
+    "date": "2027-02-20",
+    "title": "Gestion électronique de course (GEC)",
+    "place": "Vernay-la-Ville",
+    "seats": 14,
+    "taken": 9,
+    "text": "Chronoz, boîtiers SPORTident, lecture des puces, résultats en direct sur Ozimut. Mise en pratique au championnat sprint du 7 mars."
+   },
+   {
+    "id": "f4",
+    "date": "2027-03-10",
+    "title": "Enseigner la CO au cycle 3",
+    "place": "École Jules-Ferry, Vernay",
+    "seats": 20,
+    "taken": 11,
+    "text": "Mercredi 14 h – 17 h. Animation pédagogique pour les enseignants du 1er degré, avec les conseillers pédagogiques EPS."
+   },
+   {
+    "id": "f5",
+    "date": "2027-03-13",
+    "title": "Traceur·se départemental·e",
+    "place": "Saint-Élier-le-Vernay (HVO)",
+    "seats": 10,
+    "taken": 4,
+    "text": "13-14 mars et mise en situation le 2 mai à la finale du Challenge. Choisir les postes, équilibrer les circuits, utiliser le Traceur d'Ozimut. Dès 18 ans."
+   },
+   {
+    "id": "f6",
+    "date": "2027-04-17",
+    "title": "Contrôleur·se des circuits (ligue)",
+    "place": "Tréval, moulin",
+    "seats": 12,
+    "taken": 6,
+    "text": "17-18 avril. Formation de la Ligue Val-d'Or–Atlantique accueillie par le comité ; prérequis : traceur départemental et deux courses tracées. 40 €."
+   }
+  ],
+  "squad": {
+   "members": [
+    {
+     "name": "Lina Vasseur",
+     "cat": "D16",
+     "club": "PCSO"
+    },
+    {
+     "name": "Théo Garnier",
+     "cat": "H18",
+     "club": "HVO"
+    },
+    {
+     "name": "Agathe Perrot",
+     "cat": "D18",
+     "club": "BDT"
+    },
+    {
+     "name": "Noé Chabert",
+     "cat": "H14",
+     "club": "VAO"
+    },
+    {
+     "name": "Jade Laborde",
+     "cat": "D14",
+     "club": "AR"
+    },
+    {
+     "name": "Arthur Mounier",
+     "cat": "H16",
+     "club": "HVO"
+    },
+    {
+     "name": "Salomé Tissot",
+     "cat": "D16",
+     "club": "BDM"
+    },
+    {
+     "name": "Victor Roussel",
+     "cat": "H18",
+     "club": "AR"
+    },
+    {
+     "name": "Zoé Hervieu",
+     "cat": "D14",
+     "club": "HVO"
+    },
+    {
+     "name": "Mathis Sabatier",
+     "cat": "H16",
+     "club": "PCSO"
+    },
+    {
+     "name": "Clara Imbert",
+     "cat": "D18",
+     "club": "VAO"
+    },
+    {
+     "name": "Jules Fauchier",
+     "cat": "H14",
+     "club": "AR"
+    },
+    {
+     "name": "Elsa Morel",
+     "cat": "D16",
+     "club": "HVO"
+    },
+    {
+     "name": "Corentin Duval",
+     "cat": "H16",
+     "club": "BDT"
+    }
+   ],
+   "camps": [
+    {
+     "date": "2027-01-24",
+     "name": "Stage hivernal : relief, courbes de niveau, nuit",
+     "place": "Forêt de Combe-Noire"
+    },
+    {
+     "date": "2027-04-20",
+     "name": "Stage de printemps (4 jours) : longue distance, analyse GPS",
+     "place": "Gorges de l'Ange"
+    },
+    {
+     "date": "2027-05-15",
+     "name": "Les 3 Jours : bénévolat le J1, course les J2 et J3",
+     "place": "Haute-Vernaie"
+    },
+    {
+     "date": "2027-06-06",
+     "name": "Trophée des départements, relais par équipes de 4",
+     "place": "Ligue Val-d'Or–Atlantique"
+    }
+   ]
+  },
+  "maps": [
+   {
+    "id": "m1",
+    "name": "Forêt de Combe-Noire",
+    "year": 2024,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "B. Malvoisin",
+    "club": "Haut-Vernay Orientation",
+    "x": 468,
+    "y": 226,
+    "embargo": "3 Jours · J2 moyenne distance, 16 mai 2027 : embargo sur la partie sud du 1er janvier au 16 mai 2027 (Régionale du 6 décembre maintenue, au nord de la D 214)",
+    "w": 40,
+    "h": 30,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m2",
+    "name": "Plateau des Grands Essarts",
+    "year": 2026,
+    "scale": "1:15 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "B. Malvoisin",
+    "club": "Haut-Vernay Orientation",
+    "x": 532,
+    "y": 298,
+    "embargo": "3 Jours · J3 longue distance, 17 mai 2027 : embargo du 1er septembre 2026 au 17 mai 2027",
+    "w": 58,
+    "h": 40,
+    "state": "En cours de reprise",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m3",
+    "name": "Bois de la Jarrie",
+    "year": 2019,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "B. Malvoisin",
+    "club": "Haut-Vernay Orientation",
+    "x": 412,
+    "y": 150,
+    "state": "À reprendre",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-3.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m4",
+    "name": "Étang du Fayard",
+    "year": 2026,
+    "scale": "1:5 000",
+    "norm": "ISSprOM 2019-2 · parcours permanent",
+    "mapper": "B. Malvoisin",
+    "club": "Haut-Vernay Orientation",
+    "x": 490,
+    "y": 246,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-parc.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m5",
+    "name": "Saint-Élier, le bourg",
+    "year": 2022,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "C. Rozan",
+    "club": "Haut-Vernay Orientation",
+    "x": 446,
+    "y": 212,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m6",
+    "name": "Combe-Noire Nord",
+    "year": 2015,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "J.-P. Arvier",
+    "club": "Haut-Vernay Orientation",
+    "x": 460,
+    "y": 194,
+    "state": "Ancienne carte (plus de 10 ans)",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-3.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m7",
+    "name": "Montjarrie",
+    "year": 2021,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "B. Malvoisin",
+    "club": "Haut-Vernay Orientation",
+    "x": 424,
+    "y": 172,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m8",
+    "name": "Vieille ville de Port-Clément",
+    "year": 2025,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "G. Le Bihan",
+    "club": "Port-Clément Sprint Orientation",
+    "x": 116,
+    "y": 274,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m9",
+    "name": "Dunes de la Sauvagine",
+    "year": 2023,
+    "scale": "1:7 500",
+    "norm": "ISOM 2017-2",
+    "mapper": "G. Le Bihan",
+    "club": "Port-Clément Sprint Orientation",
+    "x": 108,
+    "y": 338,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-3.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m10",
+    "name": "Parc des Chantiers",
+    "year": 2024,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2 · parcours permanent",
+    "mapper": "S. Kerbrat",
+    "club": "Port-Clément Sprint Orientation",
+    "x": 124,
+    "y": 256,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-parc.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m11",
+    "name": "Campus de la Corderie",
+    "year": 2022,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "G. Le Bihan",
+    "club": "Port-Clément Sprint Orientation",
+    "x": 132,
+    "y": 282,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m12",
+    "name": "Port-Clément, les Quais",
+    "year": 2017,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Y. Morvalec",
+    "club": "Port-Clément Sprint Orientation",
+    "x": 100,
+    "y": 262,
+    "state": "À reprendre",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m13",
+    "name": "Marais-le-Grand, roselières",
+    "year": 2020,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "P. Lemonnier",
+    "club": "Balise des Marais",
+    "x": 186,
+    "y": 150,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m14",
+    "name": "Bois de Villeneuve",
+    "year": 2014,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "P. Lemonnier",
+    "club": "Balise des Marais",
+    "x": 146,
+    "y": 182,
+    "state": "Ancienne carte (plus de 10 ans)",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m15",
+    "name": "Marais-le-Grand, le bourg",
+    "year": 2023,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "A. Fouquet",
+    "club": "Balise des Marais",
+    "x": 172,
+    "y": 122,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m16",
+    "name": "Pointe des Courlis",
+    "year": 2025,
+    "scale": "1:7 500",
+    "norm": "ISOM 2017-2",
+    "mapper": "A. Fouquet",
+    "club": "Balise des Marais",
+    "x": 112,
+    "y": 108,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m17",
+    "name": "Chaos des Belles-Roches",
+    "year": 2025,
+    "scale": "1:7 500",
+    "norm": "ISOM 2017-2",
+    "mapper": "L. Coudray",
+    "club": "Azimut Rochebelle",
+    "x": 334,
+    "y": 440,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m18",
+    "name": "Forêt de Rochebelle Sud",
+    "year": 2021,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "L. Coudray",
+    "club": "Azimut Rochebelle",
+    "x": 318,
+    "y": 460,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-3.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m19",
+    "name": "Rochebelle centre",
+    "year": 2024,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "M. Ferrandier",
+    "club": "Azimut Rochebelle",
+    "x": 316,
+    "y": 404,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m20",
+    "name": "Le Pas-de-Rochebelle",
+    "year": 2016,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "L. Coudray",
+    "club": "Azimut Rochebelle",
+    "x": 358,
+    "y": 452,
+    "state": "Ancienne carte (plus de 10 ans)",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m21",
+    "name": "Pontchâtel",
+    "year": 2022,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "M. Ferrandier",
+    "club": "Azimut Rochebelle",
+    "x": 236,
+    "y": 442,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-3.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m22",
+    "name": "Bois de la Chapelle",
+    "year": 2023,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "F. Rochas",
+    "club": "Val-d'Ange Orientation",
+    "x": 344,
+    "y": 82,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m23",
+    "name": "Gorges de l'Ange",
+    "year": 2020,
+    "scale": "1:15 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "F. Rochas",
+    "club": "Val-d'Ange Orientation",
+    "x": 374,
+    "y": 70,
+    "state": "À reprendre",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m24",
+    "name": "Val-d'Ange, le bourg",
+    "year": 2021,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "É. Lagrave",
+    "club": "Val-d'Ange Orientation",
+    "x": 314,
+    "y": 104,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m25",
+    "name": "Saint-Aubin-sur-Ange",
+    "year": 2024,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "F. Rochas",
+    "club": "Val-d'Ange Orientation",
+    "x": 352,
+    "y": 48,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m26",
+    "name": "Forêt des Ormelles",
+    "year": 2018,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "F. Rochas",
+    "club": "Val-d'Ange Orientation",
+    "x": 262,
+    "y": 124,
+    "state": "À reprendre",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m27",
+    "name": "Plateau du Moulin",
+    "year": 2022,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "R. Aubertin",
+    "club": "Les Boussoles de Tréval",
+    "x": 496,
+    "y": 384,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-3.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m28",
+    "name": "Forêt de Tréval",
+    "year": 2025,
+    "scale": "1:15 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "R. Aubertin",
+    "club": "Les Boussoles de Tréval",
+    "x": 510,
+    "y": 410,
+    "embargo": "Championnat de ligue longue distance, 11 avril 2027 : embargo du 1er octobre 2026 au 11 avril 2027",
+    "w": 50,
+    "h": 36,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m29",
+    "name": "Brézolles-le-Haut",
+    "year": 2013,
+    "scale": "1:15 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "R. Aubertin",
+    "club": "Les Boussoles de Tréval",
+    "x": 540,
+    "y": 334,
+    "state": "Ancienne carte (plus de 10 ans)",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m30",
+    "name": "Tréval centre",
+    "year": 2023,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "O. Prunier",
+    "club": "Les Boussoles de Tréval",
+    "x": 478,
+    "y": 366,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-2.svg",
+    "price": "selon le club propriétaire"
+   },
+   {
+    "id": "m31",
+    "name": "Vieille ville de Vernay-la-Ville",
+    "year": 2026,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "Atelier Topo-Vernaie",
+    "club": "CDCO 96",
+    "x": 304,
+    "y": 244,
+    "embargo": "3 Jours · J1 sprint WRE, 15 mai 2027 : embargo du 15 novembre 2026 au 15 mai 2027 · parcours permanent n° 3 maintenu",
+    "w": 26,
+    "h": 22,
+    "state": "En cours de reprise",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-1.svg",
+    "price": "sur convention"
+   },
+   {
+    "id": "m32",
+    "name": "Parc de la Maison des sports",
+    "year": 2024,
+    "scale": "1:2 500",
+    "norm": "ISSprOM 2019-2 · parcours permanent",
+    "mapper": "L. Brunel",
+    "club": "CDCO 96",
+    "x": 286,
+    "y": 264,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-parc.svg",
+    "price": "sur convention"
+   },
+   {
+    "id": "m33",
+    "name": "Lac de Lanvry",
+    "year": 2023,
+    "scale": "1:5 000",
+    "norm": "ISSprOM 2019-2 · parcours permanent",
+    "mapper": "B. Malvoisin",
+    "club": "CDCO 96",
+    "x": 226,
+    "y": 212,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-parc.svg",
+    "price": "sur convention"
+   },
+   {
+    "id": "m34",
+    "name": "Bois de Lanvry",
+    "year": 2020,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "B. Malvoisin",
+    "club": "CDCO 96",
+    "x": 236,
+    "y": 184,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "sur convention"
+   },
+   {
+    "id": "m35",
+    "name": "Courtemanche",
+    "year": 2019,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "R. Aubertin",
+    "club": "CDCO 96",
+    "x": 254,
+    "y": 352,
+    "state": "À reprendre",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-2.svg",
+    "price": "sur convention"
+   },
+   {
+    "id": "m36",
+    "name": "Sainte-Odile-des-Prés",
+    "year": 2022,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "L. Coudray",
+    "club": "CDCO 96",
+    "x": 386,
+    "y": 302,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-3.svg",
+    "price": "sur convention"
+   },
+   {
+    "id": "m37",
+    "name": "Bois-Garnier",
+    "year": 2025,
+    "scale": "1:10 000",
+    "norm": "ISOM 2017-2",
+    "mapper": "F. Rochas",
+    "club": "CDCO 96",
+    "x": 398,
+    "y": 118,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-foret-1.svg",
+    "price": "sur convention"
+   },
+   {
+    "id": "m38",
+    "name": "Campus universitaire de Vernay",
+    "year": 2021,
+    "scale": "1:4 000",
+    "norm": "ISSprOM 2019-2",
+    "mapper": "L. Brunel",
+    "club": "CDCO 96",
+    "x": 320,
+    "y": 234,
+    "state": "ok",
+    "thumb": "/assets/sites/demo/cdco96/carte-sprint-2.svg",
+    "price": "sur convention"
+   }
+  ],
+  "courses": [
+   {
+    "id": "pp1",
+    "name": "Parc des Chantiers",
+    "place": "Port-Clément · 14 bornes",
+    "x": 122,
+    "y": 258,
+    "levels": [
+     "vert",
+     "bleu"
+    ],
+    "km": 2.6,
+    "kind": "urbain",
+    "pmr": true,
+    "state": "ok",
+    "checked": "2026-10-12",
+    "text": "Circuits vert 1,4 km, bleu 2,6 km · Débutant, Famille. Départ : panneau devant la grue Titan. Tram A, arrêt « Chantiers ». Gestion : Ville de Port-Clément · PCSO.",
+    "app": true
+   },
+   {
+    "id": "pp2",
+    "name": "Dunes de la Sauvagine",
+    "place": "Sauvagine-Plage · 20 bornes",
+    "x": 104,
+    "y": 340,
+    "levels": [
+     "vert",
+     "bleu",
+     "rouge"
+    ],
+    "km": 5.2,
+    "kind": "forêt",
+    "state": "ok",
+    "checked": "2026-09-28",
+    "text": "Circuits vert 2,1 km, bleu 3,4 km, rouge 5,2 km · Famille, Sportif. Départ : panneau à l'entrée de la pinède. Parking de la plage, accès piéton par la passe n° 4. Gestion : Conservatoire du littoral · PCSO.",
+    "app": true
+   },
+   {
+    "id": "pp3",
+    "name": "Vieille ville",
+    "place": "Vernay-la-Ville · 16 bornes",
+    "x": 306,
+    "y": 240,
+    "levels": [
+     "vert",
+     "bleu"
+    ],
+    "km": 3,
+    "kind": "urbain",
+    "pmr": true,
+    "state": "ok",
+    "checked": "2026-11-03",
+    "text": "Circuits vert 1,8 km, bleu 3 km · Débutant, Famille. Départ : office de tourisme, place du Marché. Gare à 6 min à pied. Parking des Remparts. Gestion : Ville de Vernay-la-Ville · CDCO 96.",
+    "app": true
+   },
+   {
+    "id": "pp4",
+    "name": "Parc de la Maison des sports",
+    "place": "Vernay-la-Ville · 10 bornes",
+    "x": 286,
+    "y": 262,
+    "levels": [
+     "vert",
+     "bleu"
+    ],
+    "km": 1.5,
+    "kind": "parc",
+    "pmr": true,
+    "state": "ok",
+    "checked": "2026-11-17",
+    "text": "Circuits vert 0,9 km, bleu 1,5 km · Débutant. Départ : hall de la Maison des sports. Bus 4 et 7, arrêt « Tanneurs ». Parking gratuit. Gestion : Département · CDCO 96.",
+    "app": true
+   },
+   {
+    "id": "pp5",
+    "name": "Étang du Fayard",
+    "place": "Saint-Élier-le-Vernay · 18 bornes",
+    "x": 494,
+    "y": 250,
+    "levels": [
+     "vert",
+     "bleu",
+     "rouge"
+    ],
+    "km": 4.4,
+    "kind": "forêt",
+    "pmr": true,
+    "state": "ok",
+    "checked": "2026-10-04",
+    "text": "Nouveau, inauguré en octobre 2026. Circuits vert 1,6 km, bleu 2,9 km, rouge 4,4 km · Débutant, Famille. Départ : panneau près de la base nautique. Parking de l'étang (D 214). Circuit vert praticable en fauteuil. Gestion : Commune de Saint-Élier · HVO.",
+    "app": true
+   },
+   {
+    "id": "pp6",
+    "name": "Forêt de Combe-Noire",
+    "place": "Saint-Élier-le-Vernay · 30 bornes",
+    "x": 462,
+    "y": 220,
+    "levels": [
+     "bleu",
+     "rouge",
+     "noir"
+    ],
+    "km": 9.5,
+    "kind": "forêt",
+    "state": "closed",
+    "checked": "2026-08-30",
+    "text": "Fermé jusqu'au 3 décembre : alerte météo orange vent, chutes d'arbres possibles. Circuits bleu 4,1 km, rouge 6,8 km, noir 9,5 km · Sportif. Départ : panneau du carrefour de la Croix-Morin. Parking forestier de la Croix-Morin. Gestion : Forêt communale · HVO.",
+    "app": true
+   },
+   {
+    "id": "pp7",
+    "name": "Sentier des roselières",
+    "place": "Marais-le-Grand · 12 bornes",
+    "x": 188,
+    "y": 144,
+    "levels": [
+     "vert",
+     "bleu"
+    ],
+    "km": 3.1,
+    "kind": "forêt",
+    "pmr": true,
+    "state": "work",
+    "checked": "2026-11-24",
+    "text": "Balises en cours de remplacement : plaque n° 6 signalée manquante le 24 novembre. Circuits vert 1,9 km, bleu 3,1 km · Famille. Départ : maison du marais. Maison du marais, parking gratuit. Caillebotis accessibles. Gestion : Syndicat des marais · Balise des Marais.",
+    "app": true
+   },
+   {
+    "id": "pp8",
+    "name": "Bois de la Chapelle",
+    "place": "Val-d'Ange · 22 bornes",
+    "x": 342,
+    "y": 84,
+    "levels": [
+     "vert",
+     "bleu",
+     "rouge"
+    ],
+    "km": 5.7,
+    "kind": "forêt",
+    "state": "ok",
+    "checked": "2026-10-20",
+    "text": "Circuits vert 2,2 km, bleu 3,6 km, rouge 5,7 km · Famille, Sportif. Départ : parvis de la chapelle. Parking de la chapelle Saint-Ange. Gestion : Commune de Val-d'Ange · VAO.",
+    "app": true
+   },
+   {
+    "id": "pp9",
+    "name": "Chaos des Belles-Roches",
+    "place": "Rochebelle · 24 bornes",
+    "x": 334,
+    "y": 440,
+    "levels": [
+     "bleu",
+     "rouge"
+    ],
+    "km": 5.4,
+    "kind": "forêt",
+    "state": "ok",
+    "checked": "2026-11-08",
+    "text": "Circuits bleu 3,3 km, rouge 5,4 km · Sportif. Départ : panneau du belvédère. Parking du Chaos (D 9). Chaussures à crampons conseillées. Gestion : Forêt domaniale · Azimut Rochebelle.",
+    "app": true
+   },
+   {
+    "id": "pp10",
+    "name": "Plateau du Moulin",
+    "place": "Tréval · 15 bornes",
+    "x": 496,
+    "y": 384,
+    "levels": [
+     "vert",
+     "bleu"
+    ],
+    "km": 3.2,
+    "kind": "forêt",
+    "state": "ok",
+    "checked": "2026-09-12",
+    "text": "Circuits vert 1,7 km, bleu 3,2 km · Débutant, Famille. Départ : cour du moulin. Parking du moulin de Tréval. Gestion : Commune de Tréval · Les Boussoles de Tréval.",
+    "app": true
+   },
+   {
+    "id": "pp11",
+    "name": "Lac de Lanvry",
+    "place": "Lanvry · 16 bornes",
+    "x": 226,
+    "y": 214,
+    "levels": [
+     "vert",
+     "bleu",
+     "rouge"
+    ],
+    "km": 3.6,
+    "kind": "parc",
+    "pmr": true,
+    "state": "ok",
+    "checked": "2026-10-30",
+    "text": "Circuits vert 1,2 km, bleu 2,4 km, rouge 3,6 km · Débutant, Famille. Départ : kiosque d'accueil de la base. Base de loisirs, parking gratuit, bus 12 le mercredi et le week-end. Gestion : Commune de Lanvry · CDCO 96.",
+    "app": true
+   }
+  ],
+  "clubs": [
+   {
+    "id": "HVO",
+    "name": "Haut-Vernay Orientation",
+    "town": "Saint-Élier-le-Vernay",
+    "x": 448,
+    "y": 205,
+    "members": 142,
+    "school": true,
+    "days": "Mer. 17 h 30 (jeunes) · sam. 9 h 30",
+    "site": "/hautvernay",
+    "text": "Fondé en 1987 · club n° 9604VA · forêt de moyenne montagne, plateau. Présidence : Mathilde Arvier. École de CO : labellisée. Prochaine séance découverte : samedi 12 décembre, 9 h 30, parking de l'étang du Fayard."
+   },
+   {
+    "id": "PCSO",
+    "name": "Port-Clément Sprint Orientation",
+    "town": "Port-Clément",
+    "x": 112,
+    "y": 268,
+    "members": 78,
+    "school": true,
+    "days": "Mar. 18 h 30 · sam. 10 h",
+    "site": "/portclement",
+    "text": "Fondé en 2009 · club n° 9611VA · sprint urbain, dunes. Présidence : Yanis Morvalec. École de CO : labellisée. Prochaine séance découverte : samedi 12 décembre, 10 h, parc des Chantiers (grue Titan)."
+   },
+   {
+    "id": "BDM",
+    "name": "Balise des Marais",
+    "town": "Marais-le-Grand",
+    "x": 175,
+    "y": 128,
+    "members": 96,
+    "school": false,
+    "days": "Mer. 14 h (jeunes) · dim. 9 h 30",
+    "text": "Fondé en 1994 · club n° 9602VA · marais, bois, côte. Présidence : Gérard Lemonnier. École de CO : en cours de labellisation. Prochaine séance découverte : mercredi 9 décembre, 14 h, salle des fêtes de Marais-le-Grand."
+   },
+   {
+    "id": "AR",
+    "name": "Azimut Rochebelle",
+    "town": "Rochebelle",
+    "x": 318,
+    "y": 410,
+    "members": 118,
+    "school": true,
+    "days": "Mer. 17 h · sam. 14 h",
+    "text": "Fondé en 1983 · club n° 9607VA · chaos rocheux, forêt dense. Présidence : Sandrine Coudray. École de CO : labellisée. Prochaine séance découverte : samedi 19 décembre, 14 h, parking du Chaos des Belles-Roches."
+   },
+   {
+    "id": "VAO",
+    "name": "Val-d'Ange Orientation",
+    "town": "Val-d'Ange",
+    "x": 318,
+    "y": 98,
+    "members": 87,
+    "school": true,
+    "days": "Mar. 18 h · dim. 9 h",
+    "text": "Fondé en 1998 · club n° 9609VA · vallée, gorges, bois. Présidence : Fabien Rochas. École de CO : labellisée. Prochaine séance découverte : dimanche 13 décembre, 9 h, chapelle Saint-Ange."
+   },
+   {
+    "id": "BDT",
+    "name": "Les Boussoles de Tréval",
+    "town": "Tréval",
+    "x": 480,
+    "y": 372,
+    "members": 91,
+    "school": false,
+    "days": "Jeu. 18 h · sam. 10 h",
+    "text": "Fondé en 2003 · club n° 9613VA · plateau, forêt claire. Présidence : Odile Prunier. École de CO : non labellisée. Prochaine séance découverte : samedi 12 décembre, 10 h, moulin de Tréval."
+   }
+  ],
+  "weekend": {
+   "label": "Le week-end dernier · 28 et 29 novembre",
+   "races": 4,
+   "runners": 38,
+   "podiums": 5,
+   "lines": [
+    {
+     "place": 1,
+     "name": "Lina Vasseur",
+     "cat": "D16",
+     "race": "PCSO · Sprint de la Ligue, Saint-Morand"
+    },
+    {
+     "place": 1,
+     "name": "Théo Garnier",
+     "cat": "H18",
+     "race": "HVO · Régionale MD, forêt de Champsaint"
+    },
+    {
+     "place": 2,
+     "name": "Brigitte Rigal",
+     "cat": "D55",
+     "race": "AR · Régionale MD, forêt de Champsaint"
+    },
+    {
+     "place": 2,
+     "name": "Agathe Perrot",
+     "cat": "D20",
+     "race": "BDT · Sprint de la Ligue, Saint-Morand"
+    },
+    {
+     "place": 3,
+     "name": "Noé Chabert",
+     "cat": "H14",
+     "race": "VAO · Régionale MD, forêt de Champsaint"
+    }
+   ],
+   "links": [
+    {
+     "label": "Résultats",
+     "href": "ozimut:results:champsaint"
+    },
+    {
+     "label": "Analyse des temps",
+     "href": "https://ozimut.com/#/analyse-course"
+    },
+    {
+     "label": "Analyse GPS",
+     "href": "https://ozimut.com/#/analyses"
+    }
+   ]
+  },
+  "figures": {
+   "members": 612,
+   "juniors": 236,
+   "women": 0.42,
+   "ranked": 389,
+   "seasons": [
+    {
+     "year": 2019,
+     "members": 548
+    },
+    {
+     "year": 2020,
+     "members": 521
+    },
+    {
+     "year": 2021,
+     "members": 556
+    },
+    {
+     "year": 2022,
+     "members": 574
+    },
+    {
+     "year": 2023,
+     "members": 589
+    },
+    {
+     "year": 2024,
+     "members": 597
+    },
+    {
+     "year": 2025,
+     "members": 603
+    },
+    {
+     "year": 2026,
+     "members": 612
+    }
+   ],
+   "pyramid": [
+    {
+     "band": "moins de 12",
+     "w": 38,
+     "m": 46
+    },
+    {
+     "band": "12-19",
+     "w": 70,
+     "m": 82
+    },
+    {
+     "band": "20-34",
+     "w": 41,
+     "m": 55
+    },
+    {
+     "band": "35-49",
+     "w": 48,
+     "m": 63
+    },
+    {
+     "band": "50-64",
+     "w": 44,
+     "m": 58
+    },
+    {
+     "band": "65 et plus",
+     "w": 18,
+     "m": 49
+    }
+   ]
+  }
+ }
+}
