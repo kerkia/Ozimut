@@ -29,6 +29,9 @@
 // metadata): listed and served to its runner and to the accounts holding the role « coach » in a club the runner is a member
 // of (_lib/orgs.js coachedBy, read at that moment), and to the administrators (owner, 2026-12-01: to test) — not to the
 // analysis's organisers as such, never to visitors.
+// Shared with a person (owner, 2026-12-01; docs/analyses/sharing.md, _lib/shares.js): the whole analysis by its organisers
+// (`an`: opens it as for an account with access), or one's own track (`tr`: the analysis opens in a mode of its own,
+// `you.shared` "trace" — the tracks shared with the account alone, none added, no solo replay).
 // A club's analysis may also have a code (owner, 2026-11-07: a club's trainings have invitees from other clubs or from
 // none): `code` true, the code kept as `pw` and given to /unlock as a password's. Every account lists the club's analyses;
 // a non-member is told it is the club's (error "club", with `code`, the club and the organiser's name to ask).
@@ -76,6 +79,7 @@ import { isMember, kindOf, scoreEvent, strict, teamIndex, withScore } from "../.
 import { openedForAnalysis } from "../../_lib/plans.js";
 import { checkSource, recordUse } from "../../_lib/orgmaps.js";
 import { accessOf, clubPass, getReg } from "../../_lib/trainings.js";
+import * as SH from "../../_lib/shares.js";
 
 const META = "analyses-meta/";
 const DATA = "analyses/";
@@ -244,6 +248,21 @@ async function isOrganiser(env, user, meta, lazyClub) {
 }
 // the teams read in this request (a fresh map every request: the handler clears it)
 const TEAMS = new Map();
+
+/** For /api/shares (docs/analyses/sharing.md): the analysis, and whether the account is one of its organisers. */
+export async function analysisFor(env, request, user, id) {
+  if (!/^[a-z0-9]{8,16}$/.test(String(id || ""))) return null;
+  const meta = await loadMeta(env, id);
+  if (!meta) return null;
+  TEAMS.clear();
+  let clubMemo;
+  const lazyClub = async () => (clubMemo === undefined ? (clubMemo = await clubOf(env, request, user.licence)) : clubMemo);
+  return { meta, organiser: await isOrganiser(env, user, meta, lazyClub) };
+}
+/** Is circuit n's track of account uid in the analysis? */
+export const hasTrace = async (env, id, n, uid) => !!(await env.BUCKET.head(`${DATA}${id}/trace-${n}-${uid}.json`));
+/** Where the analysis opens. */
+export const hrefOf = (meta) => `#/${meta.kind === "race" ? "analyse-competition" : "analyse-club"}?id=${meta.id}`;
 
 /** A circuit's layers' record: the map version they were drawn on (the layers of another map are not this map's). */
 function cleanLayers(c) {
@@ -435,6 +454,9 @@ const forUsers = withUser(async (ctx, user) => {
       }
       const objs = await listAll(env, META);
       const counts = await dataCounts(env);
+      // what is shared with the account (docs/analyses/sharing.md): a whole analysis, or someone's track in it
+      const given = await SH.mine(env, user.id).catch(() => []);
+      const givenAn = new Set(given.filter((x) => x.kind === "an").map((x) => x.ref)), givenTr = new Set(given.filter((x) => x.kind === "tr").map((x) => x.ref.split(".")[0]));
       const out = [];
       for (const o of objs) {
         const m = o.customMetadata || {};
@@ -469,10 +491,13 @@ const forUsers = withUser(async (ctx, user) => {
         if (org || m.vis === "public") acc = "open";
         else if (m.vis === "club") acc = (await clubOk(env, user, m.club, lazyClub)) ? "open" : "club";
         else if (m.vis === "password") acc = "locked";
+        let shared = "";
+        if (acc !== "open" && givenAn.has(m.id)) { acc = "open"; shared = "an"; }
+        else if (acc !== "open" && givenTr.has(m.id)) { acc = "open"; shared = "trace"; }
         if (!acc) continue;
         out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race, vis: m.vis, code: m.code === "1", ownerName: m.ownerName,
           courses: Number(m.courses) || 0, updated: m.updated, mine: meta.owner === user.id, organiser: org, access: acc,
-          draft, openAt: draft && m.openAt ? m.openAt : null, solo: m.solo !== "0", upload: m.up !== "0", pos: m.pos ? m.pos.split(",").map(Number) : null,
+          draft, openAt: draft && m.openAt ? m.openAt : null, solo: m.solo !== "0" && shared !== "trace", upload: m.up !== "0" && shared !== "trace", ...(shared ? { shared } : {}), pos: m.pos ? m.pos.split(",").map(Number) : null,
           cc: m.cc || "", orgName: m.orgName || "", orgSet: m.orgSet === "1", runners: counts(m.id).runners.size, thumb: firstThumb(counts(m.id)),
           // who opened it (owner, 2026-11-04: « I need a way for an admin to see which organisers own and opened which map
           // analyses »): shown to its organisers; the account's e-mail to the administrators only (below)
@@ -556,11 +581,24 @@ const forUsers = withUser(async (ctx, user) => {
   if (!meta) return json({ error: "not found" }, 404);
   const sub = parts[1] || "";
   const organiser = await isOrganiser(env, user, meta, lazyClub);
+  // what is shared with the account in this analysis (docs/analyses/sharing.md): the whole of it, and the tracks (« n.uid »)
+  let givenMemo;
+  const given = async () => {
+    if (givenMemo === undefined) {
+      const [an, tr] = await Promise.all([SH.mine(env, user.id, `an~${id}`).catch(() => []), SH.mine(env, user.id, `tr~${id}.`).catch(() => [])]);
+      givenMemo = { an: an.some((x) => x.ref === id), tr: new Set(tr.map((x) => x.ref.slice(id.length + 1))) };
+    }
+    return givenMemo;
+  };
+  let traceOnly = false;                                   // the analysis opened only because someone shared their track
   // a trace shared with its runner's coaches alone: its runner's, the coaches' of a club the runner is a member of, and the
-  // administrators'
+  // administrators'; a track shared with the account, whatever its visibility
   let coachedMemo;
   const sees = async (m) => {
-    if (m?.only !== "coach" || Number(m.uid) === user.id || isAdmin(env, user)) return true;
+    const own = Number(m?.uid) === user.id;
+    if (traceOnly) return own || (await given()).tr.has(`${m?.course}.${m?.uid}`);
+    if ((await given()).tr.has(`${m?.course}.${m?.uid}`)) return true;
+    if (m?.only !== "coach" || own || isAdmin(env, user)) return true;
     if (coachedMemo === undefined) coachedMemo = await coachedBy(env, user.id).catch(() => new Set());
     return coachedMemo.has(Number(m.uid));
   };
@@ -578,7 +616,12 @@ const forUsers = withUser(async (ctx, user) => {
   }
 
   if (isDraft(meta) && !organiser) return json({ error: "draft" }, 403);
-  const acc = await access(ctx, user, meta, lazyClub);
+  let acc = await access(ctx, user, meta, lazyClub);
+  if (acc !== "open") {                                     // shared with the account: the whole analysis, or a track of it
+    const g = await given();
+    if (g.an) acc = "open";
+    else if (g.tr.size) { acc = "open"; traceOnly = true; }
+  }
   // a club's analysis to a non-member: whose it is and whom to ask, and whether a code opens it
   if (acc === "club") return json({ error: "club", code: hasCode(meta), org: meta.orgName || "", owner: meta.ownerName || "" }, 403);
   if (acc !== "open") return json({ error: acc === "locked" ? "locked" : "forbidden" }, 403);
@@ -604,7 +647,7 @@ const forUsers = withUser(async (ctx, user) => {
       const creator = isAdmin(env, user) ? (await withEmails(env, [{ owner: meta.owner }]))[0] : null;
       // `opened`: what the organiser's plan opens to everyone here (_lib/plans.js; nothing read while nobody holds a plan)
       const opened = await openedForAnalysis(env, request, meta);
-      return json({ analysis: withScore(publicMeta(meta), await scoreEvent(env, meta)), traces, you: { uid: user.id, organiser, coaches }, ...(opened ? { opened } : {}), ...(thumbs ? { thumbs } : {}), ...(creator?.ownerEmail ? { ownerEmail: creator.ownerEmail } : {}) });
+      return json({ analysis: withScore(publicMeta(meta), await scoreEvent(env, meta)), traces, you: { uid: user.id, organiser, coaches, ...(traceOnly ? { shared: "trace" } : {}) }, ...(opened ? { opened } : {}), ...(thumbs ? { thumbs } : {}), ...(creator?.ownerEmail ? { ownerEmail: creator.ownerEmail } : {}) });
     }
     if (!organiser) return json({ error: "forbidden" }, 403);
     if (method === "PUT") {
@@ -683,6 +726,7 @@ const forUsers = withUser(async (ctx, user) => {
       return json({ ok: true, analysis: publicMeta(meta) });
     }
     if (method === "DELETE") {
+      await SH.dropAnalysis(env, id).catch(() => {});        // shared with nobody any more
       const keys = (await listAll(env, `${DATA}${id}/`, false)).map((o) => o.key);
       for (let i = 0; i < keys.length; i += 1000) await env.BUCKET.delete(keys.slice(i, i + 1000));
       await env.BUCKET.delete(`${META}${id}.json`);
@@ -735,6 +779,7 @@ const forUsers = withUser(async (ctx, user) => {
   if (!Number.isInteger(n) || n < 0 || n > 99) return json({ error: "not found" }, 404);
   const course = (meta.courses || []).find((c) => c.n === n);
 
+  if (traceOnly && method !== "GET") return json({ error: "forbidden" }, 403);
   if (sub === "solo" && method === "POST") {
     if (!course || !opts.solo) return json({ error: "not found" }, 404);
     if (!organiser) await countUse(env, id, `solo-${n}`, user.id);
@@ -892,6 +937,7 @@ const forUsers = withUser(async (ctx, user) => {
       if (!Number.isInteger(uid)) return json({ error: "bad request" }, 400);
       if (uid !== user.id && !organiser) return json({ error: "forbidden" }, 403);
       await env.BUCKET.delete(`${DATA}${id}/trace-${n}-${uid}.json`);
+      await SH.drop(env, "tr", `${id}.${n}.${uid}`).catch(() => {});
       return json({ ok: true });
     }
     return json({ error: "method" }, 405);

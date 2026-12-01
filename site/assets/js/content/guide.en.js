@@ -231,6 +231,7 @@ export function build(X) {
           <p>${P("#/analyse-solo", "Solo analysis")} replays your race on your map with your GPS track. You reach it from ${P("#/analyses", "Analysis")}:
             “Add my own event” (a training session, any outing, or a competition whose map you have: the page offers its published split times when the track is
             from it), or the map the organiser has published, with no map to provide and no calibration to do.</p>
+          <p><b>Share</b> an analysis with a person (a coach, a friend): the "Share" button of a saved analysis, "Share my track with a person" in an event's analysis, "Invite a person" for its organisers. You type who it is for, Ozimut makes a link for that one person, usable once for 7 days; they open it with their account and find the analysis among theirs, marked "shared with you". You remove them whenever you like.</p>
           ${list([
             html`<b>The files</b>: the map (image, PDF, KMZ, or the OCAD or Mapper file itself), the track (GPX, FIT or TCX) and, if you have them, the
               map's georeferencing (KMZ, world file) and the courses in IOF XML. On a phone, “Photograph the map”.`,

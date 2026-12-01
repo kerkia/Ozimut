@@ -237,6 +237,7 @@ export function build(X) {
           <p>L'${P("#/analyse-solo", "Analyse solo")} rejoue votre course sur votre carte avec votre trace GPS. On y entre par l'${P("#/analyses", "Analyse")} :
             « Ajouter mon propre événement » (un entraînement, n'importe quelle sortie, ou une compétition dont vous avez la carte : la page propose ses temps
             intermédiaires publiés quand la trace en est), ou la carte publiée par l'organisateur, sans carte à fournir ni calage à faire.</p>
+          <p><b>Partager</b> une analyse avec une personne (un entraîneur, un ami) : le bouton « Partager » d'une analyse enregistrée, « Partager ma trace avec une personne » dans l'analyse d'un événement, « Inviter une personne » pour ses organisateurs. On tape pour qui c'est, Ozimut fait un lien pour cette seule personne, utilisable une fois pendant 7 jours ; elle l'ouvre avec son compte et retrouve l'analyse dans les siennes, marquée « partagée avec vous ». On la retire quand on veut.</p>
           ${list([
             html`<b>Les fichiers</b> : la carte (image, PDF, KMZ, ou le fichier OCAD ou Mapper lui-même), la trace (GPX, FIT ou TCX) et, si on les a, le calage
               de la carte (KMZ, fichier de géoréférencement) et les circuits en IOF XML. Sur un téléphone, « Photographier la carte ».`,

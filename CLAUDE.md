@@ -3329,6 +3329,22 @@ Every multiple-choice game was played through to its score page at phone size, w
   (`app.js` `HELP`: route -> the documentation's query, `helpButton`) on the pages that have a chapter; add a page's entry
   there when its chapter is written. Coach's « Analyse » is « Analyses » since that day (Analysen, Análisis), as
   « Entraînements ».
+- **An analysis shared with a person** (owner, 2026-12-01: « a "share the analysis with" button, with a field to enter a name … a
+  link for the other person … applicable to all analysis types »). **The contract is `docs/analyses/sharing.md`: change it first.**
+  Three kinds: a solo analysis (`run`, a « Mes cartes » run), one's own track in an event's map analysis (`tr`,
+  `<analysis>.<circuit>.<uid>`: the person sees the analysis with that track whatever its visibility, no other runner's unless they
+  may open it anyway — `you.shared` "trace", nothing added), the whole event analysis by its organisers (`an`: opened as by an
+  account with access; coach-only tracks stay hidden). **Only by invitation**: « Pour qui ? » (a label the sharer types, never looked
+  up) → a link for one person, used once, valid 7 days (`#/analyses?invitation=<token>`, accepted by the account that opens it;
+  signed out, the login first), copied or sent from the sharer's own mail program; the heart rate of a solo analysis only when the
+  invitation says so. R2 only (`functions/_lib/shares.js`: `ashare/`, `ashare-inv/` by the token's SHA-256, `ashare-to/<uid>/`),
+  API `/api/shares` (its header), reading through `/api/mymaps/a/<run>` (`trace/mymaps.js` token « @<run> ») and the analyses' own
+  access (`given()` in `api/analyses`). Dropped with the run, the track, the analysis (also through `_lib/events.js dropAnalyses`)
+  and the account. Pages: `site/assets/js/sharewith.js` (the window); « Partager » on a kept solo analysis's card and in Solo's top
+  line once kept, « Partager ma trace avec une personne » under the runners' list, « Inviter une personne » in the organisers'
+  « Publication et accès »; Coach › Analyses lists what is shared with the account (tag « partagée avec vous », a shared solo
+  replayed at `#/analyse-solo?partage=<run>`, read only, nothing kept, « Ne plus voir »). Tested locally (`t_share.mjs`, 41 checks,
+  in `C:\Kerkia\Ozimut\work\scratch-scripts\coach-visibility`; the three entry points and a shared replay in the browser).
 - **Réservation des horaires** (owner, 2026-11-03: (**replaced by the entries on 2026-11-23**, below) the Google Sheets clubs pass round for runners to put their names down for a start
   time — Balise 77's: three tabs of three circuits, a start every 2 minutes, long and short on the odd minutes, the middle one on the
   even, « 4 minutes between two runners of a club »): **Orga › Horaires › « Ouvrir la réservation »** (each row of Horaires' list has the button beside « Déposer les horaires », « Gérer la réservation » once opened — owner, 2026-11-05: it was found only inside a competition's page; `#/orga-horaires?course=<key>&resa=1`,

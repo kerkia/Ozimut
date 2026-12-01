@@ -78,21 +78,24 @@ export async function save(s, { id = null, title = "", source = "solo", priv = f
 }
 
 /**
- * A kept analysis read back to be played: { a: { title, day }, files: [the map, the run as a GPX] } — the GPX of « Mes cartes »'
- * « Rejouer » (mymaps.replayGpx), so that « Analyse solo » lays the run through the georeference and controls kept.
+ * A kept analysis read back to be played: { a: { title, day, by }, files: [the map, the run as a GPX] } — the GPX of « Mes cartes »'
+ * « Rejouer » (mymaps.replayGpx), so that « Analyse solo » lays the run through the georeference and controls kept. `shared`: an
+ * analysis someone shares with this account (docs/analyses/sharing.md), read through /api/mymaps/a/<run>; `by` its owner's name.
  */
-export async function load(id) {
-  await moveOld();
-  const { maps = [] } = await MM.list();
+export async function load(id, { shared = false } = {}) {
+  const token = shared ? `@${id}` : undefined;
+  let maps = [], by = "";
+  if (shared) ({ maps = [], name: by = "" } = await MM.shared(token));
+  else { await moveOld(); ({ maps = [] } = await MM.list()); }
   const m = maps.find((x) => (x.runs || []).some((r) => r.id === id));
   if (!m) { const e = new Error("not found"); e.status = 404; throw e; }
   const r = m.runs.find((x) => x.id === id), title = r.title || m.title || "";
-  const gpx = MM.replayGpx(m, MM.decodeRun(await MM.getRun(id)), title, r);
+  const gpx = MM.replayGpx(m, MM.decodeRun(await MM.getRun(id, token)), title, r);
   if (!gpx) throw new Error("geo");
-  const res = await fetch(MM.mapUrl(m.id, "map"), { credentials: "same-origin" });
+  const res = await fetch(MM.mapUrl(m.id, "map", token), { credentials: "same-origin" });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const blob = await res.blob();
   const ext = /png/.test(blob.type) ? "png" : /webp/.test(blob.type) ? "webp" : "jpg";
-  return { a: { title, day: r.day || m.day }, files: [new File([blob], MM.fileName(title, r.day || m.day, ext), { type: blob.type }),
+  return { a: { title, day: r.day || m.day, by }, files: [new File([blob], MM.fileName(title, r.day || m.day, ext), { type: blob.type }),
     new File([gpx], MM.fileName(title, r.day || m.day, "gpx"), { type: "application/gpx+xml" })] };
 }

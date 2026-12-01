@@ -11,6 +11,7 @@ import { isAdmin } from "./api.js";
 import { DECLARED, clubOf, orgCode, raceOf } from "./club.js";
 import { randomBytes } from "./crypto.js";
 import { can, clubTeam, orgByCode, ready as orgsReady, rightsIndex, settingsOf } from "./orgs.js";
+import { dropAnalysis as dropShares } from "./shares.js";
 
 // An event's kind and form (owner, 2026-11-18): a competition (individual, score / rogaine or relay), a public training (open
 // to all, often paid and timed: individual or score) or a club training (individual or score); score differs from individual
@@ -163,6 +164,7 @@ export async function dropAnalyses(env, ev) {
   }
   for (const id of ids) {
     if (!/^[a-z0-9]{6,32}$/.test(id)) continue;
+    await dropShares(env, id).catch(() => {});             // shared with nobody any more (docs/analyses/sharing.md)
     const keys = (await list(`analyses/${id}/`, false)).map((o) => o.key);
     for (let i = 0; i < keys.length; i += 1000) await env.BUCKET.delete(keys.slice(i, i + 1000));
     await env.BUCKET.delete(`analyses-meta/${id}.json`);

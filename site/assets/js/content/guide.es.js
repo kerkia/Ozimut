@@ -236,6 +236,7 @@ export function build(X) {
           <p>El ${P("#/analyse-solo", "Análisis individual")} reproduce tu carrera sobre tu mapa con tu track GPS. Se entra desde el ${P("#/analyses", "Análisis")}:
             «Añadir mi propio evento» (un entrenamiento, cualquier salida, o una competición cuyo mapa tienes: la página propone sus tiempos parciales
             publicados cuando el track es de ella), o el mapa que publicó el organizador, sin mapa que aportar ni calibración que hacer.</p>
+          <p><b>Compartir</b> un análisis con una persona (un entrenador, un amigo): el botón «Compartir» de un análisis guardado, «Compartir mi track con una persona» en el análisis de un evento, «Invitar a una persona» para sus organizadores. Escribes para quién es, Ozimut crea un enlace solo para esa persona, de un solo uso durante 7 días; lo abre con su cuenta y encuentra el análisis entre los suyos, marcado «compartido contigo». La quitas cuando quieras.</p>
           ${list([
             html`<b>Los archivos</b>: el mapa (imagen, PDF, KMZ, o el propio archivo OCAD o Mapper), el track (GPX, FIT o TCX) y, si los tienes, la
               calibración del mapa (KMZ, archivo de georreferenciación) y los recorridos en IOF XML. En un móvil, «Fotografiar el mapa».`,

@@ -58,12 +58,19 @@
 //   POST   /api/mymaps/invites/accept           { token } -> { owner, name } (410 used, cancelled or expired; 400 « self »; 403 « demo »)
 //   GET    /api/mymaps/u/<owner>                as /s/<token>, for an account the owner shares with
 //   GET    /api/mymaps/u/<owner>/maps/<id>/map | /thumb | /view,  GET /api/mymaps/u/<owner>/runs/<id>
+//
+// One solo analysis shared with a person (owner, 2026-12-01; docs/analyses/sharing.md, _lib/shares.js `run`): read as a library
+// of one map holding that one run, by the accounts that accepted an invitation to it (and its owner, the administrators); its
+// personal channels only when the invitation said so.
+//   GET    /api/mymaps/a/<run>                  { name, archive: false, traces: true, maps: [its map, with that run alone] }
+//   GET    /api/mymaps/a/<run>/maps/<id>/map | /thumb | /view,  GET /api/mymaps/a/<run>/runs/<run>
 
 import { allow, currentUser, isAdmin, json, nowIso, readBody } from "../../_lib/api.js";
 import { clubLabel } from "../../_lib/club.js";
 import { newToken, randomBytes, sha256hex } from "../../_lib/crypto.js";
 import { key, origKey, getOrig, used } from "../../_lib/mymaps.js";
 import { bytesOf, capOf, needOf } from "../../_lib/plans.js";
+import { drop as dropShare, sharedWith } from "../../_lib/shares.js";
 
 const MAX_MAP = 80 * 1024 * 1024;                     // as the shared analyses' maps (Cloudflare takes 100 MB a request)
 const MAX_THUMB = 600 * 1024;
@@ -401,6 +408,25 @@ export async function onRequest(ctx) {
       }
       return json({ error: "not found" }, 404);
     }
+    if (parts[0] === "a" && ID.test(parts[1] || "")) {
+      if (method !== "GET") return json({ error: "method" }, 405);
+      const r = await env.DB.prepare("SELECT * FROM mymap_runs WHERE id = ?").bind(parts[1]).first();
+      if (!r) return json({ error: "not found" }, 404);
+      const mineOrAdmin = r.user_id === uid || isAdmin(env, user);
+      const p = mineOrAdmin ? null : await sharedWith(env, "run", r.id, uid);
+      if (!mineOrAdmin && !p) return json({ error: "not found" }, 404);
+      const m = await env.DB.prepare("SELECT * FROM mymaps WHERE id = ?").bind(r.map_id).first();
+      if (!m) return json({ error: "not found" }, 404);
+      if (parts.length === 2) {
+        const u = await env.DB.prepare("SELECT first_name, last_name, display_name FROM users WHERE id = ?").bind(r.user_id).first();
+        return json({ name: u ? nameOf(u) : "", archive: false, traces: true, maps: listed([m], [r], true) }, 200, { "Cache-Control": "no-store" });
+      }
+      if (parts[2] === "maps" && parts[3] === m.id && PARTS.includes(parts[4]) && parts.length === 5) return servePart(env, r.user_id, m.id, parts[4]);
+      if (parts[2] === "runs" && parts[3] === r.id && parts.length === 4) {
+        return serve(env, key(r.user_id, m.id, `runs/${r.id}.json`), { strip: !(mineOrAdmin || p.ch) });
+      }
+      return json({ error: "not found" }, 404);
+    }
     if (parts[0] === "u" && /^\d{1,12}$/.test(parts[1] || "")) {
       if (method !== "GET") return json({ error: "method" }, 405);
       const owner = Number(parts[1]);
@@ -523,6 +549,8 @@ export async function onRequest(ctx) {
         return json({ map: mapOut(await env.DB.prepare("SELECT * FROM mymaps WHERE id = ?").bind(id).first()) });
       }
       if (parts.length === 2 && method === "DELETE") {
+        // its runs shared with people: no longer
+        for (const x of (await env.DB.prepare("SELECT id FROM mymap_runs WHERE map_id = ?").bind(id).all()).results || []) await dropShare(env, "run", x.id).catch(() => {});
         await dropPrefix(env, `mymaps/${uid}/${id}/`);
         await env.BUCKET.delete(origKey(uid, id));
         await env.DB.batch([env.DB.prepare("DELETE FROM mymap_runs WHERE map_id = ?").bind(id),
@@ -576,6 +604,7 @@ export async function onRequest(ctx) {
       if (method === "DELETE") {
         await env.BUCKET.delete(k);
         await env.DB.prepare("DELETE FROM mymap_runs WHERE id = ?").bind(r.id).run();
+        await dropShare(env, "run", r.id).catch(() => {});        // no longer shared with anyone
         return json({ ok: true });
       }
     }

@@ -146,7 +146,11 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         sehen die Namen der anderen Mitglieder und ihre Rollen (Verantwortliche, Veranstalter, Kartografen, Kassenwarte, Trainer); die
         Verantwortlichen sehen außerdem die offenen Anfragen. In den Analysen sieht einen GPS-Track, den sein Läufer nur seinen Trainern
         zeigen will, nur er selbst, die Konten mit der Trainerrolle in einem Verein, dem er angehört, und die Administratoren der Website:
-        weder die Veranstalter der Analyse noch die anderen Läufer noch Besucher. Ein Vorstandsmitglied, das das Verzeichnis des Verbands nennt (Präsident,
+        weder die Veranstalter der Analyse noch die anderen Läufer noch Besucher. Eine Analyse (eine Solo-Analyse, dein Track in der Analyse eines
+        Events oder die ganze Analyse durch ihre Veranstalter) kann über einen Einladungslink mit einer Person geteilt werden: für eine
+        Person, einmal nutzbar, 7 Tage gültig. Der zur Erinnerung eingetippte Name wird mit der Einladung gespeichert, danach sieht das
+        Konto, das sie annimmt, die Analyse, bis es entfernt wird (die Herzfrequenz nur, wenn die Einladung es sagt). Ozimut speichert,
+        wer was sieht, nie den Link selbst (nur seinen Fingerabdruck), und löscht es mit der Analyse oder dem Konto. Ein Vorstandsmitglied, das das Verzeichnis des Verbands nennt (Präsident,
         Sekretär, Kassenwart: Der Name des Kontos wird mit dem des Verzeichnisses verglichen), wird sofort Verantwortlicher des Vereins,
         alle anderen nach Zustimmung der Administratoren der Website. Die Einstellungen des Vereins (welche Anmeldungen er übernimmt, sein
         Bankkonto, seine Kontaktadresse) sehen nur seine Verantwortlichen und Kassenwarte; Kontoinhaber und IBAN werden nur denen

@@ -126,7 +126,8 @@ async function call(path, { method = "GET", body, headers = {} } = {}) {
 }
 export const list = () => call("");
 // a source read through: a link's token, or « u<account> » — a library shared with this account (owner, 2026-11-24)
-const via = (token) => (/^u\d+$/.test(token) ? `/u/${token.slice(1)}` : `/s/${token}`);
+// (« @<run> »: one solo analysis shared with this account, docs/analyses/sharing.md)
+const via = (token) => (/^u\d+$/.test(token) ? `/u/${token.slice(1)}` : /^@/.test(token) ? `/a/${token.slice(1)}` : `/s/${token}`);
 export const shared = (token) => call(via(token));
 /** The libraries shared with this account and those it shares with: { to: [{ uid, name, club, traces }], from: [{ uid, name, traces }],
  *  invites: [{ id, traces, created, expires }] }. */

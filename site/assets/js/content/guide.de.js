@@ -240,6 +240,7 @@ export function build(X) {
           <p>Die ${P("#/analyse-solo", "Solo-Analyse")} spielt deinen Lauf mit deinem GPS-Track auf deiner Karte ab. Du erreichst sie über die ${P("#/analyses", "Analyse")}:
             „Eigenes Event hinzufügen“ (ein Training, jeder Ausflug oder ein Wettkampf, dessen Karte du hast: Die Seite bietet seine veröffentlichten Zwischenzeiten
             an, wenn der Track davon stammt), oder die vom Veranstalter veröffentlichte Karte, ohne eigene Karte und ohne Kalibrierung.</p>
+          <p><b>Teilen</b> einer Analyse mit einer Person (einem Trainer, einem Freund): der Knopf „Teilen“ einer gespeicherten Analyse, „Meinen Track mit einer Person teilen“ in der Analyse eines Events, „Eine Person einladen“ für ihre Veranstalter. Du tippst ein, für wen es ist, Ozimut erstellt einen Link nur für diese Person, einmal nutzbar, 7 Tage lang; sie öffnet ihn mit ihrem Konto und findet die Analyse bei ihren, markiert „mit dir geteilt“. Du entfernst sie, wann du willst.</p>
           ${list([
             html`<b>Die Dateien</b>: die Karte (Bild, PDF, KMZ oder die OCAD- oder Mapper-Datei selbst), der Track (GPX, FIT oder TCX) und, falls vorhanden,
               die Kalibrierung der Karte (KMZ, Georeferenzierungsdatei) und die Bahnen als IOF XML. Auf dem Handy „Karte fotografieren“.`,

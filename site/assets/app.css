@@ -2093,6 +2093,17 @@ table.data.ma-two .ma-name .ma-l2 { white-space: nowrap; overflow: hidden; text-
 .sh-who-opt:has(input:disabled) b { opacity: .55; }
 .sh-who-mine select { width: 100%; margin: 4px 0; }
 .tag.sh-only { border-color: var(--course); color: var(--course); }
+/* an analysis shared with a person (2026-12-01): the window, the tag « partagée avec vous » */
+.tr-dialog.sw-dlg { width: min(620px, 96vw); }
+.sw-h { font-size: 14px; margin: 12px 0 4px; }
+.sw-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sw-list li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.sw-field { display: flex; flex-direction: column; gap: 4px; max-width: 360px; }
+.sw-link { gap: 6px; flex-wrap: wrap; align-items: center; }
+.sw-link input { flex: 1 1 260px; min-width: 0; }
+.tag.sw-tag { border-color: var(--water); color: var(--water); }
+.sh-s-share { margin: 10px 0 0; }
+.sh-s-share .hint { font-size: 12.5px; color: var(--ink-2); font-weight: 400; }
 .sh-cc { display: grid; grid-template-columns: minmax(180px, 250px) 1fr; gap: 12px; align-items: start; margin: 4px 0 8px; }
 .sh-cc-list { display: flex; flex-direction: column; gap: 6px; }
 .sh-cc > * { min-width: 0; }

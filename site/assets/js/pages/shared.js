@@ -57,6 +57,7 @@ import * as phone from "../phonelink.js";
 import { replaceQuery } from "../app.js";
 import { clubAsk } from "./mapanalysis.js";
 import { takeInbox, handOver } from "../pwa.js";
+import * as SW from "../sharewith.js";
 import { dateWords } from "../datewords.js";
 import { confirmBox, alertBox } from "../askbox.js";
 import { bindPicker, sourceOf } from "../orgmapuse.js";
@@ -613,7 +614,7 @@ async function eventPage(main, kind, id, org = false, query = {}) {
   // the first visit: the offer to add one's track (owner, 2026-11-04) — to an account allowed to add one, with none in this
   // analysis yet; once per analysis and browser, closed or not
   const you = data.you || {};
-  const allowed = !you.visitor && (you.organiser || (A.opts || {}).upload !== false);
+  const allowed = !you.visitor && !you.shared && (you.organiser || (A.opts || {}).upload !== false);
   const asked = query.ajout === "1";
   const askedWho = asked ? (query.qui === "coach" ? "coach" : "all") : "";       // the card's choice of who will see the track
   if (asked) { const q = Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); delete q.ajout; delete q.qui; replaceQuery(q); }
@@ -1134,6 +1135,8 @@ async function managePage(main, id, data, race, embed = false) {
             <input type="text" id="sh-s-codev" style="width:160px" autocomplete="off" aria-label="${t("ma.code")}" placeholder="${A.code ? t("sh.pw.keep") : t("sh.pw.ph")}"></div>
           <div class="sh-s-sub sh-s-visitors" ${raw(A.vis === "public" ? "" : "hidden")}><label class="an-opt" title="${t("sh.visitors.hint")}"><input type="checkbox" id="sh-s-visitors" ${raw(A.visitors && A.vis === "public" ? "checked" : "")}> ${t("sh.visitors")}</label></div></div>
         <label class="field" id="sh-s-pwf" ${raw(A.vis === "password" ? "" : "hidden")}><span>${t("sh.pw.new")}</span><input type="text" id="sh-s-pw" style="width:160px" autocomplete="off" placeholder="${A.vis === "password" ? t("sh.pw.keep") : ""}"></label></div></div>
+      <!-- the whole analysis shown to a person the organisers invite (owner, 2026-12-01; docs/analyses/sharing.md) -->
+      <p class="sh-s-share"><button type="button" class="btn btn-sm" id="sh-s-share">${t("sw.btn.an")}</button> <span class="hint">${t("sw.btn.an.hint")}</span></p>
       ${A.draft ? html`<!-- three equal ways to save, none put forward (owner, 2026-11-21: one highlighted read as the expected one) -->
         <div class="sh-s-actions">
           <button type="button" class="btn" id="sh-s-pubnow" ${raw(ready ? "" : "disabled")}>${t("sh.m.saveNow")}</button>
@@ -1202,6 +1205,7 @@ async function managePage(main, id, data, race, embed = false) {
     // a club training's analysis: its access is the event's (owner, 2026-11-30: set when the event is created and in its
     // « Modifier » window, for its sign-up and its analysis alike) — not shown here
     if (A.tr) for (const el of document.querySelectorAll(".sh-s-accrow, #sh-s-pwf")) el.hidden = true;
+    $("#sh-s-share")?.addEventListener("click", () => SW.open({ kind: "an", ref: id, title: A.title }));
     $("#sh-s-vis").addEventListener("change", (e) => {
       const v = e.target.value;
       $(".sh-s-visitors").hidden = v !== "public"; if (v !== "public") $("#sh-s-visitors").checked = false;
@@ -1880,7 +1884,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
   // the features the organisers switched (owner, 2026-11-04; api/analyses OPTS): the computed routes (every account's since the same
   // evening, on by default; the administrators always),
   // adding a trace (the organisers always), comments, route choices, the 3D view, a headcam video, saving one's run in « Mes cartes »
-  const O = A.opts || {}, routesOn = admin || O.routes !== false, canAdd = !!you.organiser || O.upload !== false, notesOn = O.notes !== false,
+  const O = A.opts || {}, routesOn = admin || O.routes !== false, canAdd = !you.shared && (!!you.organiser || O.upload !== false), notesOn = O.notes !== false,
     variantsOn = O.variants !== false, view3dOn = O.view3d !== false, videoOn = O.video !== false && offers.shown("headcamVideo", opened), mymapsOn = O.mymaps !== false,
     exportOn = !!you.organiser || O.export !== false;       // the map saved as an image (owner, 2026-11-16: a map lent, not given)
   // the capabilities an account may lack (docs/billing/design.md §3; `opened`: what the organiser's plan opens to everyone here):
@@ -2418,8 +2422,9 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
           ${notesOn && r.note ? html`<span class="sh-note" title="${t("sh.note.of", { r: r.name })}">${r.note}</span>` : ""}</div>`; })}</div>`
         : html`<div class="empty">${t("sh.noTraces")}</div>`}
       ${A.readonly ? "" : you.visitor ? html`<p class="hint sh-visitor">${t("sh.visitor.note")}</p>` : html`<div class="sh-mine">
-        ${runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm" id="sh-rm">${t("sh.trace.remove")}</button>` : ""}
-        ${canAdd ? "" : html`<p class="hint" style="margin:6px 0 0">${t("sh.closed")}</p>`}</div>
+        ${runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm" id="sh-rm">${t("sh.trace.remove")}</button>
+          <button type="button" class="btn btn-sm" id="sh-share" title="${t("sw.btn.tip")}">${t("sw.btn.tr")}</button>` : ""}
+        ${you.shared ? html`<p class="hint" style="margin:6px 0 0">${t("sw.in.trace")}</p>` : canAdd ? "" : html`<p class="hint" style="margin:6px 0 0">${t("sh.closed")}</p>`}</div>
       ${myRun() && (myRun().only || coachNames(you.coaches)) ? html`<div class="sh-mine sh-who-mine"><label for="sh-mine-who"><b>${t("sh.who.mine")}</b></label>
         <select id="sh-mine-who"><option value="all" ${raw(myRun().only ? "" : "selected")}>${t("sh.who.all")}</option><option value="coach" ${raw(myRun().only ? "selected" : "")}>${t("sh.who.coach")}</option></select>
         ${coachNames(you.coaches) ? html`<p class="hint" style="margin:0">${t("sh.who.coach.names", { names: coachNames(you.coaches) })}</p>` : ""}</div>` : ""}
@@ -2480,6 +2485,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
       try { await api(`/${id}/trace/${course.n}`, { method: "PATCH", body: { only: e.target.value }, key: keyOf(id) }); reload(); }
       catch (err) { e.target.value = myRun().only ? "coach" : "all"; alertBox(errText(err)); }
     });
+    $("#sh-share")?.addEventListener("click", () => SW.open({ kind: "tr", ref: `${id}.${course.n}.${you.uid}`, title: [A.title, course.name].filter(Boolean).join(" · ") }));
     $("#sh-note-save")?.addEventListener("click", () => saveNote($("#sh-note").value));
     $("#sh-rm")?.addEventListener("click", async () => { if (!(await confirmBox(t("sh.trace.remove.confirm"), { ok: t("sh.remove") }))) return; try { await api(`/${id}/trace/${course.n}`, { method: "DELETE", key: keyOf(id) }); await ownDel(ownKey(id, course.n)); reload(); } catch (e) { alertBox(errText(e)); } });
     $("#sh-test-add")?.addEventListener("click", () => $("#sh-test-file").click());

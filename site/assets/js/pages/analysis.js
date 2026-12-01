@@ -160,7 +160,9 @@ export async function render(main, { query = {}, route } = {}) {
   if (query.tag && /^[a-z0-9]{6,40}$/.test(query.tag)) { try { sessionStorage.setItem("ocn.an.tag", query.tag); } catch (e) { /* this visit */ } }
   let autoPlay = query.play === "1";
   // a kept analysis replayed (« Analyse de carte »'s « Rejouer l'analyse », trace/solokeep.js): opened straight on the playback
-  const keptId = /^[a-z2-9]{8,40}$/.test(query.analyse || "") ? query.analyse : null;
+  // a solo analysis someone shares with this account (owner, 2026-12-01; docs/analyses/sharing.md): played the same way, read only
+  const sharedId = /^[a-z2-9]{8,40}$/.test(query.partage || "") ? query.partage : null;
+  const keptId = sharedId || (/^[a-z2-9]{8,40}$/.test(query.analyse || "") ? query.analyse : null);
   let openedKept = null;                                   // { id, title } of the kept analysis being played
   setTabParams(() => ({ tag: sessionTag(), play: document.body.classList.contains("an-theatre") ? "1" : null, d3: v3on ? "1" : null }));
   let autoV3 = query.d3 === "1";
@@ -1971,7 +1973,7 @@ export async function render(main, { query = {}, route } = {}) {
     if (!orgaOpt("export", true) && !orga?.organiser) rightP.pane("export").querySelector(".an-shot").innerHTML = html`<b>${t("an.shot.title")}</b><p class="hint" style="margin:0">${t("sh.export.closed")}</p>`;
     // « Enregistrer dans Mes cartes » (owner, 2026-11-01): the map and the run as drawn here (trace/mymapsave.js)
     // a run replayed from « Mes cartes » is there already; a kept analysis replayed may go there
-    if (!orgaOpt("mymaps", true) || (track?.drawn?.replay && !openedKept)) $("#an-mymaps").hidden = true;
+    if (!orgaOpt("mymaps", true) || (track?.drawn?.replay && !openedKept) || openedKept?.by) $("#an-mymaps").hidden = true;
     else import("../trace/mymapsave.js").then((M) => M.mount($("#an-mymaps"), mmState)).catch((e) => console.error(e));
     keepAnalysis();
     $("#an-width").addEventListener("change", (e) => { width = Number(e.target.value); savePrefs(); draw(); });
@@ -2102,11 +2104,18 @@ export async function render(main, { query = {}, route } = {}) {
       el.title = "";
       return;
     }
-    el.textContent = state ? t(`an.kept.${state}`) : "";
+    el.textContent = state === "shared" ? t("sw.from", { name: openedKept.by }) : state ? t(`an.kept.${state}`) : "";
     el.title = state === "done" ? t("an.kept.tip") : "";
+    // kept: shared with a person from here too (owner, 2026-12-01)
+    const keptRun = state === "done" ? openedKept?.id || keptOf()?.id : null;
+    if (keptRun) {
+      el.insertAdjacentHTML("beforeend", html` <button type="button" class="btn btn-sm" id="an-share" title="${t("sw.btn.tip")}">${t("sw.btn")}</button>`.toString());
+      $("#an-share").addEventListener("click", async () => (await import("../sharewith.js")).open({ kind: "run", ref: keptRun, title: keepTitle() }));
+    }
   }
   let keeping = null;
   async function keepAnalysis(asked = false) {
+    if (openedKept?.by) { keptNote("shared"); return; }
     if (openedKept) { keptNote("done"); return; }
     if (!keepable() || !map || !pxs) { keptNote(""); return; }
     const SK = await import("../trace/solokeep.js");
@@ -3133,8 +3142,8 @@ export async function render(main, { query = {}, route } = {}) {
     filesCard(); setup();
     if (keptId) {
       try {
-        const { a, files: fl } = await (await import("../trace/solokeep.js")).load(keptId);
-        openedKept = { id: keptId, title: a.title || "" };
+        const { a, files: fl } = await (await import("../trace/solokeep.js")).load(keptId, { shared: !!sharedId });
+        openedKept = { id: keptId, title: a.title || "", by: sharedId ? a.by || "—" : null };
         autoPlay = true;
         await take(fl, { remember: false });
       } catch (e) {

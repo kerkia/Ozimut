@@ -141,7 +141,11 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         funciones (responsable, organizador, cartógrafo, tesorero, entrenador); sus responsables ven además las solicitudes pendientes. En
         los análisis, un track GPS que su corredor ha decidido mostrar solo a sus entrenadores lo ven únicamente él y las cuentas con el
         rol de entrenador en un club del que es miembro, y los administradores del sitio: ni los organizadores del análisis, ni los demás
-        corredores, ni los visitantes. Un miembro de
+        corredores, ni los visitantes. Un análisis (un análisis individual, tu track en el análisis de un
+        evento, o todo el análisis por sus organizadores) puede compartirse con una persona mediante un enlace de invitación, para una
+        sola persona, de un solo uso, válido 7 días: el nombre escrito para recordarlo se guarda con la invitación y la cuenta que la
+        acepta ve el análisis hasta que se le quite (la frecuencia cardiaca solo si la invitación lo dice). Ozimut guarda quién ve qué,
+        nunca el enlace en sí (solo su huella), y lo borra con el análisis o con la cuenta. Un miembro de
         la junta que nombra el directorio de la federación (presidente, secretario, tesorero: se compara el nombre de la cuenta con el del
         directorio) pasa a ser responsable del club en el acto; cualquier otra persona, con el acuerdo de los administradores del sitio.
         Los ajustes del club (qué inscripciones paga, su cuenta bancaria, su dirección de contacto) solo los ven sus responsables y

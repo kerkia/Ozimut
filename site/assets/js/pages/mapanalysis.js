@@ -19,7 +19,8 @@ import * as agendaMap from "../agendamap.js";
 import { getProv, clock } from "./provisional.js";
 import { replaceQuery } from "../app.js";
 import * as SK from "../trace/solokeep.js";
-import { confirmBox } from "../askbox.js";
+import * as SW from "../sharewith.js";
+import { confirmBox, alertBox } from "../askbox.js";
 
 // the page's address since 2026-11-07 (owner: « Analyse » has been its name since the 5th); #/analyse-carte still opens it
 const HOME = "#/analyses";
@@ -63,6 +64,24 @@ function centreOf(m) {
 
 export async function render(main, r) {
   const me = auth.session(), q0 = r.query;
+  // an invitation to an analysis someone shares (owner, 2026-12-01; docs/analyses/sharing.md): accepted by the account that opens
+  // it, then that analysis; a visitor without an account is asked to sign in (the link waits through it)
+  if (q0.invitation) {
+    if (!me || me.demo) {
+      try { if (!me) sessionStorage.setItem("ocn.after", location.hash); } catch (e) { /* asked again */ }
+      main.innerHTML = html`<div class="card"><div class="card-body"><p>${raw(t(me ? "sw.inv.demo" : "sw.inv.account", { a: `<a href="#/?s=login">`, b: "</a>", c: `<a href="#/compte/inscription">`, d: "</a>" }))}</p></div></div>`;
+      return { title: t("ma.title") };
+    }
+    try {
+      const d = await SW.accept(String(q0.invitation));
+      alertBox(t("sw.inv.done", { name: d.name || "—", title: d.title || "" }));
+      location.replace(d.href || HOME);
+    } catch (e) {
+      alertBox(t(e.code === "self" ? "sw.inv.self" : e.status === 410 ? "sw.inv.gone" : "sw.err.other"));
+      location.replace(HOME);
+    }
+    return { title: t("ma.title") };
+  }
   // an address of before: written as today's, its query kept
   if (location.hash.startsWith("#/analyse-carte")) history.replaceState(history.state, "", location.hash.replace("#/analyse-carte", HOME));
   main.innerHTML = html`
@@ -92,7 +111,9 @@ export async function render(main, r) {
       // a club's analysis this account is not a member of (owner, 2026-11-07: listed to all, its code asked of its organiser)
       shut: a.access === "club", code: !!a.code,
       // a visitor without an account sees every published event too (owner, 2026-11-21), those open to accounts only said so
-      needs: a.access === "account" };
+      needs: a.access === "account",
+      // shared with this account (docs/analyses/sharing.md): the whole analysis, or someone's track in it
+      sharedIn: a.shared || "" };
   });
   // the account's kept solo analyses (owner, 2026-11-05: « Analyse solo »'s « Enregistrer l'analyse », trace/solokeep.js — runs of
   // « Mes cartes » since 2026-11-24), seen
@@ -104,6 +125,12 @@ export async function render(main, r) {
           place: "", pos: centreOf(a), cc: "", org: "", courses: null, runners: null, thumb: "solo" });
       }
     } catch (e) { console.warn(e); }                     // the events alone
+    // the solo analyses others share with this account (owner, 2026-12-01): replayed here, read only
+    for (const x of await SW.mine()) {
+      if (x.kind !== "run") continue;
+      all.push({ key: `p:${x.ref}`, solo: { id: x.ref }, from: x, name: x.title || t("ma.solo.untitled"), date: x.day || "", kind: "solo",
+        place: "", pos: null, cc: "", org: "", courses: null, runners: null, thumb: null });
+    }
   }
   // the site's country's events; another country picked takes its own in place (onCountry: nothing else moves)
   let cc, items, byKey, clubs;
@@ -171,7 +198,7 @@ export async function render(main, r) {
         <th class="r">${t("sh.col.courses")}<div class="ma-l2" title="${t("ma.col.runners.tip")}">${t("ma.col.runners")}</div></th></tr></thead>
       <tbody>${shown.map((e) => html`<tr data-key="${e.key}" tabindex="0" class="${e.key === selected ? "sel" : ""}">
         <td class="num ma-when">${fmtDate(e.date, "short")}<div class="ma-l2"><span class="tag">${t(`ma.kind.${e.kind}`)}</span></div></td>
-        <td class="ma-name"><b class="ma-ev">${e.name}</b>${e.locked ? html` <span title="${t("ma.locked")}">🔒</span>` : ""}${clubTag(e)}<div class="muted ma-sub ma-l2">${[e.place, clubName(e.org)].filter(Boolean).join(" · ") || "—"}</div></td>
+        <td class="ma-name"><b class="ma-ev">${e.name}</b>${e.locked ? html` <span title="${t("ma.locked")}">🔒</span>` : ""}${clubTag(e)}${e.from || e.sharedIn ? html` <span class="tag sw-tag">${t("sw.tag")}</span>` : ""}<div class="muted ma-sub ma-l2">${[e.place, clubName(e.org)].filter(Boolean).join(" · ") || "—"}</div></td>
         <td class="r num">${e.courses ?? "—"}<div class="ma-l2 muted">${e.runners ?? "—"}</div></td></tr>`)}</tbody></table>`
       : html`<div class="empty">${t(items.length ? "ra.emptyFilter" : "ma.events.none")}</div>`;
     // no event of this country but events elsewhere (owner, 2026-11-22: with « IOF WRE » chosen only the solos were left, and the
@@ -196,6 +223,7 @@ export async function render(main, r) {
   // ---- a circuit's thumbnail (the organiser's map with its course drawn), read once a visit
   const thumbs = new Map();
   const thumbOf = (e) => {
+    if (e.from) return Promise.resolve(null);
     if (e.solo) return Promise.resolve(SK.thumbUrl(e.solo));
     if (e.thumb == null || e.needs || ((e.locked || e.shut) && !keyOf(e.key))) return Promise.resolve(null);
     if (!thumbs.has(e.key)) thumbs.set(e.key, api(`/${e.key}/thumb/${e.thumb}`, { blob: true, key: keyOf(e.key) }).then((b) => URL.createObjectURL(b)).catch(() => null));
@@ -207,6 +235,7 @@ export async function render(main, r) {
   function detail() {
     const e = byKey.get(selected), box = $("#ma-detail");
     if (!e) { box.innerHTML = html`<div class="card-body"><p class="muted">${t("ma.pick.hint")}</p></div>`; return; }
+    if (e.from) { sharedSolo(e, box); return; }
     if (e.solo) { soloDetail(e, box); return; }
     const a = e.a, locked = e.locked && !keyOf(e.key), shut = e.shut && !keyOf(e.key);
     const facts = [fmtDate(e.date), e.place, clubName(e.org)].filter(Boolean);
@@ -216,6 +245,7 @@ export async function render(main, r) {
     box.innerHTML = html`<div class="card-body">
       <h2 class="ma-d-title">${e.name}</h2><p class="muted">${facts.join(" · ")}</p>
       <p><span class="tag">${t(`ma.kind.${e.kind}`)}</span>${clubTag(e)} ${tn("ma.courses", e.courses)} · ${tn("ma.runners", e.runners)}</p>
+      ${e.sharedIn ? html`<p class="muted">${t(e.sharedIn === "trace" ? "sw.in.trace" : "sw.in.an")}</p>` : ""}
       ${!me && (e.needs || shut || locked) ? html`<p class="ma-club-ask">${guestAsk(e)}</p>`
       : shut ? html`<p class="ma-club-ask">${clubAsk(e.code, clubName(e.org), a.ownerName)}</p>${e.code ? codeRow(t("ma.code")) : ""}`
       : locked ? html`<p class="muted">${t("ma.locked.ask")}</p>${codeRow(t("sh.pw"))}`
@@ -250,6 +280,7 @@ export async function render(main, r) {
       <p><span class="tag">${t("ma.kind.solo")}</span> <span class="muted">${t("ma.solo.mine")}</span></p>
       <fieldset class="ma-solo-box"><legend>${t("ma.solo.box")}</legend>
         <div class="ma-solo-acts"><a class="btn btn-sm btn-primary" href="#/analyse-solo?analyse=${a.id}" title="${t("ma.solo.replay.hint")}">${t("ma.solo.replay")}</a>
+          <button type="button" class="btn btn-sm" id="ma-solo-share" title="${t("sw.btn.tip")}">${t("sw.btn")}</button>
           <button type="button" class="btn btn-sm" id="ma-solo-ren">${t("ma.solo.rename")}</button>
           <button type="button" class="btn btn-sm" id="ma-solo-del" title="${t("ma.solo.delete.hint")}">${t("ma.solo.delete")}</button></div>
         <form class="ma-solo-name" id="ma-solo-form" hidden><input type="text" id="ma-solo-title" maxlength="200" value="${e.name}" aria-label="${t("an.keep.name")}">
@@ -258,6 +289,7 @@ export async function render(main, r) {
       <div class="ma-d-thumb" id="ma-d-thumb" hidden><img alt="${t("ma.thumb.alt", { name: e.name })}"></div></div>`;
     thumbOf(e).then((url) => { const b = $("#ma-d-thumb"); if (url && b && selected === e.key) { $("img", b).src = url; b.hidden = false; } });
     const form = $("#ma-solo-form"), input = $("#ma-solo-title");
+    $("#ma-solo-share").addEventListener("click", () => SW.open({ kind: "run", ref: a.id, title: e.name }));
     $("#ma-solo-ren").addEventListener("click", () => { form.hidden = false; input.focus(); input.select(); });
     $("#ma-solo-cancel").addEventListener("click", () => { form.hidden = true; input.value = e.name; });
     form.addEventListener("submit", async (ev) => {
@@ -281,6 +313,22 @@ export async function render(main, r) {
         selected = null;
         await onCountry();
       } catch (err) { console.error(err); $("#ma-solo-note").textContent = t("ma.solo.delErr"); $("#ma-solo-del").disabled = false; }
+    });
+  }
+  /** A solo analysis someone shares with this account: replayed read only, or no longer seen. */
+  function sharedSolo(e, box) {
+    box.innerHTML = html`<div class="card-body">
+      <h2 class="ma-d-title">${e.name}</h2><p class="muted">${fmtDate(e.date)}</p>
+      <p><span class="tag">${t("ma.kind.solo")}</span> <span class="tag sw-tag">${t("sw.tag")}</span> <span class="muted">${t("sw.from", { name: e.from.ownerName || "—" })}</span></p>
+      <fieldset class="ma-solo-box"><legend>${t("ma.solo.box")}</legend>
+        <div class="ma-solo-acts"><a class="btn btn-sm btn-primary" href="#/analyse-solo?partage=${e.solo.id}">${t("ma.solo.replay")}</a>
+          <button type="button" class="btn btn-sm" id="ma-sw-leave" title="${t("sw.leave.tip")}">${t("sw.leave")}</button></div>
+        <p class="muted" id="ma-solo-note"></p></fieldset></div>`;
+    $("#ma-sw-leave").addEventListener("click", async (ev) => {
+      if (!(await confirmBox(t("sw.leave.confirm", { name: e.name }), { ok: t("sw.leave") }))) return;
+      ev.currentTarget.disabled = true;
+      try { await SW.leave("run", e.solo.id); all.splice(all.indexOf(e), 1); selected = null; await onCountry(); }
+      catch (err) { $("#ma-solo-note").textContent = t("sw.err.other"); }
     });
   }
   function select(key) {

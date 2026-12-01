@@ -143,7 +143,11 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         organisateur, cartographe, trésorier, entraîneur) ; ses responsables voient en plus les demandes en attente. Dans les analyses, une
         trace GPS que son coureur a choisi de ne montrer qu'à ses entraîneurs n'est vue que de lui et des comptes qui ont le rôle
         d'entraîneur dans un club dont il est membre, et des administrateurs du site : ni des organisateurs de l'analyse, ni des autres
-        coureurs, ni des visiteurs. Devenir responsable d'un club se
+        coureurs, ni des visiteurs. Une analyse (une analyse solo, votre trace dans l'analyse d'un
+        événement, ou toute l'analyse pour ses organisateurs) peut être partagée avec une personne par un lien d'invitation, pour une
+        seule personne, utilisable une fois, valable 7 jours : le nom tapé pour s'en souvenir est gardé avec l'invitation, puis le compte
+        qui l'accepte voit l'analyse jusqu'à ce qu'on le retire (la fréquence cardiaque seulement si l'invitation le dit). Ozimut garde
+        qui voit quoi, jamais le lien lui-même (seulement son empreinte), et l'efface avec l'analyse ou le compte. Devenir responsable d'un club se
         fait d'office pour un membre du bureau que l'annuaire de la fédération nomme (président, secrétaire, trésorier : le nom du compte
         est comparé à celui de l'annuaire), et sinon après accord des administrateurs du site. Les réglages du club (qui prend en charge
         les inscriptions, son compte bancaire, son adresse de contact) ne sont vus que de ses responsables et trésoriers ; le titulaire et
