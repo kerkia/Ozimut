@@ -147,4 +147,11 @@ export default {
   "ct.lock.account": "Pour voir l'heure, le lieu et les inscrits, vous inscrire et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b} ou {c}créez un compte{d}.",
   "ct.analysis.lockedGuest": "Analyse ouverte avec un compte Ozimut et le code du club",
   "ct.lock.account.app": "Pour voir l'heure, le lieu et les inscrits, vous inscrire et ouvrir l'analyse, il faut un compte Ozimut et le code du club : {a}connectez-vous{b}.",
+  "ct.export": "Exporter (Excel)",
+  "ct.export.tip": "Télécharger la liste des inscrits en fichier Excel (.xlsx)",
+  "ct.export.file": "inscrits",
+  "ct.export.sheet": "Inscrits",
+  "ct.col.by": "Inscrit par",
+  "ct.by.team": "l'équipe",
+  "ct.by.self": "le coureur",
 };

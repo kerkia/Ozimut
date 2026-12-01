@@ -147,4 +147,11 @@ export default {
   "ct.lock.account": "Um Uhrzeit, Ort und Angemeldete zu sehen, dich anzumelden und die Analyse zu öffnen, brauchst du ein Ozimut-Konto und den Code des Vereins: {a}Melde dich an{b} oder {c}erstelle ein Konto{d}.",
   "ct.analysis.lockedGuest": "Analyse mit Ozimut-Konto und dem Code des Vereins",
   "ct.lock.account.app": "Um Uhrzeit, Ort und Angemeldete zu sehen, dich anzumelden und die Analyse zu öffnen, brauchst du ein Ozimut-Konto und den Code des Vereins: {a}Melde dich an{b}.",
+  "ct.export": "Exportieren (Excel)",
+  "ct.export.tip": "Die Liste der Angemeldeten als Excel-Datei (.xlsx) herunterladen",
+  "ct.export.file": "anmeldungen",
+  "ct.export.sheet": "Anmeldungen",
+  "ct.col.by": "Angemeldet von",
+  "ct.by.team": "das Team",
+  "ct.by.self": "selbst",
 };

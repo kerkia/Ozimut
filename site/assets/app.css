@@ -5570,6 +5570,8 @@ table.bl-inv td { vertical-align: top; }
 .ct-tools { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; max-width: 330px; }
 .ct-danger { color: var(--bad); }
 .ct-body h3 { margin: 0 0 8px; font-size: 14px; }
+.ct-phead { align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.ct-phead h3 { margin: 0; }
 .ct-people { margin-bottom: 10px; max-height: 420px; }
 .ct-people td.ct-x { text-align: right; width: 1%; white-space: nowrap; }
 .ct-people .ct-pnote { color: var(--ink-2); font-style: italic; }

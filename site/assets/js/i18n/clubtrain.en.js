@@ -147,4 +147,11 @@ export default {
   "ct.lock.account": "To see the time, the place and who signed up, to sign up and to open the analysis, you need an Ozimut account and the club's code: {a}sign in{b} or {c}create an account{d}.",
   "ct.analysis.lockedGuest": "Analysis opened with an Ozimut account and the club's code",
   "ct.lock.account.app": "To see the time, the place and who signed up, to sign up and to open the analysis, you need an Ozimut account and the club's code: {a}sign in{b}.",
+  "ct.export": "Export (Excel)",
+  "ct.export.tip": "Download the list of those signed up as an Excel file (.xlsx)",
+  "ct.export.file": "sign-ups",
+  "ct.export.sheet": "Sign-ups",
+  "ct.col.by": "Added by",
+  "ct.by.team": "the team",
+  "ct.by.self": "the runner",
 };

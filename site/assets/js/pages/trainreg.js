@@ -9,7 +9,7 @@
 import { html, raw, $ } from "../util.js";
 import { t, loadArea } from "../i18n.js";
 import { confirmBox, alertBox } from "../askbox.js";
-import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, SLUG, PASS, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave } from "./clubtrain.js";
+import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, SLUG, PASS, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave, exportPeople } from "./clubtrain.js";
 
 const ACCESS = ["clubcode", "club", "code", "public"];
 const mailto = (subject, lines) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter((x) => x != null).join("\r\n"))}`;
@@ -120,8 +120,12 @@ export async function render(panel, ev, { compact = false } = {}) {
     if (next) { D.reg = { ...D.reg, ...next }; draw(); $("form.ct-join input[name=name]", panel)?.focus(); }
   };
   panel.onclick = async (e) => {
-    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], #ct-copy, #ct-mail, #ct-renew, #ct-slug-save, #ct-pass-save");
+    const b = e.target.closest("[data-act=leave], [data-act=leave-sel], [data-act=export], #ct-copy, #ct-mail, #ct-renew, #ct-slug-save, #ct-pass-save");
     if (!b || !D.reg) return;
+    if (b.dataset.act === "export") {
+      try { await exportPeople({ ...D.reg, title: D.event.name, date: D.event.date }); } catch (err) { alertBox(errText(err)); }
+      return;
+    }
     if (b.id === "ct-pass-save") {
       const pass = $("#ct-pass", panel).value.trim().toLowerCase();
       if (pass === D.clubLink.pass) return;

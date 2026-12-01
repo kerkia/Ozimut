@@ -151,7 +151,17 @@ export function peopleTable(s, all) {
 }
 const AT = () => dateFormat({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 /** How many are coming, and their names: the part of a training that others change (swapPlist puts a fresh one in its place). */
-export const plist = (s, all) => html`<div class="ct-plist"><h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>${peopleTable(s, all)}</div>`;
+export const plist = (s, all) => html`<div class="ct-plist"><div class="row ct-phead"><h3>${s.people.length ? tn("ct.count", s.people.length) : t("ct.count.none")}</h3>
+    ${all && s.people.length ? html`<button class="btn btn-sm" type="button" data-act="export" title="${t("ct.export.tip")}">${t("ct.export")}</button>` : ""}</div>${peopleTable(s, all)}</div>`;
+/** The names as an Excel file, for the training's team (owner, 2026-12-01): number, name, club, when added, remark. */
+export async function exportPeople(s) {
+  const { downloadXlsx } = await import("../xlsx.js");
+  const when = dateFormat({ day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const rows = [["#", t("ct.col.name"), t("ct.col.club"), t("ct.col.at"), t("ct.col.note"), t("ct.col.by")],
+    ...s.people.map((p, i) => [i + 1, p.name, p.club || "", p.at ? when.format(new Date(p.at)) : "", p.note || "", p.org ? t("ct.by.team") : t("ct.by.self")])];
+  const slug = String(s.title || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 50);
+  await downloadXlsx(`${t("ct.export.file")}-${s.date || ""}${slug ? `-${slug}` : ""}.xlsx`, t("ct.export.sheet"), rows);
+}
 /** The names ticked in such a list. */
 export const selected = (box) => [...(box?.querySelectorAll("[data-sel]:checked") || [])].map((x) => x.dataset.sel);
 function syncSel(box) {
@@ -197,9 +207,17 @@ document.addEventListener("focusin", (e) => { if (e.target.matches?.("form.ct-jo
 document.addEventListener("change", (e) => {
   const i = e.target;
   if (!i.matches?.("form.ct-join input[name=name][list]")) return;
-  const club = i.form.elements.club;
-  if (!club.value && [...memberList(i.dataset.code).options].some((o) => o.value === i.value.trim())) club.value = i.form.dataset.club || "";
+  fillClub(i.form);
 });
+// (the same words in any order, case and accents apart: « DUPONT Marie », « marie dupont » — owner, 2026-12-01: two members the
+// team had typed by hand were listed without their club)
+const nameWords = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).sort().join(" ");
+function fillClub(form) {
+  const i = form.elements.name, club = form.elements.club;
+  if (!i?.dataset.code || club.value.trim()) return;
+  const typed = nameWords(i.value);
+  if (typed && [...memberList(i.dataset.code).options].some((o) => nameWords(o.value) === typed)) club.value = form.dataset.club || "";
+}
 /** The form that adds a name: `mode` « self » (one's own), « other » (someone else, one's own to take back), « org » (the team's). */
 export function joinForm(mode, who, club = null) {
   const list = mode !== "self" && /^\d{4}$/.test(club?.code || "") ? raw(` list="ct-dl-${club.code}" data-code="${club.code}"`) : "";
@@ -214,6 +232,7 @@ export function joinForm(mode, who, club = null) {
 /** A name added from such a form: the training as it then is, or an error said in the form (null). */
 export async function submitJoin(form, ev) {
   const mode = form.dataset.mode, msg = $(".ct-msg", form), btn = form.querySelector("[type=submit]");
+  fillClub(form);                     // Enter pressed in the name field: no « change » came before
   const body = { name: form.elements.name.value.trim(), club: form.elements.club.value.trim(), note: form.elements.note.value.trim(), ...(mode === "org" ? { as: "org" } : {}) };
   if (body.name.length < 2) { form.elements.name.focus(); return null; }
   btn.disabled = true;
@@ -505,6 +524,7 @@ export async function render(main, r) {
     }
     if (act === "other") { S.open[s.id] = "other"; parts(); $(`#ct-s-${s.id} form.ct-join input[name=name]`, main)?.focus(); return; }
     if (act === "close") { delete S.open[s.id]; parts(); return; }
+    if (act === "export") { try { await exportPeople(s); } catch (err) { alertBox(errText(err)); } return; }
     if (act === "leave") { const next = await leave(s, b.dataset.p); if (next) redraw(next); }
     if (act === "leave-sel") { const next = await leaveMany(s, selected(b.closest(".ct-plist"))); if (next) redraw(next); }
   };
