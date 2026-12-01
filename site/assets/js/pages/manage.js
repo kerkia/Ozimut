@@ -526,7 +526,9 @@ async function eventPage(main, id, q) {
   // « Chrono » (2026-11-17, owner: Ozimut's race timing, administrators only while it is being tried), before « Équipe »
   if (auth.session()?.admin) tabs.splice(tabs.indexOf("equipe"), 0, "chrono");
   const tab = tabs.includes(q.onglet) ? q.onglet : defaultTab(ev);
-  const others = mine.events.filter((e) => e.me || e.id === ev.id).sort((a, b) => b.date.localeCompare(a.date));
+  // the events the account works on (its teams', its club's), and always the one shown (owner, 2026-12-01: an event opened from
+  // « Tous les événements » by an administrator outside its team was missing, and the chooser showed the first one in its place)
+  const others = [...mine.events.filter((e) => e.me && e.id !== ev.id), ev].sort((a, b) => b.date.localeCompare(a.date));
   const pending = ev.linkState === "pending";
   // a club training's « Inscriptions » and « Analyse »: the account's trainings listed on the left, the latest first, a click
   // showing that one's (owner, 2026-11-30)

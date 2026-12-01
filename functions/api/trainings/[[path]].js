@@ -18,7 +18,8 @@
 //   POST   /api/trainings/<event>/unlock    { code }: is it the club's code? (an account; limited) — the club's address lists its
 //                                           trainings (`locked`: no name, no analysis), its code opens those taking a code.
 //   POST   /api/trainings/<event>/pass      (team) { pass }: the club's code changed.
-//   PUT    … { access, hold: true }         (team) the training's access said at the event's creation, its sign-up not opened.
+//   PUT    … { access, hold: true }         (team) the training's access said at the event's creation (its sign-up opened) or in
+//                                           « Modifier » (its state kept).
 //   POST   /api/trainings/<event>/slug      (team) { slug }: the club's address ozimut.com/e/<slug> under another name.
 //   POST   /api/trainings/<event>/code      (team) a new code: the link handed out before stops working
 //   GET    /api/trainings/<event>/view      { session }: one training whole — the list gives the past ones in short (`lazy`),
@@ -293,10 +294,12 @@ export async function onRequest(ctx) {
       const b = (await readBody(request)) || {};
       let saved = null;
       const res = await T.mutate(env, ev.id, (r) => {
-        // { access, hold: true }: who may open the training, said when the event is created — its sign-up not opened yet
+        // { access, hold: true }: who may open the training, said when the event is created or changed in « Modifier ». A new
+        // list is open at once (owner, 2026-12-01: a training made in Orga stayed out of Coach › Entraînements until someone
+        // opened its sign-up in the « Inscriptions » tab, which nobody thought of doing); an existing one keeps its state
         if (b.hold) {
           if (T.ACCESS.includes(b.access)) r.access = b.access;
-          if (r.fresh) { delete r.fresh; r.open = false; r.never = true; }
+          delete r.fresh;
           r.org = org?.id || 0;
           saved = r;
           return {};
