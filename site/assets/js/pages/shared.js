@@ -31,7 +31,7 @@ import { pxToLatLon } from "../trace/drawroute.js";
 import { measureTool } from "../trace/measure.js";
 import { toPx, toM, fitSimilarity } from "../trace/geom.js";
 import * as RC from "../trace/routeplan.js";
-import { panelHtml, bindPanel, bindSplitter, PAN_ICON, drawers, stripArrow, iconLabel, floatBar, clearHandle, ICONS, legPickHtml, bindLegPick, legArrows, mapOnlyButton, bindMapOnly, leaveMapOnly, setMapOnly } from "../trace/sidepanel.js";
+import { panelHtml, bindPanel, bindSplitter, PAN_ICON, drawers, stripArrow, iconLabel, floatBar, clearHandle, ICONS, legPickHtml, bindLegPick, legArrows, mapOnlyButton, bindMapOnly, leaveMapOnly } from "../trace/sidepanel.js";
 import { keyHtml } from "../trace/legend.js";
 import { exHtml, bindEx } from "../trace/ex3dbtn.js";
 import { drawCourse } from "../trace/coursedraw.js";
@@ -570,17 +570,20 @@ async function eventPage(main, kind, id, org = false, query = {}) {
       return;
     }
     const init = initial; initial = {};                    // the address's state for the first circuit opened only
-    viewer = await replay($("#sh-viewer"), { A, id, course: c, race, init, traces: data.traces.filter((x) => x.course === c.n), allTraces: data.traces, you: data.you, opened: data.opened || A.opened || null, reload: async (n) => {
+    viewer = await replay($("#sh-viewer"), { A, id, course: c, race, init, fold: foldFirst, traces: data.traces.filter((x) => x.course === c.n), allTraces: data.traces, you: data.you, opened: data.opened || A.opened || null, reload: async (n) => {
       data = await api(`/${id}`, { key: keyOf(id) });
       if (n != null && n !== courseN && A.courses.some((x) => x.n === n)) { courseN = n; drawTabs(); }     // a track sent to its own circuit
       openViewer(); }, onCourse: pickCourse });
   };
   drawTabs();
+  // the map opens in full window, its side panels folded to their tabs and the graph under it folded (owner, 2026-12-02 — not slid
+  // away as « Carte seule » does: « Inter-postes » and the others stay one click away); « ⤡ » brings the menus back (not when drawn
+  // inside Orga's event page). Only at the opening: a circuit chosen afterwards keeps the panels as they are.
+  let foldFirst = pane === "map" && !query.embed;
   await openViewer();
+  foldFirst = false;
   if (pane === "splits") showPane("splits");
-  // the map opens in full window, its side and bottom panels folded (« Carte seule »; owner, 2026-12-02): « ⤡ » and the panels'
-  // button bring them back (not when drawn inside Orga's event page)
-  if (pane === "map" && !query.embed) requestAnimationFrame(() => { if (!document.contains(main)) return; setFull(true); setMapOnly(true, false); });
+  if (pane === "map" && !query.embed) requestAnimationFrame(() => { if (document.contains(main)) setFull(true); });
   // the other runners' new traces (owner, 2026-11-08): the list asked again every minute while this page is open and its browser
   // tab in front, never drawn in under the reader's eyes — a notice offers « Actualiser », which reopens the replay where it was
   const POLL_MS = 60000, sigOf = (list) => new Map(list.map((x) => [`${x.course}:${x.uid}`, x.updated || ""]));
@@ -1839,7 +1842,7 @@ export async function courseThumb(img, c, side = 480) {
 }
 
 // ---- the replay --------------------------------------------------------------------------------------------------
-async function replay(box, { A, id, course, race, init = {}, traces, allTraces = [], you, opened = null, reload, onCourse = null }) {
+async function replay(box, { A, id, course, race, init = {}, fold = false, traces, allTraces = [], you, opened = null, reload, onCourse = null }) {
   document.body.classList.add("an-theatre");
   // a score course (owner, 2026-11-02): its controls in any order — no legs, each runner's visits timed wherever they come
   const score = !!course.score, ctrls = course.controls, legsN = score ? 0 : ctrls.length - 1;
@@ -1868,8 +1871,9 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
   let lw = px(lay.lw ?? prefs.lw, 200, 1400, 320), rw = px(lay.rw ?? prefs.rw, 200, 700, 270);
   // both panels unfolded at every opening, « Coureurs » and « Affichage » (owner, 2026-11-04: « Coureurs », where one adds one's
   // track, rather than « Inter-postes » chosen earlier that day); their widths stay remembered
-  const lp = { tab: "runners", collapsed: false };
-  const rp = { tab: "display", collapsed: false };
+  // folded to their tabs at the page's opening (owner, 2026-12-02; `fold`)
+  const lp = { tab: "runners", collapsed: fold };
+  const rp = { tab: "display", collapsed: fold };
   // the course drawn over the map: by default only where the map does not show it already (owner, 2026-11-05) — a circuit printed
   // by the Tracer or the OCAD import, or whose controls were read on the map; the choice kept apart for each kind of map
   const printed = typeof course.printed === "boolean" ? course.printed : A.via === "tracer";
@@ -1879,7 +1883,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
   let mapAlpha = pct(prefs.mapAlpha, 100), traceAlpha = pct(prefs.traceAlpha, 100);
   let colourBy = COLOUR_BY.includes(prefs.colourBy) ? prefs.colourBy : "runner";      // the routes' colours: each runner's, or the pace
   let graph = GRAPHS.includes(prefs.graph) ? prefs.graph : "speed";
-  let showStrip = prefs.strip !== false && !drawers();     // the runners' paces under the map (a phone: slid down at the opening)
+  let showStrip = prefs.strip !== false && !drawers() && !fold;   // the runners' paces under the map (folded at the opening: a phone, and since 2026-12-02 every screen)
   let ex3d = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3].includes(prefs.ex3d) ? prefs.ex3d : 1.5;   // the 3D view's vertical exaggeration
   let exCtl = null;                                            // trace/ex3dbtn.js, the exaggeration on the 3D view itself
   // the picture exported (« Export »): the part of the map in view or all of it, PNG or JPEG, with a title and the runners' colours

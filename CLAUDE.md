@@ -4224,8 +4224,9 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
 - **Analyse multi, the owner's review of 2026-11-04** (`pages/shared.js`): the left panel opens on its first tab, « Circuits »
   (`sh.tab.circuits`; **« Coureurs » since 2026-12-02**, owner: the circuit is then chosen from its name at the map's top left, a
   menu with each circuit's length and tracks — `courseInfoHtml`, `bindLegPick`; the Aide lists it —, and **the map opens on the
-  account's own circuit, in full window with « Carte seule » on, framed on the course and the shown runners' whole tracks with a
-  little margin** — `setFull`, `setMapOnly`, `fitOpen`; not inside Orga's event page; Solo opens framed on the race's track,
+  account's own circuit, in full window with the side panels folded to their tabs and the graph under the map folded
+  (not « Carte seule », which hid « Inter-postes »: the same day), framed on the course and the shown runners' whole tracks with a
+  little margin** — `setFull`, `replay`'s `fold`, `fitOpen`; not inside Orga's event page; Solo opens framed on the race's track,
   `fitTrace` — (the whole map of 2026-11-05 left the course small); ← → open the leg view from the whole course too (→ the first
   leg, ← the last; Solo as its ⏮ ⏭);
   the split times view keeps its drop-down): the circuit was a drop-down at its top (each with its number of tracks; no chips by the title), the runners'
