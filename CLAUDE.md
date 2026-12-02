@@ -4258,7 +4258,13 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   browser tab in front, it asks `GET /api/analyses/<id>?poll=1` (the traces' list alone, no visit counted; visitors' `/v/<id>`
   too) every minute; a change is never drawn in under the reader's eyes — a notice at the window's bottom (« 1 nouvelle trace » /
   « Des traces ont changé », `.sh-fresh`) offers « Actualiser », which reopens the replay from the address's state (time, leg…),
-  the new runners shown. **The whole tracks at once** (owner, 2026-12-02): a button right after the bar's leg menu, in both analyses (`#sh-whole`, `#an-whole`,
+  the new runners shown. **The « Coureurs » list's two columns** (owner, 2026-12-02): « Voir » (drawn on the map) and « Suivre » (kept in view while the bar's
+  follow button is pressed) each have, under their heads, their own all-or-none — the « Voir » box (`#sh-vis-all`, half-ticked when some)
+  and the « Suivre » ⌖ (`data-follow-all`) —; the « Toutes / Aucune / Inverser » buttons and the « Tous les coureurs affichés » row are
+  gone, the heads have tooltips. **Several runners followed at once** (`followed`, a set; the address's `fw`, « none » for none;
+  `f=sel` of before read as one): the map keeps them all in view (`followView`), one alone is `sel` (its route bold, its figures under
+  the map, the map turned to its leg, the 3D view's chase); a runner shown again while every shown runner is followed is followed too,
+  one hidden is no longer. **The whole tracks at once** (owner, 2026-12-02): a button right after the bar's leg menu, in both analyses (`#sh-whole`, `#an-whole`,
   `ICONS.whole`, prefs `whole`), draws every shown runner's whole race whatever the replay's time, pressed in the flag's orange; « Aide »
   lists it. **One runner shown is coloured by pace** unless the reader chose the colours themself (`colourPicked`, kept with the prefs),
   Solo too (its trace opens « par allure » until a colouring is chosen). **The leg shown** (owner, 2026-11-08), in both analyses: a menu at the control bar's left

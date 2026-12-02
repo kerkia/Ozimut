@@ -1896,9 +1896,9 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   const int = (v, lo, hi, d) => { const n = Number(v); return v != null && v !== "" && Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
   const MODE0 = modes.includes("wait") ? "wait" : "mass";   // waiting at the controls by default (owner, 2026-11-05)
   let mode = modes.includes(init.m) ? init.m : MODE0, fromK = int(init.from, 0, Math.max(0, legsN - 1), 1), leg = int(init.leg, 0, legsN, 0), T = 0, speed = 10;
-  // who is followed — « all » the runners shown or « sel » the runner marked (the ⌖ column) — and whether the map pans with them
-  // (the bar's « Suivre » button, pan): apart since 2026-11-05 (owner), so a hand on the map stops the panning, one click resumes it
-  let follow = init.f === "sel" ? "sel" : "all", pan = init.f !== "none" && init.p !== "0", playing = false, timer = 0, last = 0, sel = null;
+  // who is followed — the runners ticked in the « Suivre » column, any number (`followed`, below) — and whether the map pans with
+  // them (the bar's « Suivre » button, pan): apart since 2026-11-05 (owner), so a hand on the map stops the panning, one click resumes it
+  let pan = init.f !== "none" && init.p !== "0", playing = false, timer = 0, last = 0, sel = null;
   // the analysis opens on the whole map, filling its area (owner, 2026-11-05: it opened on the runners gathered at the start);
   // following starts with the replay — played, or its time moved —, and an address naming a time or a leg keeps its view
   let still = init.t == null && !leg;
@@ -2024,6 +2024,18 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   if (init.show != null) { const show = uidsOf(init.show); runners.forEach((r) => { r.visible = show.includes(r.uid); }); }
   sel = runners.find((r) => r.uid === Number(init.sel)) || null;
   if (sel) sel.visible = true;
+  // the runners followed (owner, 2026-12-02: several at once — the « Suivre » column ticks any number, its head all or none; before,
+  // the group of every runner shown or one runner): by default every runner shown. `sel`, the runner marked, is the one followed
+  // when there is one alone (its route bold, its figures under the map, the map turned to its leg, the 3D view's chase)
+  const followed = new Set();
+  if (init.fw != null) uidsOf(init.fw).forEach((u) => followed.add(u));
+  else if (init.f === "sel" && sel) followed.add(sel.uid);
+  else runners.forEach((r) => { if (r.visible) followed.add(r.uid); });
+  const fol = () => runners.filter((r) => r.visible && followed.has(r.uid));
+  const soloFollowed = () => { const f = fol(); return f.length === 1 ? f[0] : null; };
+  const allFollowed = () => { const v = runners.filter((r) => r.visible); return v.length > 0 && v.every((r) => followed.has(r.uid)); };
+  const syncSel = () => { sel = soloFollowed(); };
+  if (init.sel == null) syncSel();
   runners.sort((a, b) => (total(a) ?? 1e9) - (total(b) ?? 1e9));
   // a runner's colour: the palette's by rank, else the one chosen for them in this browser (« Couleur de la trace » when one
   // runner is shown; owner, 2026-11-07, as Solo's), kept per analysis
@@ -2242,9 +2254,11 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   // who is followed, shown in the runners' list (owner, 2026-11-05: the « Suivre » drop-down repeated the list's ⌖ column; a ⌖ on the
   // « all the runners shown » row follows the group, on a runner that runner, none lit: the map stays where it is left)
   function followMarks() {
-    $$("[data-follow]").forEach((b) => { const on = follow === "sel" && sel?.uid === Number(b.dataset.follow); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-    const a = $("[data-follow-all]");
-    if (a) { a.classList.toggle("on", follow === "all"); a.setAttribute("aria-pressed", String(follow === "all")); }
+    $$("[data-follow]").forEach((b) => { const r = runners.find((x) => x.uid === Number(b.dataset.follow)), on = !!r?.visible && followed.has(r.uid); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    const a = $("[data-follow-all]"), all = allFollowed();
+    if (a) { a.classList.toggle("on", all); a.setAttribute("aria-pressed", String(all)); a.title = t(all ? "sh.followAll.off" : "sh.followAll.on"); }
+    const v = $("#sh-vis-all");
+    if (v) { const n = runners.filter((r) => r.visible).length; v.checked = n === runners.length && n > 0; v.indeterminate = n > 0 && n < runners.length; v.title = t(v.checked ? "sh.visAll.off" : "sh.visAll.on"); }
     const p = $("#sh-pan");
     if (p) { p.classList.toggle("on", pan); p.setAttribute("aria-pressed", String(pan)); const l = t(pan ? "sh.pan.stop" : "sh.pan.start"); p.setAttribute("aria-label", l); p.title = `${l} — ${t("sh.pan.tip")}`; }
   }
@@ -2258,9 +2272,9 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   }
   function followView() {
     if (!pan || still) return;
-    const pts = (follow === "sel" && sel ? [sel] : runners.filter((r) => r.visible)).map((r) => { const s = sAt(r, T); if (s == null) return null; return toPx(r.fit, ...posAt(r.tr, s)); }).filter(Boolean);
+    const pts = fol().map((r) => { const s = sAt(r, T); if (s == null) return null; return toPx(r.fit, ...posAt(r.tr, s)); }).filter(Boolean);
     if (!pts.length) return;
-    if (pts.length === 1 || follow === "sel") { mv.centerOn(pts[0][0], pts[0][1]); return; }
+    if (pts.length === 1) { mv.centerOn(pts[0][0], pts[0][1]); return; }
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const { w, h } = mv.box(), k = mv.view.k;
     if (x1 - x0 > (w - 160) / k || y1 - y0 > (h - 160) / k) mv.fitBox(x0, y0, x1, y1, 80, 4);
@@ -2277,7 +2291,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   }
   /** The leg the followed runner (any: the runner marked, followed or not) is on at the replay's time; 0 when none. */
   function runLeg(any = false) {
-    if (!sel || (!any && follow !== "sel")) return 0;
+    if (!sel || (!any && soloFollowed() !== sel)) return 0;
     const s = sAt(sel, T);
     if (s == null) return 0;
     let j = 1;
@@ -2342,7 +2356,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
       if (Math.round(T) !== Math.round(T0)) q.t = Math.round(T);
       if (runners.some((r) => !r.visible)) q.show = runners.filter((r) => r.visible).map((r) => r.uid).join(",");
       if (sel) q.sel = sel.uid;
-      if (follow !== "all") q.f = follow;
+      if (!allFollowed()) q.fw = fol().map((r) => r.uid).join(",") || "none";
       if (!pan) q.p = "0";
       if (state.ref) q.ref = state.ref.uid;
       if (state.tab !== TABS[0]) q.v = state.tab;
@@ -2431,19 +2445,20 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     // (owner, 2026-11-05: no « Circuit » label under the tab of that name, no « n tracks shown of m » — the circuit's name gives
     // the count, the ticks show the rest)
     // (kept beside the map's own menu: owner, 2026-12-02, the runners are found across circuits from here)
+    // the columns' heads, then their own all-or-none row (owner, 2026-12-02: the buttons for all, none and inverting said nothing of
+    // which column they acted on, and the group's row is gone)
     $("#sh-left").innerHTML = html`${A.courses.length > 1 ? html`<label class="field sh-course-pick"><select id="sh-course" aria-label="${t("prov.circuit")}">${A.courses.map((c) => html`<option value="${c.n}" ${raw(c.n === course.n ? "selected" : "")}>${tn("sh.course.opt", nOn(c.n), { c: optName(c) })}</option>`)}</select></label>` : ""}
       ${leg ? html`<div class="an-side-title">${legName(leg)}</div>` : ""}
-      <div class="row" style="gap:4px;margin-bottom:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="sh-all">${t("sh.all")}</button><button type="button" class="btn btn-sm" id="sh-none">${t("sh.none")}</button>
-        <button type="button" class="btn btn-sm" id="sh-invert">${t("sh.invert")}</button>${runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm" id="sh-mine-only">${t("sh.meOnly")}</button>` : ""}</div>
-      ${rowsL.length ? html`<div class="sh-runner sh-runner-head" aria-hidden="true"><span class="sh-h-show">${t("sh.col.show")}</span><span>${t("prov.runner")}</span><span class="sh-h-follow">${t("sh.col.follow")}</span><span>${t("prov.time")}</span></div>` : ""}
-      ${rowsL.length ? html`<div class="sh-runner sh-runner-all" title="${t("sh.followAll.tip")}"><span></span><span></span><span class="sh-name">${t("sh.followAll")}</span>
-        <button type="button" class="sh-follow-one${follow === "all" ? " on" : ""}" data-follow-all aria-pressed="${follow === "all"}" title="${t("sh.followAll.tip")}">⌖</button><span></span></div>` : ""}
+      ${runners.some((r) => r.mine) ? html`<div class="row" style="gap:4px;margin-bottom:4px"><button type="button" class="btn btn-sm" id="sh-mine-only">${t("sh.meOnly")}</button></div>` : ""}
+      ${rowsL.length ? html`<div class="sh-runner sh-runner-head"><span class="sh-h-show" title="${t("sh.col.show.tip")}">${t("sh.col.show")}</span><span>${t("prov.runner")}</span><span class="sh-h-follow" title="${t("sh.col.follow.tip")}">${t("sh.col.follow")}</span><span>${t("prov.time")}</span></div>
+        <div class="sh-runner sh-runner-all"><input type="checkbox" id="sh-vis-all" aria-label="${t("sh.visAll.on")}"><span></span><span></span>
+        <button type="button" class="sh-follow-one${allFollowed() ? " on" : ""}" data-follow-all aria-pressed="${allFollowed()}" aria-label="${t("sh.followAll.on")}" title="${t(allFollowed() ? "sh.followAll.off" : "sh.followAll.on")}">⌖</button><span></span></div>` : ""}
       ${rowsL.length ? html`<div class="sh-runners">${rowsL.map((r) => {
         const lt = leg ? legTime(r, leg) : null, dist = leg && lt != null ? cumAt(r.tr, r.passes[leg]) - cumAt(r.tr, r.passes[leg - 1]) : null;
         return html`<div class="sh-runner${r === sel ? " sel" : ""}${r.visible ? "" : " off"}" data-uid="${r.uid}" role="checkbox" aria-checked="${r.visible}">
           <input type="checkbox" data-vis="${r.uid}" ${raw(r.visible ? "checked" : "")} tabindex="-1"><span class="sh-swatch" style="background:${r.colour}"></span>
           <span class="sh-name">${leg && varHas() && legTime(r, leg) != null ? html`<span class="sh-vtag" style="--v:${routeVar(r).c}" title="${routeVar(r).name}">${routeVar(r).key}</span> ` : ""}${r.name}${r.mine ? html` <span class="tag">${t("sh.me")}</span>` : ""}${r.test ? html` <span class="tag">${t("sh.test.tag")}</span>` : ""}${r.only ? html` <span class="tag sh-only" title="${t(r.only === "me" ? "sh.who.tagMe.tip" : "sh.who.tag.tip")}">${t(r.only === "me" ? "sh.who.tagMe" : "sh.who.tag")}</span>` : ""}</span>
-          <button type="button" class="sh-follow-one${r === sel && follow === "sel" ? " on" : ""}" data-follow="${r.uid}" aria-pressed="${r === sel && follow === "sel"}" title="${t("sh.followOne")}">⌖</button>
+          <button type="button" class="sh-follow-one${r.visible && followed.has(r.uid) ? " on" : ""}" data-follow="${r.uid}" aria-pressed="${r.visible && followed.has(r.uid)}" title="${t("sh.followOne")}">⌖</button>
           <span class="num muted">${leg ? (lt != null ? html`${clock(lt)}${lt > bestLeg ? html` <span class="sh-behind">${signed(lt - bestLeg)}</span>` : ""}` : "—")
             : r.official?.time != null ? clock(r.official.time) : total(r) != null ? (A.via === "pixel" ? clock(total(r)) : html`<span class="sh-est" title="${t("sh.time.est")}">~${clock(total(r))}</span>`) : "—"}</span>
           ${score ? html`<span class="sh-sub muted">${t("sh.score.n", { n: visitsOf(r).length, m: scoreN })}</span>` : leg && dist != null ? html`<span class="sh-sub muted">${fmt(dist)} m · ${pace(dist / lt)}</span>` : r.official?.place ? html`<span class="sh-sub muted">${t("sh.place", { p: r.official.place })}</span>` : ""}
@@ -2466,7 +2481,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
         <p class="hint" style="margin:6px 0 0">${t("sh.test.hint")}</p></div>` : ""}`}
       <div id="sh-upload"></div>`;
     const shownChanged = () => {
-      if (follow === "sel" && !sel) follow = "all";              // the runner followed hidden: the group again
+      syncSel();
       saveVis();
       const was = [T0, T1];
       [T0, T1] = range();
@@ -2476,30 +2491,39 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     };
     $$(".sh-runner").forEach((el) => el.addEventListener("click", (e) => {
       if (e.target.closest("[data-follow]")) return;
-      const r = runners.find((x) => x.uid === Number(el.dataset.uid));
+      const r = runners.find((x) => x.uid === Number(el.dataset.uid)), group = allFollowed();
+      if (!r) return;                                          // the heads' rows
       r.visible = !r.visible;
-      if (!r.visible && sel === r) sel = null;
+      // shown again while every runner shown is followed: followed too; hidden: no longer followed
+      if (r.visible && (group || !runners.some((x) => x !== r && x.visible))) followed.add(r.uid);
+      if (!r.visible) { followed.delete(r.uid); if (sel === r) sel = null; }
       shownChanged();
     }));
     $$("[data-follow]").forEach((b) => b.addEventListener("click", (e) => {
       e.stopPropagation();
       const r = runners.find((x) => x.uid === Number(b.dataset.follow));
-      // lit: back to the group; else that runner — and the panning on
-      if (sel === r && follow === "sel") { sel = null; follow = "all"; }
-      else { sel = r; r.visible = true; follow = "sel"; }
-      pan = true; still = false;
+      // ticked or unticked, the others as they are (owner, 2026-12-02: several runners followed at once); the panning on
+      if (r.visible && followed.has(r.uid)) followed.delete(r.uid);
+      else { followed.add(r.uid); r.visible = true; }
+      if (fol().length) { pan = true; still = false; }
       shownChanged();
     }));
+    // the column heads' own buttons (owner, 2026-12-02): every runner shown or none, every runner shown followed or none
     $("[data-follow-all]")?.addEventListener("click", (e) => {
       e.stopPropagation();
-      follow = "all"; pan = true; still = false;
-      sync3d();
-      followMarks(); frame();
+      if (allFollowed()) followed.clear();
+      else { runners.forEach((r) => { if (r.visible) followed.add(r.uid); }); pan = true; still = false; }
+      shownChanged();
     });
+    $("#sh-vis-all")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const all = runners.every((r) => r.visible), group = allFollowed() || !runners.some((r) => r.visible);
+      runners.forEach((r) => { r.visible = !all; if (all) followed.delete(r.uid); else if (group) followed.add(r.uid); });
+      if (all) sel = null;
+      shownChanged();
+    });
+    followMarks();                                             // the heads' states (the « Voir » box half-ticked)
     $("#sh-course")?.addEventListener("change", (e) => onCourse?.(Number(e.target.value)));
-    $("#sh-all").addEventListener("click", () => { runners.forEach((r) => { r.visible = true; }); shownChanged(); });
-    $("#sh-none").addEventListener("click", () => { runners.forEach((r) => { r.visible = false; }); sel = null; shownChanged(); });
-    $("#sh-invert").addEventListener("click", () => { runners.forEach((r) => { r.visible = !r.visible; }); if (sel && !sel.visible) sel = null; shownChanged(); });
     $("#sh-mine-only")?.addEventListener("click", () => { runners.forEach((r) => { r.visible = r.mine; }); shownChanged(); });
     if (you.visitor) return;
     $("#sh-mine-vis")?.addEventListener("change", async (e) => {
@@ -2866,7 +2890,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     const el = $("#sh-stats");
     if (!el) return;
     const shown = runners.filter((x) => x.visible);
-    const r = follow === "sel" && sel?.visible ? sel : shown.length === 1 ? shown[0] : null, s = r ? sAt(r, T) : null;
+    const r = soloFollowed() || (shown.length === 1 ? shown[0] : null), s = r ? sAt(r, T) : null;
     if (!r || s == null) { if (el.textContent) el.innerHTML = ""; return; }
     const end = r.to, at = Math.max(r.from, Math.min(end, s)), win = Math.min(30, at - r.from);
     let j = 0;
@@ -3357,8 +3381,8 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     const key = `${sig}|${m}|${vLo}|${vHi}|${hs ? `${hLo}|${hHi}` : ""}|${m === "runner" || m === "pace" || hs ? "" : v3list.map(routeColour).join(",")}`;
     v3.setStyle({ colourOf: (i, k) => (m === "pace" ? paceColour(v3list[k].tr.v[i], vLo, vHi) : hs ? colourOf(m, hseries(v3list[k], m)[i], hLo, hHi) : routeColour(v3list[k])), colourKey: key,
       width, future: leg || wholeOn ? "whole" : future, tail: leg || wholeOn ? 0 : tail, mapAlpha, traceAlpha });
-    const k = sel ? v3list.indexOf(sel) : -1;
-    v3.setFollow(!pan ? false : follow === "sel" && k >= 0 ? "chase" : "group", Math.max(0, k));
+    const solo = soloFollowed(), k = solo ? v3list.indexOf(solo) : -1;
+    v3.setFollow(!pan ? false : k >= 0 ? "chase" : "group", Math.max(0, k));
   }
   /** Each runner's trace time now, null when not drawn (not shown, or not started yet at the clock's time). */
   const now3d = () => v3list.map((r) => {
@@ -3441,7 +3465,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     // 2026-11-05: it centred on the control itself)
     jump: (r, j) => {
       if (!j || r.passes[j] == null) return;
-      r.visible = true; sel = r; follow = "sel"; pan = true;
+      r.visible = true; sel = r; followed.clear(); followed.add(r.uid); pan = true;
       setLeg(j); saveUrl();
     },
     get leg() { return leg; }, organiser: !!you.organiser, VARIANT_COLOURS,
@@ -3523,7 +3547,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   const wholeRo = new ResizeObserver(() => { if (still && !moved) { refit(); mv.draw(); } });
   onBarChange = () => { if (still && !moved) refit(); mv.draw(); };
   wholeRo.observe($("#sh-canvas"));
-  window.anShared = () => ({ runners, mode, leg, T, T0, T1, follow, pan, view: mv.view });   // for support, in the console
+  window.anShared = () => ({ runners, mode, leg, T, T0, T1, followed: [...followed], pan, view: mv.view });   // for support, in the console
   curvesPanel();
   // the heights loaded in the background a moment after the opening (owner, 2026-11-07): altitude, slope and slope-corrected pace
   // then colour at once, and the 3D view and the computed routes find them ready (IGN's the first time, then this browser's copy)
