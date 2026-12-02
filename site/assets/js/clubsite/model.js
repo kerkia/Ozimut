@@ -19,7 +19,7 @@ export function modelProps(model, type, texts = {}) {
   if (texts["d.ozimut.intro"]) out.intro = texts["d.ozimut.intro"];
   return out;
 }
-const COUNTS = { agenda: 6, results: 4, ranking: 10, posts: 3, trainings: 4, organisations: 6, analyses: 4, calendar: 8, challenge: 10, entrants: 20, gamesboard: 5 };
+const COUNTS = { agenda: 6, results: 4, season: 3, ranking: 10, posts: 3, trainings: 4, organisations: 6, analyses: 4, calendar: 8, challenge: 10, entrants: 20, gamesboard: 5 };
 
 /** The catalogue's defaults of a block, its texts (« texts », keys without the « cs. » prefix) in the site's language. */
 export function defaultProps(type, texts = {}, site = {}) {

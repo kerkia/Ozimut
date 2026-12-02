@@ -149,7 +149,7 @@ assets: "/assets/sitekit", build, now, preview?: bool }`.
 
 For a real club, from what is already public or the club's own: the agenda (`data/<cc>/agenda.json` by organiser, the
 club's Orga events), trainings (`trainreg/`, the public ones in full, others as name and date), open entries, the
-club digest `data/<cc>/clubsite/p<n>.json` written by `site_clubsite.py` — last weekends' results as organisers and the
+club digest `data/<cc>/clubsite/p<n>.json` written by `site_clubsite.py` — the season's best (`season`, below), last weekends' results as organisers and the
 federation publish them (public period only, anonymised runners never, minors per `publicData.minors`), palmarès from
 `champs.json` / `relays.json` / `cfc.json` (club-level lines), figures (aggregates), ranking lines (served only to
 signed-in members of the club unless `publicData.ranking` is "public") —, the club's maps whose rights say public
@@ -194,6 +194,25 @@ tie which carry a French club's number (`org_id` NULL, `events.club` « 7707 …
   provisional `key` and `splits` when the provisional results hold split times), then the organisers' lists of the last 60
   days whose federation id the public copy does not hold (`href` `ozimut:results:<key>`, `splits`) —, newest first, 30 at
   most: `[{ id, key?, date, name, place, n, format, discipline, level?, href, splits? }]`.
+- **`season`** (« Les meilleurs de la saison », owner 2026-12-02; it replaced « le week-end du club » on a new site's home): the
+  digest's `season` (`site_clubsite.py season_tops`, from the same pass over the public period's race files as `results`): the
+  season is the calendar year of the data's day, the previous one before 1 April; per discipline — forest and sprint, VTT and
+  ski only when 6 of the club's runners have a performance there — the best 5 women and 5 men by their season performance, the
+  mean of their best 3 Ozimut race scores of the season (the published « score Ozimut », status ok; a PM or abandon is 0 and
+  never among the best), 2 scored races at least, ties by more races then name; each runner counted for the club of their
+  latest race of the season (sex from the runners' index, else the category's letter); a line { rank, name, cat, value,
+  races, best, bestRace?, bestDate } with the digest's `id` / `minor` / `short`. Served as `records` (results-derived: to
+  everyone, off with `publicData.results` false; hidden runners out and the ranks counted again, minors « Prénom N. » unless
+  `minors` is "full", an adult's page linked by `rid`): `{ season, asOf, current, disciplines: [{ terrain, w, m }] }`, null
+  when empty. The block (`disciplines` both | For | Spr, `count` 3, at most 5): a card a discipline, women and men side by
+  side (stacked on a phone), medals for the first three, the value, the category and the races counted, the best race in the
+  tooltip; « Saison 2026, jusqu'au 30 oct. » while under way, « Saison 2025 » once over; the club's ranking on Ozimut at the
+  foot.
+- **`results` « lines »** (`view` "lines", owner 2026-12-02; "tabs", the default, unchanged): a headline a race, newest
+  first, 6 by default — the date, the race (linked to its results), « n coureurs du club », its circuit podiums when there
+  are some (three named with their place, then « +n »), « Résultats → » and « Analyse » when the race has split times —, one
+  line on a computer, two at most on a phone (no « Analyse » there). A new site's home page has `season` then `results` in
+  this view (`MODEL_PROPS.home`) in the place of `weekend`; existing sites keep their blocks.
 
 ## Roles and rights (`functions/_lib/orgs.js`)
 

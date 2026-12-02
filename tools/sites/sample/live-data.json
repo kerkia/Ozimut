@@ -40,6 +40,7 @@
     }
   },
   "data": {
+    "season": {"season": 2026, "asOf": "2026-03-20", "current": false, "disciplines": [{"terrain": "For", "w": [{"rank": 1, "name": "Inès Valadier", "cat": "D18", "value": 7012, "races": 14, "best": 7284, "bestRace": "Régionale MD", "bestDate": "2026-02-28", "rid": "fr123"}, {"rank": 2, "name": "Lison T.", "cat": "D12", "value": 5010, "races": 3, "best": 5200, "minor": true}, {"rank": 3, "name": "Claire Montbrun", "cat": "D21", "value": 4688, "races": 2}], "m": [{"rank": 1, "name": "Lucas Ferrandon", "cat": "H21", "value": 7425, "races": 9, "best": 7702}]}, {"terrain": "Spr", "w": [], "m": [{"rank": 1, "name": "Noé B.", "cat": "H16", "value": 6045, "races": 5, "minor": true}]}]},
     "nextup": {
       "training": { "id": "t1", "date": "2026-12-02", "time": "14:00", "title": "Lire les couleurs de la carte", "theme": "École de CO", "place": "Parc du Prieuré, entrée rue du Moulin", "lat": 45.7712, "lon": 3.4198, "coach": "Hugo Tessandier", "going": ["Lison", "Malo", "Inaya", "Gabin", "Zoé"], "count": 11, "open": true },
       "race": { "id": "e1", "date": "2026-12-05", "name": "Régionale de Noël du Val-d'Ange", "place": "Bois de Saint-Ours, Val-d'Ange", "kind": "race", "discipline": "For", "level": "Rég.", "deadline": "2026-12-02", "entriesOpen": true, "entered": 11, "seats": 3, "href": "ozimut:entry:e1" }

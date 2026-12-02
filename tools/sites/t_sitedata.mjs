@@ -37,6 +37,11 @@ const digest = {
   organised: [{ id: "c500", key: "a9005", date: plus(-5), name: "Passée", place: "Bois", n: 120, format: "MD", discipline: "For", href: "ozimut:race:500", splits: "ozimut:splits:a9005" },
     { id: "pv77", key: "pv77", date: plus(-3), name: "Course provisoire", place: "Parc", n: 60, format: "Sprint", discipline: "Spr", href: "ozimut:results:pv77" },
     { id: "c501", date: plus(-40), name: "Nationale du club", place: "Forêt", n: 400, format: "LD", discipline: "For", level: "Nat.", href: "ozimut:race:501" }],
+  season: { season: 2026, asOf: today, current: true, disciplines: [
+    { terrain: "For", w: [{ rank: 1, name: "Alix Martin", minor: false, id: "fr111", cat: "D21", value: 6000, races: 5, best: 6200, bestRace: "Régionale", bestDate: plus(-2) }],
+      m: [{ rank: 1, name: "Léo Durand", short: "Léo D.", minor: true, id: "fr222", cat: "H14", value: 5200, races: 4, best: 5300 },
+        { rank: 2, name: "Hugo Petit", minor: false, id: "fr333", cat: "H45", value: 4900, races: 6, best: 5100 }] },
+    { terrain: "Spr", w: [{ rank: 1, name: "Alix Martin", minor: false, id: "fr111", cat: "D21", value: 5000, races: 2, best: 5100 }], m: [] }] },
   records: [{ label: "rec.races", value: 21, who: "Hugo Petit", minor: false, id: "fr333", cat: "H45" },
     { label: "rec.podiums", value: 6, who: "Léo Durand", short: "Léo D.", minor: true, id: "fr222", cat: "H14" }],
 };
@@ -206,6 +211,16 @@ eq(d.palmares.titles[0].link, "ozimut:palmares:champ.fmd:2025:D21", "a title lin
 eq(d.palmares.relays.map((x) => x.link), ["ozimut:palmares:relay.cfc2:2024", "ozimut:palmares:relay.rcH21:2023"], "a relay links its edition");
 eq(d.records.find((x) => x.value === 6).who, "Léo D.", "records: a minor shortened");
 eq(d.records[0].label, "Le plus de courses cette saison", "records labelled");
+d = await liveData(env(), site(), ["season"], null);
+ok(d.season && d.season.season === 2026 && d.season.current === true && d.season.disciplines.length === 2, "season: to a visitor, every discipline");
+eq(d.season.disciplines[0].m.map((x) => x.name), ["Léo D.", "Hugo Petit"], "season: a minor shortened");
+ok(!d.season.disciplines[0].m[0].rid && d.season.disciplines[0].m[1].rid === "fr333", "season: an adult's page linked, never a minor's");
+ok(d.season.disciplines[0].w.every((x) => !("id" in x) && !("minor" in x) && !("short" in x)), "season: the server's fields never sent");
+d = await liveData(env(), site({ publicData: { results: true }, hidden: ["fr111"] }), ["season"], null);
+eq(d.season.disciplines.map((x) => x.terrain), ["For"], "season: a hidden runner left out, a discipline left empty dropped");
+eq(d.season.disciplines[0].m.map((x) => x.rank), [1, 2], "season: ranks counted again");
+d = await liveData(env(), site({ publicData: { results: false } }), ["season"], null);
+ok(d.season === null, "season: off with the results");
 
 d = await liveData(env(), site(), ["ranking", "palmares"], { id: 5, member: true });
 ok(d.ranking && d.ranking.terrain === "For" && d.ranking.rows.length === 3, "ranking: a member, the block's discipline");

@@ -3,7 +3,7 @@ shows by itself — its runners' last results, its ranking lines, its palmarès,
 from the files build_site and site_extras have just published, so that the serving Function reads one small file a club.
 
     <country folder>/clubsite/p<n>.json = { "<club code>": { name, asOf, publicFrom, weekend, results, ranking, palmares,
-                                                           figures, records, organised } }
+                                                           figures, records, season, organised } }
 
 `n` = site_io.club_pack(code, PACKS) (functions/_lib/sitedata.js computes the same); the shapes are those of
 site/assets/js/sitekit/schema.js LIVE, with these additions the server reads and never sends as they are:
@@ -19,6 +19,11 @@ site/assets/js/sitekit/schema.js LIVE, with these additions the server reads and
     lists of the last WINDOW_DAYS days the federation has not published yet —, newest first, ORG_MAX at most:
     [{ id, key?, date, name, place, n, format, discipline, level?, href, splits? }] (`key`: the provisional results' key, which
     sitedata.js matches with an Orga event's race key).
+  - `season` (the « season » block, owner 2026-12-02): the season's best women and men per discipline — the season is the
+    calendar year of the data's day, the previous one before 1 April —, each runner's performance the mean of their best
+    SEASON_BEST Ozimut race scores of the season (status ok, score > 0), SEASON_MIN scored races at least, counted for the
+    club of their latest race of the season; forest and sprint, VTT and ski only when SEASON_EXTRA_MIN runners of the club
+    have a performance there; SEASON_TOP a sex, ties by more races then name. Null when the club has none.
 
 What may be used: the federation's results of the PUBLIC period only (France: the public copy <country>/pub/, the seasons FFCO
 shows without a login; a country whose data is all public: its own folder), the organisers' lists as their public copy
@@ -56,6 +61,10 @@ METHOD = "top6w"                # the published method (« méthode Ozimut »)
 TERRAINS = ("For", "Spr", "VTT", "Ski")
 ORG_SEASONS = 3                 # organised: the federation's competitions of the last 3 seasons…
 ORG_MAX = 30                    # … and the organisers' recent lists, 30 at most
+SEASON_BEST = 3                 # season: the mean of a runner's best 3 Ozimut scores…
+SEASON_MIN = 2                  # … of 2 scored races at least
+SEASON_TOP = 5                  # the best 5 women and 5 men a discipline (the block shows 3 by default)
+SEASON_EXTRA_MIN = 6            # VTT and ski only when 6 of the club's runners have a performance there
 PROV_TERRAIN = {"Forêt": "For", "Sprint": "Spr", "VTT": "VTT", "Ski": "Ski"}
 R_CIRCID, R_COMP, R_CIRCUIT, R_DATE, R_TERRAIN, R_EPREUVE, R_GROUPE, R_CAT, R_CLUB, R_PLACE, R_NCIRC, R_TIME, R_STATUS = \
     0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13
@@ -226,15 +235,25 @@ def club_of_list(row: dict, aliases: dict[str, str]) -> str | None:
 
 
 # ---- the results: the federation's (public period) and the organisers' lists ----------------------------------------------
+def season_of(as_of: str) -> int:
+    """The season the « season » block shows: the data day's calendar year, the previous one before 1 April."""
+    y = int(as_of[:4])
+    return y - 1 if as_of[5:10] < "04-01" else y
+
+
 def official_results(d: Data, since: str):
     """Per club: { cid: [rows] } of its runners' races since `since`, and the season's per-runner stats for the records and
-    figures. One pass over the runners' race files."""
+    figures; d.season_scores (lic -> terrain -> [(score, cid, day)]) and d.season_last (lic -> (day, club, cat)) for the
+    « season » block. One pass over the runners' race files."""
     recent = defaultdict(lambda: defaultdict(list))            # club -> cid -> [(lic, row)]
     season = str(d.as_of[:4])
     year_ago = (date.fromisoformat(d.as_of) - timedelta(days=365)).isoformat()
     member = {}                                                # lic -> (last day, club, cat) over 12 months
     stats = defaultdict(lambda: defaultdict(lambda: {"races": 0, "podiums": 0, "weeks": set()}))   # club -> lic -> …
     per_season = defaultdict(lambda: defaultdict(dict))        # club -> season -> lic -> True (fallback for figures)
+    best_season = str(season_of(d.as_of))
+    d.season_scores = defaultdict(lambda: defaultdict(list))
+    d.season_last = {}
     for f in sorted((d.src / "r").glob("*.json")):
         for lic, rows in (_read(f) or {}).items():
             if privacy.is_pseudo(lic) or lic not in d.runners:
@@ -244,6 +263,12 @@ def official_results(d: Data, since: str):
                 if not code or status == "nc" or day > d.as_of:
                     continue
                 per_season[code][day[:4]][lic] = True
+                if day[:4] == best_season and r[R_TERRAIN] in TERRAINS:
+                    if lic not in d.season_last or day >= d.season_last[lic][0]:
+                        d.season_last[lic] = (day, code, r[R_CAT])
+                    sc = r[R_SCORE] if len(r) > R_SCORE else None
+                    if status == "ok" and sc and sc > 0:
+                        d.season_scores[lic][r[R_TERRAIN]].append((sc, r[R_COMP], day))
                 if day >= since:
                     recent[code][r[R_COMP]].append((lic, r))
                 if day > year_ago and (lic not in member or day >= member[lic][0]):
@@ -539,6 +564,47 @@ def records(d: Data, stats: dict, latest_week: tuple[int, int]) -> dict:
     return out
 
 
+def season_tops(d: Data) -> dict:
+    """club -> the « season » block's data (the module's docstring, `season`)."""
+    per = defaultdict(lambda: defaultdict(lambda: {"w": [], "m": []}))       # club -> terrain -> sex -> [line]
+    for lic, by_t in getattr(d, "season_scores", {}).items():
+        if lic not in d.season_last or lic not in d.runners:
+            continue
+        _day, code, cat = d.season_last[lic]
+        r = d.runners[lic]
+        sex = "w" if (r.get("sex") or str(cat or r.get("cat") or "")[:1]) in ("D", "F", "W") else "m"
+        for t, scores in by_t.items():
+            if len(scores) < SEASON_MIN:
+                continue
+            top = sorted(scores, key=lambda x: (-x[0], x[2]))
+            best = top[:SEASON_BEST]
+            line = {**person(r["name"], lic, cat, d.prefix), "cat": cat or "",
+                    "value": int(round(sum(x[0] for x in best) / len(best))), "races": len(scores), "best": int(round(top[0][0]))}
+            c = d.comps.get(str(top[0][1])) or []
+            if len(c) > 1 and c[1]:
+                line["bestRace"] = c[1]
+            line["bestDate"] = top[0][2]
+            per[code][t][sex].append(line)
+    out = {}
+    year = season_of(d.as_of)
+    for code, terr in per.items():
+        disc = []
+        for t in TERRAINS:
+            if t not in terr:
+                continue
+            g = terr[t]
+            if t in ("VTT", "Ski") and len(g["w"]) + len(g["m"]) < SEASON_EXTRA_MIN:
+                continue
+            item = {"terrain": t}
+            for sx in ("w", "m"):
+                rows = sorted(g[sx], key=lambda x: (-x["value"], -x["races"], x["name"]))[:SEASON_TOP]
+                item[sx] = [{"rank": i, **x} for i, x in enumerate(rows, start=1)]
+            disc.append(item)
+        if disc:
+            out[code] = {"season": year, "asOf": d.as_of, "current": year == int(d.as_of[:4]), "disciplines": disc}
+    return out
+
+
 # ---- the competitions a club organised ----------------------------------------------------------------------------------------
 def organised(d: Data, since: str, prov_key_of: dict[str, str]) -> dict[str, list]:
     """Per club: the competitions it organised (the module's docstring, `organised`). The federation's from the public copy's
@@ -613,7 +679,8 @@ def build(out: Path, prov: Path | None = None, dest: Path | None = None, verbose
     latest_week = max(weeks) if weeks else iso_week(d.as_of)
     recs = records(d, stats, latest_week)
     orgd = organised(d, since, prov_key_of)
-    codes = sorted(set(recent) | set(organisers) | set(ranks) | set(palm) | set(figs) | set(recs) | set(orgd))
+    seas = season_tops(d)
+    codes = sorted(set(recent) | set(organisers) | set(ranks) | set(palm) | set(figs) | set(recs) | set(orgd) | set(seas))
     packs = defaultdict(dict)
     for code in codes:
         races = [official_race(d, cid, items, prov_key_of.get(str(cid))) for cid, items in recent.get(code, {}).items()]
@@ -630,7 +697,7 @@ def build(out: Path, prov: Path | None = None, dest: Path | None = None, verbose
             "ranking": {"members": True, "asOf": max((v["asOf"] for v in terr.values()), default=None), "byTerrain": terr},
             "palmares": palm.get(code) or {"titles": [], "relays": []},
             "figures": figs.get(code) or {"members": 0, "juniors": 0, "women": 0, "ranked": 0, "seasons": [], "pyramid": []},
-            "records": recs.get(code) or [], "organised": orgd.get(code) or []}
+            "records": recs.get(code) or [], "season": seas.get(code), "organised": orgd.get(code) or []}
     folder = dest / "clubsite"
     size = 0
     for n, body in sorted(packs.items()):
@@ -687,10 +754,12 @@ def selftest(folder: Path) -> int:
     need["rankRow"] = _keys(live["ranking"].split("rows:", 1)[1])
     need["title"] = _keys(live["palmares"].split("titles:", 1)[1])
     need["relay"] = _keys(live["palmares"].split("relays:", 1)[1])
+    need["season"] = _keys(live["season"])
+    need["seasonLine"] = _keys(live["season"].split("Line =", 1)[1])
     need["organised"] = {"id", "date", "name", "place", "n", "format", "discipline", "href"}     # the digest's own (docstring)
     # optional in the shapes (« key? ») or added by the server (sitedata.js: `byTerrain` is the digest's own ranking layout)
     optional = {"end", "level", "href", "theme", "note", "score", "status", "circuit", "delta", "cup", "who", "cat", "team", "byTerrain"}
-    optional |= set(re.findall(r"(\w+)\?:", "".join(live.values())))
+    optional |= set(re.findall(r"(\w+)\?[:,}\s]", "".join(live.values())))
     bad, clubs = [], 0
 
     def check(where, obj, keys):
@@ -703,7 +772,7 @@ def selftest(folder: Path) -> int:
             clubs += 1
             if club_pack(code, PACKS) != int(f.stem[1:]):
                 bad.append(f"{code}: in {f.name}")
-            for k in ("name", "asOf", "weekend", "results", "ranking", "palmares", "figures", "records", "organised"):
+            for k in ("name", "asOf", "weekend", "results", "ranking", "palmares", "figures", "records", "season", "organised"):
                 if k not in c:
                     bad.append(f"{code}: no {k}")
             if c["weekend"]:
@@ -725,13 +794,30 @@ def selftest(folder: Path) -> int:
             check(f"{code} figures", c["figures"], need["figures"])
             for x in c["records"]:
                 check(f"{code} record", x, need["records"])
+            season_lines = []
+            if c["season"]:
+                check(f"{code} season", c["season"], need["season"])
+                for g in c["season"]["disciplines"]:
+                    if g["terrain"] not in TERRAINS:
+                        bad.append(f"{code}: season terrain {g['terrain']}")
+                    for sx in ("w", "m"):
+                        rows = g.get(sx) or []
+                        season_lines += rows
+                        if len(rows) > SEASON_TOP or [x["value"] for x in rows] != sorted((x["value"] for x in rows), reverse=True):
+                            bad.append(f"{code}: season {g['terrain']} {sx} not best first, {SEASON_TOP} at most")
+                        for x in rows:
+                            check(f"{code} season line", x, need["seasonLine"])
+                            if x["races"] < SEASON_MIN:
+                                bad.append(f"{code}: season line with {x['races']} races")
+                            if "id" in x and privacy.is_pseudo(x["id"][2:]):
+                                bad.append(f"{code}: anonymised runner in season")
             for x in c["organised"]:
                 check(f"{code} organised", x, need["organised"])
                 if not re.match(r"^ozimut:(race|results):", x["href"]) or ("splits" in x and not x["splits"].startswith("ozimut:splits:")):
                     bad.append(f"{code}: organised links {x['href']}")
             if len(c["organised"]) > ORG_MAX or [x["date"] for x in c["organised"]] != sorted((x["date"] for x in c["organised"]), reverse=True):
                 bad.append(f"{code}: organised not newest first, {ORG_MAX} at most")
-            for x in [y for r in c["results"] for y in r["rows"]] + c["records"]:
+            for x in [y for r in c["results"] for y in r["rows"]] + c["records"] + season_lines:
                 if x.get("minor") and not x.get("short"):
                     bad.append(f"{code}: a minor without a short name")
             if "Coureur anonyme" in json.dumps(c, ensure_ascii=False):

@@ -205,6 +205,15 @@ for (const [p, a] of [["#FFEE00", "#00FFEE"], ["#111111", "#222222"], ["#ffffff"
   ok(hero.includes("/assets/sitekit/art/foret-large.svg"), "type hero: a drawing's wide companion");
 }
 
+// the demo club's home (owner, 2026-12-02): the season's best and the recent races as headlines, no « weekend » any more
+{
+  const hv = JSON.parse(readFileSync(join(here, "..", "..", "site", "assets", "sites", "demo", "hautvernay", "site.json"), "utf8"));
+  const home = renderPage(hv, "", { lang: "fr", data: hv.demoData, base: "/hautvernay" }).html;
+  ok(/class="lv-season"/.test(home) && /Les meilleurs de la saison/.test(home), "hautvernay home: the season's best");
+  ok(/class="lv-rl"/.test(home) && (home.match(/class="lv-rl-i"/g) || []).length >= 3, "hautvernay home: the recent races, a line each");
+  ok(!/data-lv="weekend"/.test(home), "hautvernay home: no weekend block");
+}
+
 if (warn.length) console.log(`(not yet rendered by their module: ${warn.join(", ")})`);
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

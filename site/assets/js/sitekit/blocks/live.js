@@ -329,14 +329,33 @@ function results(block, ctx) {
   const p = props(block);
   let races = arr(dataOf(ctx, "results")).filter((r) => r && arr(r.rows).length).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   if (p.juniors) races = races.map((r) => ({ ...r, rows: arr(r.rows).filter((x) => isJunior(x.cat)) })).filter((r) => r.rows.length);
-  races = races.slice(0, +p.count > 0 ? +p.count : 4);
+  const lines = p.view === "lines";
+  races = races.slice(0, +p.count > 0 ? +p.count : lines ? 6 : 4);
   if (!races.length) return quiet(block, ctx, "lv.res.empty");
   const lang = ctx.lang || "fr";
+  const isPodium = (x) => x.podium || (!x.status && +x.place >= 1 && +x.place <= 3 && x.podium !== false && x.circuit);
+  if (lines) {
+    // a headline a race (owner, 2026-12-02): date · race · the club's runners · its circuit podiums · Résultats →, one line on a
+    // computer, two at most on a phone
+    const item = (r) => {
+      const pods = r.rows.filter(isPodium).sort((a, b) => a.place - b.place || String(a.name).localeCompare(String(b.name)));
+      const named = pods.slice(0, 3).map((x) => `${runnerName(x, ctx)} ${esc(ordinal(ctx, x.place))}`).join(", ");
+      const extra = pods.length > 3 ? ` ${esc(t(ctx, "lv.rl.more", { n: pods.length - 3 }))}` : "";
+      const name = r.href ? `<a href="${esc(href(r.href, ctx))}">${esc(r.race)}</a>` : esc(r.race);
+      const an = r.analysis || r.splits;
+      return `<li class="lv-rl-i"><span class="lv-rl-d num">${esc(fmtDate(r.date, lang, "short"))}</span>`
+        + `<span class="lv-rl-m"><b class="lv-rl-n" title="${esc(r.race)}">${name}</b><span class="lv-rl-c">${esc(tn(ctx, "lv.res.club", r.rows.length))}</span>`
+        + (pods.length ? `<span class="lv-rl-p">${icon("trophy", { size: 14 })}${named}${extra}</span>` : "") + `</span>`
+        + `<span class="lv-rl-a">${r.href ? `<a class="lv-link" href="${esc(href(r.href, ctx))}">${esc(t(ctx, "lv.rl.results"))}${icon("arrow", { size: 13 })}</a>` : ""}`
+        + `${an ? `<a class="lv-link" href="${esc(href(an, ctx))}">${esc(t(ctx, "lk.analysis"))}</a>` : ""}</span></li>`;
+    };
+    return heading(p.title) + `<ul class="lv-rl">${races.map(item).join("")}</ul>`
+      + ozFoot(ctx, ozClub(ctx).code ? `ozimut:club:${ozClub(ctx).code}` : "ozimut:past", "lk.see.results");
+  }
   if (p.podiums) {
     // podiums only (owner, 2026-12-01): a short line a race, its podiums on their circuit
-    const isPod = (x) => x.podium || (!x.status && +x.place >= 1 && +x.place <= 3 && x.podium !== false && x.circuit);
     const item = (r) => {
-      const pods = r.rows.filter(isPod).sort((a, b) => a.place - b.place);
+      const pods = r.rows.filter(isPodium).sort((a, b) => a.place - b.place);
       return `<li class="lv-rp"><div class="lv-rp-h"><span class="lv-eyebrow">${esc([fmtDate(r.date, lang, "long"), r.level, r.place].filter(Boolean).join(" · "))}</span>`
         + `<b>${r.href ? `<a href="${esc(href(r.href, ctx))}">${esc(r.race)}</a>` : esc(r.race)}</b><span class="lv-small lv-muted">${esc(tn(ctx, "lv.res.club", r.rows.length))}</span></div>`
         + (pods.length ? `<ol class="lv-rp-p">${pods.map((x) => `<li>${placeCell(x.place, null, ctx)}<span><b>${runnerName(x, ctx)}</b> <span class="lv-small lv-muted">${esc(x.circuit ? (/^(circuit|course|bahn|recorrido)/i.test(x.circuit) ? x.circuit : t(ctx, "lv.res.circuit", { c: x.circuit })) : x.cat || "")}</span></span></li>`).join("")}</ol>`
@@ -357,6 +376,29 @@ function results(block, ctx) {
     + (r.rows.some((x) => x.status === "mp") ? `<p class="lv-note">${esc(t(ctx, "lv.res.mpNote"))}</p>` : ""))).join("");
   return heading(p.title) + `<div class="lv-results" data-lv="tabs">${tabs(races.map((r) => r.race), ctx)}${panels}</div>`
     + ozFoot(ctx, ozClub(ctx).code ? `ozimut:club:${ozClub(ctx).code}` : "ozimut:past", "lk.see.results");
+}
+// The season's best (owner, 2026-12-02): a card a discipline, women and men side by side, three of each by default.
+function season(block, ctx) {
+  const p = props(block), d = dataOf(ctx, "season");
+  const want = p.disciplines === "For" || p.disciplines === "Spr" ? p.disciplines : "";
+  const groups = arr(d && d.disciplines).filter((g) => (!want || g.terrain === want) && (arr(g.w).length || arr(g.m).length));
+  if (!groups.length) return quiet(block, ctx, "lv.ss.empty");
+  const lang = ctx.lang || "fr", n = Math.min(Math.max(+p.count || 3, 1), 5);
+  const when = d.current && d.asOf ? t(ctx, "lv.ss.until", { y: d.season, d: fmtDate(d.asOf, lang, "short") }) : t(ctx, "lv.ss.season", { y: d.season });
+  const line = (x, i) => {
+    const rank = +x.rank || i + 1;
+    const best = x.best ? (x.bestRace ? t(ctx, "lv.ss.best", { v: num(x.best, ctx), race: x.bestRace, d: fmtDate(x.bestDate, lang, "short") }) : t(ctx, "lv.ss.bestOnly", { v: num(x.best, ctx) })) : "";
+    return `<li class="lv-ss-r${rank <= 3 ? ` r${rank}` : ""}"${best ? ` title="${esc(best)}"` : ""}>${placeCell(rank, null, ctx)}`
+      + `<span class="lv-ss-w"><b>${runnerName(x, ctx)}</b><span class="lv-small lv-muted">${esc([x.cat, x.races ? tn(ctx, "lv.races", +x.races) : ""].filter(Boolean).join(" · "))}</span></span>`
+      + `<span class="lv-ss-v num">${esc(num(x.value, ctx))}</span></li>`;
+  };
+  const col = (list, key) => `<div class="lv-ss-col"><h4 class="lv-ss-sex">${esc(t(ctx, key))}</h4>`
+    + (arr(list).length ? `<ol class="lv-ss-list">${arr(list).slice(0, n).map(line).join("")}</ol>` : `<p class="lv-small lv-muted">${esc(t(ctx, "lv.ss.nobody"))}</p>`) + `</div>`;
+  const cards = groups.map((g) => `<section class="lv-ss-card"><h3 class="lv-h3">${esc(discLabel(g.terrain, ctx))}</h3><div class="lv-ss-cols">${col(g.w, "lv.ss.w")}${col(g.m, "lv.ss.m")}</div></section>`).join("");
+  const code = ozClub(ctx).code;
+  return heading(p.title) + `<div class="lv-season" data-lv="season"><p class="lv-ss-head"><span class="lv-eyebrow">${icon("trophy", { size: 16 })}${esc(when)}</span>`
+    + `<span class="lv-small lv-muted">${esc(t(ctx, "lv.ss.legend"))}</span></p><div class="lv-ss-grid${groups.length === 1 ? " one" : ""}">${cards}</div></div>`
+    + (code ? ozFoot(ctx, `ozimut:ranking:${code}`, "lk.see.ranking") : "");
 }
 function ranking(block, ctx) {
   const p = props(block), raw = dataOf(ctx, "ranking");
@@ -574,6 +616,6 @@ export function liveBlock(block, ctx, d, o = {}) {
 const livenow = (block, ctx) => liveBlock(block, ctx, dataOf(ctx, "live"));
 
 export const render = {
-  nextup, agenda: (b, ctx) => agendaBlock(b, ctx, dataOf(ctx, "agenda")), trainings, weekend, results, ranking, palmares, clubfigures, records,
+  nextup, agenda: (b, ctx) => agendaBlock(b, ctx, dataOf(ctx, "agenda")), trainings, weekend, results, season, ranking, palmares, clubfigures, records,
   maps, courses, organisations, analyses, virtual, livenow, tryouts, join,
 };

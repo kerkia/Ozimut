@@ -988,8 +988,12 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   [[path]].js` (the builder's API, its header lists every route; `GET …/sample` = the club's live data for the preview; the public
   `POST /api/sites/contact` mails the role a subject routes to). Quota `SITES_QUOTA_MB` (500) a site.
 - **Live data**: `site_clubsite.py` (run by `build_site.main` after the public copy, by `update.migrate` and by provisional runs
-  that found new lists; every call in try/except; EXTRAS_VERSION 9) writes `data/<cc>/clubsite/p<n>.json` — each club's weekend,
-  results (public period only), ranking, palmarès, figures, records (France ~306 clubs, 66 files, 3.4 MB, ~7 s; `--selftest`);
+  that found new lists; every call in try/except; EXTRAS_VERSION 13) writes `data/<cc>/clubsite/p<n>.json` — each club's weekend,
+  results (public period only), ranking, palmarès, figures, records, season (France ~307 clubs, 66 files, 3.9 MB, ~10 s; `--selftest`);
+  **the home page** (owner, 2026-12-02): `season` « Les meilleurs de la saison » (per discipline the 3 best women and men by the
+  mean of their best 3 Ozimut scores of the season — the previous year before 1 April —, 2 scored races at least) and `results`
+  in its `view` « lines » (a headline a race: date, race, the club's runners, circuit podiums, « Résultats → »; 6 by default) in
+  the place of `weekend` on a new site's home (`MODEL_PROPS.home`; existing sites unchanged);
   `functions/_lib/sitedata.js` `liveData(env, site, need, user, opts)` loads only what a page's blocks need and applies the rules:
   minors « Prénom N. », anonymised runners never, the ranking to the club's signed-in members unless the club makes it public,
   `settings.hidden` runners dropped, never `clubdir_contacts.json`.

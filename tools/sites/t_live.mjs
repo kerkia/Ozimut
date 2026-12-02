@@ -139,6 +139,33 @@ const og = live.organisations({ id: "o", type: "organisations", props: {} }, cx(
 ok(og.includes("Passée fédé") && og.includes("Temps intermédiaires") && og.includes("courses?id=9"), "organisations: a past one with its results and splits");
 const og2 = live.organisations({ id: "o", type: "organisations", props: { archive: false } }, cx(evs));
 ok(og2.includes("À venir") && !og2.includes("Passée fédé"), "organisations: archive off, the coming ones only");
+// the season's best (owner, 2026-12-02): a card a discipline, women and men, a minor never linked, « Saison 2026 » before April
+const ssd = sample.data.season;
+const ss = live.season({ id: "s", type: "season", props: {} }, cx({ season: ssd, club: { code: "9604" } }));
+ok(ss.includes("Saison 2026") && !ss.includes("jusqu") && ss.includes("Forêt") && ss.includes("Sprint"), "season: the season said, both disciplines");
+ok(ss.includes("Femmes") && ss.includes("Hommes") && ss.includes("lv-medal m1") && /7\D012/.test(ss), "season: women and men, medals, the value");
+ok(ss.includes("coureur/fr123"), "season: an adult linked to their page");
+ok(!/href="[^"]*"[^>]*>Lison T\./.test(ss) && ss.includes("Lison T."), "season: a minor shortened and not linked");
+ok(ss.includes("Personne pour l&#39;instant"), "season: an empty column said");
+ok(ss.includes("classement?club=9604"), "season: the club's ranking on Ozimut at the bottom");
+const ss1 = live.season({ id: "s", type: "season", props: { disciplines: "Spr", count: 1 } }, cx({ season: { ...ssd, current: true, asOf: "2026-10-30" } }));
+ok(!ss1.includes("Forêt") && ss1.includes("Noé B.") && /jusqu/.test(ss1), "season: one discipline, « until » the day while under way");
+const ss2 = live.season({ id: "s", type: "season", props: { count: 1 } }, cx({ season: ssd }));
+ok(!ss2.includes("Lison T.") && ss2.includes("Inès Valadier"), "season: count");
+ok(live.season({ id: "s", type: "season", props: {} }, cx({ season: null })) === "", "season: nothing for a visitor without data");
+// results « lines »: a headline a race, its podiums (3 named, then « +n »), Résultats → and Analyse
+const rl = live.results({ id: "r", type: "results", props: { view: "lines" } }, cx({ results: [
+  { id: "a", date: "2026-03-01", race: "Régionale A", href: "ozimut:results:a", splits: "ozimut:splits:a", rows: [
+    { place: 1, name: "Un Un", cat: "H21", circuit: "A", podium: true }, { place: 2, name: "Deux Deux", cat: "D21", circuit: "B", podium: true },
+    { place: 3, name: "Trois", cat: "H40", circuit: "C", podium: true }, { place: 1, name: "Quatre", cat: "H50", circuit: "D", podium: true },
+    { place: 2, name: "Cinq", cat: "D50", circuit: "E", podium: true }, { place: 9, name: "Six", cat: "H35", circuit: "A" }] },
+  { id: "b", date: "2026-02-01", race: "Départementale B", href: "ozimut:results:b", rows: [{ place: 12, name: "Sept", cat: "H21", circuit: "A" }] }] }));
+ok((rl.match(/class="lv-rl-i"/g) || []).length === 2, "results lines: one item a race");
+ok(rl.includes("6 coureurs du club") && rl.includes("+2") && rl.includes("Un Un 1er") && !rl.includes("Trois"), "results lines: runners, 3 podiums named then +2");
+ok(rl.includes("Résultats") && rl.includes("Analyse") && !rl.includes("<table"), "results lines: links, no table");
+ok(!/lv-rl-p/.test(rl.split('class="lv-rl-i"')[2]), "results lines: no podium, nothing said");
+const many = Array.from({ length: 9 }, (_, i) => ({ id: `x${i}`, date: `2026-01-0${i + 1}`, race: `R${i}`, rows: [{ place: 5, name: "N", cat: "H21" }] }));
+ok((live.results({ id: "r", type: "results", props: { view: "lines" } }, cx({ results: many })).match(/class="lv-rl-i"/g) || []).length === 6, "results lines: 6 by default");
 ok(day.length === 10, "sample.now is a day");
 console.log(`${renders} renders, ${checks} checks, ${fails} failed`);
 process.exit(fails ? 1 : 0);

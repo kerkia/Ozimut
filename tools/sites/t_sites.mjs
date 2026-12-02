@@ -469,5 +469,17 @@ const table = [
 ];
 for (const [m, p, u, want] of table) { const got = await gate(m, p, u); check(got === want, `gate ${m} ${p} ${u ? "(session)" : ""}: ${got}, wanted ${want}`); }
 
+// a new club site's home (owner, 2026-12-02): the season's best and the recent races as headlines, no « weekend »
+{
+  const { newDoc } = await mod("functions/_lib/sites.js");
+  const { pageFromModel } = await mod("site/assets/js/clubsite/model.js");
+  const home = newDoc("club", { name: "Club" }).pages[0].blocks;
+  check(home.some((b) => b.type === "season") && !home.some((b) => b.type === "weekend"), "newDoc home: season, no weekend");
+  check(home.find((b) => b.type === "results")?.props.view === "lines" && home.find((b) => b.type === "results")?.props.count === 6, "newDoc home: results as lines, 6");
+  const bh = pageFromModel("home").blocks;
+  check(bh.find((b) => b.type === "results")?.props.view === "lines" && bh.find((b) => b.type === "season")?.props.count === 3, "builder home: the same");
+  check(pageFromModel("results").blocks.find((b) => b.type === "results")?.props.view === "tabs", "the results page keeps the tabs");
+}
+
 console.log(`${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

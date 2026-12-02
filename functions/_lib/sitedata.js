@@ -14,7 +14,7 @@
 //     names only), the others as their name, day and count unless the visitor is a signed-in member of the club; one without
 //     a sign-up list as its name and day (and its analysis once held);
 //   - the club's digest (site/data/<cc>/clubsite/p<n>.json, written by site_clubsite.py from the public period's results and
-//     the organisers' public lists): results, weekend, records off when site.settings.publicData.results is false; the ranking
+//     the organisers' public lists): results, weekend, records, season off when site.settings.publicData.results is false; the ranking
 //     to the club's members only unless publicData.ranking is "public" ("off": never); minors (H/D 10-16, or a category not
 //     known) as « Prénom N. » unless publicData.minors is "full"; a runner in settings.hidden left out of every block;
 //   - « events » (« organisations »): the club's Orga events, the agenda's coming competitions it organises and the digest's
@@ -151,7 +151,7 @@ async function memberOf(env, site, user) {
 // ---- the empty values -----------------------------------------------------------------------------------------------------
 const EMPTY = {
   nextup: () => ({ training: null, race: null }), live: () => ({ on: false, out: 0, done: 0, rows: [], passes: [] }),
-  weekend: () => null, ranking: () => null, palmares: () => ({ titles: [], relays: [] }), figures: () => null,
+  weekend: () => null, season: () => null, ranking: () => null, palmares: () => ({ titles: [], relays: [] }), figures: () => null,
   join: () => ({ online: false }), startlist: () => ({ published: false, days: [] }), entries: () => null, evresults: () => null,
   challenge: () => null, schools: () => null, gear: () => null, squad: () => null, volunteers: () => null,
 };
@@ -264,6 +264,15 @@ function fromDigest(key, dg, site, member) {
   if (key === "results") {
     if (!R.results) return [];
     return arr(dg.results).map((r) => ({ ...r, src: undefined, rows: keep(r.rows, R) })).filter((r) => r.rows.length);
+  }
+  if (key === "season") {
+    // the season's best (site_clubsite.py `season`): results-derived, shown to everyone as the records; ranks counted again once
+    // a hidden runner is out
+    const s = dg.season;
+    if (!R.results || !s) return null;
+    const lines = (list) => keep(list, R).map((x, i) => ({ ...x, rank: i + 1 }));
+    const disciplines = arr(s.disciplines).map((g) => ({ terrain: g.terrain, w: lines(g.w), m: lines(g.m) })).filter((g) => g.w.length || g.m.length);
+    return disciplines.length ? { season: s.season, asOf: s.asOf, current: !!s.current, disciplines } : null;
   }
   if (key === "records") {
     if (!R.results) return [];
@@ -683,7 +692,7 @@ async function withSplits(env, races) {
   return races.map((r) => { const k = /^ozimut:results:(.+)$/.exec(String(r.href || ""))?.[1]; return k && sp.has(k) ? { ...r, splits: `ozimut:splits:${k}` } : r; });
 }
 
-const DIGEST_KEYS = new Set(["weekend", "results", "ranking", "palmares", "figures", "records"]);
+const DIGEST_KEYS = new Set(["weekend", "results", "ranking", "palmares", "figures", "records", "season"]);
 const PROVIDERS = {
   agenda: (env, site, who) => agendaItems(env, who, { hub: site.hub }),
   calendar: (env, site, who) => agendaItems(env, who, { committee: true }),

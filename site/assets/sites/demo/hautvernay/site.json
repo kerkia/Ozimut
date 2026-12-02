@@ -113,10 +113,21 @@
      "props": {}
     },
     {
-     "id": "wee3",
-     "type": "weekend",
+     "id": "sea3",
+     "type": "season",
      "props": {
-      "title": "Le week-end du club"
+      "title": "Les meilleurs de la saison",
+      "disciplines": "both",
+      "count": 3
+     }
+    },
+    {
+     "id": "res3",
+     "type": "results",
+     "props": {
+      "title": "Les dernières courses",
+      "view": "lines",
+      "count": 6
      }
     },
     {
@@ -8825,6 +8836,171 @@
        "name": "Inès V.",
        "label": "16 / 20 · 6:02",
        "at": "2026-11-18"
+      }
+     ]
+    }
+   ]
+  },
+  "season": {
+   "season": 2026,
+   "asOf": "2026-11-29",
+   "current": true,
+   "disciplines": [
+    {
+     "terrain": "For",
+     "w": [
+      {
+       "rank": 1,
+       "name": "Inès Valadier",
+       "cat": "D18",
+       "value": 7012,
+       "races": 14,
+       "best": 7284,
+       "bestRace": "Régionale MD de la Forêt de Brossac",
+       "bestDate": "2026-11-28"
+      },
+      {
+       "rank": 2,
+       "name": "Claire Montbrun",
+       "cat": "D21",
+       "value": 6688,
+       "races": 11,
+       "best": 6930,
+       "bestRace": "Championnat de France MD",
+       "bestDate": "2026-05-09"
+      },
+      {
+       "rank": 3,
+       "name": "Romane C.",
+       "cat": "D14",
+       "value": 6105,
+       "races": 12,
+       "best": 6402,
+       "bestRace": "Régionale LD du Bois Noir",
+       "bestDate": "2026-10-11",
+       "minor": true
+      },
+      {
+       "rank": 4,
+       "name": "Agnès Duperrier",
+       "cat": "D45",
+       "value": 5540,
+       "races": 9,
+       "best": 5810,
+       "bestRace": "Départementale du Haut-Vernay",
+       "bestDate": "2026-03-22"
+      }
+     ],
+     "m": [
+      {
+       "rank": 1,
+       "name": "Lucas Ferrandon",
+       "cat": "H21",
+       "value": 7425,
+       "races": 13,
+       "best": 7702,
+       "bestRace": "O'France MD",
+       "bestDate": "2026-07-28"
+      },
+      {
+       "rank": 2,
+       "name": "Bastien Roucoules",
+       "cat": "H20",
+       "value": 6930,
+       "races": 10,
+       "best": 7120,
+       "bestRace": "Interrégionale MD",
+       "bestDate": "2026-08-19"
+      },
+      {
+       "rank": 3,
+       "name": "Gérard Pellissier",
+       "cat": "H65",
+       "value": 5815,
+       "races": 16,
+       "best": 6044,
+       "bestRace": "Régionale MD de la Forêt de Brossac",
+       "bestDate": "2026-11-28"
+      },
+      {
+       "rank": 4,
+       "name": "Noé B.",
+       "cat": "H16",
+       "value": 5602,
+       "races": 8,
+       "best": 5870,
+       "bestRace": "Régionale LD du Bois Noir",
+       "bestDate": "2026-10-11",
+       "minor": true
+      }
+     ]
+    },
+    {
+     "terrain": "Spr",
+     "w": [
+      {
+       "rank": 1,
+       "name": "Claire Montbrun",
+       "cat": "D21",
+       "value": 6420,
+       "races": 5,
+       "best": 6655,
+       "bestRace": "Sprint urbain de Vernay",
+       "bestDate": "2026-04-12"
+      },
+      {
+       "rank": 2,
+       "name": "Inès Valadier",
+       "cat": "D18",
+       "value": 6180,
+       "races": 4,
+       "best": 6390,
+       "bestRace": "Départemental sprint",
+       "bestDate": "2026-11-29"
+      },
+      {
+       "rank": 3,
+       "name": "Lison T.",
+       "cat": "D10",
+       "value": 4890,
+       "races": 3,
+       "best": 5102,
+       "bestRace": "Départemental sprint",
+       "bestDate": "2026-11-29",
+       "minor": true
+      }
+     ],
+     "m": [
+      {
+       "rank": 1,
+       "name": "Lucas Ferrandon",
+       "cat": "H21",
+       "value": 7110,
+       "races": 6,
+       "best": 7344,
+       "bestRace": "Départemental sprint",
+       "bestDate": "2026-11-29"
+      },
+      {
+       "rank": 2,
+       "name": "Noé B.",
+       "cat": "H16",
+       "value": 6045,
+       "races": 5,
+       "best": 6280,
+       "bestRace": "Sprint urbain de Vernay",
+       "bestDate": "2026-04-12",
+       "minor": true
+      },
+      {
+       "rank": 3,
+       "name": "Bastien Roucoules",
+       "cat": "H20",
+       "value": 5990,
+       "races": 2,
+       "best": 6105,
+       "bestRace": "Championnat de ligue sprint",
+       "bestDate": "2026-09-13"
       }
      ]
     }

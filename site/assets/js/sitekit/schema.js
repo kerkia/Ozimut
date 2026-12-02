@@ -83,7 +83,10 @@ export const BLOCKS = {
   agenda: { family: "live", data: "agenda", fields: [["title", T], ["count", N], ["view", ...S("list", "month", "timeline")], ["filters", B], ["scope", ...S("all", "organised", "away")]] },
   trainings: { family: "live", data: "trainings", fields: [["title", T], ["count", N], ["signup", B], ["past", B]] },
   weekend: { family: "live", data: "weekend", fields: [["title", T], ["podiumsOnly", B]] },
-  results: { family: "live", data: "results", fields: [["title", T], ["count", N], ["juniors", B], ["podiums", B]] },   // podiums: a line a race, its circuit podiums
+  // view « lines » (owner, 2026-12-02): a short line a race — date, name, the club's runners, its circuit podiums, links
+  results: { family: "live", data: "results", fields: [["title", T], ["count", N], ["juniors", B], ["podiums", B], ["view", ...S("tabs", "lines")]] },   // podiums: a line a race, its circuit podiums
+  // the season's best women and men by discipline (owner, 2026-12-02): « both » every discipline the club has, else one
+  season: { family: "live", data: "season", fields: [["title", T], ["disciplines", ...S("both", "For", "Spr")], ["count", N]] },
   ranking: { family: "live", data: "ranking", fields: [["title", T], ["count", N], ["terrain", ...S("For", "Spr", "VTT", "Ski")], ["progress", B]] },
   palmares: { family: "live", data: "palmares", fields: [["title", T], ["relays", B], ["from", N]] },
   // the members' best scores in Ozimut's games (blocks/games.js; docs/sites/design.md « Games leaderboard »): « colour » the
@@ -139,6 +142,7 @@ export const LIVE = {
   trainings: "[Training] = { id, date, time, title, theme?, text? (what the session holds), place, lat?, lon?, coach?, going: [first names], count, open: bool, mine?: bool, analysis?: href, past?: bool, locked?: bool (a non-member sees its name, day and count), noreg?: bool (no sign-up list: its name and day only) }",
   weekend: "{ label, races: n, runners: n, podiums: n, lines: [{ place, name, cat, race, note? }], links: [{ label, href }] } — names as the organisers publish them, minors as « Prénom N. »",
   results: "[{ id, date, race, place: where, level?, rows: [{ place, name, cat, circuit?, time, score?, status? }], href? }]",
+  season: "{ season, asOf, current: bool (the season under way: shown « until » asOf), disciplines: [{ terrain: 'For'|'Spr'|'VTT'|'Ski', w: [Line], m: [Line] }] } — results-derived, shown to everyone unless publicData.results is false; Line = { rank, name, cat, value (the mean of the runner's best 3 Ozimut scores of the season), races (scored races), best?, bestRace?, bestDate? }",
   ranking: "{ asOf, terrain, ranked: n, rows: [{ rank, name, cat, value, delta? }], progress: [{ name, cat, delta }], cup?: { place, of }, byTerrain?: { [terrain]: { asOf, ranked, rows, progress } } } — members only unless site.settings.publicData.ranking is 'public'",
   palmares: "{ titles: [{ year, what, who, cat?, medal: 1|2|3, link?: 'ozimut:palmares:champ.<k>:<year>:<cat>' }], relays: [{ year, what, place, team?, link?: 'ozimut:palmares:relay.<cat>:<year>' }] }",
   gamesboard: "{ locked?: true (not a member, scores not public), season, boards: [{ key, family: 'colour'|'brevet'|'puzzle'|'scale', level, rows: [{ name: 'Prénom N.', label, at }] }], brevets: [{ name, level, at }] } — the club's members' best per game key, names always first name and initial; members only unless site.settings.publicData.games is 'public'",
@@ -174,7 +178,7 @@ export const LIVE = {
 
 // Page models: what « Ajouter une page » and the first-run assistant offer. blocks: [type, …] with the catalogue's defaults.
 export const PAGE_MODELS = {
-  home: ["hero", "nextup", "weekend", "mapextract", "posts", "agenda", "cta", "clubfigures", "partners"],
+  home: ["hero", "nextup", "season", "results", "mapextract", "posts", "agenda", "cta", "clubfigures", "partners"],
   club: ["text", "timeline", "team", "palmares", "clubfigures", "documents"],
   join: ["text", "mapextract", "steps", "tryouts", "prices", "join", "faq", "contact"],
   school: ["text", "cards", "schedule", "team", "results"],
@@ -202,7 +206,7 @@ export const ART = ["foret", "poste", "ecole", "sprint", "carte", "nuit"];
 export const ART_WIDE = ["foret"];
 // Props a page model gives some of its blocks beyond the catalogue's defaults (both the builder and the server apply them).
 export const MODEL_PROPS = {
-  home: { hero: { image: "art:foret" } },
+  home: { hero: { image: "art:foret" }, season: { count: 3 }, results: { view: "lines", count: 6 } },
   comHome: { hero: { image: "art:ecole" } },
   join: { text: { image: "art:ecole", imageSide: "right" } },
   school: { text: { image: "art:ecole", imageSide: "right" } },
