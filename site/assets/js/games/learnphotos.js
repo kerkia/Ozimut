@@ -8,6 +8,8 @@
 // his on 2026-11-11 (abrupt de terre, borne, butte, coude, croisement et jonction de chemins, falaise, grillage, petite ruine).
 // The boulder cluster and the small hill: photos of Emmanuel Roiné's quiz (owner, 2026-11-11: « in the pdf »), his own
 // (owner, 2026-11-21: he wrote the quiz and its map extracts and asked for them on Ozimut).
+// His corrections of 2026-12-02: new photos of the impassable cliff and of the vegetation boundary (in the web's place), and
+// new map extracts for the knoll, the impassable cliff and the rough open land (learn/map/knoll|cliff|roughOpen.png).
 export const PHOTOS = {
   roughOpen: {"w": 760, "h": 570, "author": "John Ferguson", "licence": "CC BY-SA 2.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0", "page": "https://commons.wikimedia.org/wiki/File:Small_clearing_in_the_forest_-_geograph.org.uk_-_1822289.jpg", "title": "Small clearing in the forest - geograph.org.uk - 1822289"},
   pathBend: {"w": 450, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Coude de chemin"},
@@ -18,10 +20,10 @@ export const PHOTOS = {
   depression: {"w": 760, "h": 504, "author": "Olga Ernst", "licence": "CC BY-SA 4.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Doline_%C3%B6stlich_von_Obernheim_2.jpg", "title": "Doline östlich von Obernheim 2"},
   ruin: {"w": 450, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Petite ruine"},
   boulderField: {"w": 354, "h": 336, "author": "Emmanuel Roiné", "permission": true, "title": "Zone rocheuse"},
-  cliff: {"w": 450, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Falaise"},
+  cliff: {"w": 450, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Falaise infranchissable"},
   fence: {"w": 760, "h": 570, "author": "Richard Webb", "licence": "CC BY-SA 2.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0", "page": "https://commons.wikimedia.org/wiki/File:Fence_in_woodland_-_geograph.org.uk_-_4613926.jpg", "title": "Fence in woodland - geograph.org.uk - 4613926"},
   impFence: {"w": 450, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Grillage infranchissable"},
-  vegBoundary: {"w": 760, "h": 504, "author": "Steven Brown", "licence": "CC BY-SA 2.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0", "page": "https://commons.wikimedia.org/wiki/File:Field_and_trees_at_the_edge_of_Brightmony_Wood_-_geograph.org.uk_-_1900103.jpg", "title": "Field and trees at the edge of Brightmony Wood - geograph.org.uk - 1900103"},
+  vegBoundary: {"w": 450, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Limite de végétation précise"},
   cairn: {"w": 438, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Borne"},
   ditch: {"w": 506, "h": 600, "author": "Panek", "licence": "CC BY-SA 4.0", "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Wyschni%C4%99ty_r%C3%B3w_w_d%C4%85br%C3%B3wce_szlacheckiej.jpg", "title": "Wyschnięty rów w dąbrówce szlacheckiej"},
   pathJunction: {"w": 450, "h": 600, "author": "Emmanuel Roiné", "permission": true, "title": "Jonction de chemins"},
