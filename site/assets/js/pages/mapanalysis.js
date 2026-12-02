@@ -238,7 +238,6 @@ export async function render(main, r) {
     if (e.from) { sharedSolo(e, box); return; }
     if (e.solo) { soloDetail(e, box); return; }
     const a = e.a, locked = e.locked && !keyOf(e.key), shut = e.shut && !keyOf(e.key);
-    const facts = [fmtDate(e.date), e.place, clubName(e.org)].filter(Boolean);
     // whom one's track is shown to, the last choice kept (owner, 2026-12-02)
     const whoOpts = [...(a.upload !== false ? [["all", t("ma.who.all")], ["coach", t("ma.who.coach")]] : []), ...(a.solo !== false ? [["self", t("ma.who.self")]] : [])];
     let whoNow = (() => { try { return localStorage.getItem("ocn.ma.who"); } catch (err) { return null; } })();
@@ -247,9 +246,7 @@ export async function render(main, r) {
     const codeRow = (ph) => html`<div class="row" style="gap:8px"><input type="password" id="ma-pw" placeholder="${ph}" autocomplete="off" style="width:180px">
         <button type="button" class="btn btn-primary" id="ma-unlock">${t("ma.unlock")}</button></div><p class="muted" id="ma-pw-note"></p>`;
     box.innerHTML = html`<div class="card-body">
-      <h2 class="ma-d-title">${e.name}</h2><p class="muted">${facts.join(" · ")}</p>
-      <p><span class="tag">${t(`ma.kind.${e.kind}`)}</span>${clubTag(e)} ${tn("ma.courses", e.courses)} · ${tn("ma.runners", e.runners)}</p>
-      ${e.sharedIn ? html`<p class="muted">${t(e.sharedIn === "trace" ? "sw.in.trace" : "sw.in.an")}</p>` : ""}
+      <!-- the event's name, day, place and counts are the table's row (owner, 2026-12-02: not repeated here) -->
       ${!me && (e.needs || shut || locked) ? html`<p class="ma-club-ask">${guestAsk(e)}</p>`
       : shut ? html`<p class="ma-club-ask">${clubAsk(e.code, clubName(e.org), a.ownerName)}</p>${e.code ? codeRow(t("ma.code")) : ""}`
       : locked ? html`<p class="muted">${t("ma.locked.ask")}</p>${codeRow(t("sh.pw"))}`

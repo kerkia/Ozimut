@@ -2050,8 +2050,11 @@ body.full-win .ma-crumb, body.an-theatre .ma-crumb { display: none; }
 .ma-ways { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 /* the card's two actions (owner, 2026-12-02): look, or add one's track with whom it is shown to */
 .ma-go { display: flex; justify-content: center; padding: 9px 12px; font-size: 14px; font-weight: 650; white-space: normal; height: auto; }
-.ma-add { display: flex; flex-direction: column; gap: 6px; }
-.ma-vis { border: 0; margin: 0; padding: 0 2px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+/* the choice of whom a track is shown to, a panel joined under its button (owner, 2026-12-02) */
+.ma-add { display: flex; flex-direction: column; border: 1px solid var(--flag); border-radius: 8px; overflow: hidden; }
+.ma-add > .ma-go { border: 0; border-radius: 0; }
+.ma-vis { border: 0; margin: 0; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px;
+  background: color-mix(in srgb, var(--flag) 9%, var(--surface)); }
 .ma-vis legend { padding: 0; margin-bottom: 2px; color: var(--muted); font-size: 12.5px; }
 .ma-vis-o { display: flex; align-items: center; gap: 7px; cursor: pointer; }
 .ma-vis-o input { margin: 0; accent-color: var(--flag); }

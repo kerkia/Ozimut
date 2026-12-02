@@ -3450,7 +3450,8 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   counted apart for the organisers (`stats` `coach`, « +1 réservée aux entraîneurs »). `GET /api/analyses/<id>` gives `you.coaches`
   [{ org, club, names }] (`coachesFor`). **The pages**: Coach › Analyse's card has two actions (owner, 2026-12-02, second rule: no explanation under each
   choice, nothing said twice) — « Voir l'analyse » (`voir=1` for an account: no offer to add a track) and « Ajouter ma trace » with
-  « Visible de : » as radio buttons (`ma-who`, the last choice kept in `localStorage ocn.ma.who`): Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (« Analyse solo » on the
+  « Visible de : » as radio buttons in a panel joined under that button (`ma-who`, the last choice kept in `localStorage
+  ocn.ma.who`); the card no longer repeats the event's name, day, place and counts (the table's row says them): Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (« Analyse solo » on the
   organiser's map, as before); the send window (`shared.js sendDialog`, first-visit offer and « Ajouter / Remplacer ma trace ») asks
   « Qui peut voir ma trace GPS ? » with the same three — the coaches named, the option greyed when the club has none; « Seulement moi »
   asks no consent and hands the file to `#/analyse-orga?id=&c=` (`pwa.handOver`), offered when the organisers' `solo` switch is on;
