@@ -18,7 +18,7 @@
 // Only the calibration (the controls' positions) is kept, in localStorage, per race, circuit, runner and image.
 
 import { html, raw, $, $$, fmt, fmtDate, pctN, fileAccept, traceAccept, touchScreen, dateFormat } from "../util.js";
-import { backLine, multiHref, orgaHref } from "./mapanalysis.js";
+import { backLine, exitButton, multiHref, orgaHref } from "./mapanalysis.js";
 import { fitFromGeo, geoFromFit, frameAt, validGeo } from "../trace/share.js";
 import { anchorsOf, straightPx, timeline, ownGeo, toGpx, drawingOf, parseClock, pxToLatLon } from "../trace/drawroute.js";
 import { measureTool } from "../trace/measure.js";
@@ -241,7 +241,7 @@ export async function render(main, { query = {}, route } = {}) {
         <aside class="an-side" id="an-side"></aside>
         ${raw(panelHtml({ id: "an-right", side: "right", cls: "an-right", tabs: [{ key: "display", label: t("an.tab.display"), tip: t("an.tab.display.tip") }, ...(routesOk ? [{ key: "compute", label: t("an.tab.compute"), tip: t("an.tab.compute.tip") }] : []),
           { key: "export", label: t("an.tab.export"), tip: t("an.tab.export.tip") }, { key: "legend", label: t("lg.tab"), tip: t("lg.tab.tip") }],
-          inner: { legend: keyHtml({ video: offers.shown("headcamVideo", capOpened) }) } }))}
+          inner: { legend: keyHtml({ video: offers.shown("headcamVideo", capOpened), exit: perso }) } }))}
       </div>
     </div>`;
   if (!perso && !here.length && !races.some((r) => r.key === query.course)) {
@@ -1892,7 +1892,7 @@ export async function render(main, { query = {}, route } = {}) {
     $("#an-top").innerHTML = html`<span class="sh-top-l">${orgaMode ? html`<b class="sh-title">${orga.A.title}</b><span class="muted">${[orga.A.date ? fmtDate(orga.A.date) : "", t(orga.A.kind === "race" ? "ma.kind.race" : "sh.kind.club")].filter(Boolean).join(" · ")}</span>`
         : perso ? html`<b class="sh-title">${openedKept?.title || t("an.perso.title")}</b><span class="muted">${fmtDate(day0)}</span>`
         : html`<b class="sh-title">${rc0?.name || race?.name || ""}</b><span class="muted">${[fmtDate(day0), klass()?.name, withTimes ? runner()?.name : ""].filter(Boolean).join(" · ")}</span>`}</span>
-      <span></span><span class="sh-top-r">${orgaMode ? html`<span class="muted sh-access">${t(`sh.access.${orga.A.vis === "public" && orga.A.visitors ? "all" : orga.A.vis === "club" && orga.A.code ? "clubCode" : orga.A.vis}`)}</span>` : ""}<span class="muted an-kept" id="an-kept"></span><span class="fw-btns">${raw(mapOnlyButton())}${raw(fwButtons({ tab: false }))}</span></span>`;
+      <span></span><span class="sh-top-r">${orgaMode ? html`<span class="muted sh-access">${t(`sh.access.${orga.A.vis === "public" && orga.A.visitors ? "all" : orga.A.vis === "club" && orga.A.code ? "clubCode" : orga.A.vis}`)}</span>` : ""}<span class="muted an-kept" id="an-kept"></span><span class="fw-btns">${raw(mapOnlyButton())}${raw(fwButtons({ tab: false }))}${perso ? raw(exitButton(orgaMode ? orga.id : openedKept?.id ? `s:${openedKept.id}` : "")) : ""}</span></span>`;
     $("#an-top").hidden = false;
     // the controls over the map's column, as « Analyse de carte »'s: follow, the transport, the speed, the time
     $("#an-bar").innerHTML = html`

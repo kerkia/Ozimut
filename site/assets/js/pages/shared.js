@@ -55,7 +55,7 @@ import { buttons as fwButtons, bindFull, setFull, leaveFull, inOwnTab } from "..
 import { bar, setBar } from "../waitbar.js";
 import * as phone from "../phonelink.js";
 import { replaceQuery } from "../app.js";
-import { clubAsk } from "./mapanalysis.js";
+import { clubAsk, exitButton } from "./mapanalysis.js";
 import { takeInbox, handOver } from "../pwa.js";
 import * as SW from "../sharewith.js";
 import { dateWords } from "../datewords.js";
@@ -483,7 +483,7 @@ async function eventPage(main, kind, id, org = false, query = {}) {
       ${(() => { const acc = A.vis === "public" && A.visitors ? "all" : A.vis === "club" && A.code ? "clubCode" : A.vis, l = t(`sh.access.${acc}`);
         // who may open it, an icon whose tooltip says it (owner, 2026-12-01)
         return ICONS[`acc-${acc}`] ? html`<span class="muted sh-access sh-access-ico" role="img" title="${l}" aria-label="${l}">${raw(ICONS[`acc-${acc}`])}</span>` : html`<span class="muted sh-access">${l}</span>`; })()}
-      <span class="fw-btns">${raw(mapOnlyButton())}${raw(fwButtons({ tab: false }))}</span></span></div>
+      <span class="fw-btns">${raw(mapOnlyButton())}${raw(fwButtons({ tab: false }))}${query.embed === "1" ? "" : raw(exitButton(id))}</span></span></div>
     <div id="sh-viewer"></div>
     <div id="sh-splits" class="sh-splits" hidden></div>
     <div class="sh-fresh" id="sh-fresh" role="status" hidden><span id="sh-fresh-t"></span>
@@ -1927,7 +1927,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
       <div class="an-split" id="sh-split-r" title="${t("an.split")}"></div>
       ${raw(panelHtml({ id: "sh-rp", side: "right", cls: "sh-rp", tabs: [{ key: "display", label: t("an.tab.display"), tip: t("an.tab.display.tip") }, ...(routesOn ? [{ key: "compute", label: t("an.tab.compute"), tip: t("an.tab.compute.tip") }] : []),
         { key: "export", label: t("an.tab.export"), tip: t("sh.tab.export.tip") }, { key: "legend", label: t("lg.tab"), tip: t("lg.tab.tip") }],
-        inner: { legend: keyHtml({ multi: true, modes: MODES.map((m) => [MODE_ICON[m], m]), add: canAdd && !you.visitor, video: videoOn, courses: A.courses.length > 1 && !!onCourse }) } }))}</div>`;
+        inner: { legend: keyHtml({ multi: true, modes: MODES.map((m) => [MODE_ICON[m], m]), add: canAdd && !you.visitor, video: videoOn, courses: A.courses.length > 1 && !!onCourse, exit: true }) } }))}</div>`;
   const layEl = $("#sh-layout");
   /** The panels' widths (a rail when folded), the window's height below the top line. */
   function applyLayout() {

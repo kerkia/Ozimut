@@ -5605,6 +5605,7 @@ export default {
   "nav.track": "GPS tracking",
   "mt.track": "Follow a runner without a GPS watch or a child in the forest live, and keep their tracks",
   "ma.title": "Analyses",
+  "ma.exit": "Close the analysis and go back to the list of analyses",
   "ma.own": "Add my own event",
   "ma.own.tip": "Your map and your track, for a training session or any outing: read in your browser, nothing is sent.",
   "ma.per": "Period",

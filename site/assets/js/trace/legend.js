@@ -11,7 +11,7 @@ const btn = (s) => `<span class="lg-btn">${s}</span>`;
 
 /**
  * The legend's markup. o: { multi (the map analysis), modes: [[icon, mode]] (its start modes), add (a trace may be added),
- * video (the headcam's button), courses (the circuit's menu on the map) }.
+ * video (the headcam's button), courses (the circuit's menu on the map), exit (the cross back to the analyses' list) }.
  */
 export function keyHtml(o = {}) {
   const phone = drawers(), cols = { col: t("sh.col.follow"), tab: t("sh.tab.circuits") };
@@ -24,6 +24,7 @@ export function keyHtml(o = {}) {
     top.push([ICONS["acc-public"], t("lg.access"), t("lg.access.d")]);
   }
   top.push([btn(ICONS.panelsOut), t("lg.mapOnly"), t("lg.mapOnly.d")], [btn("⤢"), t("lg.full"), t("lg.full.d")]);
+  if (o.exit) top.push([btn("✕"), t("ma.exit"), ""]);   // back to the list of analyses (owner, 2026-12-02)
   groups.push([t("lg.h.top"), top]);
   const bar = [];
   // the leg shown, at the bar's left (owner, 2026-11-08)

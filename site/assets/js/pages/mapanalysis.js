@@ -32,6 +32,8 @@ export const orgaHref = (id) => `#/analyse-orga?id=${id}`;
 export const clubAsk = (code, club, name) => t(code ? "ma.club.code" : "ma.club.nocode",
   { club: club || t("ma.club.club0"), who: name ? t("ma.club.who", { name }) : t("ma.club.who0") });
 /** The line back to this page, at the top of every analysis it leads to. */
+// the analysis left for the list of analyses, the event chosen there (owner, 2026-12-02: a cross at the top right)
+export const exitButton = (id) => html`<a class="btn btn-sm an-exit" href="${HOME}${id ? `?id=${encodeURIComponent(id)}` : ""}" title="${t("ma.exit")}" aria-label="${t("ma.exit")}">✕</a>`;
 export const backLine = () => html`<p class="ma-crumb"><a href="${HOME}">‹ ${t("ma.title")}</a></p>`;
 
 async function api(path, { blob = false, key = "" } = {}) {

@@ -4228,7 +4228,8 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   (not « Carte seule », which hid « Inter-postes »: the same day), framed on the course and the shown runners' whole tracks with a
   little margin** — `setFull`, `replay`'s `fold`, `fitOpen`; not inside Orga's event page; Solo opens framed on the race's track,
   `fitTrace` — (the whole map of 2026-11-05 left the course small); ← → open the leg view from the whole course too (→ the first
-  leg, ← the last; Solo as its ⏮ ⏭);
+  leg, ← the last; Solo as its ⏮ ⏭); a ✕ at the top line's right end goes back to Coach › Analyses with the event chosen — `mapanalysis.exitButton`, Solo's
+  too, its kept analysis chosen —;
   the split times view keeps its drop-down): the circuit was a drop-down at its top (each with its number of tracks; no chips by the title), the runners'
   list names its columns (Voir, Coureur, Suivre, Temps) instead of a sentence. **First visit**: an account allowed to add a track
   (not a visitor; the organisers' `upload` switch) with none in the analysis is offered to drop it (`offerTrack`, once per analysis

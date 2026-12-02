@@ -5820,6 +5820,7 @@ export default {
   "nav.track": "Seguimiento GPS",
   "mt.track": "Seguir en directo a un corredor sin reloj GPS o a un niño en el bosque, y guardar sus trazas",
   "ma.title": "Análisis",
+  "ma.exit": "Cerrar el análisis y volver a la lista de análisis",
   "ma.own": "Añadir mi propio evento",
   "ma.own.tip": "Tu mapa y tu track, para un entrenamiento o cualquier salida: se leen en tu navegador, no se envía nada.",
   "ma.per": "Periodo",

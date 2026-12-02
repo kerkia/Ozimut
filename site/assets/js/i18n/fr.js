@@ -4772,6 +4772,7 @@ export default {
   "nav.track": "Suivi GPS",
   "mt.track": "Suivre en direct un coureur sans montre GPS ou un enfant en forêt, et garder ses traces",
   "ma.title": "Analyses",
+  "ma.exit": "Fermer l'analyse et revenir à la liste des analyses",
   "ma.own": "Ajouter mon propre événement",
   "ma.own.tip": "Votre carte et votre trace, pour un entraînement ou toute sortie : lues dans votre navigateur, rien n'est envoyé.",
   "ma.per": "Période",
