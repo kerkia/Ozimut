@@ -3448,9 +3448,9 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   member in force of (`coachedBy`, one query, read at that moment: a role taken back hides it at once) — **not to the analysis's
   organisers as such**, the administrators yes (owner, the same day: to test), never to visitors (its `visitors` consent dropped); out of the lists' runner counts,
   counted apart for the organisers (`stats` `coach`, « +1 réservée aux entraîneurs »). `GET /api/analyses/<id>` gives `you.coaches`
-  [{ org, club, names }] (`coachesFor`). **The pages**: Coach › Analyse's card has two choices of one rank (owner, 2026-12-02) — « Voir l'analyse : »
-  « Voir seulement » (`voir=1`: no offer to add a track; « Voir avec tous les coureurs » stays the visitors' way in) and « Ajouter ma
-  trace GPS, visible de : » Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (« Analyse solo » on the
+  [{ org, club, names }] (`coachesFor`). **The pages**: Coach › Analyse's card has two actions (owner, 2026-12-02, second rule: no explanation under each
+  choice, nothing said twice) — « Voir l'analyse » (`voir=1` for an account: no offer to add a track) and « Ajouter ma trace » with
+  « Visible de : » as radio buttons (`ma-who`, the last choice kept in `localStorage ocn.ma.who`): Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (« Analyse solo » on the
   organiser's map, as before); the send window (`shared.js sendDialog`, first-visit offer and « Ajouter / Remplacer ma trace ») asks
   « Qui peut voir ma trace GPS ? » with the same three — the coaches named, the option greyed when the club has none; « Seulement moi »
   asks no consent and hands the file to `#/analyse-orga?id=&c=` (`pwa.handOver`), offered when the organisers' `solo` switch is on;
@@ -4223,7 +4223,10 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
 - **Analyse multi, the owner's review of 2026-11-04** (`pages/shared.js`): the left panel opens on its first tab, « Circuits »
   (`sh.tab.circuits`; **« Coureurs » since 2026-12-02**, owner: the circuit is then chosen from its name at the map's top left, a
   menu with each circuit's length and tracks — `courseInfoHtml`, `bindLegPick`; the Aide lists it —, and **the map opens on the
-  account's own circuit, in full window with « Carte seule » on** — `setFull`, `setMapOnly`; not inside Orga's event page —;
+  account's own circuit, in full window with « Carte seule » on, framed on the course and the shown runners' whole tracks with a
+  little margin** — `setFull`, `setMapOnly`, `fitOpen`; not inside Orga's event page; Solo opens framed on the race's track,
+  `fitTrace` — (the whole map of 2026-11-05 left the course small); ← → open the leg view from the whole course too (→ the first
+  leg, ← the last; Solo as its ⏮ ⏭);
   the split times view keeps its drop-down): the circuit was a drop-down at its top (each with its number of tracks; no chips by the title), the runners'
   list names its columns (Voir, Coureur, Suivre, Temps) instead of a sentence. **First visit**: an account allowed to add a track
   (not a visitor; the organisers' `upload` switch) with none in the analysis is offered to drop it (`offerTrack`, once per analysis

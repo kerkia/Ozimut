@@ -2001,11 +2001,11 @@ export async function render(main, { query = {}, route } = {}) {
     paceLegend();
     // the panels' widths this analysis had (owner, 2026-11-05: remembered per analysis — per trace, a replay of a kept one too)
     try { const l = JSON.parse(localStorage.getItem(`ocn.an.lay.${traceSig()}`) || "null"); if (l) { gw = px(l.gw, 160, 1400, gw); sw = px(l.sw, 200, 700, sw); applyLayout(); } } catch (e) { /* the last ones */ }
-    // the whole map, as « Analyse de carte » opens (owner, 2026-11-05); the runner followed once played
+    // the race's whole track, a little margin around it (owner, 2026-12-02: the whole map left it small); the runner followed once played
     still = true; opening = true;
     showCourse = coursePrinted() ? courseOver : courseOn;
     const sc = $("#an-course-on"); if (sc) sc.checked = showCourse;
-    fitView();
+    fitTrace(); if (!fit || offset == null || !pxs) fitView();
     seek(0);
     $("#an-3d").hidden = !orgaOpt("view3d", true); $("#an-measure").hidden = false; $("#an-video-btn").hidden = !orgaOpt("video", true) || !offers.shown("headcamVideo", capOpened);
     $("#an-video-btn").innerHTML = html`🎥${offers.mark("headcamVideo", capOpened)}`;
@@ -2226,7 +2226,8 @@ export async function render(main, { query = {}, route } = {}) {
     sliderSpan(); legsTable(); seek(tNow);
   }
   // ← → from leg to leg while one is open
-  const offArrows = legArrows((dir) => { if (legSel < 0) return false; jumpLeg(dir); });
+  // ← → also open the leg view from the whole course (owner, 2026-12-02), as ⏮ ⏭ do
+  const offArrows = legArrows((dir) => { if (legSel < 0 && !legItems().length) return false; jumpLeg(dir); });
   function jumpLeg(dir) {
     moved();
     if (legSel >= 0) {                                     // a leg opened: the next or previous one
@@ -2462,7 +2463,7 @@ export async function render(main, { query = {}, route } = {}) {
     if (!map) return;
     const b = box();
     if (pendingFit && b.w && b.h) pendingFit();
-    else if (opening && calibrated && b.w && b.h) fitView();     // the whole map while the panels settle
+    else if (opening && calibrated && b.w && b.h) fitTrace();    // the race's track while the panels settle
     if (lastBox && b.w && b.h && (b.w !== lastBox.w || b.h !== lastBox.h)) {
       view = { ...view, ox: view.ox + (b.w - lastBox.w) / 2, oy: view.oy + (b.h - lastBox.h) / 2 };
       lastBox = b;
@@ -2474,7 +2475,7 @@ export async function render(main, { query = {}, route } = {}) {
   // the leg chip's way back to the whole course (the map's markup may be laid out again: one listener on the page)
   main.addEventListener("click", (e) => { if (e.target.closest?.("#an-leg-all")) setLegView(-1); });
   const handleClear = clearHandle(() => $("#an-layout"), () => $(".an-map .an-tools"));     // on a phone, the right drawer's handle under the map's tools
-  const barFloat = floatBar($("#an-bar").parentElement, $("#an-bar"), (h) => { barInset = h; if (map && opening && calibrated) { fitView(); draw(); } });
+  const barFloat = floatBar($("#an-bar").parentElement, $("#an-bar"), (h) => { barInset = h; if (map && opening && calibrated) { fitTrace(); draw(); } });
   let redrawChips = null;
   const themeWatch = new MutationObserver(() => { redrawChips?.(); drawStrip(); v3?.theme(); });
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

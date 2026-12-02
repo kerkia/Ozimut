@@ -223,8 +223,8 @@ export function build(X) {
           ${list([
             html`<b>La liste</b> se filtre par période, par pays (au-dessus de la liste), par type (compétitions ou entraînements), par club organisateur et par nom ;
               sur un ordinateur, la carte du pays est à côté, et la carte de l'événement apparaît en vignette sous la souris.`,
-            html`<b>Un événement choisi</b> propose <b>Voir seulement</b> (les traces partagées, rejouées ensemble ; la carte s'ouvre en plein écran sur votre circuit, panneaux repliés) ou d'ajouter votre trace GPS en
-              choisissant qui la verra : <b>Tous</b> (votre trace rejoint celles des autres, avec votre accord), <b>Moi et les entraîneurs de mon club</b> (vous
+            html`<b>Un événement choisi</b> propose deux actions : <b>Voir l'analyse</b> (les traces partagées, rejouées ensemble ; la carte s'ouvre en plein écran sur votre circuit, cadrée
+              sur le parcours et les traces, panneaux repliés) et <b>Ajouter ma trace</b>, avec le choix de qui la verra (« Visible de ») : <b>Tous</b> (votre trace rejoint celles des autres, avec votre accord), <b>Moi et les entraîneurs de mon club</b> (vous
               la voyez parmi celles des autres, et seuls les entraîneurs que votre club a désignés dans « Mon club » la voient aussi : ni l'organisateur ni les
               autres coureurs) ou <b>Seulement moi</b> (l'Analyse solo sur la carte de l'organisateur : vous ne déposez que votre trace, elle se pose d'elle-même, et
               rien n'est envoyé). La fenêtre d'envoi repose la question, et « Ma trace est visible de » permet de changer d'avis ensuite. Ajouter sa trace

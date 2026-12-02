@@ -218,8 +218,8 @@ export function build(X) {
           ${list([
             html`<b>The list</b> is filtered by period, by country (above the list), by type (competitions or training sessions), by organising club and by name;
               on a computer, the country's map is beside it, and the event's map shows as a thumbnail under the mouse.`,
-            html`<b>An event chosen</b> offers <b>View only</b> (the shared tracks, replayed together; the map opens full screen on your course, its panels folded) or adding your GPS track by choosing who will
-              see it: <b>Everyone</b> (your track joins the others', with your consent), <b>Me and my club's coaches</b> (you see it among the others', and only
+            html`<b>An event chosen</b> offers two actions: <b>View the analysis</b> (the shared tracks, replayed together; the map opens full screen on your course, framed on the course
+              and the tracks, its panels folded) and <b>Add my track</b>, with the choice of who will see it ("Visible to"): <b>Everyone</b> (your track joins the others', with your consent), <b>Me and my club's coaches</b> (you see it among the others', and only
               the coaches your club named in "My club" see it too: neither the organiser nor the other runners) or <b>Me only</b> (Solo analysis on the
               organiser's map: you only drop your track, it places itself, and nothing is sent). The send window asks again, and "My track is visible to"
               lets you change your mind afterwards. Adding a track needs an account, and the organiser can close either way.`,

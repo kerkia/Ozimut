@@ -239,7 +239,11 @@ export async function render(main, r) {
     if (e.solo) { soloDetail(e, box); return; }
     const a = e.a, locked = e.locked && !keyOf(e.key), shut = e.shut && !keyOf(e.key);
     const facts = [fmtDate(e.date), e.place, clubName(e.org)].filter(Boolean);
-    const way = (href, label, hint, primary = false) => html`<a class="btn ${primary ? "btn-primary" : ""} ma-go" href="${href}"><b>${label}</b><span>${hint}</span></a>`;
+    // whom one's track is shown to, the last choice kept (owner, 2026-12-02)
+    const whoOpts = [...(a.upload !== false ? [["all", t("ma.who.all")], ["coach", t("ma.who.coach")]] : []), ...(a.solo !== false ? [["self", t("ma.who.self")]] : [])];
+    let whoNow = (() => { try { return localStorage.getItem("ocn.ma.who"); } catch (err) { return null; } })();
+    if (!whoOpts.some(([k]) => k === whoNow)) whoNow = whoOpts[0]?.[0];
+    const addHref = (k) => (k === "self" ? orgaHref(a.id) : `${multiHref(a, true)}${k === "coach" ? "&qui=coach" : ""}`);
     const codeRow = (ph) => html`<div class="row" style="gap:8px"><input type="password" id="ma-pw" placeholder="${ph}" autocomplete="off" style="width:180px">
         <button type="button" class="btn btn-primary" id="ma-unlock">${t("ma.unlock")}</button></div><p class="muted" id="ma-pw-note"></p>`;
     box.innerHTML = html`<div class="card-body">
@@ -250,17 +254,20 @@ export async function render(main, r) {
       : shut ? html`<p class="ma-club-ask">${clubAsk(e.code, clubName(e.org), a.ownerName)}</p>${e.code ? codeRow(t("ma.code")) : ""}`
       : locked ? html`<p class="muted">${t("ma.locked.ask")}</p>${codeRow(t("sh.pw"))}`
       : html`<div class="ma-ways">
-        ${!me ? way(multiHref(a), t("ma.go.view"), t("ma.go.view.hint"), true) : ""}
-        ${me ? html`<!-- two choices of one rank (owner, 2026-12-02): only look, or add one's track, visible to whom -->
-          <div class="ma-way-grp"><p class="ma-who-t"><b>${t("ma.go.viewOnly.title")}</b></p>${way(`${multiHref(a)}&voir=1`, t("ma.go.viewOnly"), t("ma.go.view.hint"))}</div>` : ""}
-        ${me && (a.upload !== false || a.solo !== false) ? html`<div class="ma-way-grp"><p class="ma-who-t"><b>${t("ma.who.title")}</b></p>
-          ${a.upload !== false ? way(multiHref(a, true), t("ma.who.all"), t("ma.go.add.hint"), true) : ""}
-          ${a.upload !== false ? way(`${multiHref(a, true)}&qui=coach`, t("ma.who.coach"), t("ma.who.coach.hint")) : ""}
-          ${a.solo !== false ? way(orgaHref(a.id), t("ma.who.self"), t("ma.go.solo.hint")) : ""}</div>` : ""}
+        <!-- two actions (owner, 2026-12-02): look at the analysis, or add one's track, with whom it is shown to as a choice; no
+          explanation under each choice -->
+        <a class="btn btn-primary ma-go" href="${multiHref(a)}${me ? "&voir=1" : ""}">${t("ma.go.viewOnly")}</a>
+        ${me && (a.upload !== false || a.solo !== false) ? html`<div class="ma-add">
+          <a class="btn btn-primary ma-go" id="ma-add-go" href="#">${t("sh.trace.add")}</a>
+          ${whoOpts.length > 1 ? html`<fieldset class="ma-vis"><legend>${t("ma.who.vis")}</legend>${whoOpts.map(([k, label]) => html`<label class="ma-vis-o"><input type="radio" name="ma-who" value="${k}" ${raw(k === whoNow ? "checked" : "")}> ${label}</label>`)}</fieldset>` : ""}
+        </div>` : ""}
         ${!me ? html`<p class="muted">${raw(t(appKey("ma.go.account"), { a: `<a href="#/compte/inscription">`, b: "</a>", c: `<a href="#/?s=login">`, d: "</a>" }))}</p>`
           : a.upload === false && !a.organiser ? html`<p class="muted">${t("ma.go.closed")}</p>` : ""}</div>`}
       <div class="ma-d-thumb" id="ma-d-thumb" hidden><img alt="${t("ma.thumb.alt", { name: e.name })}"></div></div>`;
     thumbOf(e).then((url) => { const b = $("#ma-d-thumb"); if (url && b && selected === e.key) { $("img", b).src = url; b.hidden = false; } });
+    const addGo = $("#ma-add-go"), pickWho = () => { const k = $('input[name="ma-who"]:checked', box)?.value || whoNow; if (addGo) addGo.href = addHref(k); return k; };
+    pickWho();
+    box.querySelectorAll('input[name="ma-who"]').forEach((x) => x.addEventListener("change", () => { const k = pickWho(); try { localStorage.setItem("ocn.ma.who", k); } catch (err) { /* not kept */ } }));
     const go = async () => {
       try {
         const r = await fetch(`api/analyses/${e.key}/unlock`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("#ma-pw").value }) });

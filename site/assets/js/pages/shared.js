@@ -2902,6 +2902,18 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
     for (const r of runners) { if (!r.visible || legTime(r, leg) == null) continue; const a = indexAt(r.tr, r.passes[leg - 1]), b = indexAt(r.tr, r.passes[leg]); for (let i = a; i <= b; i++) { xs.push(r.pxs[i]); ys.push(r.pys[i]); } }
     mv.fitPoints(xs, ys, 60, 4);
   }
+  /** The view at the opening (owner, 2026-12-02: the whole map left the course small in the middle): the course and the shown
+   *  runners' whole tracks, with a little margin. */
+  function fitOpen() {
+    const R = (course.r || 20) * 1.3, xs = [], ys = [];
+    for (const p of ctrls) { xs.push(p.x - R, p.x + R); ys.push(p.y - R, p.y + R); }
+    for (const r of runners) {
+      if (!r.visible || !r.pxs) continue;
+      const a = Number.isFinite(r.from) ? indexAt(r.tr, r.from) : 0, b = Number.isFinite(r.to) ? indexAt(r.tr, r.to) : r.pxs.length - 1;
+      for (let i = Math.max(0, a); i <= Math.min(r.pxs.length - 1, b); i++) { xs.push(r.pxs[i]); ys.push(r.pys[i]); }
+    }
+    if (xs.length) mv.fitPoints(xs, ys, 24, 6); else mv.fitAll();
+  }
   function fitRoutes() {
     const xs = ctrls.map((p) => p.x), ys = ctrls.map((p) => p.y);
     mv.fitBox(Math.min(...xs) - 40, Math.min(...ys) - 40, Math.max(...xs) + 40, Math.max(...ys) + 40, 20, 4);
@@ -3484,14 +3496,14 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
   mv.setImage(image);
   paceScale(); legend();
   left(); right(); bottom.draw(); rcmList();
-  if (leg) { const t0 = T; setLeg(leg); T = Math.min(T1, Math.max(T0, t0)); } else if (still) mv.fitAll(); else fitRoutes();
+  if (leg) { const t0 = T; setLeg(leg); T = Math.min(T1, Math.max(T0, t0)); } else if (still) fitOpen(); else fitRoutes();
   frame();
   // the panels and the window settle after the first draw: the whole map fitted again until the reader moves it
   let moved = false;
   $("#sh-canvas").addEventListener("pointerdown", () => { moved = true; });
   $("#sh-canvas").addEventListener("wheel", () => { moved = true; }, { passive: true });
   // the view fitted again while the panels and the bar settle, until the reader moves it: the whole map, or the leg opened
-  const refit = () => (leg ? fitLeg() : mv.fitAll());
+  const refit = () => (leg ? fitLeg() : fitOpen());
   const wholeRo = new ResizeObserver(() => { if (still && !moved) { refit(); mv.draw(); } });
   onBarChange = () => { if (still && !moved) refit(); mv.draw(); };
   wholeRo.observe($("#sh-canvas"));
@@ -3501,6 +3513,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
   // then colour at once, and the 3D view and the computed routes find them ready (IGN's the first time, then this browser's copy)
   const preload = setTimeout(() => { if (box.isConnected) needHeights(true); }, 1500);
   // ← → from leg to leg while one is open, the map shown (not « Analyse des temps »)
-  const offArrows = legArrows((dir) => { if (!leg) return false; const j = Math.max(1, Math.min(legsN, leg + dir)); if (j !== leg) setLeg(j); }, () => !!box.offsetParent);
+  // ← → also open the leg view from the whole course (owner, 2026-12-02): → the first leg, ← the last
+  const offArrows = legArrows((dir) => { if (!legsN) return false; const j = leg ? Math.max(1, Math.min(legsN, leg + dir)) : dir > 0 ? 1 : legsN; if (j !== leg) setLeg(j); }, () => !!box.offsetParent);
   return { pause() { stop(); }, destroy() { offArrows(); clearTimeout(preload); measure.destroy(); stop(); close3d(); video.close(); rcm.token++; rcm.plan?.destroy(); mv.destroy(); barFloat.destroy(); handleClear.destroy(); wholeRo.disconnect(); ownRo.disconnect(); stripRo.disconnect(); window.removeEventListener("resize", fit); } };
 }

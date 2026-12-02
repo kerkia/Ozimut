@@ -226,8 +226,8 @@ export function build(X) {
           ${list([
             html`<b>Die Liste</b> lässt sich nach Zeitraum, Land (über der Liste), Art (Wettkämpfe oder Trainings), veranstaltendem Verein und Namen filtern;
               am Computer steht die Karte des Landes daneben, und die Karte des Events erscheint unter der Maus als Vorschaubild.`,
-            html`<b>Ein gewähltes Event</b> bietet <b>Nur ansehen</b> (die geteilten Tracks, gemeinsam abgespielt; die Karte öffnet sich im Vollbild auf deiner Bahn, die Leisten eingeklappt) oder das Hinzufügen deines GPS-Tracks
-              mit der Wahl, wer ihn sieht: <b>Alle</b> (dein Track kommt zu denen der anderen, mit deinem Einverständnis), <b>Ich und die Trainer meines
+            html`<b>Ein gewähltes Event</b> bietet zwei Aktionen: <b>Analyse ansehen</b> (die geteilten Tracks, gemeinsam abgespielt; die Karte öffnet sich im Vollbild auf deiner Bahn, auf Bahn
+              und Tracks gezoomt, die Leisten eingeklappt) und <b>Meinen Track hinzufügen</b>, mit der Wahl, wer ihn sieht („Sichtbar für“): <b>Alle</b> (dein Track kommt zu denen der anderen, mit deinem Einverständnis), <b>Ich und die Trainer meines
               Vereins</b> (du siehst ihn unter denen der anderen, und nur die Trainer, die dein Verein in „Mein Verein“ benannt hat, sehen ihn auch: weder der
               Veranstalter noch die anderen Läufer) oder <b>Nur ich</b> (die Solo-Analyse auf der Karte des Veranstalters: Du legst nur deinen Track ab, er
               platziert sich selbst, und nichts wird gesendet). Das Sendefenster fragt noch einmal, und „Mein Track ist sichtbar für“ lässt dich es später
