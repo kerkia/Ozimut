@@ -5688,6 +5688,7 @@ export default {
   "spl.pick.noneShown": "Tick at least one runner in the list on the left.",
   "sh.col.show": "Show",
   "sh.followAll.off": "Follow no runner",
+  "sh.followAll.some": "Some runners shown are followed: follow every runner shown",
   "sh.followAll.on": "Follow every runner shown",
   "sh.visAll.off": "Hide every runner",
   "sh.visAll.on": "Show every runner",

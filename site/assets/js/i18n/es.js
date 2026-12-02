@@ -5903,6 +5903,7 @@ export default {
   "spl.pick.noneShown": "Marca al menos un corredor en la lista de la izquierda.",
   "sh.col.show": "Ver",
   "sh.followAll.off": "No seguir a ningún corredor",
+  "sh.followAll.some": "Se sigue a algunos corredores mostrados: seguir a todos los corredores mostrados",
   "sh.followAll.on": "Seguir a todos los corredores mostrados",
   "sh.visAll.off": "Ocultar todos los corredores",
   "sh.visAll.on": "Mostrar todos los corredores",

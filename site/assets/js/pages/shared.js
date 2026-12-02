@@ -2255,8 +2255,9 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   // « all the runners shown » row follows the group, on a runner that runner, none lit: the map stays where it is left)
   function followMarks() {
     $$("[data-follow]").forEach((b) => { const r = runners.find((x) => x.uid === Number(b.dataset.follow)), on = !!r?.visible && followed.has(r.uid); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
-    const a = $("[data-follow-all]"), all = allFollowed();
-    if (a) { a.classList.toggle("on", all); a.setAttribute("aria-pressed", String(all)); a.title = t(all ? "sh.followAll.off" : "sh.followAll.on"); }
+    // three states, as the « Voir » box (owner, 2026-12-02): every runner shown followed, some, none
+    const a = $("[data-follow-all]"), all = allFollowed(), some = !all && fol().length > 0;
+    if (a) { a.classList.toggle("on", all); a.classList.toggle("some", some); a.setAttribute("aria-pressed", all ? "true" : some ? "mixed" : "false"); a.title = t(all ? "sh.followAll.off" : some ? "sh.followAll.some" : "sh.followAll.on"); }
     const v = $("#sh-vis-all");
     if (v) { const n = runners.filter((r) => r.visible).length; v.checked = n === runners.length && n > 0; v.indeterminate = n > 0 && n < runners.length; v.title = t(v.checked ? "sh.visAll.off" : "sh.visAll.on"); }
     const p = $("#sh-pan");

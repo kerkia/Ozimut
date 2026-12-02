@@ -5903,6 +5903,7 @@ export default {
   "spl.pick.noneShown": "Hake mindestens einen Läufer in der Liste links an.",
   "sh.col.show": "Zeigen",
   "sh.followAll.off": "Keinem Läufer mehr folgen",
+  "sh.followAll.some": "Einigen angezeigten Läufern wird gefolgt: allen angezeigten Läufern folgen",
   "sh.followAll.on": "Allen angezeigten Läufern folgen",
   "sh.visAll.off": "Alle Läufer ausblenden",
   "sh.visAll.on": "Alle Läufer anzeigen",

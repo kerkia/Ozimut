@@ -4855,6 +4855,7 @@ export default {
   "spl.pick.noneShown": "Cochez au moins un coureur dans la liste de gauche.",
   "sh.col.show": "Voir",
   "sh.followAll.off": "Ne plus suivre aucun coureur",
+  "sh.followAll.some": "Certains coureurs affichés sont suivis : suivre tous les coureurs affichés",
   "sh.followAll.on": "Suivre tous les coureurs affichés",
   "sh.visAll.off": "Masquer tous les coureurs",
   "sh.visAll.on": "Afficher tous les coureurs",
