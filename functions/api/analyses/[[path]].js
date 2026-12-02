@@ -101,7 +101,9 @@ const testOwner = (uid) => (uid > TEST_BASE ? Math.floor((uid - TEST_BASE) / 100
 // computed routes (every account's and on by default since the same evening, owner: « enable computed routes for all, on by default »;
 // the administrators always see them). `rv` marks a record whose `routes` was set after that: before it every switch saved wrote
 // the old default (off), which is not the organiser's choice
-const OPTS = { solo: true, upload: true, mymaps: true, export: true, notes: true, variants: true, view3d: true, video: true, routes: true };
+// `openOnly` (owner, 2026-12-02, in the place of `solo` among the organisers' switches): every track seen by all, the runners
+// unable to keep theirs to themselves or to their coaches (off by default; `solo` still answers the old « Analyse solo » links)
+const OPTS = { solo: true, openOnly: false, upload: true, mymaps: true, export: true, notes: true, variants: true, view3d: true, video: true, routes: true };
 const optsOf = (m) => Object.fromEntries(Object.entries(OPTS).map(([k, d]) => [k,
   typeof m?.opts?.[k] === "boolean" && (k !== "routes" || m.opts.rv) ? m.opts[k] : d]));
 const parisDay = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
@@ -153,7 +155,7 @@ const isDraft = (m) => draftNow(m.draft, m.openAt);
 const summary = (m) => ({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race || "", club: m.club || "", orgClub: m.orgClub || "", vis: m.vis,
   code: hasCode(m) ? "1" : "",
   created: m.created || "", via: m.via || "", cc: m.cc || "", orgName: m.orgName || "", orgSet: m.orgSet ? "1" : "", up: optsOf(m).upload ? "1" : "0",
-  visitors: m.visitors && m.vis === "public" ? "1" : "", draft: m.draft ? "1" : "", openAt: m.draft && m.openAt ? m.openAt : "", solo: optsOf(m).solo ? "1" : "0",
+  visitors: m.visitors && m.vis === "public" ? "1" : "", draft: m.draft ? "1" : "", openAt: m.draft && m.openAt ? m.openAt : "", solo: optsOf(m).solo ? "1" : "0", oo: optsOf(m).openOnly ? "1" : "",
   owner: m.owner, ownerName: m.ownerName || "", courses: (m.courses || []).length, updated: m.updated, pos: centreOf(m) });
 /** The middle of the first circuit's map, "lat,lon" (« Analyse de carte » places the event on its map), or "". */
 function centreOf(m) {
@@ -499,7 +501,7 @@ const forUsers = withUser(async (ctx, user) => {
         if (!acc) continue;
         out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race, vis: m.vis, code: m.code === "1", ownerName: m.ownerName,
           courses: Number(m.courses) || 0, updated: m.updated, mine: meta.owner === user.id, organiser: org, access: acc,
-          draft, openAt: draft && m.openAt ? m.openAt : null, solo: m.solo !== "0" && shared !== "trace", upload: m.up !== "0" && shared !== "trace", ...(shared ? { shared } : {}), pos: m.pos ? m.pos.split(",").map(Number) : null,
+          draft, openAt: draft && m.openAt ? m.openAt : null, solo: m.solo !== "0" && shared !== "trace", openOnly: m.oo === "1", upload: m.up !== "0" && shared !== "trace", ...(shared ? { shared } : {}), pos: m.pos ? m.pos.split(",").map(Number) : null,
           cc: m.cc || "", orgName: m.orgName || "", orgSet: m.orgSet === "1", runners: counts(m.id).runners.size, thumb: firstThumb(counts(m.id)),
           // who opened it (owner, 2026-11-04: « I need a way for an admin to see which organisers own and opened which map
           // analyses »): shown to its organisers; the account's e-mail to the administrators only (below)
@@ -901,6 +903,7 @@ const forUsers = withUser(async (ctx, user) => {
       // seen by the runner's coaches alone (never a test trace's; a club with a coach besides the runner), or by the runner alone
       const only = b.only === "coach" || b.only === "me" ? b.only : "";
       if (only && k != null) return json({ error: "bad request" }, 400);
+      if (only && opts.openOnly) return json({ error: "openOnly" }, 403);    // the organisers want every track seen by all
       if (only === "coach" && !(await hasCoach())) return json({ error: "nocoach" }, 400);
       const vis = !only && b.visitors === true && !!meta.visitors;            // the runner agreed to be seen by visitors too
       const rec = { ...tr, uid, name, lic: k != null ? "" : user.licence || "", course: n, updated: nowIso(), ...(k != null ? { test: true } : {}),
@@ -922,6 +925,7 @@ const forUsers = withUser(async (ctx, user) => {
       if (rec.note) cm.note = "1"; else delete cm.note;
       if (b && "visitors" in b) { if (b.visitors === true && meta.visitors) { rec.visitors = true; cm.vis = "1"; } else { delete rec.visitors; delete cm.vis; } }
       if (b && "only" in b) {
+        if ((b.only === "coach" || b.only === "me") && opts.openOnly) return json({ error: "openOnly" }, 403);
         if (b.only === "coach") { if (!(await hasCoach())) return json({ error: "nocoach" }, 400); rec.only = "coach"; cm.only = "coach"; }
         else if (b.only === "me") { rec.only = "me"; cm.only = "me"; }
         else { delete rec.only; delete cm.only; }

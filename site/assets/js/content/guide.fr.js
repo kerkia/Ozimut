@@ -687,9 +687,9 @@ export function build(X) {
             vérifier, la publication (une nouvelle analyse reste un brouillon que seuls les organisateurs voient ; « Enregistrer sans publier » la garde ainsi,
             « Enregistrer et publier » l'ouvre aux coureurs, « Enregistrer et publier plus tard » l'ouvre d'elle-même au jour et à l'heure choisis ;
             les circuits d'un fichier OCAD déposé sont ajoutés par ces mêmes boutons), ce que les
-            coureurs peuvent faire (ajouter leur trace, « Analyse solo » sur votre carte, « Mes cartes », commentaires, variantes, vue 3D,
-            vidéo, itinéraires calculés), et la fréquentation : les comptes qui l'ont ouverte, les traces par circuit, ceux qui l'ont rejouée seuls
-            sans partager de trace — des nombres seulement, jamais qui.</p>
+            coureurs peuvent faire (ajouter leur trace, imposer que toutes les traces soient visibles de tous, « Mes cartes », commentaires, variantes, vue 3D,
+            vidéo, itinéraires calculés), et la fréquentation : les comptes qui l'ont ouverte, les traces par circuit — des nombres
+            seulement, jamais qui.</p>
           <p>Les coureurs la trouvent dans Coach (« Analyse › Comparer avec les autres coureurs »). Le tracé peut aussi publier ses circuits, carte comprise, vers une analyse (après
             la course pour une compétition).</p>`)}`,
       chrono: () => html`

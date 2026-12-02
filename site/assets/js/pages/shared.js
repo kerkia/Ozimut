@@ -868,7 +868,9 @@ const coachNames = (coaches) => (coaches || []).filter((c) => c.names?.length).m
  *  the track's own when it is replaced), the consent (not for « me »: nobody else sees it).
  *  onSend(course, enc, visitors, only) sends it (a throw is shown); onClose() when it closes, sent or not. */
 function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later, visitors, who = "", coaches, onSend, onClose }) {
-  const names = coachNames(coaches);
+  // the organisers may want every track seen by all (owner, 2026-12-02: `openOnly`): « Tous » alone
+  const names = coachNames(coaches), openOnly = !!(A.opts || {}).openOnly;
+  if (openOnly) who = "all";
   if (who === "coach" && !names) who = "";
   const radio = (v, label, extra = "", off = false) => html`<label class="an-opt sh-who-opt"><input type="radio" name="sh-who" value="${v}" ${raw(who === v ? "checked" : "")} ${raw(off ? "disabled" : "")}>
     <span><b>${label}</b>${extra ? html` <span class="muted">— ${extra}</span>` : ""}</span></label>`;
@@ -892,8 +894,8 @@ function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later,
       <p class="muted" id="sh-send-span"></p>
       <fieldset class="sh-who"><legend>${t("sh.who.title")}</legend>
         ${radio("all", t("sh.who.all"))}
-        ${radio("coach", t("sh.who.coach"), names ? t("sh.who.coach.names", { names }) : t("sh.who.coach.none"), !names)}
-        ${radio("me", t("sh.who.self"))}</fieldset>
+        ${openOnly ? "" : radio("coach", t("sh.who.coach"), names ? t("sh.who.coach.names", { names }) : t("sh.who.coach.none"), !names)}
+        ${openOnly ? "" : radio("me", t("sh.who.self"))}${openOnly ? html`<p class="hint" style="margin:0">${t("sh.who.openOnly")}</p>` : ""}</fieldset>
       <label class="an-opt" id="sh-send-consent-row"><input type="checkbox" id="sh-send-consent"> ${t("sh.trace.consent")}</label>
       ${A.visitors ? html`<label class="an-opt" id="sh-send-vis-row"><input type="checkbox" id="sh-send-vis" ${raw(visitors ? "checked" : "")}> ${t("sh.visitors.mine")}</label>` : ""}
       <p class="notice" id="sh-send-note" hidden></p>
@@ -1021,7 +1023,7 @@ function unlockPage(main, kind, id, club = null) {
 // them, to check what the runners will get; its publication and access; the runners' features switched on or off; what the
 // runners did with it (counts only, never who). The replay is the runners' page (« Voir comme les coureurs »), where the
 // organisers also draw the exercises and share the route choices.
-const OPT_KEYS = ["upload", "solo", "mymaps", "export", "notes", "variants", "view3d", "video", "routes"];
+const OPT_KEYS = ["upload", "openOnly", "mymaps", "export", "notes", "variants", "view3d", "video", "routes"];
 /** A circuit's length as the crow flies from control to control, in metres, from its georeference (null when unknown). */
 function courseLength(c) {
   const g = c.geo, P = c.controls || [];
@@ -1413,12 +1415,12 @@ async function managePage(main, id, data, race, embed = false) {
     box.innerHTML = html`<div class="card-body">
       <h2 class="sh-m-h">${t("sh.courses")}</h2>
       ${A.courses.length ? html`<div class="table-wrap"><table class="data compact sh-m-table"><thead><tr><th>${t("sh.m.col.course")}</th><th class="r">${t("sh.m.col.ctrls")}</th><th class="r">${t("sh.m.col.len")}</th>
-          <th class="r" title="${t("sh.m.col.traces.tip")}">${t("sh.m.col.traces")}</th><th class="r" title="${t("sh.m.col.solo.tip")}">${t("sh.m.col.solo")}</th><th></th></tr></thead>
+          <th class="r" title="${t("sh.m.col.traces.tip")}">${t("sh.m.col.traces")}</th><th></th></tr></thead>
         <tbody>${A.courses.map((c) => { const s = per.get(c.n), len = courseLength(c); return html`<tr data-n="${c.n}" tabindex="0" class="${c.n === sel && imp.prev == null ? "sel" : ""}">
           <td><b>${c.name}</b>${c.circuit ? html` <span class="muted">· ${c.circuit}</span>` : ""}${c.score ? html` <span class="tag">${t("sh.score")}</span>` : ""}</td>
           <td class="r num">${c.controls.filter((p) => p.kind === "control").length}</td>
           <td class="r num">${len ? fmt(len / 1000, 1) : "—"}</td>
-          <td class="r num">${s ? html`${s.traces}${s.coach ? html` <span class="muted" title="${t("sh.who.tag.tip")}">${tn("sh.m.plusCoach", s.coach)}</span>` : ""}${s.self ? html` <span class="muted" title="${t("sh.who.tagMe.tip")}">${tn("sh.m.plusSelf", s.self)}</span>` : ""}${s.tests ? html` <span class="muted">${tn("sh.m.plusTests", s.tests)}</span>` : ""}` : "…"}</td><td class="r num">${s ? s.solo : "…"}</td>
+          <td class="r num">${s ? html`${s.traces}${s.coach ? html` <span class="muted" title="${t("sh.who.tag.tip")}">${tn("sh.m.plusCoach", s.coach)}</span>` : ""}${s.self ? html` <span class="muted" title="${t("sh.who.tagMe.tip")}">${tn("sh.m.plusSelf", s.self)}</span>` : ""}${s.tests ? html` <span class="muted">${tn("sh.m.plusTests", s.tests)}</span>` : ""}` : "…"}</td>
           <td class="r sh-m-act"><button type="button" class="btn btn-sm" data-edit="${c.n}">${t("sh.edit")}</button> <button type="button" class="btn btn-sm" data-del="${c.n}">${t("sh.remove")}</button></td></tr>`; })}</tbody></table></div>
         ${imp.got.length ? "" : html`<p class="hint">${t("sh.m.courses.hint")}</p>`}` : imp.got.length ? "" : html`<p class="muted">${t("sh.m.courses.none")}</p>`}
       ${raw(impHtml())}
@@ -1483,6 +1485,7 @@ async function managePage(main, id, data, race, embed = false) {
   function statsCard() {
     const box = $("#sh-m-stats");
     if (!stats) { box.innerHTML = html`<div class="card-body"><h2 class="sh-m-h">${t("sh.m.stats")}</h2><p class="muted">${t("misc.loading")}</p></div>`; return; }
+    // (no « Analyse solo » count since 2026-12-02, owner: the card no longer offers it on an organiser's map)
     // an administrator's test traces (« Traces de test ») are counted apart: they are no runner's (owner, 2026-11-04: « I still see 0
     // traces »)
     const S = stats, tests = S.courses.reduce((s, c) => s + c.tests, 0);
@@ -1493,13 +1496,12 @@ async function managePage(main, id, data, race, embed = false) {
       <div class="tiles tiles-compact sh-m-tiles">
         ${tile(t("sh.m.s.viewers"), S.viewers, S.viewers ? t("sh.m.s.viewers.sub", { n: S.recent, last: day(S.lastView) }) : "")}
         ${tile(t("sh.m.s.runners"), S.runners, [S.viewers ? t("sh.m.s.runners.sub", { p: Math.round((100 * S.runners) / Math.max(S.viewers, S.runners)) }) : S.lastTrace ? t("sh.m.s.last", { d: day(S.lastTrace) }) : "", tests ? tn("sh.m.s.tests", tests) : ""].filter(Boolean).join(" · "))}
-        ${tile(t("sh.m.s.solo"), S.soloOnly, t("sh.m.s.solo.sub", { n: S.solo }))}
         ${A.visitors ? tile(t("sh.m.s.guests"), S.guests) : ""}</div>
       ${S.courses.length ? html`<div class="table-wrap" style="margin-top:10px"><table class="data compact"><thead><tr><th>${t("sh.m.col.course")}</th>
           <th class="r" title="${t("sh.m.col.traces.tip")}">${t("sh.m.col.traces")}</th><th class="r">${t("sh.m.col.notes")}</th>${A.visitors ? html`<th class="r" title="${t("sh.m.col.vis.tip")}">${t("sh.m.col.vis")}</th>` : ""}
-          <th class="r" title="${t("sh.m.col.solo.tip")}">${t("sh.m.col.solo")}</th><th class="r" title="${t("sh.m.col.soloOnly.tip")}">${t("sh.m.col.soloOnly")}</th><th class="r">${t("sh.m.col.last")}</th>${tests ? html`<th class="r" title="${t("sh.m.col.tests.tip")}">${t("sh.m.col.tests")}</th>` : ""}</tr></thead>
+          <th class="r">${t("sh.m.col.last")}</th>${tests ? html`<th class="r" title="${t("sh.m.col.tests.tip")}">${t("sh.m.col.tests")}</th>` : ""}</tr></thead>
         <tbody>${S.courses.map((c) => html`<tr><td>${c.name}</td><td class="r num">${c.traces}</td><td class="r num">${c.notes}</td>${A.visitors ? html`<td class="r num">${c.visitors}</td>` : ""}
-          <td class="r num">${c.solo}</td><td class="r num">${c.soloOnly}</td><td class="r num">${day(c.last)}</td>${tests ? html`<td class="r num">${c.tests}</td>` : ""}</tr>`)}</tbody></table></div>` : ""}
+          <td class="r num">${day(c.last)}</td>${tests ? html`<td class="r num">${c.tests}</td>` : ""}</tr>`)}</tbody></table></div>` : ""}
       <p class="hint">${t("sh.m.stats.note")}</p></div>`;
   }
   async function loadStats() {
@@ -2440,8 +2442,8 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
         : html`<div class="empty">${t("sh.noTraces")}</div>`}
       ${A.readonly ? "" : you.visitor ? html`<p class="hint sh-visitor">${t("sh.visitor.note")}</p>` : html`<!-- one's track added, replaced, removed or shared: the top line's icons only (owner, 2026-12-01) -->
         ${you.shared ? html`<div class="sh-mine"><p class="hint" style="margin:0">${t("sw.in.trace")}</p></div>` : canAdd ? "" : html`<div class="sh-mine"><p class="hint" style="margin:0">${t("sh.closed")}</p></div>`}
-      ${myRun() ? html`<div class="sh-mine sh-who-mine"><label for="sh-mine-who"><b>${t("sh.who.mine")}</b></label>
-        <select id="sh-mine-who">${[["all", t("sh.who.all")], ["coach", t("sh.who.coach")], ["me", t("sh.who.self")]].map(([v, l]) => html`<option value="${v}" ${raw((myRun().only || "all") === v ? "selected" : "")} ${raw(v === "coach" && !coachNames(you.coaches) && myRun().only !== "coach" ? "disabled" : "")}>${l}</option>`)}</select>
+      ${myRun() && (!(A.opts || {}).openOnly || myRun().only) ? html`<div class="sh-mine sh-who-mine"><label for="sh-mine-who"><b>${t("sh.who.mine")}</b></label>
+        <select id="sh-mine-who">${[["all", t("sh.who.all")], ["coach", t("sh.who.coach")], ["me", t("sh.who.self")]].map(([v, l]) => html`<option value="${v}" ${raw((myRun().only || "all") === v ? "selected" : "")} ${raw((v === "coach" && !coachNames(you.coaches) || (A.opts || {}).openOnly && v !== "all") && myRun().only !== v ? "disabled" : "")}>${l}</option>`)}</select>
         ${coachNames(you.coaches) ? html`<p class="hint" style="margin:0">${t("sh.who.coach.names", { names: coachNames(you.coaches) })}</p>` : ""}</div>` : ""}
       ${myRun() && (notesOn || A.visitors) ? html`<div class="sh-mine sh-note-box">${notesOn ? html`<label for="sh-note"><b>${t("sh.note.mine")}</b></label>
         <textarea id="sh-note" rows="3" maxlength="1000" placeholder="${t("sh.note.ph")}">${myRun().note || ""}</textarea>

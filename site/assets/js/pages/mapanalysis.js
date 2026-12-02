@@ -242,7 +242,8 @@ export async function render(main, r) {
     const a = e.a, locked = e.locked && !keyOf(e.key), shut = e.shut && !keyOf(e.key);
     // whom one's track is shown to, the last choice kept (owner, 2026-12-02)
     // (« Seulement moi » shares to the analysis too since 2026-12-02, seen by its runner alone: no longer « Analyse solo »)
-    const whoOpts = a.upload !== false ? [["all", t("ma.who.all")], ["coach", t("ma.who.coach")], ["me", t("ma.who.self")]] : [];
+    // (the organisers may want every track seen by all, `openOnly`: no choice then)
+    const whoOpts = a.upload === false ? [] : a.openOnly ? [["all", t("ma.who.all")]] : [["all", t("ma.who.all")], ["coach", t("ma.who.coach")], ["me", t("ma.who.self")]];
     let whoNow = (() => { try { return localStorage.getItem("ocn.ma.who"); } catch (err) { return null; } })();
     if (!whoOpts.some(([k]) => k === whoNow)) whoNow = whoOpts[0]?.[0];
     const addHref = (k) => `${multiHref(a, true)}${k === "all" ? "" : `&qui=${k}`}`;

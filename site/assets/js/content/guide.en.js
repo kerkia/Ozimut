@@ -660,8 +660,8 @@ export function build(X) {
             it, the publication (a new analysis stays a draft only the organisers see; “Save without publishing” keeps it so, “Save and publish” opens
             it to the runners, “Save and publish later” opens it by itself on the day and at the time chosen; the courses of an OCAD file dropped
             are added by the same buttons), what the runners can do (add their track,
-            “Solo analysis” on your map, “My maps”, comments, route choices, 3D view, video, computed routes), and the attendance: the accounts that
-            opened it, the tracks per course, those who replayed it alone without sharing a track — counts only, never who.</p>
+            requiring every track to be visible to all, “My maps”, comments, route choices, 3D view, video, computed routes), and the attendance: the accounts that
+            opened it, the tracks per course — counts only, never who.</p>
           <p>Runners find it in Coach (“Analysis › Compare with the other runners”). Course setting can also publish its courses, map included, to an analysis (after the race for
             a competition).</p>`)}`,
       chrono: () => html`

@@ -18,7 +18,7 @@
 // Only the calibration (the controls' positions) is kept, in localStorage, per race, circuit, runner and image.
 
 import { html, raw, $, $$, fmt, fmtDate, pctN, fileAccept, traceAccept, touchScreen, dateFormat } from "../util.js";
-import { backLine, exitButton, multiHref, orgaHref } from "./mapanalysis.js";
+import { backLine, exitButton, multiHref } from "./mapanalysis.js";
 import { fitFromGeo, geoFromFit, frameAt, validGeo } from "../trace/share.js";
 import { anchorsOf, straightPx, timeline, ownGeo, toGpx, drawingOf, parseClock, pxToLatLon } from "../trace/drawroute.js";
 import { measureTool } from "../trace/measure.js";
@@ -584,7 +584,6 @@ export async function render(main, { query = {}, route } = {}) {
     const rows = [
       ...likely.analyses.map((a) => html`<div class="an-likely-row"><div><b>${a.title}</b> <span class="muted">· ${fmtDate(a.date)} · ${t("an.likely.map")}</span></div>
         <div class="an-likely-acts">${me && a.upload !== false ? html`<button type="button" class="btn btn-sm btn-primary" data-likely-multi="${a.id}">${t("ma.go.add")}</button>` : ""}
-          ${me && a.solo !== false ? html`<button type="button" class="btn btn-sm" data-likely-solo="${a.id}">${t("an.likely.orgaMap")}</button>` : ""}
           ${!me ? html`<a class="btn btn-sm" href="${multiHref(a)}">${t("ma.go.view")}</a>` : ""}</div></div>`),
       ...likely.races.filter((r) => !likely.analyses.some((a) => a.race === r.key)).map((r) => html`<div class="an-likely-row"><div><b>${r.name}</b> <span class="muted">· ${[fmtDate(r.date_iso), r.place].filter(Boolean).join(" · ")} · ${t(r.splits ? "an.likely.splits" : "an.likely.results")}</span></div>
         <div class="an-likely-acts"><button type="button" class="btn btn-sm btn-primary" data-likely-race="${r.key}">${t("an.likely.times")}</button></div></div>`),
@@ -602,7 +601,6 @@ export async function render(main, { query = {}, route } = {}) {
       const a = likely.analyses.find((x) => x.id === b.dataset.likelyMulti);
       handOver(traceFile(), multiHref(a, true));
     }));
-    $$("[data-likely-solo]").forEach((b) => b.addEventListener("click", () => handOver(traceFile(), orgaHref(b.dataset.likelySolo))));
   }
   // ---- « Couper la trace » (owner, 2026-11-01, after QuickRoute): the trace's start and end left out — a warm-up, the walk
   // back — kept per trace on this device (`ocn.an.cut.<the whole trace's signature>`: seconds from its first point); the part

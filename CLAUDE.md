@@ -3451,7 +3451,10 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   [{ org, club, names }] (`coachesFor`). **Or `only: "me"`** (owner, 2026-12-02: « Seulement moi » on an organiser's map shares to
   the analysis, seen by its runner — and the administrators — alone, so that viewing the analysis always shows one's own track among the
   others'; it no longer opens « Analyse solo », which is for one's own maps; no consent asked; counted apart, `stats` `self`, tag
-  « moi seul »; the organisers' `solo` switch no longer gates the card). **The pages**: Coach › Analyse's card has two actions (owner, 2026-12-02, second rule: no explanation under each
+  « moi seul »; the organisers' `solo` switch no longer gates the card, nor « Analyse solo »'s suggestion of the event a track
+  is of; **the organisers' switch `openOnly`**, « Toutes les traces visibles de tous », off by default, in the place of « Analyse solo
+  sur votre carte » among their switches: ticked, the card and the send window offer « Tous » alone and the server refuses `coach` and
+  `me` (403 `openOnly`), tracks restricted before staying as they are; « Fréquentation » counts no Solo analysis any more). **The pages**: Coach › Analyse's card has two actions (owner, 2026-12-02, second rule: no explanation under each
   choice, nothing said twice) — « Voir l'analyse » (`voir=1` for an account: no offer to add a track) and « Ajouter ma trace » with
   « Visible de : » as radio buttons in a panel joined under that button (`ma-who`, the last choice kept in `localStorage
   ocn.ma.who`); the card no longer repeats the event's name, day, place and counts (the table's row says them): Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (`qui=me`); the send window (`shared.js sendDialog`, first-visit offer and « Ajouter / Remplacer ma trace ») asks

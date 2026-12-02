@@ -697,9 +697,9 @@ export function build(X) {
             Verlauf zum Prüfen, die Veröffentlichung (eine neue Analyse bleibt ein Entwurf, den nur die Veranstalter sehen; „Speichern, ohne zu veröffentlichen“ lässt
             sie so, „Speichern und veröffentlichen“ öffnet sie für die Läufer, „Speichern und später veröffentlichen“ öffnet sie von selbst am
             gewählten Tag zur gewählten Uhrzeit; die Bahnen einer abgelegten OCAD-Datei werden mit denselben Schaltflächen hinzugefügt),
-            was die Läufer tun können (ihren Track hinzufügen, „Einzelanalyse“ auf deiner Karte, „Meine Karten“, Kommentare, Routenwahlen,
-            3D-Ansicht, Video, berechnete Routen) und die Nutzung: die Konten, die sie geöffnet haben, die Tracks pro Bahn, wer sie allein
-            abgespielt hat, ohne einen Track zu teilen — nur Zahlen, nie wer.</p>
+            was die Läufer tun können (ihren Track hinzufügen, verlangen, dass alle Tracks für alle sichtbar sind, „Meine Karten“, Kommentare, Routenwahlen,
+            3D-Ansicht, Video, berechnete Routen) und die Nutzung: die Konten, die sie geöffnet haben, die Tracks pro Bahn — nur
+            Zahlen, nie wer.</p>
           <p>Die Läufer finden sie in Coach („Analyse › Mit den anderen vergleichen“). Die Bahnlegung kann ihre Bahnen auch samt Karte in eine Analyse veröffentlichen (bei einem
             Wettkampf nach dem Lauf).</p>`)}`,
       chrono: () => html`

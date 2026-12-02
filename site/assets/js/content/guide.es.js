@@ -688,9 +688,9 @@ export function build(X) {
             comprobarlo, la publicación (un análisis nuevo queda en borrador, que solo ven los organizadores; «Guardar sin publicar» lo deja así, «Guardar y
             publicar» lo abre a los corredores, «Guardar y publicar más tarde» lo abre solo el día y a la hora elegidos; los recorridos de un
             archivo OCAD depositado se añaden con esos mismos botones), lo que pueden hacer
-            los corredores (añadir su track, «Análisis individual» sobre tu mapa, «Mis mapas», comentarios, variantes, vista 3D, vídeo, rutas
-            calculadas) y el uso: las cuentas que lo han abierto, los tracks por recorrido, quienes lo han reproducido en solitario sin compartir
-            track — solo números, nunca quién.</p>
+            los corredores (añadir su track, exigir que todos los tracks sean visibles para todos, «Mis mapas», comentarios, variantes, vista 3D, vídeo, rutas
+            calculadas) y el uso: las cuentas que lo han abierto, los tracks por recorrido — solo
+            números, nunca quién.</p>
           <p>Los corredores lo encuentran en Coach («Análisis › Comparar con los demás corredores»). El trazado también puede publicar sus recorridos, mapa incluido, en un análisis de
             mapa (en el caso de una competición, después de la carrera).</p>`)}`,
       chrono: () => html`
