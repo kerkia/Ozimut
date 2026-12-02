@@ -222,7 +222,7 @@ export function build(X) {
           ${list([
             html`<b>La lista</b> se filtra por periodo, por país (encima de la lista), por tipo (competiciones o entrenamientos), por club organizador y por nombre;
               en un ordenador, el mapa del país está al lado, y el mapa del evento aparece en miniatura bajo el ratón.`,
-            html`<b>Un evento elegido</b> ofrece <b>Ver con todos los corredores</b> (los tracks compartidos, reproducidos juntos) y después añadir tu track GPS
+            html`<b>Un evento elegido</b> ofrece <b>Solo ver</b> (los tracks compartidos, reproducidos juntos; el mapa se abre a pantalla completa en tu recorrido, con los paneles plegados) o añadir tu track GPS
               eligiendo quién lo verá: <b>Todos</b> (tu track se une a los de los demás, con tu consentimiento), <b>Yo y los entrenadores de mi club</b> (lo ves
               entre los de los demás, y solo los entrenadores que tu club ha designado en «Mi club» lo ven también: ni el organizador ni los demás corredores)
               o <b>Solo yo</b> (el Análisis individual sobre el mapa del organizador: solo sueltas tu track, se coloca solo y no se envía nada). La ventana de

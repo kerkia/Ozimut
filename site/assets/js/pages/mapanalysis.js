@@ -250,11 +250,13 @@ export async function render(main, r) {
       : shut ? html`<p class="ma-club-ask">${clubAsk(e.code, clubName(e.org), a.ownerName)}</p>${e.code ? codeRow(t("ma.code")) : ""}`
       : locked ? html`<p class="muted">${t("ma.locked.ask")}</p>${codeRow(t("sh.pw"))}`
       : html`<div class="ma-ways">
-        ${way(multiHref(a), t("ma.go.view"), t("ma.go.view.hint"), !me)}
-        ${me && (a.upload !== false || a.solo !== false) ? html`<p class="ma-who-t"><b>${t("ma.who.title")}</b></p>` : ""}
-        ${me && a.upload !== false ? way(multiHref(a, true), t("ma.who.all"), t("ma.go.add.hint"), true) : ""}
-        ${me && a.upload !== false ? way(`${multiHref(a, true)}&qui=coach`, t("ma.who.coach"), t("ma.who.coach.hint")) : ""}
-        ${me && a.solo !== false ? way(orgaHref(a.id), t("ma.who.self"), t("ma.go.solo.hint")) : ""}
+        ${!me ? way(multiHref(a), t("ma.go.view"), t("ma.go.view.hint"), true) : ""}
+        ${me ? html`<!-- two choices of one rank (owner, 2026-12-02): only look, or add one's track, visible to whom -->
+          <div class="ma-way-grp"><p class="ma-who-t"><b>${t("ma.go.viewOnly.title")}</b></p>${way(`${multiHref(a)}&voir=1`, t("ma.go.viewOnly"), t("ma.go.view.hint"))}</div>` : ""}
+        ${me && (a.upload !== false || a.solo !== false) ? html`<div class="ma-way-grp"><p class="ma-who-t"><b>${t("ma.who.title")}</b></p>
+          ${a.upload !== false ? way(multiHref(a, true), t("ma.who.all"), t("ma.go.add.hint"), true) : ""}
+          ${a.upload !== false ? way(`${multiHref(a, true)}&qui=coach`, t("ma.who.coach"), t("ma.who.coach.hint")) : ""}
+          ${a.solo !== false ? way(orgaHref(a.id), t("ma.who.self"), t("ma.go.solo.hint")) : ""}</div>` : ""}
         ${!me ? html`<p class="muted">${raw(t(appKey("ma.go.account"), { a: `<a href="#/compte/inscription">`, b: "</a>", c: `<a href="#/?s=login">`, d: "</a>" }))}</p>`
           : a.upload === false && !a.organiser ? html`<p class="muted">${t("ma.go.closed")}</p>` : ""}</div>`}
       <div class="ma-d-thumb" id="ma-d-thumb" hidden><img alt="${t("ma.thumb.alt", { name: e.name })}"></div></div>`;

@@ -11,7 +11,7 @@ const btn = (s) => `<span class="lg-btn">${s}</span>`;
 
 /**
  * The legend's markup. o: { multi (the map analysis), modes: [[icon, mode]] (its start modes), add (a trace may be added),
- * video (the headcam's button) }.
+ * video (the headcam's button), courses (the circuit's menu on the map) }.
  */
 export function keyHtml(o = {}) {
   const phone = drawers(), cols = { col: t("sh.col.follow"), tab: t("sh.tab.circuits") };
@@ -47,6 +47,8 @@ export function keyHtml(o = {}) {
     [btn("📏"), t("lg.measure"), t("an.measure.hint")],
     ...(o.video ? [[btn("🎥"), t("sh.video.title"), t("lg.video.d")]] : []),
     // the leg at the map's bottom left (owner, 2026-11-07), and the map analysis's way back to the whole course beside it
+    // with several circuits, the circuit's name at the map's top left is their menu (owner, 2026-12-02)
+    ...(o.courses ? [[btn("A ▾"), t("sh.course.pick"), t("lg.coursepick.d")]] : []),
     [btn("2 → 3"), t("lg.legchip"), t(o.multi ? "lg.legchip.d.multi" : "lg.legchip.d.solo")],
     [btn(ICONS.course), t("lg.whole"), t("lg.whole.d")],
   ]]);

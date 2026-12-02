@@ -31,7 +31,7 @@ import { pxToLatLon } from "../trace/drawroute.js";
 import { measureTool } from "../trace/measure.js";
 import { toPx, toM, fitSimilarity } from "../trace/geom.js";
 import * as RC from "../trace/routeplan.js";
-import { panelHtml, bindPanel, bindSplitter, PAN_ICON, drawers, stripArrow, iconLabel, floatBar, clearHandle, ICONS, legPickHtml, bindLegPick, legArrows, mapOnlyButton, bindMapOnly, leaveMapOnly } from "../trace/sidepanel.js";
+import { panelHtml, bindPanel, bindSplitter, PAN_ICON, drawers, stripArrow, iconLabel, floatBar, clearHandle, ICONS, legPickHtml, bindLegPick, legArrows, mapOnlyButton, bindMapOnly, leaveMapOnly, setMapOnly } from "../trace/sidepanel.js";
 import { keyHtml } from "../trace/legend.js";
 import { exHtml, bindEx } from "../trace/ex3dbtn.js";
 import { drawCourse } from "../trace/coursedraw.js";
@@ -471,7 +471,9 @@ async function eventPage(main, kind, id, org = false, query = {}) {
   if (kind === "race" && A.race) race = await getProv(`${encodeURIComponent(A.race)}.json`);
   if (org) return managePage(main, id, data, race, query.embed === "1");
   // the circuit, and the replay's state, from the address (a link reopens the same view)
-  let courseN = A.courses.some((c) => String(c.n) === query.c) ? Number(query.c) : A.courses[0]?.n ?? null, viewer = null, initial = query;
+  // the circuit: the address's, else the one the account's own track is on (owner, 2026-12-02), else the first
+  const myCourse = (data.traces || []).find((x) => x.uid === data.you?.uid && !x.test && A.courses.some((c) => c.n === x.course))?.course;
+  let courseN = A.courses.some((c) => String(c.n) === query.c) ? Number(query.c) : myCourse ?? A.courses[0]?.n ?? null, viewer = null, initial = query;
   main.innerHTML = html`
     <div class="sh-top sh-top3"><span class="sh-top-l">
       <b class="sh-title">${A.title}</b><span class="muted">${fmtDate(A.date)} · ${t(A.via === "pixel" ? "sh.kind.pixel" : A.kind === "race" ? "ma.kind.race" : "sh.kind.club")}</span>
@@ -576,6 +578,9 @@ async function eventPage(main, kind, id, org = false, query = {}) {
   drawTabs();
   await openViewer();
   if (pane === "splits") showPane("splits");
+  // the map opens in full window, its side and bottom panels folded (« Carte seule »; owner, 2026-12-02): « ⤡ » and the panels'
+  // button bring them back (not when drawn inside Orga's event page)
+  if (pane === "map" && !query.embed) requestAnimationFrame(() => { if (!document.contains(main)) return; setFull(true); setMapOnly(true, false); });
   // the other runners' new traces (owner, 2026-11-08): the list asked again every minute while this page is open and its browser
   // tab in front, never drawn in under the reader's eyes — a notice offers « Actualiser », which reopens the replay where it was
   const POLL_MS = 60000, sigOf = (list) => new Map(list.map((x) => [`${x.course}:${x.uid}`, x.updated || ""]));
@@ -617,12 +622,12 @@ async function eventPage(main, kind, id, org = false, query = {}) {
   // analysis yet; once per analysis and browser, closed or not
   const you = data.you || {};
   const allowed = !you.visitor && !you.shared && (you.organiser || (A.opts || {}).upload !== false);
-  const asked = query.ajout === "1";
+  const asked = query.ajout === "1", onlyView = query.voir === "1";     // « Voir seulement » chosen on the card: no offer (owner, 2026-12-02)
   const askedWho = asked ? (query.qui === "coach" ? "coach" : "all") : "";       // the card's choice of who will see the track
-  if (asked) { const q = Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); delete q.ajout; delete q.qui; replaceQuery(q); }
+  if (asked || onlyView) { const q = Object.fromEntries(new URLSearchParams(location.hash.split("?")[1] || "")); delete q.ajout; delete q.qui; delete q.voir; replaceQuery(q); }
   // a track handed over by « Analyse solo » (its suggestion of the event a track is of): taken by the offer at once
   const handed = asked ? (await takeInbox()).find((f) => isTraceName(f.name)) || null : null;
-  if (allowed && A.courses.length && (asked || (!data.traces.some((x) => x.uid === you.uid) && !offered(id)))) {
+  if (allowed && A.courses.length && (asked || (!onlyView && !data.traces.some((x) => x.uid === you.uid) && !offered(id)))) {
     Promise.resolve().then(() => { if (document.contains(main) && !document.querySelector(".tr-modal")) offerTrack({ A, id, initial: handed, who: askedWho, coaches: you.coaches, onDone: async (n) => {
       data = await api(`/${id}`, { key: keyOf(id) }); courseN = n; drawTabs(); openViewer();
     } }); });
@@ -1843,6 +1848,14 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
   const lens = new Map(), lenOf = (c) => { if (!lens.has(c.n)) lens.set(c.n, courseLenText(c, race)); return lens.get(c.n); };
   // the circuit at the map's top left, under the bar (owner, 2026-11-08): its name, length and controls
   const courseInfo = [course.name, lenOf(course), score ? t("sh.score") : tn("sh.m.ctrls", ctrls.filter((p) => p.kind === "control").length)].filter(Boolean).join(" · ");
+  // with several circuits it is the circuit's menu (owner, 2026-12-02: the left panel's tab then holds the runners alone), each
+  // circuit with its length and number of tracks
+  const tracksOn = (n) => (allTraces || []).filter((x) => x.course === n).length;
+  const courseInfoHtml = () => (A.courses.length > 1 && onCourse
+    ? html`<span class="sh-mode-pick an-courseinfo an-coursepick" id="sh-courseinfo"><button type="button" class="an-ci-btn" aria-haspopup="menu" aria-expanded="false"
+        title="${t("sh.course.pick")}"><span class="an-ci-t">${courseInfo}</span><span aria-hidden="true">▾</span></button>
+        <span class="sh-mode-menu an-legpick-menu" role="menu" hidden>${A.courses.map((c) => html`<button type="button" role="menuitemradio" aria-checked="${c.n === course.n}" data-leg="${c.n}">${tn("sh.course.opt", tracksOn(c.n), { c: [c.name, lenOf(c)].filter(Boolean).join(" · ") })}</button>`)}</span></span>`
+    : html`<div class="an-courseinfo" id="sh-courseinfo">${courseInfo}</div>`);
   const ctrlLabel = (i) => { const p = ctrls[i]; if (p.kind === "start") return t("an.start"); if (p.kind === "finish") return t("an.finish"); return String(ctrls.slice(0, i + 1).filter((q) => q.kind === "control").length); };
   // the display as on « Analyse solo » (owner, 2026-10-14: no curves per runner here — the map is what is compared)
   const prefs = loadPrefs(), pct = (v, d) => (Number.isFinite(v) && v >= 10 && v <= 100 ? v : d);
@@ -1904,13 +1917,13 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
         <div class="an-tools">${view3dOn ? html`<button type="button" class="btn btn-sm an-3d-btn" id="sh-3d" aria-pressed="false" title="${t("an.v3.hint")}">3D</button>${exHtml("sh")}` : ""}<button type="button" class="btn btn-sm" id="sh-zin" title="${t("lg.zin.t")}" aria-label="${t("lg.zin.t")}">+</button><button type="button" class="btn btn-sm" id="sh-zout" title="${t("lg.zout.t")}" aria-label="${t("lg.zout.t")}">−</button>
           <button type="button" class="btn btn-sm" id="sh-fit" title="${t("sh.fit")}" aria-label="${t("sh.fit")}">${raw(ICONS.fit)}</button><button type="button" class="btn btn-sm" id="sh-fitmap" title="${t("an.fitMap")}">▭</button>
           <button type="button" class="btn btn-sm an-measure" id="sh-measure" aria-pressed="false" title="${t("an.measure.hint")}">📏</button>${videoOn ? html`<button type="button" class="btn btn-sm" id="sh-video-btn" title="${t("sh.video.add")}">🎥${offers.mark("headcamVideo", opened)}</button><input type="file" id="sh-video-file" accept="video/*" hidden>` : ""}</div>
-        <div class="an-legchip" id="sh-legchip" hidden><span id="sh-legchip-t"></span><button type="button" class="btn btn-sm ico-btn" id="sh-leg-all" hidden title="${t("lg.whole")}" aria-label="${t("lg.whole")}">${raw(ICONS.course)}</button></div><div class="an-measure-out" id="sh-measure-out" hidden></div><div class="an-northarrow" id="sh-northarrow" hidden title="${t("an.orient.n")}"><span>N</span></div><div class="an-courseinfo" id="sh-courseinfo">${courseInfo}</div><div class="an-legend" id="sh-legend" hidden></div><div class="an-3d-credit" id="sh-3d-credit" hidden></div></div>
+        <div class="an-legchip" id="sh-legchip" hidden><span id="sh-legchip-t"></span><button type="button" class="btn btn-sm ico-btn" id="sh-leg-all" hidden title="${t("lg.whole")}" aria-label="${t("lg.whole")}">${raw(ICONS.course)}</button></div><div class="an-measure-out" id="sh-measure-out" hidden></div><div class="an-northarrow" id="sh-northarrow" hidden title="${t("an.orient.n")}"><span>N</span></div>${raw(courseInfoHtml())}<div class="an-legend" id="sh-legend" hidden></div><div class="an-3d-credit" id="sh-3d-credit" hidden></div></div>
         <div class="sh-bottom"><div class="sh-stripbar"><button type="button" class="sh-strip-tog" id="sh-strip-tog" aria-expanded="${showStrip}" title="${t("sh.strip.fold")}">${stripArrow(showStrip)} ${graphName(graph)}</button><span class="an-bar-stats" id="sh-stats"></span></div>
         <canvas class="sh-strip" id="sh-strip" ${raw(showStrip ? "" : "hidden")}></canvas></div></div>
       <div class="an-split" id="sh-split-r" title="${t("an.split")}"></div>
       ${raw(panelHtml({ id: "sh-rp", side: "right", cls: "sh-rp", tabs: [{ key: "display", label: t("an.tab.display"), tip: t("an.tab.display.tip") }, ...(routesOn ? [{ key: "compute", label: t("an.tab.compute"), tip: t("an.tab.compute.tip") }] : []),
         { key: "export", label: t("an.tab.export"), tip: t("sh.tab.export.tip") }, { key: "legend", label: t("lg.tab"), tip: t("lg.tab.tip") }],
-        inner: { legend: keyHtml({ multi: true, modes: MODES.map((m) => [MODE_ICON[m], m]), add: canAdd && !you.visitor, video: videoOn }) } }))}</div>`;
+        inner: { legend: keyHtml({ multi: true, modes: MODES.map((m) => [MODE_ICON[m], m]), add: canAdd && !you.visitor, video: videoOn, courses: A.courses.length > 1 && !!onCourse }) } }))}</div>`;
   const layEl = $("#sh-layout");
   /** The panels' widths (a rail when folded), the window's height below the top line. */
   function applyLayout() {
@@ -2405,7 +2418,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
     const optName = (c) => [c.name, lenOf(c)].filter(Boolean).join(" · ");
     // (owner, 2026-11-05: no « Circuit » label under the tab of that name, no « n tracks shown of m » — the circuit's name gives
     // the count, the ticks show the rest)
-    $("#sh-left").innerHTML = html`${A.courses.length > 1 ? html`<label class="field sh-course-pick"><select id="sh-course" aria-label="${t("prov.circuit")}">${A.courses.map((c) => html`<option value="${c.n}" ${raw(c.n === course.n ? "selected" : "")}>${tn("sh.course.opt", nOn(c.n), { c: optName(c) })}</option>`)}</select></label>` : ""}
+    $("#sh-left").innerHTML = html`${A.courses.length > 1 && !onCourse ? html`<label class="field sh-course-pick"><select id="sh-course" aria-label="${t("prov.circuit")}">${A.courses.map((c) => html`<option value="${c.n}" ${raw(c.n === course.n ? "selected" : "")}>${tn("sh.course.opt", nOn(c.n), { c: optName(c) })}</option>`)}</select></label>` : ""}
       ${leg ? html`<div class="an-side-title">${legName(leg)}</div>` : ""}
       <div class="row" style="gap:4px;margin-bottom:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="sh-all">${t("sh.all")}</button><button type="button" class="btn btn-sm" id="sh-none">${t("sh.none")}</button>
         <button type="button" class="btn btn-sm" id="sh-invert">${t("sh.invert")}</button>${runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm" id="sh-mine-only">${t("sh.meOnly")}</button>` : ""}</div>
@@ -2628,6 +2641,7 @@ async function replay(box, { A, id, course, race, init = {}, traces, allTraces =
     $("#sh-play").addEventListener("click", () => (playing ? stop() : play()));
     $("#sh-pan").addEventListener("click", () => { pan = !pan; if (pan) still = false; followMarks(); frame(); });
     bindLegPick($("#sh-legpick"), (v) => setLeg(v < 0 ? 0 : v));
+    if ($(".an-ci-btn")) bindLegPick($("#sh-courseinfo"), (n) => { if (n !== course.n) onCourse(n); });
     $("#sh-prev").addEventListener("click", () => setLeg(Math.max(1, (leg || 1) - (leg ? 1 : 0))));
     $("#sh-next").addEventListener("click", () => setLeg(Math.min(legsN, leg + 1)));
     $("#sh-speed").addEventListener("change", (e) => { speed = Number(e.target.value); });
