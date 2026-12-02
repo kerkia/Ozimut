@@ -130,7 +130,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         club, or is invited by a link. A club's members see the names of the other members and their roles (manager, organiser, mapper,
         treasurer, coach); its managers also see the requests waiting. In the analyses, a GPS track its runner chose to show to their
         coaches only is seen by the runner, by the accounts holding the coach role in a club the runner is a member of and by the site's
-        administrators: not by the analysis's organisers, nor the other runners, nor visitors. An analysis (a solo analysis, your track in an event's analysis, or the whole
+        administrators: not by the analysis's organisers, nor the other runners, nor visitors. A track its runner keeps to themself is seen only by them and by the site's administrators. An analysis (a solo analysis, your track in an event's analysis, or the whole
         analysis for its organisers) may be shared with a person through an invitation link, for one person, usable once, valid 7 days:
         the name typed to remember it is kept with the invitation, then the account that accepts it sees the analysis until it is removed
         (heart rate only when the invitation says so). Ozimut keeps who sees what, never the link itself (only its fingerprint), and

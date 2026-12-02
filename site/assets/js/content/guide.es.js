@@ -225,7 +225,7 @@ export function build(X) {
             html`<b>Un evento elegido</b> ofrece dos acciones: <b>Ver el análisis</b> (los tracks compartidos, reproducidos juntos; el mapa se abre a pantalla completa en tu recorrido, encuadrado
               en el recorrido y los tracks, con los paneles plegados) y <b>Añadir mi track</b>, eligiendo quién lo verá («Visible para»): <b>Todos</b> (tu track se une a los de los demás, con tu consentimiento), <b>Yo y los entrenadores de mi club</b> (lo ves
               entre los de los demás, y solo los entrenadores que tu club ha designado en «Mi club» lo ven también: ni el organizador ni los demás corredores)
-              o <b>Solo yo</b> (el Análisis individual sobre el mapa del organizador: solo sueltas tu track, se coloca solo y no se envía nada). La ventana de
+              o <b>Solo yo</b> (nadie más lo ve, y tú lo ves entre los tracks de los demás). El Análisis individual es para tus propios mapas. La ventana de
               envío vuelve a preguntarlo, y «Mi track es visible para» permite cambiarlo después. Añadir un track requiere una cuenta, y el organizador puede
               cerrar cualquiera de las entradas.`,
             html`<b>Añadir mi propio evento</b> abre el Análisis individual con tu mapa y tu track, para un entrenamiento o cualquier salida. Si el track es de una

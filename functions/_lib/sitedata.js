@@ -531,7 +531,7 @@ async function analysesOf(env, who) {
     let runners = 0;
     try {
       const objs = await listAll(env, `analyses/${m.id}/trace-`, 2000);
-      runners = new Set(objs.filter((o) => o.customMetadata?.vis === "1" && o.customMetadata?.test !== "1" && o.customMetadata?.only !== "coach")
+      runners = new Set(objs.filter((o) => o.customMetadata?.vis === "1" && o.customMetadata?.test !== "1" && !o.customMetadata?.only)
         .map((o) => /trace-\d+-(\d+)\.json$/.exec(o.key)?.[1]).filter(Boolean)).size;
     } catch (e) { /* the count is a nicety */ }
     return { ...base, runners };

@@ -144,7 +144,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         organisateur, cartographe, trésorier, entraîneur) ; ses responsables voient en plus les demandes en attente. Dans les analyses, une
         trace GPS que son coureur a choisi de ne montrer qu'à ses entraîneurs n'est vue que de lui et des comptes qui ont le rôle
         d'entraîneur dans un club dont il est membre, et des administrateurs du site : ni des organisateurs de l'analyse, ni des autres
-        coureurs, ni des visiteurs. Une analyse (une analyse solo, votre trace dans l'analyse d'un
+        coureurs, ni des visiteurs. Une trace que son coureur garde pour lui seul n'est vue que de lui et des administrateurs du site. Une analyse (une analyse solo, votre trace dans l'analyse d'un
         événement, ou toute l'analyse pour ses organisateurs) peut être partagée avec une personne par un lien d'invitation, pour une
         seule personne, utilisable une fois, valable 7 jours : le nom tapé pour s'en souvenir est gardé avec l'invitation, puis le compte
         qui l'accepte voit l'analyse jusqu'à ce qu'on le retire (la fréquence cardiaque seulement si l'invitation le dit). Ozimut garde

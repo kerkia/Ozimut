@@ -3448,15 +3448,17 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   member in force of (`coachedBy`, one query, read at that moment: a role taken back hides it at once) — **not to the analysis's
   organisers as such**, the administrators yes (owner, the same day: to test), never to visitors (its `visitors` consent dropped); out of the lists' runner counts,
   counted apart for the organisers (`stats` `coach`, « +1 réservée aux entraîneurs »). `GET /api/analyses/<id>` gives `you.coaches`
-  [{ org, club, names }] (`coachesFor`). **The pages**: Coach › Analyse's card has two actions (owner, 2026-12-02, second rule: no explanation under each
+  [{ org, club, names }] (`coachesFor`). **Or `only: "me"`** (owner, 2026-12-02: « Seulement moi » on an organiser's map shares to
+  the analysis, seen by its runner — and the administrators — alone, so that viewing the analysis always shows one's own track among the
+  others'; it no longer opens « Analyse solo », which is for one's own maps; no consent asked; counted apart, `stats` `self`, tag
+  « moi seul »; the organisers' `solo` switch no longer gates the card). **The pages**: Coach › Analyse's card has two actions (owner, 2026-12-02, second rule: no explanation under each
   choice, nothing said twice) — « Voir l'analyse » (`voir=1` for an account: no offer to add a track) and « Ajouter ma trace » with
   « Visible de : » as radio buttons in a panel joined under that button (`ma-who`, the last choice kept in `localStorage
-  ocn.ma.who`); the card no longer repeats the event's name, day, place and counts (the table's row says them): Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (« Analyse solo » on the
-  organiser's map, as before); the send window (`shared.js sendDialog`, first-visit offer and « Ajouter / Remplacer ma trace ») asks
+  ocn.ma.who`); the card no longer repeats the event's name, day, place and counts (the table's row says them): Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (`qui=me`); the send window (`shared.js sendDialog`, first-visit offer and « Ajouter / Remplacer ma trace ») asks
   « Qui peut voir ma trace GPS ? » with the same three — the coaches named, the option greyed when the club has none; « Seulement moi »
-  asks no consent and hands the file to `#/analyse-orga?id=&c=` (`pwa.handOver`), offered when the organisers' `solo` switch is on;
+  asks no consent and sends `only: "me"`;
   nothing chosen beforehand unless the card or the track replaced says it —, the runner's own box changes it afterwards (« Ma trace
-  est visible de », `#sh-mine-who`), and such a runner is tagged « entraîneurs » in the list (to them and their coaches). A solo
+  est visible de », `#sh-mine-who`, all three), and such a runner is tagged « entraîneurs » or « moi seul » in the list (to them and their coaches). A solo
   analysis on one's own map (no event) has no coach visibility. Tested locally (`pages-dev-coach`, 8758, `.wrangler/state-coach`;
   `t_coach.mjs` — 28 checks — kept in `C:\Kerkia\Ozimut\work\scratch-scripts\coach-visibility`) and in the browser as a member.
   The privacy page says it (1 December 2026). OPA Montigny's coaches named that day: Emmanuel Roiné, Patrick Prevost.

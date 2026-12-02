@@ -241,10 +241,11 @@ export async function render(main, r) {
     if (e.solo) { soloDetail(e, box); return; }
     const a = e.a, locked = e.locked && !keyOf(e.key), shut = e.shut && !keyOf(e.key);
     // whom one's track is shown to, the last choice kept (owner, 2026-12-02)
-    const whoOpts = [...(a.upload !== false ? [["all", t("ma.who.all")], ["coach", t("ma.who.coach")]] : []), ...(a.solo !== false ? [["self", t("ma.who.self")]] : [])];
+    // (« Seulement moi » shares to the analysis too since 2026-12-02, seen by its runner alone: no longer « Analyse solo »)
+    const whoOpts = a.upload !== false ? [["all", t("ma.who.all")], ["coach", t("ma.who.coach")], ["me", t("ma.who.self")]] : [];
     let whoNow = (() => { try { return localStorage.getItem("ocn.ma.who"); } catch (err) { return null; } })();
     if (!whoOpts.some(([k]) => k === whoNow)) whoNow = whoOpts[0]?.[0];
-    const addHref = (k) => (k === "self" ? orgaHref(a.id) : `${multiHref(a, true)}${k === "coach" ? "&qui=coach" : ""}`);
+    const addHref = (k) => `${multiHref(a, true)}${k === "all" ? "" : `&qui=${k}`}`;
     const codeRow = (ph) => html`<div class="row" style="gap:8px"><input type="password" id="ma-pw" placeholder="${ph}" autocomplete="off" style="width:180px">
         <button type="button" class="btn btn-primary" id="ma-unlock">${t("ma.unlock")}</button></div><p class="muted" id="ma-pw-note"></p>`;
     box.innerHTML = html`<div class="card-body">
@@ -256,7 +257,7 @@ export async function render(main, r) {
         <!-- two actions (owner, 2026-12-02): look at the analysis, or add one's track, with whom it is shown to as a choice; no
           explanation under each choice -->
         <a class="btn btn-primary ma-go" href="${multiHref(a)}${me ? "&voir=1" : ""}">${t("ma.go.viewOnly")}</a>
-        ${me && (a.upload !== false || a.solo !== false) ? html`<div class="ma-add">
+        ${me && a.upload !== false ? html`<div class="ma-add">
           <a class="btn btn-primary ma-go" id="ma-add-go" href="#">${t("sh.trace.add")}</a>
           ${whoOpts.length > 1 ? html`<fieldset class="ma-vis"><legend>${t("ma.who.vis")}</legend>${whoOpts.map(([k, label]) => html`<label class="ma-vis-o"><input type="radio" name="ma-who" value="${k}" ${raw(k === whoNow ? "checked" : "")}> ${label}</label>`)}</fieldset>` : ""}
         </div>` : ""}
