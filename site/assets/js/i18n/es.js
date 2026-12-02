@@ -5911,7 +5911,7 @@ export default {
   "sh.strip.fold": "Plegar o desplegar el gráfico de los corredores bajo el mapa",
   "sh.followAll": "Todos los corredores mostrados",
   "sh.followAll.tip": "Mantener en pantalla a todos los corredores marcados; ⌖ en un corredor para seguir solo a él. El botón de seguimiento de la barra, sobre el mapa, activa o detiene el seguimiento.",
-  "sh.tab.circuits.tip": "Los corredores del recorrido: marca los que mostrar, ⌖ para seguir a un corredor o a todos. El recorrido se elige arriba a la izquierda del mapa.",
+  "sh.tab.circuits.tip": "Los corredores de cada recorrido: elige el recorrido, marca los corredores que mostrar, ⌖ para seguir a uno o a todos.",
   "lg.coursepick.d": "El nombre del recorrido, arriba a la izquierda del mapa: un clic abre la lista de recorridos, cada uno con su número de tracks.",
   "sh.tab.legs.tip": "Los tramos de un corredor: tiempo, mejor tiempo y puesto, tiempo perdido, rodeo y ritmo. Haz clic en una fila para ver el tramo en el mapa. Un tramo elegido muestra la ruta de cada corredor, saliendo todos juntos del control; ⏮ ⏭ para el tramo vecino, «Todo el recorrido» para volver.",
   "sh.tab.views.tip": "Tiempos parciales, diferencias, variantes de ruta y ejercicios, de los corredores mostrados.",

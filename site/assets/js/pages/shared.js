@@ -2430,7 +2430,8 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     const optName = (c) => [c.name, lenOf(c)].filter(Boolean).join(" · ");
     // (owner, 2026-11-05: no « Circuit » label under the tab of that name, no « n tracks shown of m » — the circuit's name gives
     // the count, the ticks show the rest)
-    $("#sh-left").innerHTML = html`${A.courses.length > 1 && !onCourse ? html`<label class="field sh-course-pick"><select id="sh-course" aria-label="${t("prov.circuit")}">${A.courses.map((c) => html`<option value="${c.n}" ${raw(c.n === course.n ? "selected" : "")}>${tn("sh.course.opt", nOn(c.n), { c: optName(c) })}</option>`)}</select></label>` : ""}
+    // (kept beside the map's own menu: owner, 2026-12-02, the runners are found across circuits from here)
+    $("#sh-left").innerHTML = html`${A.courses.length > 1 ? html`<label class="field sh-course-pick"><select id="sh-course" aria-label="${t("prov.circuit")}">${A.courses.map((c) => html`<option value="${c.n}" ${raw(c.n === course.n ? "selected" : "")}>${tn("sh.course.opt", nOn(c.n), { c: optName(c) })}</option>`)}</select></label>` : ""}
       ${leg ? html`<div class="an-side-title">${legName(leg)}</div>` : ""}
       <div class="row" style="gap:4px;margin-bottom:4px;flex-wrap:wrap"><button type="button" class="btn btn-sm" id="sh-all">${t("sh.all")}</button><button type="button" class="btn btn-sm" id="sh-none">${t("sh.none")}</button>
         <button type="button" class="btn btn-sm" id="sh-invert">${t("sh.invert")}</button>${runners.some((r) => r.mine) ? html`<button type="button" class="btn btn-sm" id="sh-mine-only">${t("sh.meOnly")}</button>` : ""}</div>

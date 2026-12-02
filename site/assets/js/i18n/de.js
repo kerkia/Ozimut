@@ -5911,7 +5911,7 @@ export default {
   "sh.strip.fold": "Das Diagramm der Läufer unter der Karte ein- oder ausklappen",
   "sh.followAll": "Alle angezeigten Läufer",
   "sh.followAll.tip": "Alle angehakten Läufer im Bild halten; ⌖ bei einem Läufer, um nur ihm zu folgen. Die Schaltfläche zum Mitführen in der Leiste über der Karte schaltet das Folgen ein oder aus.",
-  "sh.tab.circuits.tip": "Die Läufer der Bahn: Hake die anzuzeigenden an, ⌖, um einem Läufer oder allen zu folgen. Die Bahn wählst du oben links auf der Karte.",
+  "sh.tab.circuits.tip": "Die Läufer jeder Bahn: Wähle die Bahn, hake die anzuzeigenden Läufer an, ⌖, um einem Läufer oder allen zu folgen.",
   "lg.coursepick.d": "Der Name der Bahn oben links auf der Karte: Ein Klick öffnet die Liste der Bahnen, jede mit der Zahl ihrer Tracks.",
   "sh.tab.legs.tip": "Die Teilstrecken eines Läufers: Zeit, Bestzeit und Rang, verlorene Zeit, Umweg und Tempo. Klicke eine Zeile, um die Teilstrecke auf der Karte zu sehen. Eine gewählte Teilstrecke zeigt die Route jedes Läufers, alle gemeinsam vom Posten gestartet; ⏮ ⏭ zur benachbarten Teilstrecke, „Ganze Bahn“ zurück.",
   "sh.tab.views.tip": "Zwischenzeiten, Abstände, Routenvarianten und Übungen, für die angezeigten Läufer.",

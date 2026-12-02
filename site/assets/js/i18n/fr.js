@@ -4863,7 +4863,7 @@ export default {
   "sh.strip.fold": "Replier ou déplier le graphique des coureurs sous la carte",
   "sh.followAll": "Tous les coureurs affichés",
   "sh.followAll.tip": "Garder tous les coureurs cochés à l'écran ; ⌖ sur un coureur pour ne suivre que lui. Le bouton de suivi de la barre, au-dessus de la carte, met le suivi en marche ou l'arrête.",
-  "sh.tab.circuits.tip": "Les coureurs du circuit : cochez ceux à afficher, ⌖ pour suivre un coureur ou tous. Le circuit se choisit en haut à gauche de la carte.",
+  "sh.tab.circuits.tip": "Les coureurs de chaque circuit : choisissez le circuit, cochez les coureurs à afficher, ⌖ pour suivre un coureur ou tous.",
   "lg.coursepick.d": "Le nom du circuit, en haut à gauche de la carte : un clic ouvre la liste des circuits, avec le nombre de traces de chacun.",
   "sh.tab.legs.tip": "Les inter-postes d'un coureur : temps, meilleur temps et rang, temps perdu, détour et allure. Cliquez une ligne pour voir l'inter-poste sur la carte. Un inter-poste choisi montre l'itinéraire de chacun, partis ensemble du poste ; ⏮ ⏭ pour passer à l'inter-poste voisin, « Tout le parcours » pour revenir.",
   "sh.tab.views.tip": "Temps intermédiaires, écarts, variantes d'itinéraire et exercices, sur les coureurs affichés.",

@@ -5696,7 +5696,7 @@ export default {
   "sh.strip.fold": "Fold or unfold the runners' graph under the map",
   "sh.followAll": "All the runners shown",
   "sh.followAll.tip": "Keep every ticked runner on screen; ⌖ on a runner to follow only them. The panning button in the bar above the map turns the following on or off.",
-  "sh.tab.circuits.tip": "The course's runners: tick those to show, ⌖ to follow one runner or all. The course is chosen at the map's top left.",
+  "sh.tab.circuits.tip": "Each course's runners: choose the course, tick the runners to show, ⌖ to follow one runner or all.",
   "lg.coursepick.d": "The course's name, at the map's top left: a click opens the list of courses, each with its number of tracks.",
   "sh.tab.legs.tip": "One runner's legs: time, best time and rank, time lost, detour and pace. Click a row to see the leg on the map. A chosen leg shows each runner's route, all leaving the control together; ⏮ ⏭ for the next leg, “Whole course” to go back.",
   "sh.tab.views.tip": "Splits, gaps, route variants and exercises, for the runners shown.",
