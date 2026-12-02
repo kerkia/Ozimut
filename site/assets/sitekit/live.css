@@ -632,7 +632,7 @@ a.lv-rchip:hover, a.lv-rchip:focus-visible { border-color: var(--primary); text-
 /* the season's best (owner, 2026-12-02): a card a discipline, women and men side by side */
 .lv-ss-head { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin: 0 0 var(--sp-3, .75rem); }
 .lv-ss-grid { display: grid; gap: var(--sp-4, 1rem); }
-@media (min-width: 900px) { .lv-ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lv-ss-grid.one { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1100px) { .lv-ss-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lv-ss-grid.one { grid-template-columns: minmax(0, 1fr); } }
 .lv-ss-card { padding: var(--sp-4, 1rem); border-radius: var(--radius, 12px); background: var(--surface); border: 1px solid var(--line); min-width: 0; }
 .lv-ss-card .lv-h3 { margin-top: 0; }
 .lv-ss-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4, 1rem); }
@@ -644,7 +644,7 @@ a.lv-rchip:hover, a.lv-rchip:focus-visible { border-color: var(--primary); text-
 .lv-ss-r.r2 { background: color-mix(in srgb, var(--silver, var(--line)) 22%, var(--surface)); }
 .lv-ss-r.r3 { background: color-mix(in srgb, var(--bronze, var(--accent)) 16%, var(--surface)); }
 .lv-ss-w { display: grid; min-width: 0; }
-.lv-ss-w b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-ss-w b { overflow-wrap: anywhere; line-height: 1.25; }   /* a name is never cut (owner, 2026-12-02) */
 .lv-ss-w b a { color: inherit; }
 .lv-ss-v { font-family: var(--f-display); font-weight: 800; font-size: var(--fs-md, 1.05rem); }
 @media (max-width: 560px) { .lv-ss-cols { grid-template-columns: minmax(0, 1fr); } }
