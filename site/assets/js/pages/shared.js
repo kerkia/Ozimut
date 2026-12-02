@@ -1922,7 +1922,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
         inner: { runners: html`<div id="sh-left"></div>`, legs: html`<div class="sh-views" id="sh-legs"></div>`, views: html`<div class="sh-views" id="sh-views"></div>`, routes: html`<div class="rc-leg" id="rc-leg"></div>`, own: html`<div class="sh-curves" id="sh-curves"></div>` } }))}
       <div class="an-split" id="sh-split-l" title="${t("an.split")}"></div>
       <div class="sh-mapcol"><div class="an-bar sh-bar" id="sh-bar"></div><div class="sh-map"><div class="an-3d" id="sh-3d-host" hidden></div><canvas id="sh-canvas"></canvas>
-        <div class="an-tools">${view3dOn ? html`<button type="button" class="btn btn-sm an-3d-btn" id="sh-3d" aria-pressed="false" title="${t("an.v3.hint")}">3D</button>${exHtml("sh")}` : ""}<button type="button" class="btn btn-sm" id="sh-zin" title="${t("lg.zin.t")}" aria-label="${t("lg.zin.t")}">+</button><button type="button" class="btn btn-sm" id="sh-zout" title="${t("lg.zout.t")}" aria-label="${t("lg.zout.t")}">−</button>
+        <div class="an-tools">${view3dOn ? html`<button type="button" class="btn btn-sm an-3d-btn" id="sh-3d" aria-pressed="false" title="${t("an.v3.hint")}">3D</button>${exHtml("sh")}` : ""}<button type="button" class="btn btn-sm sh-pan${pan ? " on" : ""}" id="sh-pan" aria-pressed="${pan}" aria-label="${t(pan ? "sh.pan.stop" : "sh.pan.start")}" title="${t(pan ? "sh.pan.stop" : "sh.pan.start")} — ${t("sh.pan.tip")}">${raw(PAN_ICON)}</button>
           <button type="button" class="btn btn-sm" id="sh-fit" title="${t("sh.fit")}" aria-label="${t("sh.fit")}">${raw(ICONS.fit)}</button><button type="button" class="btn btn-sm" id="sh-fitmap" title="${t("an.fitMap")}">▭</button>
           <button type="button" class="btn btn-sm an-measure" id="sh-measure" aria-pressed="false" title="${t("an.measure.hint")}">📏</button>${videoOn ? html`<button type="button" class="btn btn-sm" id="sh-video-btn" title="${t("sh.video.add")}">🎥${offers.mark("headcamVideo", opened)}</button><input type="file" id="sh-video-file" accept="video/*" hidden>` : ""}</div>
         <div class="an-legchip" id="sh-legchip" hidden><span id="sh-legchip-t"></span><button type="button" class="btn btn-sm ico-btn" id="sh-leg-all" hidden title="${t("lg.whole")}" aria-label="${t("lg.whole")}">${raw(ICONS.course)}</button></div><div class="an-measure-out" id="sh-measure-out" hidden></div><div class="an-northarrow" id="sh-northarrow" hidden title="${t("an.orient.n")}"><span>N</span></div>${raw(courseInfoHtml())}<div class="an-legend" id="sh-legend" hidden></div><div class="an-3d-credit" id="sh-3d-credit" hidden></div></div>
@@ -2640,7 +2640,6 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
             <span class="sh-mode-menu" id="sh-mode-menu" role="menu" hidden>${modes.map((m) => html`<button type="button" role="menuitemradio" aria-checked="${m === mode}" data-mode="${m}" title="${t(`sh.mode.${m}.hint`)}">${raw(MODE_ICON[m])}<span>${t(`sh.mode.${m}`)}</span></button>`)}</span></span>
           ${mode === "from" ? html`<select id="sh-from" aria-label="${t("sh.from")}" title="${t("lg.from")}">${fromOpts.map(([i, l]) => html`<option value="${i}" ${raw(i === fromK ? "selected" : "")}>${l}</option>`)}</select>` : ""}`}</span>
         <span class="an-transport">
-          <button type="button" class="btn btn-sm sh-pan${pan ? " on" : ""}" id="sh-pan" aria-pressed="${pan}" aria-label="${t(pan ? "sh.pan.stop" : "sh.pan.start")}" title="${t(pan ? "sh.pan.stop" : "sh.pan.start")} — ${t("sh.pan.tip")}">${raw(PAN_ICON)}</button>
           <button type="button" class="btn btn-sm" id="sh-prev" title="${t("sh.leg.prev")}">⏮</button>
           <button type="button" class="btn btn-sm btn-primary" id="sh-play" title="${t("an.play")}" aria-label="${t("an.play")}">${playing ? "⏸" : "▶"}</button>
           <button type="button" class="btn btn-sm" id="sh-next" title="${t("sh.leg.next")}">⏭</button>
@@ -2677,7 +2676,6 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     $("#sh-share")?.addEventListener("click", () => SW.open({ kind: "tr", ref: `${id}.${course.n}.${you.uid}`, title: [A.title, course.name].filter(Boolean).join(" · ") }));
     $("#sh-rm")?.addEventListener("click", async () => { if (!(await confirmBox(t("sh.trace.remove.confirm"), { ok: t("sh.remove") }))) return; try { await api(`/${id}/trace/${course.n}`, { method: "DELETE", key: keyOf(id) }); await ownDel(ownKey(id, course.n)); reload(); } catch (e) { alertBox(errText(e)); } });
     $("#sh-play").addEventListener("click", () => (playing ? stop() : play()));
-    $("#sh-pan").addEventListener("click", () => { pan = !pan; if (pan) still = false; followMarks(); frame(); });
     $("#sh-whole").addEventListener("click", () => { wholeOn = !wholeOn; savePrefs(); right(); mv.draw(); if (v3) sync3d(); });
     bindLegPick($("#sh-legpick"), (v) => setLeg(v < 0 ? 0 : v));
     if ($(".an-ci-btn")) bindLegPick($("#sh-courseinfo"), (n) => { if (n !== course.n) onCourse(n); });
@@ -3499,8 +3497,8 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   // ---- the layout: the window's height below the top line
   function fit() { const el = $("#sh-layout"); if (!el) return; const top = el.getBoundingClientRect().top + window.scrollY; el.style.height = `${Math.max(drawers() ? 200 : 380, Math.floor(innerHeight - top - 16))}px`; }
   window.addEventListener("resize", fit);
-  $("#sh-zin").addEventListener("click", () => mv.zoomBy(1.4));
-  $("#sh-zout").addEventListener("click", () => mv.zoomBy(1 / 1.4));
+  // the map's follow button among its tools, in the place of + and − (owner, 2026-12-02: nobody used them; the wheel and two fingers zoom)
+  $("#sh-pan").addEventListener("click", () => { pan = !pan; if (pan) still = false; followMarks(); frame(); });
   // a headcam video (sharedvideo.js): a file of this device, played in step with one runner's race
   const video = videoPanel($(".sh-map", box), { runners, key: `ocn.sh.video.${id}.${course.n}`, playing: () => playing, speed: () => speed,
     pick: () => sel || runners.find((r) => r.mine) || runners[0],
@@ -3522,8 +3520,6 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   $("#sh-fit").addEventListener("click", () => { pan = false; followMarks(); right(); if (v3) { v3.setFollow(false); v3.fitTrace(); } else { fitRoutes(); mv.draw(); } });
   $("#sh-strip-tog").addEventListener("click", () => setStrip(!showStrip));
   $("#sh-fitmap").addEventListener("click", () => { pan = false; followMarks(); right(); if (v3) { v3.setFollow(false); v3.fitMap(); } else { mv.fitAll(); mv.draw(); } });
-  $("#sh-zin").addEventListener("click", () => v3?.zoom(1.4));
-  $("#sh-zout").addEventListener("click", () => v3?.zoom(1 / 1.4));
   $("#sh-3d")?.addEventListener("click", () => toggle3d());
   // the exaggeration on the 3D view itself, in step with « Affichage »'s slider
   exCtl = bindEx($("#sh-ex3d"), { get: () => ex3d, set: (k) => {

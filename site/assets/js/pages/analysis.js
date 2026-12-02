@@ -231,7 +231,7 @@ export async function render(main, { query = {}, route } = {}) {
         <div class="an-split" id="an-split-g" title="${t("an.split")}" hidden></div>
         <div class="an-mapcol"><div class="an-bar sh-bar" id="an-bar" hidden></div>
         <div class="an-map"><div class="an-3d" id="an-3d-host" hidden></div><canvas id="an-canvas"></canvas>
-          <div class="an-tools"><button type="button" class="btn btn-sm an-3d-btn" id="an-3d" aria-pressed="false" title="${t("an.v3.hint")}" hidden>3D</button>${exHtml("an")}<button type="button" class="btn btn-sm" id="an-zin" title="${t("lg.zin.t")}" aria-label="${t("lg.zin.t")}">+</button><button type="button" class="btn btn-sm" id="an-zout" title="${t("lg.zout.t")}" aria-label="${t("lg.zout.t")}">−</button>
+          <div class="an-tools"><button type="button" class="btn btn-sm an-3d-btn" id="an-3d" aria-pressed="false" title="${t("an.v3.hint")}" hidden>3D</button>${exHtml("an")}<button type="button" class="btn btn-sm sh-pan on" id="an-follow" aria-pressed="true" aria-label="${t("sh.pan.stop")}" title="${t("an.follow.hint")}" hidden>${raw(PAN_ICON)}</button>
             <button type="button" class="btn btn-sm" id="an-fit" title="${t("an.fitTrace")}" aria-label="${t("an.fitTrace")}">${raw(ICONS.fit)}</button><button type="button" class="btn btn-sm" id="an-map" title="${t("an.fitMap")}">▭</button>
             <button type="button" class="btn btn-sm an-measure" id="an-measure" aria-pressed="false" title="${t("an.measure.hint")}" hidden>📏</button><button type="button" class="btn btn-sm" id="an-video-btn" title="${t("sh.video.add")}" hidden>🎥</button><input type="file" id="an-video-file" accept="video/*" hidden></div>
           <div class="an-legchip" id="an-legchip" hidden><span id="an-legchip-t"></span><button type="button" class="btn btn-sm ico-btn" id="an-leg-all" hidden title="${t("lg.whole")}" aria-label="${t("lg.whole")}">${raw(ICONS.course)}</button></div><div class="an-measure-out" id="an-measure-out" hidden></div><div class="an-northarrow" id="an-northarrow" hidden title="${t("an.orient.n")}"><span>N</span></div><div class="an-legend" id="an-legend" hidden></div><div class="an-3d-credit" id="an-3d-credit" hidden></div><div class="an-gen-credit" id="an-gen-credit" hidden></div></div>
@@ -955,7 +955,7 @@ export async function render(main, { query = {}, route } = {}) {
   }
   const hideResults = () => {
     video?.close(); $("#an-video-btn").hidden = true;
-    close3d(); $("#an-3d").hidden = true; rcReset(); measure.stop(); $("#an-measure").hidden = true;
+    close3d(); $("#an-3d").hidden = true; $("#an-follow").hidden = true; rcReset(); measure.stop(); $("#an-measure").hidden = true;
     $("#an-legs").innerHTML = ""; $("#an-left").hidden = true; $("#an-right").hidden = true; $("#an-bar").hidden = true; $("#an-side").hidden = false;
     $("#an-split-g").hidden = true; $("#an-split-s").hidden = true;
     $("#an-legend").hidden = true; $("#an-legchip").hidden = true; $("#an-top").hidden = true; $("#an-stripbar").hidden = true; $("#an-ps").hidden = true;
@@ -1901,7 +1901,6 @@ export async function render(main, { query = {}, route } = {}) {
         <span id="an-legpick-slot"></span>
         <button type="button" class="btn btn-sm sh-whole${wholeOn ? " on" : ""}" id="an-whole" aria-pressed="${wholeOn}" aria-label="${t("sh.whole")}" title="${t(wholeOn ? "sh.whole.off" : "sh.whole.on")}">${raw(ICONS.whole)}</button>
         <span class="an-transport">
-          <button type="button" class="btn btn-sm sh-pan${follow ? " on" : ""}" id="an-follow" aria-pressed="${follow}" aria-label="${t(follow ? "sh.pan.stop" : "sh.pan.start")}" title="${t("an.follow.hint")}">${raw(PAN_ICON)}</button>
           <button type="button" class="btn btn-sm" id="an-prev" title="${t("an.prevLeg")}">⏮</button>
           <button type="button" class="btn btn-sm btn-primary" id="an-play" title="${t("an.play")}">▶</button>
           <button type="button" class="btn btn-sm" id="an-next" title="${t("an.nextLeg")}">⏭</button>
@@ -1953,7 +1952,6 @@ export async function render(main, { query = {}, route } = {}) {
     slider.addEventListener("input", (e) => { moved(); seek(Number(e.target.value)); });
     slider.addEventListener("pointerdown", () => { scrubbing = true; });
     slider.addEventListener("pointerup", () => { scrubbing = false; });
-    $("#an-follow").addEventListener("click", () => { setFollow(!follow); if (follow) moved(); draw(); });
     $("#an-whole").addEventListener("click", (e) => {
       wholeOn = !wholeOn; savePrefs();
       const b = e.currentTarget; b.classList.toggle("on", wholeOn); b.setAttribute("aria-pressed", String(wholeOn)); b.title = t(wholeOn ? "sh.whole.off" : "sh.whole.on");
@@ -2014,6 +2012,7 @@ export async function render(main, { query = {}, route } = {}) {
     const sc = $("#an-course-on"); if (sc) sc.checked = showCourse;
     fitTrace(); if (!fit || offset == null || !pxs) fitView();
     seek(0);
+    $("#an-follow").hidden = false; setFollow(follow);
     $("#an-3d").hidden = !orgaOpt("view3d", true); $("#an-measure").hidden = false; $("#an-video-btn").hidden = !orgaOpt("video", true) || !offers.shown("headcamVideo", capOpened);
     $("#an-video-btn").innerHTML = html`🎥${offers.mark("headcamVideo", capOpened)}`;
     soloSeen();
@@ -2446,8 +2445,8 @@ export async function render(main, { query = {}, route } = {}) {
   canvas.addEventListener("pointercancel", up);
   canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoomBy(Math.exp(-e.deltaY * 0.0015), ...unrot(e.offsetX, e.offsetY)); }, { passive: false });
   canvas.addEventListener("dblclick", (e) => zoomBy(1.6, ...unrot(e.offsetX, e.offsetY)));
-  $("#an-zin").addEventListener("click", () => (v3 ? v3.zoom(1.4) : zoomBy(1.4)));
-  $("#an-zout").addEventListener("click", () => (v3 ? v3.zoom(1 / 1.4) : zoomBy(1 / 1.4)));
+  // the map's follow button among its tools, in the place of + and − (owner, 2026-12-02), shown during the playback
+  $("#an-follow").addEventListener("click", () => { setFollow(!follow); if (follow) moved(); draw(); });
   $("#an-fit").addEventListener("click", () => { if (!map) return; opening = false; if (v3) { setFollow(false); v3.setFollow(false); v3.fitTrace(); return; } if (calibrated) { fitTrace(); setFollow(false); } else fitView(); draw(); });
   $("#an-map").addEventListener("click", () => { opening = false; if (v3) { setFollow(false); v3.setFollow(false); v3.fitMap(); return; } if (map) { fitView(); draw(); } });
   $("#an-3d").addEventListener("click", () => toggle3d());

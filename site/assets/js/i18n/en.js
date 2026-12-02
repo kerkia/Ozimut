@@ -5691,7 +5691,7 @@ export default {
   "sh.followAll.on": "Follow every runner shown",
   "sh.visAll.off": "Hide every runner",
   "sh.visAll.on": "Show every runner",
-  "sh.col.follow.tip": "The runners the map keeps in view, one or several, while the bar's follow button is pressed. The ⌖ at the column's head ticks or unticks them all.",
+  "sh.col.follow.tip": "The runners the map keeps in view, one or several, while the map's follow button is pressed. The ⌖ at the column's head ticks or unticks them all.",
   "sh.col.show.tip": "The runners drawn on the map. The button at the column's head ticks or unticks them all.",
   "sh.mode.waitpause": "Wait and pause at controls",
   "sh.mode.waitpause.hint": "As waiting at controls, and the replay stops at each control, as everyone sets off from it: ▶ to go on.",

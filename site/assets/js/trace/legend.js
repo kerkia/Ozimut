@@ -35,8 +35,7 @@ export function keyHtml(o = {}) {
     for (const [icon, m] of o.modes) bar.push([btn(icon), t(`sh.mode.${m}`), t(`sh.mode.${m}.hint`)]);
     bar.push([btn("▷"), t("lg.from"), t("lg.from.d", { mode: t("sh.mode.from") })]);
   }
-  bar.push([btn(PAN_ICON), t("lg.pan"), t(o.multi ? "lg.pan.d.multi" : "lg.pan.d.solo", cols)],
-    [`${btn("⏮")}${btn("⏭")}`, t("lg.legs"), t("lg.legs.d")],
+  bar.push([`${btn("⏮")}${btn("⏭")}`, t("lg.legs"), t("lg.legs.d")],
     [btn("▶"), t("an.play"), t("lg.play.d")],
     [btn("×10"), t("an.speed"), t("lg.speed.d")]);
   groups.push([t("lg.h.bar"), bar]);
@@ -44,7 +43,8 @@ export function keyHtml(o = {}) {
     [btn("3D"), t("an.v3.title"), t("an.v3.hint")],
     // the relief's exaggeration, shown under « 3D » while the 3D view is on (owner, 2026-11-15)
     [btn(`${EX_ICON}${exLabel(1.5)}`), t("an.v3.ex"), t("lg.ex3d.d", { display: t("an.display") })],
-    [`${btn("+")}${btn("−")}`, t("lg.zoom"), t("lg.zoom.d")],
+    // the follow button, among the map's tools since 2026-12-02 (owner: in the place of + and −)
+    [btn(PAN_ICON), t("lg.pan"), t(o.multi ? "lg.pan.d.multi" : "lg.pan.d.solo", cols)],
     [btn(ICONS.fit), t(o.multi ? "sh.fit" : "an.fitTrace"), t(o.multi ? "lg.fitc.d" : "lg.fitt.d")],
     [btn("▭"), t("an.fitMap"), t("lg.fitm.d")],
     [btn("📏"), t("lg.measure"), t("an.measure.hint")],

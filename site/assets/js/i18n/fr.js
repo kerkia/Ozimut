@@ -4858,7 +4858,7 @@ export default {
   "sh.followAll.on": "Suivre tous les coureurs affichés",
   "sh.visAll.off": "Masquer tous les coureurs",
   "sh.visAll.on": "Afficher tous les coureurs",
-  "sh.col.follow.tip": "Les coureurs que la carte garde en vue, un ou plusieurs, quand le bouton de suivi de la barre est enfoncé. Le ⌖ en tête de colonne les coche ou les décoche tous.",
+  "sh.col.follow.tip": "Les coureurs que la carte garde en vue, un ou plusieurs, quand le bouton de suivi de la carte est enfoncé. Le ⌖ en tête de colonne les coche ou les décoche tous.",
   "sh.col.show.tip": "Les coureurs dessinés sur la carte. Le bouton en tête de colonne les coche ou les décoche tous.",
   "sh.mode.waitpause": "Attente et pause aux postes",
   "sh.mode.waitpause.hint": "Comme l'attente aux postes, et le replay s'arrête à chaque poste, quand tous en repartent : ▶ pour continuer.",

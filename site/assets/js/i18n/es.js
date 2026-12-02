@@ -5906,7 +5906,7 @@ export default {
   "sh.followAll.on": "Seguir a todos los corredores mostrados",
   "sh.visAll.off": "Ocultar todos los corredores",
   "sh.visAll.on": "Mostrar todos los corredores",
-  "sh.col.follow.tip": "Los corredores que el mapa mantiene a la vista, uno o varios, mientras el botón de seguimiento de la barra está pulsado. El ⌖ en la cabecera de la columna los marca o desmarca todos.",
+  "sh.col.follow.tip": "Los corredores que el mapa mantiene a la vista, uno o varios, mientras el botón de seguimiento del mapa está pulsado. El ⌖ en la cabecera de la columna los marca o desmarca todos.",
   "sh.col.show.tip": "Los corredores dibujados en el mapa. El botón en la cabecera de la columna los marca o desmarca todos.",
   "sh.mode.waitpause": "Espera y pausa en los controles",
   "sh.mode.waitpause.hint": "Como la espera en los controles, y la reproducción se detiene en cada control, cuando todos salen de él: ▶ para seguir.",

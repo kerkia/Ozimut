@@ -4258,7 +4258,9 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   browser tab in front, it asks `GET /api/analyses/<id>?poll=1` (the traces' list alone, no visit counted; visitors' `/v/<id>`
   too) every minute; a change is never drawn in under the reader's eyes — a notice at the window's bottom (« 1 nouvelle trace » /
   « Des traces ont changé », `.sh-fresh`) offers « Actualiser », which reopens the replay from the address's state (time, leg…),
-  the new runners shown. **The « Coureurs » list's two columns** (owner, 2026-12-02): « Voir » (drawn on the map) and « Suivre » (kept in view while the bar's
+  the new runners shown. **The map's follow button among the map's tools** (owner, 2026-12-02: in the place of + and −, which nobody used — the wheel,
+  two fingers and the keyboard zoom), in both analyses (`#sh-pan`, `#an-follow`, shown during Solo's playback); « Aide » lists it with the
+  map's tools. **The « Coureurs » list's two columns** (owner, 2026-12-02): « Voir » (drawn on the map) and « Suivre » (kept in view while the map's
   follow button is pressed) each have, under their heads, their own all-or-none — the « Voir » box (`#sh-vis-all`, half-ticked when some)
   and the « Suivre » ⌖ (`data-follow-all`) —; the « Toutes / Aucune / Inverser » buttons and the « Tous les coureurs affichés » row are
   gone, the heads have tooltips. **Several runners followed at once** (`followed`, a set; the address's `fw`, « none » for none;

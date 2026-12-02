@@ -5906,7 +5906,7 @@ export default {
   "sh.followAll.on": "Allen angezeigten Läufern folgen",
   "sh.visAll.off": "Alle Läufer ausblenden",
   "sh.visAll.on": "Alle Läufer anzeigen",
-  "sh.col.follow.tip": "Die Läufer, die die Karte im Blick behält, einer oder mehrere, solange die Folgen-Schaltfläche der Leiste gedrückt ist. Das ⌖ oben in der Spalte hakt alle an oder ab.",
+  "sh.col.follow.tip": "Die Läufer, die die Karte im Blick behält, einer oder mehrere, solange die Folgen-Schaltfläche der Karte gedrückt ist. Das ⌖ oben in der Spalte hakt alle an oder ab.",
   "sh.col.show.tip": "Die auf der Karte gezeichneten Läufer. Die Schaltfläche oben in der Spalte hakt alle an oder ab.",
   "sh.mode.waitpause": "Warten und Pause an den Posten",
   "sh.mode.waitpause.hint": "Wie das Warten an den Posten, und das Replay hält an jedem Posten an, wenn alle von dort starten: ▶ zum Weiterspielen.",
