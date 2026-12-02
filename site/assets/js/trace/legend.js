@@ -29,6 +29,8 @@ export function keyHtml(o = {}) {
   const bar = [];
   // the leg shown, at the bar's left (owner, 2026-11-08)
   bar.push([btn(`${ICONS.course}▾`), t("lg.legpick"), t("lg.legpick.d")]);
+  // the whole track at once, beside it (owner, 2026-12-02)
+  bar.push([btn(ICONS.whole), t("sh.whole"), t("lg.wholeTr.d")]);
   if (o.multi && o.modes) {
     for (const [icon, m] of o.modes) bar.push([btn(icon), t(`sh.mode.${m}`), t(`sh.mode.${m}.hint`)]);
     bar.push([btn("▷"), t("lg.from"), t("lg.from.d", { mode: t("sh.mode.from") })]);

@@ -4258,7 +4258,9 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   browser tab in front, it asks `GET /api/analyses/<id>?poll=1` (the traces' list alone, no visit counted; visitors' `/v/<id>`
   too) every minute; a change is never drawn in under the reader's eyes — a notice at the window's bottom (« 1 nouvelle trace » /
   « Des traces ont changé », `.sh-fresh`) offers « Actualiser », which reopens the replay from the address's state (time, leg…),
-  the new runners shown. **The leg shown** (owner, 2026-11-08), in both analyses: a menu at the control bar's left
+  the new runners shown. **The whole tracks at once** (owner, 2026-12-02): a button right after the bar's leg menu, in both analyses (`#sh-whole`, `#an-whole`,
+  `ICONS.whole`, prefs `whole`), draws every shown runner's whole race whatever the replay's time, pressed in the flag's orange; « Aide »
+  lists it. **One runner shown is coloured by pace** unless the reader chose the colours themself (`colourPicked`, kept with the prefs). **The leg shown** (owner, 2026-11-08), in both analyses: a menu at the control bar's left
   (`sidepanel.legPickHtml` / `bindLegPick`: the course icon, the leg's « 3 → 4 » when one is open, « Tout le parcours » then
   each leg), drawn again on every change of leg, so it, « Inter-postes » and ⏮ ⏭ always agree; in Solo ⏮ ⏭ from the whole
   course open the leg run now / the next (they only moved the time), as the map analysis's open a leg; « Aide » has it. **A leg opened, however** (owner, 2026-11-08: « the full leg in view, the full

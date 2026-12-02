@@ -86,6 +86,8 @@ export const ICONS = {
   // the map framed on the routes (owner, 2026-11-07: it was « ⤢ », as full screen): four corners round a route
   fit: svg('<path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/><path d="M6.5 13.5c1.5-3 2.5-1 4-3.5s2-3 3-3.5"/>'),
   // the whole course (owner, 2026-11-07: back from a leg's view): its start triangle, a control, its finish, joined
+  // the whole track at once (owner, 2026-12-02): a winding route from start to finish
+  whole: svg('<circle cx="4" cy="15.5" r="1.8"/><circle cx="16" cy="4.5" r="1.8"/><path d="M5.6 14.4c2.4-1 1.2-4.6 3.6-5.6s3.6 2.2 5.4-.4c.6-.9.6-1.8.4-2.4"/>'),
   course: svg('<path d="M3 16.5 5.6 12 8.2 16.5z"/><circle cx="10" cy="5" r="2.2"/><circle cx="15.5" cy="14" r="2.4"/><circle cx="15.5" cy="14" r="1.1"/><path d="M6.3 11.2 8.9 6.9M11.2 6.9l3.1 5"/>'),
   // « Carte seule » (owner, 2026-11-10): the map, the panels pushed out to its left, right and bottom — and, pressed, back in
   panelsOut: svg('<rect x="6" y="3" width="8" height="9" rx="1"/><path d="M4 7.5H1.2M2.6 6.1 1.2 7.5l1.4 1.4M16 7.5h2.8M17.4 6.1l1.4 1.4-1.4 1.4M10 14v4.6M8.6 17.2l1.4 1.4 1.4-1.4"/>'),

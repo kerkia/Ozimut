@@ -1882,13 +1882,17 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   let orient = prefs.orient === "leg" ? "leg" : "north", lastTurn = 0;      // the map turned to the leg (as « Analyse solo »)
   let mapAlpha = pct(prefs.mapAlpha, 100), traceAlpha = pct(prefs.traceAlpha, 100);
   let colourBy = COLOUR_BY.includes(prefs.colourBy) ? prefs.colourBy : "runner";      // the routes' colours: each runner's, or the pace
+  // one runner shown: by pace unless the reader chose the colours themself (owner, 2026-12-02; `colourPicked`, kept)
+  let colourPicked = prefs.colourPicked === true;
+  // every shown runner's whole track at once, whatever the replay's time (owner, 2026-12-02: the bar's button after the leg's)
+  let wholeOn = prefs.whole === true;
   let graph = GRAPHS.includes(prefs.graph) ? prefs.graph : "speed";
   let showStrip = prefs.strip !== false && !drawers() && !fold;   // the runners' paces under the map (folded at the opening: a phone, and since 2026-12-02 every screen)
   let ex3d = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3].includes(prefs.ex3d) ? prefs.ex3d : 1.5;   // the 3D view's vertical exaggeration
   let exCtl = null;                                            // trace/ex3dbtn.js, the exaggeration on the 3D view itself
   // the picture exported (« Export »): the part of the map in view or all of it, PNG or JPEG, with a title and the runners' colours
   const shot = { zone: ["race", "map"].includes(prefs.shotZone) ? prefs.shotZone : "view", type: prefs.shotType === "jpeg" ? "jpeg" : "png", legend: prefs.shotLegend !== false };
-  const savePrefs = () => { try { localStorage.setItem(LAY, JSON.stringify({ lw, rw })); localStorage.setItem(PREFS_KEY, JSON.stringify({ shotZone: shot.zone, shotType: shot.type, shotLegend: shot.legend, tail, width, wv: 2, future, showCourse: courseOn, courseOver, mapAlpha, traceAlpha, colourBy, strip: showStrip, graph, lw, rw, ltab: lp.tab, rtab: rp.tab, lcol: lp.collapsed, rcol: rp.collapsed, ex3d, orient })); } catch (e) { /* not kept */ } };
+  const savePrefs = () => { try { localStorage.setItem(LAY, JSON.stringify({ lw, rw })); localStorage.setItem(PREFS_KEY, JSON.stringify({ shotZone: shot.zone, shotType: shot.type, shotLegend: shot.legend, tail, width, wv: 2, future, showCourse: courseOn, courseOver, mapAlpha, traceAlpha, colourBy, colourPicked, whole: wholeOn, strip: showStrip, graph, lw, rw, ltab: lp.tab, rtab: rp.tab, lcol: lp.collapsed, rcol: rp.collapsed, ex3d, orient })); } catch (e) { /* not kept */ } };
   const int = (v, lo, hi, d) => { const n = Number(v); return v != null && v !== "" && Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
   const MODE0 = modes.includes("wait") ? "wait" : "mass";   // waiting at the controls by default (owner, 2026-11-05)
   let mode = modes.includes(init.m) ? init.m : MODE0, fromK = int(init.from, 0, Math.max(0, legsN - 1), 1), leg = int(init.leg, 0, legsN, 0), T = 0, speed = 10;
@@ -2139,7 +2143,10 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
       .then(() => { if (!box.isConnected) return; heightScale(); legend(); mv.draw(); sync3d(); stripCache = null; drawStrip(); });
   }
   /** The colours in use: a leg's colours only in a leg's view. */
-  const cmode = () => (!leg && LEG_ONLY.includes(colourBy) ? "runner" : colourBy);
+  const cmode = () => {
+    const c = !leg && LEG_ONLY.includes(colourBy) ? "runner" : colourBy;
+    return c === "runner" && !colourPicked && runners.filter((r) => r.visible).length === 1 ? "pace" : c;
+  };
   function legend() {
     const el = $("#sh-legend");
     if (!el) return;
@@ -2206,8 +2213,9 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
       // a leg's routes are drawn whole, whatever the replay's time, the runner's dot moving along them (owner, 2026-11-08: « the
       // full trace of the selected runners shown right away »; before, only when coloured by variant or leg time) — the display's
       // own settings (tail, the trace to come) apply again on the whole course
-      const whole = leg && r.passes[leg] != null;
-      const lo = leg ? r.passes[leg - 1] : Math.max(r.from, tail && !leg ? s - tail : r.from), from = indexAt(r.tr, lo), to = indexAt(r.tr, whole ? Math.max(s, r.passes[leg]) : s);
+      // and the whole course's routes drawn whole while the bar's button says so (owner, 2026-12-02)
+      const whole = leg ? r.passes[leg] != null : wholeOn, end = leg ? r.passes[leg] : r.to;
+      const lo = leg ? r.passes[leg - 1] : Math.max(r.from, tail && !wholeOn ? s - tail : r.from), from = indexAt(r.tr, lo), to = indexAt(r.tr, whole ? Math.max(s, end) : s);
       // the route still to run, faint, to its finish (or the leg's end) — hidden by default
       if (future === "faint" && !whole) {
         const a = indexAt(r.tr, leg ? r.passes[leg - 1] : r.from), b = indexAt(r.tr, leg ? r.passes[leg] ?? r.tr.dur : r.to);
@@ -2217,7 +2225,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
       const [mx, my] = posAt(r.tr, s), [x, y] = toPx(r.fit, mx, my);
       // the route joined to the dot only when drawn up to it: a leg drawn whole ends at its control, and the join made a straight
       // line from there back to the runner (owner, 2026-11-08)
-      stroke(g, r, from, to, lw((r === sel ? 2.8 : 2) * width), (r === sel || !sel ? 1 : 0.75) * ta, whole && r.passes[leg] > s ? null : [x, y]);
+      stroke(g, r, from, to, lw((r === sel ? 2.8 : 2) * width), (r === sel || !sel ? 1 : 0.75) * ta, whole && end > s ? null : [x, y]);
       g.globalAlpha = 1; g.beginPath(); g.arc(x, y, lw(7), 0, 2 * Math.PI); g.fillStyle = "#fff"; g.fill();
       g.beginPath(); g.arc(x, y, lw(5), 0, 2 * Math.PI); g.fillStyle = r.colour; g.fill();
       if (shown.length > 1 || r === sel) {
@@ -2602,6 +2610,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     $("#sh-bar").innerHTML = html`
       <div class="an-bar-row">
         ${legsN ? raw(legPickHtml("sh-legpick", Array.from({ length: legsN }, (_, k) => [k + 1, legName(k + 1)]), leg || -1)) : ""}
+        <button type="button" class="btn btn-sm sh-whole${wholeOn ? " on" : ""}" id="sh-whole" aria-pressed="${wholeOn}" aria-label="${t("sh.whole")}" title="${t(wholeOn ? "sh.whole.off" : "sh.whole.on")}">${raw(ICONS.whole)}</button>
         <span class="sh-bar-opts">${html`<span class="sh-mode-pick"><button type="button" class="btn btn-sm sh-mode-btn" id="sh-mode-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${t("sh.mode")}" title="${t(`sh.mode.${mode}`)} — ${modeHint}">${raw(MODE_ICON[mode])}<span class="sh-caret">▾</span></button>
             <span class="sh-mode-menu" id="sh-mode-menu" role="menu" hidden>${modes.map((m) => html`<button type="button" role="menuitemradio" aria-checked="${m === mode}" data-mode="${m}" title="${t(`sh.mode.${m}.hint`)}">${raw(MODE_ICON[m])}<span>${t(`sh.mode.${m}`)}</span></button>`)}</span></span>
           ${mode === "from" ? html`<select id="sh-from" aria-label="${t("sh.from")}" title="${t("lg.from")}">${fromOpts.map(([i, l]) => html`<option value="${i}" ${raw(i === fromK ? "selected" : "")}>${l}</option>`)}</select>` : ""}`}</span>
@@ -2644,6 +2653,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     $("#sh-rm")?.addEventListener("click", async () => { if (!(await confirmBox(t("sh.trace.remove.confirm"), { ok: t("sh.remove") }))) return; try { await api(`/${id}/trace/${course.n}`, { method: "DELETE", key: keyOf(id) }); await ownDel(ownKey(id, course.n)); reload(); } catch (e) { alertBox(errText(e)); } });
     $("#sh-play").addEventListener("click", () => (playing ? stop() : play()));
     $("#sh-pan").addEventListener("click", () => { pan = !pan; if (pan) still = false; followMarks(); frame(); });
+    $("#sh-whole").addEventListener("click", () => { wholeOn = !wholeOn; savePrefs(); right(); mv.draw(); if (v3) sync3d(); });
     bindLegPick($("#sh-legpick"), (v) => setLeg(v < 0 ? 0 : v));
     if ($(".an-ci-btn")) bindLegPick($("#sh-courseinfo"), (n) => { if (n !== course.n) onCourse(n); });
     $("#sh-prev").addEventListener("click", () => setLeg(Math.max(1, (leg || 1) - (leg ? 1 : 0))));
@@ -2682,6 +2692,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
         if (!(await offers.guard("routeVariants", { opened, el: e.target }))) return;
         colourBy = "variant";
       } else colourBy = e.target.value;
+      colourPicked = true;
       savePrefs(); legend(); right(); mv.draw();
     });
     if (one) {
@@ -3344,7 +3355,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     const hs = HEIGHT_BY.includes(m) && hts?.z;
     const key = `${sig}|${m}|${vLo}|${vHi}|${hs ? `${hLo}|${hHi}` : ""}|${m === "runner" || m === "pace" || hs ? "" : v3list.map(routeColour).join(",")}`;
     v3.setStyle({ colourOf: (i, k) => (m === "pace" ? paceColour(v3list[k].tr.v[i], vLo, vHi) : hs ? colourOf(m, hseries(v3list[k], m)[i], hLo, hHi) : routeColour(v3list[k])), colourKey: key,
-      width, future: leg ? "whole" : future, tail: leg ? 0 : tail, mapAlpha, traceAlpha });
+      width, future: leg || wholeOn ? "whole" : future, tail: leg || wholeOn ? 0 : tail, mapAlpha, traceAlpha });
     const k = sel ? v3list.indexOf(sel) : -1;
     v3.setFollow(!pan ? false : follow === "sel" && k >= 0 ? "chase" : "group", Math.max(0, k));
   }

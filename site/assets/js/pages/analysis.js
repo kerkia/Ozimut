@@ -282,6 +282,7 @@ export async function render(main, { query = {}, route } = {}) {
   // the trace's thickness, × the base: thick by default, as « Analyse de carte » (owner, 2026-11-05: a width saved before is reset once)
   let width = prefs.wv === 2 && WIDTHS.some(([w]) => w === prefs.width) ? prefs.width : 2.4;
   let future = prefs.future === "faint" ? "faint" : "hide";            // the trace still to run: hidden, or faded
+  let wholeOn = prefs.whole === true;                                  // the whole track at once (owner, 2026-12-02: the bar's button)
   // the map turned so that the leg being run points up (owner, 2026-11-02, after RouteGadget), else north up; `rot` the angle
   // (radians, clockwise on the screen) about the canvas's centre, after the view — the view itself stays north up
   let orient = prefs.orient === "leg" ? "leg" : "north", rot = 0, shownUp = 0;
@@ -314,7 +315,7 @@ export async function render(main, { query = {}, route } = {}) {
   // both panels unfolded at every opening, « Inter-postes » and « Affichage » (owner, 2026-11-04); their widths stay remembered
   const lp = { tab: "legs", collapsed: false };
   const rp = { tab: "display", collapsed: false };
-  const savePrefs = () => { try { if (calibrated && traceSig()) localStorage.setItem(`ocn.an.lay.${traceSig()}`, JSON.stringify({ gw, sw })); localStorage.setItem(PREFS_KEY, JSON.stringify({ follow, colour, tail, width, wv: 2, strip: showStrip, graph, showCourse: courseOn, courseOver, future, chans: [...chans], mapAlpha, traceAlpha, traceColour, gw, sw, gcol: lp.collapsed, rcol: rp.collapsed, ltab: lp.tab, rtab: rp.tab, ex3d: v3ex, relief3d: v3relief, interval3d: v3interval,
+  const savePrefs = () => { try { if (calibrated && traceSig()) localStorage.setItem(`ocn.an.lay.${traceSig()}`, JSON.stringify({ gw, sw })); localStorage.setItem(PREFS_KEY, JSON.stringify({ follow, colour, tail, width, wv: 2, strip: showStrip, graph, showCourse: courseOn, courseOver, future, whole: wholeOn, chans: [...chans], mapAlpha, traceAlpha, traceColour, gw, sw, gcol: lp.collapsed, rcol: rp.collapsed, ltab: lp.tab, rtab: rp.tab, ex3d: v3ex, relief3d: v3relief, interval3d: v3interval,
     shotZone: shot.zone, shotType: shot.type, shotLegend: shot.legend, orient })); } catch (e) { /* not kept */ } };
   /** Whether the sequence of controls is known complete: the published split times or a course file give it. A course
    *  read on the map alone may miss controls, and legs numbered from what was found would mislead. */
@@ -1896,6 +1897,7 @@ export async function render(main, { query = {}, route } = {}) {
     $("#an-bar").innerHTML = html`
       <div class="an-bar-row">
         <span id="an-legpick-slot"></span>
+        <button type="button" class="btn btn-sm sh-whole${wholeOn ? " on" : ""}" id="an-whole" aria-pressed="${wholeOn}" aria-label="${t("sh.whole")}" title="${t(wholeOn ? "sh.whole.off" : "sh.whole.on")}">${raw(ICONS.whole)}</button>
         <span class="an-transport">
           <button type="button" class="btn btn-sm sh-pan${follow ? " on" : ""}" id="an-follow" aria-pressed="${follow}" aria-label="${t(follow ? "sh.pan.stop" : "sh.pan.start")}" title="${t("an.follow.hint")}">${raw(PAN_ICON)}</button>
           <button type="button" class="btn btn-sm" id="an-prev" title="${t("an.prevLeg")}">⏮</button>
@@ -1950,6 +1952,11 @@ export async function render(main, { query = {}, route } = {}) {
     slider.addEventListener("pointerdown", () => { scrubbing = true; });
     slider.addEventListener("pointerup", () => { scrubbing = false; });
     $("#an-follow").addEventListener("click", () => { setFollow(!follow); if (follow) moved(); draw(); });
+    $("#an-whole").addEventListener("click", (e) => {
+      wholeOn = !wholeOn; savePrefs();
+      const b = e.currentTarget; b.classList.toggle("on", wholeOn); b.setAttribute("aria-pressed", String(wholeOn)); b.title = t(wholeOn ? "sh.whole.off" : "sh.whole.on");
+      draw(); if (v3) sync3d();
+    });
     $("#an-course-on").addEventListener("change", (e) => { showCourse = e.target.checked; if (coursePrinted()) courseOver = showCourse; else courseOn = showCourse; savePrefs(); draw(); });
     $("#an-ps-tog").onclick = () => setStrip(!showStrip);
     // a click or a drag on the pace seeks, as on « Analyse de carte »
@@ -2628,20 +2635,20 @@ export async function render(main, { query = {}, route } = {}) {
     if (fit && fullPath && offset != null && !drawing) {
       // a leg opened: its route drawn whole at once, the runner's dot moving along it, nothing else of the race (owner,
       // 2026-11-08: « the full trace shown right away »); the tail and the trace to come apply again on the whole course
-      const legOn = calibrated && legSel >= 0, ls = legOn ? span() : null;
+      const legOn = calibrated && legSel >= 0, ls = legOn ? span() : null, wholeAll = calibrated && !legOn && wholeOn;   // the whole race at once
       const s = offset + (calibrated ? tNow : total + post), iNow = indexAt(track, s), i0 = Math.max(0, indexAt(track, offset + (legOn ? ls[0] : -pre)));
-      const iDraw = legOn ? indexAt(track, offset + ls[1]) : iNow;
+      const iDraw = legOn ? indexAt(track, offset + ls[1]) : wholeAll ? indexAt(track, offset + total + post) : iNow;
       // the whole trace, faint; the part run so far, full; the tail, thicker
       const bySpeed = calibrated && !!colourBy(), series = bySpeed ? seriesOf(track, colourBy()) : null;
-      if (!bySpeed && !legOn && (!calibrated || future === "faint")) { ctx.globalAlpha = (calibrated ? 0.45 : 0.85) * ta; ctx.strokeStyle = traceColour; ctx.lineWidth = lw(2.5 * width); ctx.stroke(fullPath); }
+      if (!bySpeed && !legOn && !wholeAll && (!calibrated || future === "faint")) { ctx.globalAlpha = (calibrated ? 0.45 : 0.85) * ta; ctx.strokeStyle = traceColour; ctx.lineWidth = lw(2.5 * width); ctx.stroke(fullPath); }
       ctx.globalAlpha = ta;
       if (calibrated) {
         const iTail = tail && !legOn ? Math.max(i0, indexAt(track, s - tail)) : i0;
         if (bySpeed) {                                   // the whole race coloured by pace (or a measure), the part to come faint
           if (!vSet) paceScale();
-          const iEnd = legOn ? iDraw : future === "faint" ? indexAt(track, offset + total + post) : iNow;
+          const iEnd = legOn || wholeAll ? iDraw : future === "faint" ? indexAt(track, offset + total + post) : iNow;
           for (let i = i0 + 1; i <= iEnd; i++) {
-            ctx.globalAlpha = (i <= iNow || legOn ? 1 : 0.45) * ta;
+            ctx.globalAlpha = (i <= iNow || legOn || wholeAll ? 1 : 0.45) * ta;
             ctx.strokeStyle = pointColour(i, series); ctx.lineWidth = lw((i > iTail && i <= iNow ? 5 : 3) * width);
             ctx.beginPath(); ctx.moveTo(pxs[i - 1], pys[i - 1]); ctx.lineTo(pxs[i], pys[i]); ctx.stroke();
           }
@@ -2651,6 +2658,7 @@ export async function render(main, { query = {}, route } = {}) {
             for (let i = from + 1; i <= to; i++) ctx.lineTo(pxs[i], pys[i]); ctx.stroke(); };
           ctx.strokeStyle = traceColour;
           if (legOn) part(i0, iDraw, 3 * width);
+          else if (wholeAll) { part(i0, iDraw, 3 * width); part(iTail, iNow, 5 * width); }
           else { part(i0, Math.min(iNow, iTail), 3 * width); part(iTail, iNow, 5 * width); }
         }
         const [px, py] = toPx(fit, ...posAt(track, s));
@@ -3030,7 +3038,7 @@ export async function render(main, { query = {}, route } = {}) {
     if (!v3) return;
     if (!vSet) paceScale();
     const by = colourBy(), series = by ? seriesOf(track, by) : null;
-    v3.setStyle({ colourOf: (i) => (by ? pointColour(i, series) : traceColour), colourKey: by ? `${by}:${vLo}:${vHi}` : traceColour, width, future, tail: legSel >= 0 ? 0 : tail, mapAlpha });
+    v3.setStyle({ colourOf: (i) => (by ? pointColour(i, series) : traceColour), colourKey: by ? `${by}:${vLo}:${vHi}` : traceColour, width, future: wholeOn && legSel < 0 ? "whole" : future, tail: legSel >= 0 || wholeOn ? 0 : tail, mapAlpha });
     v3.setFollow(follow);
   }
   /** The 3D view's own settings, under « Affichage »: the vertical exaggeration, the relief's source. */
