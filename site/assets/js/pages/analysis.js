@@ -278,7 +278,7 @@ export async function render(main, { query = {}, route } = {}) {
   // « Suivre » on at every opening, the view still until the race is played or its time moved by the reader (owner, 2026-11-05: as
   // « Analyse de carte »); `opening` keeps the whole map fitted while the panels settle, until the reader moves it
   let still = true, opening = false, video = null;           // video: the headcam (pages/sharedvideo.js), made with the map's tools
-  let view = { k: 1, ox: 0, oy: 0 }, follow = true, colour = typeof prefs.colour === "string" ? prefs.colour : "plain", marks = true, tail = TAILS.includes(prefs.tail) ? prefs.tail : 60, speed = 10, playing = false, tNow = 0;
+  let view = { k: 1, ox: 0, oy: 0 }, follow = true, colour = prefs.colourPicked === true && typeof prefs.colour === "string" ? prefs.colour : "speed", marks = true, tail = TAILS.includes(prefs.tail) ? prefs.tail : 60, speed = 10, playing = false, tNow = 0;
   // the trace's thickness, × the base: thick by default, as « Analyse de carte » (owner, 2026-11-05: a width saved before is reset once)
   let width = prefs.wv === 2 && WIDTHS.some(([w]) => w === prefs.width) ? prefs.width : 2.4;
   let future = prefs.future === "faint" ? "faint" : "hide";            // the trace still to run: hidden, or faded
@@ -315,7 +315,9 @@ export async function render(main, { query = {}, route } = {}) {
   // both panels unfolded at every opening, « Inter-postes » and « Affichage » (owner, 2026-11-04); their widths stay remembered
   const lp = { tab: "legs", collapsed: false };
   const rp = { tab: "display", collapsed: false };
-  const savePrefs = () => { try { if (calibrated && traceSig()) localStorage.setItem(`ocn.an.lay.${traceSig()}`, JSON.stringify({ gw, sw })); localStorage.setItem(PREFS_KEY, JSON.stringify({ follow, colour, tail, width, wv: 2, strip: showStrip, graph, showCourse: courseOn, courseOver, future, whole: wholeOn, chans: [...chans], mapAlpha, traceAlpha, traceColour, gw, sw, gcol: lp.collapsed, rcol: rp.collapsed, ltab: lp.tab, rtab: rp.tab, ex3d: v3ex, relief3d: v3relief, interval3d: v3interval,
+  // the trace by pace unless the reader chose a colouring (owner, 2026-12-02: one runner, as the map analysis's)
+  let colourPicked = prefs.colourPicked === true;
+  const savePrefs = () => { try { if (calibrated && traceSig()) localStorage.setItem(`ocn.an.lay.${traceSig()}`, JSON.stringify({ gw, sw })); localStorage.setItem(PREFS_KEY, JSON.stringify({ follow, colour, colourPicked, tail, width, wv: 2, strip: showStrip, graph, showCourse: courseOn, courseOver, future, whole: wholeOn, chans: [...chans], mapAlpha, traceAlpha, traceColour, gw, sw, gcol: lp.collapsed, rcol: rp.collapsed, ltab: lp.tab, rtab: rp.tab, ex3d: v3ex, relief3d: v3relief, interval3d: v3interval,
     shotZone: shot.zone, shotType: shot.type, shotLegend: shot.legend, orient })); } catch (e) { /* not kept */ } };
   /** Whether the sequence of controls is known complete: the published split times or a course file give it. A course
    *  read on the map alone may miss controls, and legs numbered from what was found would mislead. */
@@ -1969,7 +1971,7 @@ export async function render(main, { query = {}, route } = {}) {
     applyLayout();
     // the trace's colour applies to the plain trace only: hidden while it is coloured by a measure
     $("#an-graph").addEventListener("change", (e) => { graph = e.target.value; savePrefs(); $("#an-ps-tog").textContent = `${stripArrow(showStrip)} ${graphName(graphBy())}`; paceStrip(); });
-    $("#an-colour").addEventListener("change", (e) => { colour = e.target.value; vSet = false; $("#an-colour-row").hidden = colour !== "plain"; savePrefs(); paceLegend(); draw(); });
+    $("#an-colour").addEventListener("change", (e) => { colour = e.target.value; colourPicked = true; vSet = false; $("#an-colour-row").hidden = colour !== "plain"; savePrefs(); paceLegend(); draw(); });
     const shotSet = () => { shot.zone = $("#an-shot-zone").value; shot.type = $("#an-shot-type").value; shot.legend = $("#an-shot-legend").checked; savePrefs(); };
     ["#an-shot-zone", "#an-shot-type", "#an-shot-legend"].forEach((s) => $(s).addEventListener("change", shotSet));
     $("#an-shot").addEventListener("click", async () => { if (await offers.guard("analysisExport", { opened: capOpened, el: $("#an-shot") })) exportImage(); });
