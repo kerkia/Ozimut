@@ -24,7 +24,6 @@ export const ACTIONS = [
   { id: "right", group: "run", keys: ["ArrowRight", "KeyD"] },
   { id: "stepL", group: "run", keys: ["KeyQ"] },
   { id: "stepR", group: "run", keys: ["KeyE"] },
-  { id: "punch", group: "run", keys: ["Space"] },
   { id: "lv0", group: "run", keys: ["Digit0", "Numpad0"] },
   { id: "lv1", group: "run", keys: ["Digit1", "Numpad1"] },
   { id: "lv2", group: "run", keys: ["Digit2", "Numpad2"] },

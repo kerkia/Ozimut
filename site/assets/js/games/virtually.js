@@ -4,7 +4,7 @@
 // orienteering map with the course is in the bottom left corner with the compass beside it (owner, 2026-11-11), the runner's
 // position hidden unless « Ma position » is pressed (10 s shown, 20 s added to the time), the runner's pace and the pause at
 // the top right; the flags
-// stand at the controls, lit up when within reach, punched with the space bar in the course's order; the finish gives the
+// stand at the controls, lit up when within reach, punched by themselves as the runner reaches their flag, in the course's order; the finish gives the
 // time, the splits and the route run drawn on the map. Each race is a package made offline (work's racebuild.py: the OCAD
 // map, the worldwide relief, a national LiDAR where there is one) served by functions/api/virtual to administrators.
 import { html, raw, $, pct } from "../util.js";
@@ -28,12 +28,13 @@ const RUN = 3.7;                    // m/s on flat open ground (about 4:30 a km)
 // The race clock runs CLOCK times the wall clock, always (owner, 2026-11-15: « x1 should make sure the play time is half the run
 // time »): race time = 2 × play time, whatever the level. L is the runner's speed against a real runner's (RUN × the ground's
 // factor × the slope's, a good club runner's): ×1 covers the ground as they would on the race clock, ×2 twice as fast — the race
-// time and the play both halved —, ×0.5 walks, 0 stands. So the level is the time: faster is a better time (the owner will decide
+// time and the play both halved —, ×3 three times, 0 stands. So the level is the time: faster is a better time (the owner will decide
 // after testing whether ×3 should cost something). Measured on Autrans (2026-11-14, perfect routes on a 2 m grid, the race time
 // at ×1 being a real runner's): violet long 71 race min (35 of play) at ×1, 36 (18) at ×2, 24 (12) at ×3; violet middle 38 (19),
 // 19 (9.5), 13 (6.3). Until 2026-11-15 the clock ran max(L, 1) × the wall clock: from ×1 up a level only shortened the play.
 const CLOCK = 2;
-const LEVELS = [0, 0.5, 1, 1.5, 2, 2.5, 3];
+// three speeds and the stop (owner, 2026-12-03; ×0.5 to ×3 by 0.5 until then)
+const LEVELS = [0, 1, 2, 3];
 // The stamina of 2026-11-12 (the fast levels empty an energy bar, the slow ones fill it; empty, back to ×2): off for now (owner,
 // 2026-11-14: « enlever le simulateur de perte d'énergie, au moins pour le moment »); true brings it back.
 const STAMINA = false;
@@ -43,8 +44,10 @@ const VIEW_ICONS = [
   ["map", '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2Z"/><path d="M9 4v14M15 6v14"/></svg>'],
   ["desc", '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="M2.5 12h19M8 5v14M13 5v14M17.5 5v14"/></svg>'],
 ];
-const DRAIN = { 2.5: 240, 3: 60 }, REFILL = { 0.5: 60, 1: 120, 1.5: 200, 2: 300, still: 90 }, REST = 0.1, TIRED = 2;
-const REACH = 6;                    // m: a control within reach (its cue, the punch)
+const DRAIN = { 3: 60 }, REFILL = { 1: 120, 2: 300, still: 90 }, REST = 0.1, TIRED = 2;
+const REACH = 6;                    // m: a control within reach (its cue)
+// m: a control punched by itself, the runner at its flag (owner, 2026-12-03: as a SPORTident SIAC, no key — the space bar until then)
+const AUTO_PUNCH = 2.5;
 const PURPLE = "rgba(181, 23, 158, 0.9)";
 const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(x).padStart(2, "0")}`; };
 const num = (v, d = 1) => v.toLocaleString(lang(), { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -59,7 +62,7 @@ const touchScreen = () => matchMedia("(hover: none) and (pointer: coarse)").matc
 // `noPause` (a competition) no pause line, a line saying there is none instead.
 const TOUCH_KEYS = ["touch.move", "touch.look", "touch.punch", "touch.map", "touch.views", "touch.pause", "pos", "speed", ...(STAMINA ? ["energy"] : [])];
 const KEY_LINES = [["speed", ["faster", "slower"]], ["levels", ["lv0", "lv1", "lv2", "lv3"]], ["turn", ["left", "right"]], ["strafe", ["stepL", "stepR"]],
-  ["look"], ["punch", ["punch"]], ["map", ["map"]], ["views", ["views"]], ["sheet", ["sheet"]], ["mapRot", ["mapL", "mapR"]], ["oRun", ["oRun"]],
+  ["look"], ["autoPunch"], ["map", ["map"]], ["views", ["views"]], ["sheet", ["sheet"]], ["mapRot", ["mapL", "mapR"]], ["oRun", ["oRun"]],
   ["oLeg", ["oLeg"]], ["oNorth", ["oNorth"]], ["frame", ["frame"], true], ["compline", ["compline"]], ["person", ["person"]], ["help", ["help"]],
   ["full", ["full"], true], ["pause"], ["pos", ["pos"]], ["speedRule"], ...(STAMINA ? [["energy"]] : [])];
 const kbds = (list) => list.map((k) => html`<kbd>${k}</kbd>`);
@@ -69,6 +72,7 @@ function keysHtml(B = loadKeys(), { noPause = false } = {}) {
   const items = [];
   for (const [line, ids = [], optional] of KEY_LINES) {
     if (line === "look") { items.push(html`<li>${t("vt.keys.look")}</li>`); continue; }
+    if (line === "autoPunch") { items.push(html`<li>${t("vt.keys.touch.punch")}</li>`); continue; }
     if (line === "speedRule") { items.push(html`<li>${t("vt.keys.speed")}</li>`); continue; }
     if (line === "energy") { items.push(html`<li>${t("vt.keys.energy")}</li>`); continue; }
     if (line === "pause") {
@@ -228,6 +232,7 @@ export function mount(root, raceId, opts = {}) {
       <div class="vt-hud"><b>${race.course.name}</b><span id="vt-time">0:00</span><span id="vt-pen" hidden></span><span id="vt-next"></span></div>
       <div class="vt-cue" id="vt-cue" hidden></div>
       <div class="vt-toast" id="vt-toast" hidden></div>
+      <div class="vt-punchflash" id="vt-punchflash" hidden aria-live="assertive"></div>
       <div class="vt-topbar">
         <span class="vt-views" role="group">${VIEW_ICONS.map(([v, svg]) => html`<button type="button" class="btn${v === "scene" ? " on" : ""}" data-view="${v}" title="${t(`vt.view.${v}`)}" aria-label="${t(`vt.view.${v}`)}">${raw(svg)}</button>`)}</span>
         <button type="button" class="btn" id="vt-pos" title="${t("vt.pos.tip")}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg><span class="vt-lbl" id="vt-poslbl">${t("vt.pos.btn")}</span></button>
@@ -251,7 +256,7 @@ export function mount(root, raceId, opts = {}) {
       <div class="vt-sheet" id="vt-sheet"></div>
       <div class="vt-pad" id="vt-pad">
         <button type="button" data-k="pad:left">◀</button><button type="button" data-lv="1" class="vt-padlv" title="${t("vt.pace.faster")}">+</button><button type="button" data-k="pad:right">▶</button>
-        <button type="button" data-k="Space" class="vt-padpunch">${t("vt.punchBtn")}</button><button type="button" data-lv="-1" class="vt-padlv" title="${t("vt.pace.slower")}">−</button><button type="button" data-k="View" id="vt-padview">${t("vt.mapBtn")}</button>
+        <span></span><button type="button" data-lv="-1" class="vt-padlv" title="${t("vt.pace.slower")}">−</button><button type="button" data-k="View" id="vt-padview">${t("vt.mapBtn")}</button>
       </div>
       <button type="button" class="btn btn-primary vt-back" id="vt-back">${t("vt.backToRace")}</button>
       <div class="vt-count" id="vt-count" hidden aria-live="assertive"></div>
@@ -667,7 +672,6 @@ export function mount(root, raceId, opts = {}) {
         if (is("help", e) && !e.ctrlKey && !e.metaKey && !e.altKey) { if (st.phase === "run") help(helpEl.hidden); return; }
         if (e.code === "Enter" && st.phase === "ready") { const go = $("#vt-go", root); if (go && !go.disabled) { e.preventDefault(); go.click(); } return; }
         if (st.phase === "run") pressStep(e.code);
-        if (is("punch", e) && st.phase === "run") punch();
         // M by its letter while it keeps its default (owner, 2026-11-14: « M ça marche pas »: on an AZERTY keyboard M's key is
         // « Semicolon », and KeyM is « , »; games/vkeys.js `also`)
         else if (is("map", e)) mapSize(mapEl.dataset.size === "small" ? "large" : mapEl.dataset.size === "large" ? "hidden" : "small");
@@ -704,7 +708,7 @@ export function mount(root, raceId, opts = {}) {
       }
       // the finger held is captured, so that a thumb sliding off the button does not stop the runner
       b.addEventListener("pointerdown", (e) => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { /* none */ }
-        if (k === "Space") punch(); else if (k === "View") setView(box.dataset.view === "scene" ? "map" : "scene"); else if (st.phase === "run") { if (!keys.has(k)) pressStep(k); keys.add(k); } });
+        if (k === "View") setView(box.dataset.view === "scene" ? "map" : "scene"); else if (st.phase === "run") { if (!keys.has(k)) pressStep(k); keys.add(k); } });
       for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, () => keys.delete(k));
       b.addEventListener("contextmenu", (e) => e.preventDefault());
     });
@@ -831,8 +835,8 @@ export function mount(root, raceId, opts = {}) {
       const tick = () => {
         if (stopped || st.phase !== "count") { el.hidden = true; return; }
         const s = Math.floor((performance.now() - t0) / 1000);
-        // at the long beep the runner sets off at ×0.5 at once (owner, 2026-11-28), any speed chosen from there
-        if (s >= 5) { el.hidden = true; el.textContent = ""; tone(1400, 0.7, 0.12); st.level = 0.5; showSpeed(); begin(); return; }
+        // at the long beep the runner sets off at ×1 at once (owner, 2026-11-28: ×0.5 until the speeds became 0-3, 2026-12-03)
+        if (s >= 5) { el.hidden = true; el.textContent = ""; tone(1400, 0.7, 0.12); st.level = 1; showSpeed(); begin(); return; }
         if (s !== shown) {
           shown = s;
           el.innerHTML = `<span class="vt-count-n">${5 - s}</span>`;   // a new element: its animation starts again
@@ -938,9 +942,8 @@ export function mount(root, raceId, opts = {}) {
       const n = nearest(); if (!n) return;
       const c = course[n.i], last = course.length - 1;
       if (n.i === st.next) {
-        st.splits.push(total()); st.next++; st.punchT = st.t; describe(); beep(n.i === last ? 2 : 1);
+        st.splits.push(total()); st.next++; st.punchT = st.t; describe(); beep(n.i === last ? 2 : 1); flash(n.i === last ? null : n.i, c.code);
         if (n.i === last) { finished(); return; }
-        toast(t("vt.punched", { n: n.i, code: c.code }));
       } else if (n.i === last) toast(t("vt.finishNotYet", { n: last - st.next }), false);
       else if (n.i < st.next) toast(t("vt.already", { code: c.code }), false);
       else toast(t("vt.wrong", { code: c.code, n: st.next }), false);
@@ -964,7 +967,19 @@ export function mount(root, raceId, opts = {}) {
         o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + s + 0.01);
       } catch (e) { /* no sound */ }
     }
-    const beep = (kind) => tone(kind === 2 ? 1320 : 2200, kind === 2 ? 0.5 : 0.12);
+    // a SIAC's beep at a control (a short high tone, loud), two at the finish; a phone vibrates too
+    const beep = (kind) => {
+      if (kind === 2) { tone(2730, 0.18, 0.2); setTimeout(() => tone(2730, 0.35, 0.2), 240); } else tone(2730, 0.22, 0.2);
+      try { navigator.vibrate?.(kind === 2 ? [120, 80, 200] : 120); } catch (e) { /* none */ }
+    };
+    // the punch shown large over the scene: the control's number and code (« Arrivée » at the finish), the screen's edge lit
+    let flashTimer = 0;
+    function flash(n, code) {
+      const el = $("#vt-punchflash", root);
+      el.innerHTML = n == null ? `<b>${t("vt.flash.finish")}</b>` : `<b>${n}</b><span>${t("vt.flash.code", { code })}</span>`;
+      el.hidden = false; el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+      clearTimeout(flashTimer); flashTimer = setTimeout(() => { el.hidden = true; }, 1600);
+    }
     // ---- the loop ----
     const MAX_FRAME = 0.25, SUB = 1 / 40;
     /** One sub-step of the race: `dt` seconds of real time (turning, the ground covered), `sdt` of race time (the clock). */
@@ -1064,13 +1079,14 @@ export function mount(root, raceId, opts = {}) {
       camera.lookAt(st.x + dx * look, y + (st.view === "first" ? 1.7 : 1.1) + Math.tan(st.pitch) * look, st.z + dz * look);
       sun.position.set(st.x + SUN.x * 120, y + SUN.y * 120, st.z + SUN.z * 120); sun.target.position.set(st.x, y, st.z);
       ENV?.update(now, st.x, y, st.z, st.yaw, st.pitch);
-      // the controls' cues: the glow and « Espace pour poinçonner » only for the control that can be punched (the next one, the
+      // the controls' cues: the glow and « Poste 34 — allez jusqu'au drapeau » only for the control that can be punched (the next one, the
       // finish once every control is); a control already punched shows no glow and says so, one out of order or the finish too
       // early says what a punch there would (owner, 2026-11-25: « Poste 34 — Espace pour poinçonner » stayed after punching it)
-      const n = nearest(), lastI = course.length - 1;
+      let n = nearest(), lastI = course.length - 1;
+      if (n && n.i === st.next && n.d <= AUTO_PUNCH && st.phase === "run") { punch(); n = nearest(); }   // the punch, by itself
       course.forEach((c, i) => { if (i) world.cue(i, i < st.next ? 0 : n && n.i === i && i === st.next ? 1 : Math.hypot(c.x - st.x, c.z - st.z) < 15 ? 0.25 : 0, now / 1000); });
       const cueEl = $("#vt-cue", root);
-      if (n && st.phase === "run") {
+      if (n && st.phase === "run" && $("#vt-punchflash", root).hidden) {   // (not over the punch's flash)
         const c = course[n.i], can = n.i === st.next;
         cueEl.textContent = can ? (n.i === lastI ? t("vt.cueFinish") : t("vt.cue", { code: c.code }))
           : n.i < st.next ? t("vt.already", { code: c.code }) : n.i === lastI ? t("vt.finishNotYet", { n: lastI - st.next }) : t("vt.wrong", { code: c.code, n: st.next });

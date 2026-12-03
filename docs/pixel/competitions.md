@@ -117,7 +117,7 @@ my: null | { course, at, started, done, dnf, t, run }, entrants: { <course>: n }
 - `countdown: true` — after « Partir »: the scene shows, the runner stands, **the map is a blank sheet in every view** (the
   briefing never shows the map either), a large 5 · 4 · 3 · 2 · 1 over the scene with a start clock's beeps (a short beep
   each second, a longer and higher one at zero); at zero the map appears, the race clock starts and **the runner sets off
-  at ×0.5 at once** (any speed chosen from there).
+  at ×1 at once** (any speed chosen from there; ×0.5 until the speeds became 0, ×1, ×2, ×3 on 2026-12-03).
 - `beforeStart: async () => true | string` — awaited when « Partir » is pressed, before the countdown; a string is an error
   shown on the briefing (the race does not start).
 - `noPause: true` — no pause button, Escape and a hidden tab do not pause, the race clock follows the wall clock (time with
