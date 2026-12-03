@@ -14,11 +14,12 @@
 //                                           an administrator: every event's)
 //   GET    /api/trainings/<event>           (the event's team) the event, its sign-up settings, its code and its participants
 //   PUT    /api/trainings/<event>           (team) { open, access, time, place, lat, lon, url, deadline, note }: the sign-up
-//                                           opened the first time, changed after
+//                                           opened the first time, changed after; { …, keep: true }: kept, still unopened
+//                                           (the « Inscriptions » assistant; the GET then gives it as `draft`)
 //   POST   /api/trainings/<event>/unlock    { code }: is it the club's code? (an account; limited) — the club's address lists its
 //                                           trainings (`locked`: no name, no analysis), its code opens those taking a code.
 //   POST   /api/trainings/<event>/pass      (team) { pass }: the club's code changed.
-//   PUT    … { access, hold: true }         (team) the training's access said at the event's creation (its sign-up opened) or in
+//   PUT    … { access, hold: true }         (team) the training's access said at the event's creation (its sign-up held unopened) or in
 //                                           « Modifier » (its state kept).
 //   POST   /api/trainings/<event>/slug      (team) { slug }: the club's address ozimut.com/e/<slug> under another name.
 //   POST   /api/trainings/<event>/code      (team) a new code: the link handed out before stops working
@@ -283,7 +284,9 @@ export async function onRequest(ctx) {
     const clubLink = org ? await clubLinkOf(env, org) : null;
     // (a list held since the event's creation for its access alone — `never` — reads as none: « Ouvrir les inscriptions »)
     const out = (r) => ({ clubLink, access: T.accessOf(r), event: { id: ev.id, name: ev.name, date: ev.date, club: clubName(ev), clubCode: org?.cc === "FR" && org.kind === "club" ? org.code : "" }, org: org ? { id: org.id, name: org.name } : null, today,
-      reg: r && !r.never ? { ...T.view(ev, r, { ...mine, manage: true, club: clubName(ev) }), code: r.code } : null });
+      reg: r && !r.never ? { ...T.view(ev, r, { ...mine, manage: true, club: clubName(ev) }), code: r.code } : null,
+      // what the assistant kept of a list not yet opened
+      draft: r && r.never ? Object.fromEntries(["access", "time", "place", "lat", "lon", "url", "deadline", "note"].map((k) => [k, r[k] ?? (k === "lat" || k === "lon" ? null : "")])) : null });
     if (method === "GET") {
       const r = await T.getReg(env, ev.id);
       await syncTraining(env, ev, T.accessOf(r), org).catch(() => {});       // (its analysis of before this rule: brought in line)
@@ -295,10 +298,11 @@ export async function onRequest(ctx) {
       let saved = null;
       const res = await T.mutate(env, ev.id, (r) => {
         // { access, hold: true }: who may open the training, said when the event is created or changed in « Modifier ». A new
-        // list is open at once (owner, 2026-12-01: a training made in Orga stayed out of Coach › Entraînements until someone
-        // opened its sign-up in the « Inscriptions » tab, which nobody thought of doing); an existing one keeps its state
+        // list waits, unopened, until its organisers publish it (owner, 2026-12-03 — from 2026-12-01 it was open at once): the
+        // « Inscriptions » tab's assistant opens on its first visit; an existing list keeps its state
         if (b.hold) {
           if (T.ACCESS.includes(b.access)) r.access = b.access;
+          if (r.fresh) { r.never = true; r.open = false; }
           delete r.fresh;
           r.org = org?.id || 0;
           saved = r;
@@ -306,6 +310,13 @@ export async function onRequest(ctx) {
         }
         const f = fieldsOf(b, r);
         if (f.error) return f;
+        // { keep: true } (the assistant, step by step or given up): what is typed kept, the list still unopened
+        if (b.keep && (r.never || r.fresh)) {
+          delete r.fresh;
+          Object.assign(r, f.fields, { open: false, never: true, org: org?.id || 0 });
+          saved = r;
+          return {};
+        }
         if (r.never && b.open === undefined) f.fields.open = true;
         delete r.never; delete r.fresh;
         Object.assign(r, f.fields, { org: org?.id || 0 });

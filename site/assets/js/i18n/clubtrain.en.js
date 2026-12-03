@@ -165,4 +165,18 @@ export default {
   "ct.lock.code.in": "The other names are hidden. Enter the club's code to see them and open the analysis.",
   "ct.lock.account.in": "The other names are hidden. To see them and open the analysis, you need an Ozimut account and the club's code: {a}sign in{b} or {c}create an account{d}.",
   "ct.lock.account.in.app": "The other names are hidden. To see them and open the analysis, you need an Ozimut account and the club's code: {a}sign in{b}.",
+  // the organisers' assistants (wizard.js, 2026-12-03)
+  "ct.wz.open": "Prepare the sign-up with the assistant",
+  "ct.wz.title": "Open the training's sign-up",
+  "ct.wz.s.when": "When",
+  "ct.wz.s.where": "Where",
+  "ct.wz.s.who": "Who",
+  "ct.wz.s.note": "Message",
+  "ct.wz.s.open": "Open",
+  "ct.wz.when.lede": "The meeting time, and until when to sign up. Everything is optional.",
+  "ct.wz.where.lede": "The meeting point: a name, GPS coordinates or a Google Maps link (one fills the other).",
+  "ct.wz.who.link": "The club's address: {url} — its code: {code}.",
+  "ct.wz.note.lede": "What runners need to know: equipment, duration, contact…",
+  "ct.wz.preview": "What runners will see",
+  "ct.wz.open.lede": "Check, then open: the training appears in Coach › Entraînements and you get the link to send.",
 };

@@ -58,6 +58,7 @@ import { replaceQuery } from "../app.js";
 import { clubAsk, exitButton } from "./mapanalysis.js";
 import { takeInbox } from "../pwa.js";
 import * as SW from "../sharewith.js";
+import { wizard, summary, seen, markSeen } from "../wizard.js";
 import { dateWords } from "../datewords.js";
 import { confirmBox, alertBox } from "../askbox.js";
 import { bindPicker, sourceOf } from "../orgmapuse.js";
@@ -1052,15 +1053,17 @@ function courseLenText(c, race, crow = "sh.len.km") {
 async function managePage(main, id, data, race, embed = false) {
   const A = data.analysis, kind = A.kind;
   const runnersHref = `${kind === "race" ? "#/analyse-competition" : "#/analyse-club"}?id=${id}`;
-  let sel = A.courses[0]?.n ?? null, stats = null, preview = null;
+  let sel = A.courses[0]?.n ?? null, stats = null, preview = null, wiz = null;
   main.innerHTML = html`
     <div class="sh-top">
       ${embed ? "" : html`<a class="btn btn-sm" href="${ORG_ROUTE}">← ${t("nav.orgAnalyses")}</a>`}
       <!-- in an event's tab, the event's chooser above names it (owner, 2026-11-12): no title, day or type again -->
       <b class="sh-title" ${raw(embed ? "hidden" : "")}>${A.title}</b><span class="muted" id="sh-m-facts" ${raw(embed ? "hidden" : "")}></span>
       <span class="tag" id="sh-m-state"></span><span class="muted sh-m-by" id="sh-m-by"></span>
-      <a class="btn btn-sm" href="${runnersHref}" target="_blank" rel="opener" title="${t("sh.m.asRunner.hint")}" style="margin-left:auto">${t("sh.org.asRunner")} ↗</a></div>
+      <button type="button" class="btn btn-sm" id="sh-wz-open" title="${t("sh.wz.open.tip")}" style="margin-left:auto">${t("sh.wz.open")}</button>
+      <a class="btn btn-sm" href="${runnersHref}" target="_blank" rel="opener" title="${t("sh.m.asRunner.hint")}">${t("sh.org.asRunner")} ↗</a></div>
     <div id="sh-editor"></div>
+    <div id="sh-wiz" hidden></div>
     <div class="sh-m" id="sh-m">
       <div class="sh-m-grid">
         <div class="sh-m-left">
@@ -1229,7 +1232,7 @@ async function managePage(main, id, data, race, embed = false) {
   // ---- the circuits: a row chosen shows its map; one drop zone for every way in (owner, 2026-11-04): an OCAD course-setting
   // project gives every circuit at once, a map (with its georeference, course file or one's trace) one circuit in the editor,
   // which takes the page's width while it is open
-  const editing = (on) => { $("#sh-m").hidden = on; if (!on) $("#sh-editor").innerHTML = ""; };
+  const editing = (on) => { $(wiz ? "#sh-wiz" : "#sh-m").hidden = on; if (!on) $("#sh-editor").innerHTML = ""; };
   const ctx = { A, id, kind, race, onChange: () => reload(), done: () => editing(false), ocad: (list) => take(list) };
 
   // ---- an OCAD course-setting project, read in place (owner, 2026-11-11: « this should all happen in one page »): the files
@@ -1240,7 +1243,7 @@ async function managePage(main, id, data, race, embed = false) {
   const nm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const raceCircuits = race ? [...new Set((race.docs || []).filter((d) => d.by !== "category").flatMap((d) => (d.classes || []).map((k) => k.name)))] : [];
   // imp.club: « Une carte du club » taken (docs/clubs/design.md §2, orgmapuse.js) — its source kept with the circuits drawn on it
-  const imp = { got: [], read: null, err: "", busy: false, note: "", frac: null, on: new Map(), circ: new Map(), renders: new Map(), prev: null, consent: false, keep: true, token: null, club: null };
+  const imp = { got: [], read: null, err: "", busy: false, note: "", frac: null, on: new Map(), circ: new Map(), renders: new Map(), prev: null, keep: true, token: null, club: null };
   const clearImp = () => { Object.assign(imp, { got: [], read: null, err: "", busy: false, note: "", frac: null, prev: null, token: null, club: null }); imp.on.clear(); imp.circ.clear(); imp.renders.clear(); };
   /** The club map's source, when the circuits' map is the club's file. */
   const clubOf = (read) => (imp.club && imp.club.files.includes(read?.info?.map) ? sourceOf(imp.club) : null);
@@ -1316,7 +1319,6 @@ async function managePage(main, id, data, race, embed = false) {
     const note = (s, frac = null) => { imp.note = s; imp.frac = frac; say?.(s); const el = $("#sh-imp-note"); if (el) el.textContent = s; const b = $("#sh-imp-bar"); if (b) { b.hidden = frac == null; setBar(b.querySelector("progress"), frac); } return false; };
     const pick = picked();
     if (!pick.length) return note(t("sh.ocad.none"));
-    if (!imp.consent) return note(t("sh.e.consentNeeded"));
     const byName = new Map(A.courses.map((c) => [nm(c.name), c]));
     if (A.courses.length + pick.filter(({ d }) => !byName.has(nm(d.name))).length > 12) return note(t("sh.ocad.max"));
     imp.busy = true; coursesCard();
@@ -1387,7 +1389,6 @@ async function managePage(main, id, data, race, embed = false) {
           <td class="r num">${d.nCtrl}</td>
           ${raceCircuits.length ? html`<td><select data-k="${i}" ${raw(dis)}><option value="">—</option>${raceCircuits.map((c) => html`<option ${raw(imp.circ.get(i) === c ? "selected" : "")}>${c}</option>`)}</select></td>` : ""}</tr>`)}</tbody></table></div>
       ${imp.err ? html`<p class="sh-imp-err">${imp.err}</p>` : html`<p class="hint">${n ? tn("sh.imp.onSave", n) : t("sh.ocad.none")} ${t("sh.imp.click")}</p>`}
-      <label class="an-opt"><input type="checkbox" id="sh-imp-ok" ${raw(imp.consent ? "checked" : "")} ${raw(dis)}> ${t("sh.e.consent")}</label>
       <label class="an-opt" title="${t("sh.imp.keep.tip")}"><input type="checkbox" id="sh-imp-keep" ${raw(imp.keep ? "checked" : "")} ${raw(dis)}> ${t("sh.imp.keep")}</label>
       <div class="row sh-imp-go"><button type="button" class="btn btn-sm" id="sh-imp-cancel" ${raw(dis)}>${t("sh.imp.drop")}</button><span class="muted" id="sh-imp-note">${imp.note}</span></div>
       <div id="sh-imp-bar" ${raw(imp.frac == null ? "hidden" : "")}>${raw(bar(imp.frac))}</div></div>`;
@@ -1395,7 +1396,6 @@ async function managePage(main, id, data, race, embed = false) {
   function bindImp(box) {
     $("#sh-imp-cancel", box)?.addEventListener("click", () => { clearImp(); coursesCard(); syncReady(); showMap(); });
     $("#sh-imp-keep", box)?.addEventListener("change", (e) => { imp.keep = e.target.checked; });
-    $("#sh-imp-ok", box)?.addEventListener("change", (e) => { imp.consent = e.target.checked; if (imp.consent && imp.note === t("sh.e.consentNeeded")) { imp.note = ""; $("#sh-imp-note").textContent = ""; } });
     $$("[data-o]", box).forEach((cb) => cb.addEventListener("change", () => {
       imp.on.set(Number(cb.dataset.o), cb.checked);
       const n = picked().length, h = $(".sh-imp > .hint", box);
@@ -1537,7 +1537,149 @@ async function managePage(main, id, data, race, embed = false) {
     if (!(await confirmBox(t("sh.delete.confirm"), { ok: t("sh.delete") }))) return;
     try { await api(`/${id}`, { method: "DELETE", key: keyOf(id) }); location.hash = ORG_ROUTE; } catch (e) { alertBox(errText(e)); }
   });
+  // ---- the assistant (owner, 2026-12-03): a new analysis made ready and published step by step — its circuits, their check,
+  // its name, its access, what the runners may do, then « Publier ». Opened by itself on this browser's first visit of a draft
+  // never published; the top line's button opens it again. Each step is kept when left (the analysis a draft until the last
+  // step's buttons), so « Annuler » keeps every answer. The circuits' steps lay the page's own circuits card and map in the
+  // assistant, and put them back when left.
+  const secCourses = $("#sh-m-courses"), secMap = $(".sh-m-mapcard"), homeOf = [secCourses.parentNode, secCourses.nextSibling, secMap.parentNode, secMap.nextSibling];
+  const home = () => { homeOf[0].insertBefore(secCourses, homeOf[1]); homeOf[2].insertBefore(secMap, homeOf[3]); };
+  const lend = (body, top = "") => {
+    body.innerHTML = html`${raw(top)}<div class="sh-m-grid sh-wz-grid"><div class="sh-m-left" id="sh-wz-left"></div></div>`;
+    $("#sh-wz-left", body).appendChild(secCourses); $(".sh-wz-grid", body).appendChild(secMap);
+    coursesCard(); showMap();
+  };
+  const OPT_DEFAULT = { upload: true, openOnly: false, mymaps: true, export: true, notes: true, variants: true, view3d: true, video: true, routes: true };
+  function openWizard() {
+    if (wiz) return;
+    markSeen(`an.${id}`);
+    const W = { title: A.title, date: A.date, orgName: A.orgName || "", vis: A.vis, code: !!(A.vis === "club" && A.code), codev: "", visitors: !!A.visitors, pw: "", opts: { ...OPT_DEFAULT, ...(A.opts || {}) } };
+    const put = async (body) => { const r = await api(`/${id}`, { method: "PUT", body, key: keyOf(id) }); Object.assign(A, r.analysis); };
+    const kept = (body) => put(body).catch((e) => { throw new Error(errText(e)); });
+    const v = (sel) => $(sel, $("#sh-wiz"));
+    const accBody = () => {
+      if (A.tr) return {};
+      const b = { vis: W.vis, visitors: W.vis === "public" && W.visitors };
+      if (W.vis === "password" && W.pw) b.password = W.pw;
+      if (W.vis === "club") { b.code = W.code; if (W.code && W.codev) b.password = W.codev; }
+      return b;
+    };
+    const warnings = () => A.courses.flatMap((c) => {
+      const P = c.controls || [], out = [];
+      if (!validGeo(c.geo)) out.push(t("sh.wz.w.noGeo", { c: c.name }));
+      if (P.filter((p) => p.kind === "control").length < 2) out.push(t("sh.wz.w.few", { c: c.name }));
+      if (!P.some((p) => p.kind === "finish")) out.push(t("sh.wz.w.noFinish", { c: c.name }));
+      if (!P.some((p) => p.kind === "start")) out.push(t("sh.wz.w.noStart", { c: c.name }));
+      return out;
+    });
+    const accText = () => (A.tr ? t("sh.wz.acc.event") : `${t(`sh.vis.${W.vis}.long`)}${W.vis === "club" && W.code ? ` · ${t("sh.code")}` : ""}${W.vis === "public" && W.visitors ? ` · ${t("sh.visitors")}` : ""}`);
+    const at = atValue(A);
+    const steps = [
+      { key: "courses", label: t("sh.wz.s.courses"),
+        draw: (body) => lend(body, html`<p class="muted">${t("sh.wz.courses.lede")}</p>`),
+        check: async () => {
+          if (pendingCount()) {
+            if (!(await addImport())) return imp.note || t("sh.ocad.none");
+            if (imported) { imported = false; await reload(); }
+          }
+          if (imp.got.length && !imp.read && !imp.err) return t("sh.ocad.reading", { f: imp.got.map((f) => f.name).join(", ") });
+          return A.courses.length ? null : t("sh.m.draft.empty");
+        },
+        leave: async () => { home(); } },
+      { key: "check", label: t("sh.wz.s.check"),
+        draw: (body) => { const w = warnings();
+          lend(body, html`<p class="muted">${t("sh.wz.check.lede")}</p>${w.length ? html`<div class="notice"><div><b>${t("sh.wz.check.warn")}</b><ul>${w.map((x) => html`<li>${x}</li>`)}</ul></div></div>`
+            : html`<div class="notice ok"><div>${t("sh.wz.check.ok")}</div></div>`}`); },
+        check: () => (A.courses.length ? null : t("sh.m.draft.empty")),
+        leave: async () => { home(); } },
+      { key: "about", label: t("sh.wz.s.about"),
+        draw: (body) => { body.innerHTML = html`<p class="muted">${t("sh.wz.about.lede")}</p><div class="filters sh-m-fields">
+          <label class="field"><span>${t("sh.col.title")}</span><input type="text" id="sh-wz-title" value="${W.title}" maxlength="120"></label>
+          <label class="field"><span>${t("f.date")}</span><input type="date" id="sh-wz-date" value="${W.date}"></label>
+          <label class="field" title="${t("sh.s.org.tip")}"><span>${t("sh.s.org")}</span><input type="text" id="sh-wz-org" value="${W.orgName}" maxlength="80" placeholder="${t("sh.s.org.ph")}"></label></div>`; },
+        check: () => (v("#sh-wz-title").value.trim() ? null : t("sh.wz.err.title")),
+        leave: () => { W.title = v("#sh-wz-title").value.trim() || W.title; W.date = v("#sh-wz-date").value || W.date; W.orgName = v("#sh-wz-org").value.trim();
+          return kept({ title: W.title, date: W.date, ...(W.orgName !== (A.orgName || "") ? { orgName: W.orgName } : {}) }); } },
+      { key: "access", label: t("sh.wz.s.access"),
+        draw: (body) => {
+          body.innerHTML = A.tr ? html`<p>${t("sh.wz.acc.event")}</p><p class="muted">${t(`sh.m.live.${A.vis === "club" && A.code ? "clubCode" : A.vis}`, { where: t("sh.m.where") })}</p>`
+            : html`<p class="muted">${t("sh.wz.access.lede")}</p><div class="wz-choices">${["public", "club", "password"].map((x) => html`<label class="check">
+              <input type="radio" name="sh-wz-vis" value="${x}" ${raw(W.vis === x ? "checked" : "")}><span><b>${t(`sh.vis.${x}.long`)}</b></span></label>
+              ${x === "public" ? html`<label class="an-opt wz-sub" data-for="public" title="${t("sh.visitors.hint")}"><input type="checkbox" id="sh-wz-visitors" ${raw(W.visitors ? "checked" : "")}> ${t("sh.visitors")}</label>` : ""}
+              ${x === "club" ? html`<div class="wz-sub" data-for="club"><label class="an-opt" title="${t("sh.code.tip")}"><input type="checkbox" id="sh-wz-code" ${raw(W.code ? "checked" : "")}> ${t("sh.code")}</label>
+                <input type="text" id="sh-wz-codev" style="width:160px" autocomplete="off" aria-label="${t("ma.code")}" value="${W.codev}" placeholder="${A.code ? t("sh.pw.keep") : t("sh.pw.ph")}"></div>` : ""}
+              ${x === "password" ? html`<label class="field wz-sub" data-for="password"><span>${t("sh.pw.new")}</span><input type="text" id="sh-wz-pw" style="width:160px" autocomplete="off" value="${W.pw}" placeholder="${A.vis === "password" ? t("sh.pw.keep") : ""}"></label>` : ""}`)}</div>`;
+          body.insertAdjacentHTML("beforeend", html`<p class="sh-s-share"><button type="button" class="btn btn-sm" id="sh-wz-share">${t("sw.btn.an")}</button> <span class="hint">${t("sw.btn.an.hint")}</span></p>`);
+          const sync = () => { const x = $("input[name=sh-wz-vis]:checked", body)?.value; $$("[data-for]", body).forEach((el) => { el.hidden = el.dataset.for !== x; }); };
+          $$("input[name=sh-wz-vis]", body).forEach((r) => r.addEventListener("change", sync)); sync();
+          $("#sh-wz-codev", body)?.addEventListener("input", (e) => { if (e.target.value) $("#sh-wz-code", body).checked = true; });
+          $("#sh-wz-share", body).addEventListener("click", () => SW.open({ kind: "an", ref: id, title: A.title }));
+        },
+        check: () => {
+          if (A.tr) return null;
+          const vis = $("input[name=sh-wz-vis]:checked", $("#sh-wiz"))?.value, code = v("#sh-wz-code")?.checked, cv = v("#sh-wz-codev")?.value || "", pw = v("#sh-wz-pw")?.value || "";
+          if (vis === "club" && code && ((!A.code && !cv) || (cv && cv.length < 2))) return t("ma.code.short");
+          if (vis === "password" && A.vis !== "password" && pw.length < 2) return t("ma.code.short");
+          return null;
+        },
+        leave: () => {
+          if (A.tr) return Promise.resolve();
+          W.vis = $("input[name=sh-wz-vis]:checked", $("#sh-wiz"))?.value || W.vis; W.visitors = !!v("#sh-wz-visitors")?.checked;
+          W.code = !!v("#sh-wz-code")?.checked; W.codev = v("#sh-wz-codev")?.value || ""; W.pw = v("#sh-wz-pw")?.value || "";
+          // a code or password too short is not sent: kept typed, said by the step's check when moving on
+          const b = accBody();
+          if (b.password && b.password.length < 2) delete b.password;
+          if (b.vis === "club" && b.code && !A.code && !b.password) b.code = false;
+          if (b.vis === "password" && A.vis !== "password" && !b.password) return Promise.resolve();
+          return kept(b);
+        } },
+      { key: "opts", label: t("sh.wz.s.opts"),
+        draw: (body) => { body.innerHTML = html`<p class="muted">${t("sh.wz.opts.lede")}</p>
+          <ul class="sh-m-opts">${OPT_KEYS.map((k) => html`<li><label class="sh-m-opt"><input type="checkbox" data-wopt="${k}" ${raw(W.opts[k] ? "checked" : "")}>
+            <span><b>${t(`sh.opt.${k}`)}</b><span class="muted">${t(`sh.opt.${k}.hint`)}</span></span></label></li>`)}</ul>
+          <p><button type="button" class="btn btn-sm" id="sh-wz-defaults">${t("sh.wz.opts.defaults")}</button></p>`;
+          $("#sh-wz-defaults", body).addEventListener("click", () => { for (const k of OPT_KEYS) { const cb = $(`[data-wopt=${k}]`, body); if (cb) cb.checked = !!OPT_DEFAULT[k]; } }); },
+        leave: () => { for (const cb of $$("[data-wopt]", $("#sh-wiz"))) W.opts[cb.dataset.wopt] = cb.checked; return kept({ opts: W.opts }); } },
+      { key: "publish", label: t("sh.wz.s.publish"),
+        draw: (body) => {
+          const yes = t("sh.wz.yes"), no = t("sh.wz.no");
+          body.innerHTML = html`<p class="muted">${t(A.draft ? "sh.wz.publish.lede" : "sh.wz.publish.live")}</p>${summary([
+            [t("sh.courses"), A.courses.map((c) => c.name).join(", "), 0],
+            [t("sh.col.title"), W.title, 2], [t("f.date"), fmtDate(W.date), 2], [t("sh.s.org"), W.orgName, 2],
+            [t("sh.col.access"), accText(), 3],
+            [t("sh.wz.s.opts"), OPT_KEYS.filter((k) => k !== "openOnly").map((k) => `${t(`sh.opt.${k}`)} : ${W.opts[k] ? yes : no}`).join(" · "), 4]])}
+            ${A.draft ? html`<div class="sh-s-at wz-later"><span>${t("sh.wz.later")}</span><input type="date" id="sh-wz-at" value="${at.day}" aria-label="${t("sh.m.atDay")}">
+              <span>${t("sh.m.atJoin")}</span><input type="text" id="sh-wz-attime" class="sh-s-time" value="${at.time}" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="${t("df.ph.time")}" aria-label="${t("sh.m.atTime")}"></div>` : ""}`;
+        },
+        actions: [
+          { label: t(A.draft ? "sh.wz.pubNow" : "sh.wz.done"), primary: true, run: async () => {
+            try { await put({ draft: false }); } catch (e) { return errText(e); }
+            closeWizard(); return null; } },
+          ...(A.draft ? [{ label: t("sh.wz.pubLater"), run: async () => {
+            const day = v("#sh-wz-at").value, time = parseTime(v("#sh-wz-attime").value), when = day && time ? new Date(`${day}T${time}`) : null;
+            if (!when || !(when.getTime() > Date.now())) return t("sh.m.atFuture");
+            try { await put({ draft: true, openAt: when.toISOString() }); } catch (e) { return errText(e); }
+            closeWizard(); return null; } }] : []),
+        ] },
+    ];
+    $("#sh-m").hidden = true;
+    const host = $("#sh-wiz");
+    host.hidden = false;
+    wiz = wizard(host, { title: t("sh.wz.title"), steps, onCancel: () => closeWizard(true) });
+  }
+  function closeWizard(cancelled = false) {
+    if (!wiz) return;
+    if (secCourses.parentNode !== homeOf[0]) home();
+    if (!cancelled) wiz.close();
+    wiz = null;
+    const host = $("#sh-wiz"); host.hidden = true; host.innerHTML = "";
+    $("#sh-m").hidden = false;
+    head(); pubCard(); coursesCard(); optsCard(); statsCard(); showMap();
+  }
+  $("#sh-wz-open").addEventListener("click", openWizard);
+
   head(); pubCard(); coursesCard(); optsCard(); statsCard(); showMap(); loadStats(); thumbsDue();
+  if (A.draft && !A.openAt && !seen(`an.${id}`)) openWizard();
   return { title: A.title, cleanup: () => mv.destroy() };
 }
 
@@ -1561,7 +1703,6 @@ async function editor(box, ctx) {
     <div class="sh-e-work"><div class="sh-map sh-e-map"><canvas id="sh-e-canvas"></canvas>
         <div class="an-tools"><button type="button" class="btn btn-sm" id="sh-e-zin">+</button><button type="button" class="btn btn-sm" id="sh-e-zout">−</button><button type="button" class="btn btn-sm" id="sh-e-fit">▭</button></div></div>
       <aside class="sh-panel" id="sh-e-side"></aside></div>
-    <label class="an-opt" style="margin-top:8px"><input type="checkbox" id="sh-e-consent"> ${t("sh.e.consent")}</label>
     <div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn btn-primary" id="sh-e-save">${t("sh.course.save")}</button>
       <button type="button" class="btn btn-sm" id="sh-e-cancel">${t("sh.cancel")}</button><span class="muted" id="sh-e-note"></span></div></div>`;
   const mv = mapView($("#sh-e-canvas"), {
@@ -1759,7 +1900,6 @@ async function editor(box, ctx) {
     if ((st.mapFile || !course) && nearlyBlank(st.image)) return (note.textContent = t("sh.e.blankMap"));
     if (!validGeo(st.geo)) return (note.textContent = t("sh.e.needGeo"));
     if (st.controls.length < 2) return (note.textContent = t("sh.e.noCtrls"));
-    if (st.mapFile && !$("#sh-e-consent").checked) return (note.textContent = t("sh.e.consentNeeded"));
     const n = course?.n ?? Math.max(-1, ...A.courses.map((c) => c.n)) + 1;
     // the course printed on the map: most of its controls on circles read there (the replay then does not draw it again)
     const rings = st.detect?.controls || [], ctl = st.controls.filter((p) => p.kind === "control");

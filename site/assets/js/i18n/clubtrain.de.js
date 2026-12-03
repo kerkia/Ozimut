@@ -165,4 +165,18 @@ export default {
   "ct.lock.code.in": "Die Namen der anderen Angemeldeten sind verborgen. Gib den Code des Vereins ein, um sie zu sehen und die Analyse zu öffnen.",
   "ct.lock.account.in": "Die Namen der anderen Angemeldeten sind verborgen. Um sie zu sehen und die Analyse zu öffnen, brauchst du ein Ozimut-Konto und den Code des Vereins: {a}Melde dich an{b} oder {c}erstelle ein Konto{d}.",
   "ct.lock.account.in.app": "Die Namen der anderen Angemeldeten sind verborgen. Um sie zu sehen und die Analyse zu öffnen, brauchst du ein Ozimut-Konto und den Code des Vereins: {a}Melde dich an{b}.",
+  // the organisers' assistants (wizard.js, 2026-12-03)
+  "ct.wz.open": "Anmeldung mit dem Assistenten vorbereiten",
+  "ct.wz.title": "Anmeldung zum Training öffnen",
+  "ct.wz.s.when": "Wann",
+  "ct.wz.s.where": "Wo",
+  "ct.wz.s.who": "Wer",
+  "ct.wz.s.note": "Nachricht",
+  "ct.wz.s.open": "Öffnen",
+  "ct.wz.when.lede": "Die Uhrzeit des Treffpunkts und bis wann man sich anmeldet. Alles ist optional.",
+  "ct.wz.where.lede": "Der Treffpunkt: ein Name, GPS-Koordinaten oder ein Google-Maps-Link (das eine füllt das andere).",
+  "ct.wz.who.link": "Die Adresse des Vereins: {url} — sein Code: {code}.",
+  "ct.wz.note.lede": "Was die Läufer wissen müssen: Ausrüstung, Dauer, Kontakt…",
+  "ct.wz.preview": "Was die Läufer sehen werden",
+  "ct.wz.open.lede": "Prüfe und öffne dann: Das Training erscheint in Coach › Trainings, und du erhältst den Link zum Versenden.",
 };

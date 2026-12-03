@@ -165,4 +165,18 @@ export default {
   "ct.lock.code.in": "Los nombres de los demás inscritos están ocultos. Introduce el código del club para verlos y abrir el análisis.",
   "ct.lock.account.in": "Los nombres de los demás inscritos están ocultos. Para verlos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b} o {c}crea una cuenta{d}.",
   "ct.lock.account.in.app": "Los nombres de los demás inscritos están ocultos. Para verlos y abrir el análisis, necesitas una cuenta de Ozimut y el código del club: {a}inicia sesión{b}.",
+  // the organisers' assistants (wizard.js, 2026-12-03)
+  "ct.wz.open": "Preparar las inscripciones con el asistente",
+  "ct.wz.title": "Abrir las inscripciones al entrenamiento",
+  "ct.wz.s.when": "Cuándo",
+  "ct.wz.s.where": "Dónde",
+  "ct.wz.s.who": "Quién",
+  "ct.wz.s.note": "Mensaje",
+  "ct.wz.s.open": "Abrir",
+  "ct.wz.when.lede": "La hora de encuentro y hasta cuándo inscribirse. Todo es opcional.",
+  "ct.wz.where.lede": "El punto de encuentro: un nombre, coordenadas GPS o un enlace de Google Maps (uno rellena el otro).",
+  "ct.wz.who.link": "La dirección del club: {url} — su código: {code}.",
+  "ct.wz.note.lede": "Lo que deben saber los corredores: material, duración, contacto…",
+  "ct.wz.preview": "Lo que verán los corredores",
+  "ct.wz.open.lede": "Revisa y abre: el entrenamiento aparece en Coach › Entrenamientos y obtienes el enlace para enviar.",
 };

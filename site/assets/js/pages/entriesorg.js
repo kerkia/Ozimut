@@ -19,6 +19,7 @@ import { readCsv } from "../chrono/io/oecsv.js";
 import { readIof } from "../chrono/io/iofxml.js";
 import { parse as readStarts } from "../localstart.js";
 import { check as drawChecks, oChecklist, saveOChecklist } from "../startchecks.js";
+import { wizard, summary, seen, markSeen } from "../wizard.js";
 
 const STEPS = ["inscriptions", "horaires", "depart"];
 const uid = () => `k${Math.random().toString(36).slice(2, 8)}`;
@@ -82,9 +83,11 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
   // =========================================================================================================================
   // 1. Inscriptions
   // =========================================================================================================================
+  let dlBound = false;
   async function stepEntries() {
     box.innerHTML = html`
       <section class="card" style="margin-bottom:16px"><details id="eo-set-d" ${!F() || F().state === "draft" ? "open" : ""}><summary class="card-head en-sum"><h2>${t("ent.org.settings")}</h2></summary>
+        ${!F() || F().state === "draft" ? html`<div class="card-body" style="padding-bottom:0"><button type="button" class="btn btn-primary" id="eo-wz">${t("ent.wz.open")}</button></div>` : ""}
         <div class="card-body" id="eo-settings"></div></details></section>
       <section class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>${t("ent.org.list")}</h2><div class="hint" id="eo-counts"></div></div>
         <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-dl="csv">${t("ent.org.dl.csv")}</button>
@@ -95,7 +98,7 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
         <div class="card-body" id="eo-import"></div></section>
       <section class="card"><div class="card-head"><h2>${t("ent.org.hand")}</h2></div><div class="card-body" id="eo-hand"></div></section>`;
     drawSettings(); drawList(); drawImport(); drawHand();
-    box.addEventListener("click", (e) => { const d = e.target.closest("[data-dl]"); if (d) download(`/${id}/export?f=${d.dataset.dl}`, `entries.${d.dataset.dl === "iofxml" ? "xml" : "csv"}`); });
+    if (!dlBound) { dlBound = true; box.addEventListener("click", (e) => { const d = e.target.closest("[data-dl]"); if (d) download(`/${id}/export?f=${d.dataset.dl}`, `entries.${d.dataset.dl === "iofxml" ? "xml" : "csv"}`); }); }
     // the entries in the event's Chrono log (its welcome desk), then at every change (functions/_lib/entrychrono.js)
     box.querySelector("[data-chrono]")?.addEventListener("click", async (e) => {
       const b = e.currentTarget;
@@ -125,15 +128,15 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
     const [od, oh] = split(c.opens), [cd, ch] = split(c.closes), [ld, lh] = split(c.late_until);
     const n = (k) => live().filter((e) => e.class_id === k).length;
     $("#eo-settings").innerHTML = html`
-      <div class="bo-status" role="radiogroup" aria-label="${t("ent.org.state")}">${["draft", "open", "closed"].map((s) => html`<label class="check">
+      <div class="bo-status" data-sec="state" role="radiogroup" aria-label="${t("ent.org.state")}">${["draft", "open", "closed"].map((s) => html`<label class="check">
         <input type="radio" name="eo-state" value="${s}" ${c.state === s ? "checked" : ""}> <b>${t(`ent.org.st.${s}`)}</b> <span class="muted">${t(`ent.org.st.${s}.hint`)}</span></label>`)}</div>
-      <div class="filters bo-fields">
+      <div class="filters bo-fields" data-sec="dates">
         <label class="field"><span>${t("ent.org.opens")}</span><span class="row" style="gap:6px"><input type="date" id="eo-od" value="${od}" max="${ev.date}"><input type="time" id="eo-oh" value="${oh || "00:00"}"></span></label>
         <label class="field"><span>${t("ent.org.closesAt")}</span><span class="row" style="gap:6px"><input type="date" id="eo-cd" value="${cd}" max="${ev.date}"><input type="time" id="eo-ch" value="${ch || "23:59"}"></span></label>
         <label class="field"><span>${t("ent.org.late")}</span><span class="row" style="gap:6px"><input type="date" id="eo-ld" value="${ld}" max="${ev.date}"><input type="time" id="eo-lh" value="${lh || "23:59"}"></span></label>
         <label class="field"><span>${t("ent.org.places")}</span><input id="eo-places" type="number" min="1" value="${c.places || ""}" style="width:90px" placeholder="${t("ent.org.nolimit")}"></label>
       </div>
-      <h3 class="bo-h">${t("ent.org.classes")}</h3>
+      <div data-sec="classes"><h3 class="bo-h">${t("ent.org.classes")}</h3>
       <div class="table-wrap"><table class="data compact eo-classes"><thead><tr><th>${t("ent.org.c.name")}</th><th>${t("ent.org.c.course")}</th><th>${t("ent.org.c.cats")}</th>
         <th>${t("ent.org.c.places")}</th><th>${t("ent.org.c.price")}</th><th class="r">${t("ent.org.c.n")}</th><th></th></tr></thead>
         <tbody>${c.classes.map((k, i) => html`<tr data-i="${i}"><td><input data-f="name" value="${k.name}" maxlength="60" style="width:130px"></td>
@@ -147,8 +150,8 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
       <div class="row" style="gap:8px;flex-wrap:wrap;margin:8px 0 14px"><button type="button" class="btn btn-sm" id="eo-c-add">+ ${t("ent.org.c.add")}</button>
         <button type="button" class="btn btn-sm" data-sugg="courses">${t("ent.org.c.fromCourses")}</button>
         ${packFor(ev.country).courses?.length ? html`<button type="button" class="btn btn-sm" data-sugg="colours">${t("ent.org.c.colours")}</button>` : ""}
-        <button type="button" class="btn btn-sm" data-sugg="cats">${t("ent.org.c.cats.add")}</button></div>
-      <h3 class="bo-h">${t("ent.org.prices")}</h3>
+        <button type="button" class="btn btn-sm" data-sugg="cats">${t("ent.org.c.cats.add")}</button></div></div>
+      <div data-sec="prices"><h3 class="bo-h">${t("ent.org.prices")}</h3>
       <div class="filters bo-fields">
         <label class="field"><span>${t("ent.org.currency")}</span><select id="eo-cur">${CURRENCIES.map((x) => html`<option ${x === P.currency ? "selected" : ""}>${x}</option>`)}</select></label>
         <label class="field"><span>${t("ent.org.rent")}</span><input id="eo-rent" value="${moneyField(P.rent)}" style="width:80px" inputmode="decimal"></label>
@@ -171,13 +174,13 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
           <td><input data-f="amount" value="${moneyField(o.amount) || "0"}" style="width:70px" inputmode="decimal"></td>
           <td class="r"><button type="button" class="icon-btn" data-odel="${i}" aria-label="${t("ent.org.c.del")}">✕</button></td></tr>`)}</tbody></table></div>
       <div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 10px"><button type="button" class="btn btn-sm" id="eo-o-add">+ ${t("ent.org.o.add")}</button></div>
-      <div class="en-preview" id="eo-preview">${raw(previewHtml())}</div>
-      <h3 class="bo-h">${t("ent.org.fields")}</h3>
+      <div class="en-preview" id="eo-preview">${raw(previewHtml())}</div></div>
+      <div data-sec="fields"><h3 class="bo-h">${t("ent.org.fields")}</h3>
       <div class="filters bo-fields">
         <label class="field"><span>${t("ent.org.f.card")}</span><select id="eo-card">${["no", "ask", "require"].map((x) => html`<option value="${x}" ${c.fields.card === x ? "selected" : ""}>${t(`ent.org.f.card.${x}`)}</option>`)}</select></label>
         <label class="check" style="align-self:flex-end"><input type="checkbox" id="eo-birth" ${c.fields.birth ? "checked" : ""}> ${t("ent.org.f.birth")}</label>
-        <label class="check" style="align-self:flex-end"><input type="checkbox" id="eo-fnote" ${c.fields.note ? "checked" : ""}> ${t("ent.org.f.note")}</label></div>
-      <h3 class="bo-h">${t("ent.org.pay")}</h3>
+        <label class="check" style="align-self:flex-end"><input type="checkbox" id="eo-fnote" ${c.fields.note ? "checked" : ""}> ${t("ent.org.f.note")}</label></div></div>
+      <div data-sec="pay"><h3 class="bo-h">${t("ent.org.pay")}</h3>
       <div class="filters bo-fields">
         <label class="check" style="align-self:flex-end"><input type="checkbox" id="eo-transfer" ${c.pay.transfer !== false ? "checked" : ""}> ${t("ent.org.pay.transfer")}</label>
         <label class="check" style="align-self:flex-end"><input type="checkbox" id="eo-desk" ${c.pay.desk ? "checked" : ""}> ${t("ent.org.pay.desk")}</label>
@@ -189,10 +192,10 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
           <label class="field"><span>BIC</span><input id="eo-bic" value="${c.pay.bic || ""}" maxlength="11" style="width:110px"></label></div>`}
       <label class="field" style="margin:4px 0 10px"><span>${t("ent.org.pay.note")}</span><input id="eo-paynote" value="${c.pay.note || ""}" maxlength="600"></label>
       <label class="field" style="margin:4px 0 10px"><span>${t("ent.org.refund")}</span><input id="eo-refund" value="${c.refund_rule || ""}" maxlength="600" placeholder="${t("ent.org.refund.ph")}"></label>
-      <label class="field" style="margin:4px 0 14px"><span>${t("ent.org.note")}</span><textarea id="eo-note" rows="2" maxlength="1000" placeholder="${t("bk.org.note.ph")}">${c.note || ""}</textarea></label>
+      <label class="field" style="margin:4px 0 14px"><span>${t("ent.org.note")}</span><textarea id="eo-note" rows="2" maxlength="1000" placeholder="${t("bk.org.note.ph")}">${c.note || ""}</textarea></label></div>
       <div id="eo-s-err"></div>
-      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-primary" id="eo-save">${t("ent.org.save")}</button></div>
-      ${F() && F().state !== "draft" ? html`<div class="notice info" style="margin-top:14px"><div>${t("ent.org.share")}
+      <div class="row" data-sec="save" style="gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn btn-primary" id="eo-save">${t("ent.org.save")}</button></div>
+      ${F() && F().state !== "draft" ? html`<div class="notice info" data-sec="save" style="margin-top:14px"><div>${t("ent.org.share")}
         <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><input readonly value="${share}" id="eo-link" style="flex:1;min-width:240px">
         <button type="button" class="btn btn-sm" id="eo-copy">${t("bk.org.copy")}</button></div></div></div>` : ""}`;
   }
@@ -757,8 +760,86 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
     if (race?.key && $("#eo-old")) (await import("./orgstarts.js")).deposit($("#eo-old"), race, { base });
   }
 
+  // =========================================================================================================================
+  // The assistant (owner, 2026-12-03): the entry form's first setting, step by step, ending with its opening. Each step shows a
+  // part of the settings' own form (`data-sec`, the others hidden: the same fields, keep() and handlers), kept as a draft on
+  // the server when left, so « Annuler » keeps every answer; opened by itself on this browser's first visit of a competition
+  // without an entry form.
+  // =========================================================================================================================
+  function assistant() {
+    markSeen(`en.${ev.id}`);
+    cfg = cfg || startCfg();
+    // a part of the form, as it is typed, kept unopened on the server (an entry form already open keeps its state)
+    const keepDraft = async () => {
+      const err = keep();
+      if (err) throw new Error(err);
+      const y = await call("PUT", `/${id}/form`, { ...cfg, state: F()?.state && F().state !== "draft" ? F().state : "draft" });
+      if (!y.ok) throw new Error(errText(y.data.error, { name: y.data.name || "" }));
+      st.form = y.data.form; st.bank = y.data.bank;
+      drawState();
+    };
+    const part = (sec, lede) => (body) => {
+      body.innerHTML = html`<p class="muted">${lede}</p><div id="eo-settings" class="eo-wz" data-wz="${sec}"></div><div id="eo-s-err" hidden></div>`;
+      drawSettings();
+    };
+    const steps = [
+      { key: "dates", label: t("ent.wz.s.dates"), draw: part("dates", t("ent.wz.dates.lede")),
+        check: () => { keep(); return cfg.closes ? null : t("ent.wz.err.closes"); }, leave: keepDraft },
+      { key: "classes", label: t("ent.wz.s.classes"), draw: part("classes", t("ent.wz.classes.lede")),
+        check: () => {
+          keep();
+          if (!cfg.classes.length) return t("ent.org.err.noClass");
+          if (cfg.classes.some((k) => !k.name)) return t("ent.org.err.className");
+          if (new Set(cfg.classes.map((k) => k.name.toLowerCase())).size < cfg.classes.length) return t("ent.org.err.twice");
+          return null;
+        },
+        leave: () => { keep(); return cfg.classes.some((k) => !k.name) ? Promise.resolve() : keepDraft(); } },
+      { key: "prices", label: t("ent.wz.s.prices"), draw: part("prices", t("ent.wz.prices.lede")), check: () => keep(), leave: keepDraft },
+      { key: "fields", label: t("ent.wz.s.fields"), draw: part("fields", t("ent.wz.fields.lede")), leave: keepDraft },
+      { key: "pay", label: t("ent.wz.s.pay"), draw: part("pay", t("ent.wz.pay.lede")), check: () => keep(), leave: keepDraft },
+      { key: "starts", label: t("ent.wz.s.starts"),
+        draw: (body) => {
+          const mode = cfg.starts?.mode || "none";
+          body.innerHTML = html`<p class="muted">${t("ent.wz.starts.lede")}</p><div class="wz-choices">${["none", "booking", "draw", "deposit"].map((m) => html`<label class="check">
+            <input type="radio" name="eo-wz-mode" value="${m}" ${mode === m ? "checked" : ""}><span><b>${t(`ent.org.mode.${m}`)}</b> <span class="muted">${t(`ent.org.mode.${m}.hint`)}</span></span></label>`)}</div>
+            <p class="muted">${t("ent.wz.starts.after")}</p>`;
+        },
+        leave: async () => {
+          cfg.starts = { ...cfg.starts, mode: $("input[name=eo-wz-mode]:checked", box)?.value || cfg.starts.mode };
+          if (cfg.starts.mode === "booking" && !cfg.starts.circuits?.length && F()?.classes?.length) cfg.starts.circuits = gridCircuits();
+          const y = await call("PUT", `/${id}/form`, { ...cfg, state: F()?.state && F().state !== "draft" ? F().state : "draft" });
+          if (!y.ok) throw new Error(errText(y.data.error, { name: y.data.name || "" }));
+          st.form = y.data.form; st.bank = y.data.bank; drawState();
+        } },
+      { key: "open", label: t("ent.wz.s.open"),
+        draw: (body) => {
+          const c = cfg, P = c.prices, cu = P.currency, w = (x) => (x ? `${fmtDate(split(x)[0])} ${split(x)[1]}` : "");
+          body.innerHTML = html`<p class="muted">${t("ent.wz.open.lede")}</p>${summary([
+            [t("ent.org.opens"), w(c.opens) || t("ent.wz.now"), 0], [t("ent.org.closesAt"), w(c.closes), 0], [t("ent.org.late"), w(c.late_until), 0],
+            [t("ent.org.places"), c.places ? fmt(c.places) : t("ent.org.nolimit"), 0],
+            [t("ent.org.classes"), c.classes.map((k) => `${k.name}${P.classes[k.id] != null ? ` (${money(P.classes[k.id], cu)})` : ""}`).join(", "), 1],
+            [t("ent.org.prices"), raw(previewHtml()), 2],
+            [t("ent.org.fields"), [`${t("ent.org.f.card")} : ${t(`ent.org.f.card.${c.fields.card}`)}`, c.fields.birth ? t("ent.org.f.birth") : "", c.fields.note ? t("ent.org.f.note") : ""].filter(Boolean).join(" · "), 3],
+            [t("ent.org.pay"), [c.pay.transfer !== false ? t("ent.org.pay.transfer") : "", c.pay.desk ? t("ent.org.pay.desk") : "", c.pay.before ? `${t("ent.org.pay.before")} ${fmtDate(c.pay.before)}` : ""].filter(Boolean).join(" · "), 4],
+            [t("ent.org.refund"), c.refund_rule, 4], [t("ent.org.note"), c.note, 4],
+            [t("ent.org.starts"), t(`ent.org.mode.${c.starts?.mode || "none"}`), 5]])}`;
+        },
+        actions: [{ label: t("ent.wz.openBtn"), primary: true, run: async () => {
+          if (!cfg.classes.length) return t("ent.org.err.noClass");
+          const y = await call("PUT", `/${id}/form`, { ...cfg, state: "open" });
+          if (!y.ok) return errText(y.data.error, { name: y.data.name || "" });
+          st.form = y.data.form; st.bank = y.data.bank; cfg = null;
+          wz.close(); drawState(); await stepEntries();
+          return null;
+        } }] },
+    ];
+    const wz = wizard(box, { title: t("ent.wz.title"), steps, onCancel: () => { cfg = null; stepEntries(); } });
+  }
+  box.addEventListener("click", (e) => { if (e.target.closest("#eo-wz")) { keep(); assistant(); } });
+
   // (the step drawn once every function and state above is defined)
-  if (step === "inscriptions") await stepEntries();
+  if (step === "inscriptions" && !F() && !seen(`en.${ev.id}`)) assistant();
+  else if (step === "inscriptions") await stepEntries();
   else if (step === "horaires") await stepStarts();
   else await stepPublish();
 }

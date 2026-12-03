@@ -1075,6 +1075,29 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
   site, widgets for other sites, packaging; equipment booking, training-course and volunteer sign-ups on real sites only show
   « write to the committee ».
 
+## The organisers' assistants (Orga)
+
+**Built 2026-12-03** (owner, after approving the designs of the same day): three assistants in one frame, `site/assets/js/wizard.js`
+(`wizard(host, { title, steps, onCancel })`: the steps named along the top — those reached clickable —, the step's fields,
+« Annuler » / « ‹ Précédent » / « Suivant › » kept at the bottom, a step's `check` refusing to move on with its reason, its `leave`
+keeping what it holds; the last step a `summary` of every choice, each with « Modifier », and its own buttons). **« Annuler » keeps
+every answer** (owner): each step is saved as a draft when left. **Opened by itself on this browser's first visit** of the page for
+that event or analysis, never after (`seen` / `markSeen`, `localStorage ocn.wz.<an|ct|en>.<id>`); a button opens it again.
+- **A map analysis** (`shared.js` `managePage` `openWizard`, button « Assistant » in its top line; auto while a draft never
+  scheduled): Circuits (the page's own circuits card and map lent to the step, `lend` / `home`; ticked OCAD courses added on
+  « Suivant »), Vérification (warnings: no georeference, under two controls, no start or finish), Description, Accès (a club
+  training's is the event's: said, not editable), Ce que les coureurs peuvent faire (« Valeurs recommandées » = the server's
+  defaults), Publier (now, or at a day and time).
+- **A club training's sign-up** (`trainreg.js` `assistant`, Orga's « Inscriptions » tab, not the compact Coach panel): Quand, Où,
+  Qui (the four accesses, the club's address and code), Message (with the card runners will see), Ouvrir. Kept unopened by
+  `PUT { …, keep: true }`, which the team's GET returns as `draft` (functions/api/trainings).
+- **A competition's entries** (`entriesorg.js` `assistant`, « Inscriptions et départs » with no entry form yet, or « Préparer avec
+  l'assistant » while a draft): Dates et places, Catégories, Tarifs, Formulaire, Paiement — each the settings' own form with the
+  other parts hidden (`data-sec`, `.eo-wz[data-wz]`) —, Horaires (the mode; its grid or draw set after in the « Horaires » step),
+  Ouvrir (state « open »). Texts `wz.*`, `sh.wz.*`, `ct.wz.*`, `ent.wz.*`.
+The circuit editor's and the OCAD import's « J'ai le droit de publier cette carte » box is gone (owner, 2026-12-03: who may
+publish is the clubs' roles in « Mon club »); the runners' consent to share their track stays.
+
 ## Changing a method: migrations
 
 `update.py` holds version numbers stored in table `engine_meta`. Bumping one makes the next run of any kind
@@ -2341,9 +2364,10 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   **The sign-up's other changes of 2026-12-01** (owner): the team's « Exporter (Excel) » beside the number signed up (`clubtrain.js`
   `exportPeople`, `site/assets/js/xlsx.js` — a small .xlsx writer on the vendored fflate), a filled primary button (the owner: every
   action must look like a button); « Ajouter un participant » suggests the club's members as one types (a list of our own under the
-  field, `members` awaiting the runners, any word's start, accents apart; choosing one writes the club); **a club training's sign-up
-  is open from its creation** (`PUT { access, hold: true }` no longer holds a new list unopened: one made in Orga never showed in
-  Coach). **Every event deleted is kept** (`api/events` `keepDeletion`: R2 `events-deleted/<id>.json` — name, date, the account that
+  field, `members` awaiting the runners, any word's start, accents apart; choosing one writes the club); a club training's sign-up was
+  open from its creation from 2026-12-01 to 03; **since 2026-12-03 (owner) it waits, unopened, until its organisers publish it**
+  (`PUT { access, hold: true }` makes a new list `never`; the « Inscriptions » tab's assistant opens it, below; Coach's « Nouvel
+  entraînement » dialog still opens it at once, being that publication). **Every event deleted is kept** (`api/events` `keepDeletion`: R2 `events-deleted/<id>.json` — name, date, the account that
   deleted it and as what, team member, club organiser or administrator —, the time, how many signed up and whether an analysis went
   with it; `GET /api/events/deleted`, the administrators', shown in Administration › Événements; the privacy page says so).
   **Anyone with the club's link signs up, blind** (owner, 2026-12-01: « allow anyone, including unregistered users, to register
@@ -3223,8 +3247,7 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   within 400 days) keeps it a draft until then, and it is published by itself at that time — every read decides with `draftNow` /
   `isDraft` (the list's custom metadata carries `openAt`), nothing has to run; the head, the Gérer chip and the page say « Ouverture
   le … ». A published one has « Enregistrer » and « Repasser en brouillon ». **The OCAD import has no « Ajouter » of its own**: the
-  courses read and ticked are sent by whichever of those buttons is clicked (`addImport` then the settings' PUT; the consent box
-  still needed), which are on as soon as courses wait. **Switches** (`meta.opts`, `api/analyses` `OPTS`/`optsOf`, defaults):
+  courses read and ticked are sent by whichever of those buttons is clicked (`addImport` then the settings' PUT), which are on as soon as courses wait. **Switches** (`meta.opts`, `api/analyses` `OPTS`/`optsOf`, defaults):
   `upload` (on; off: PUT trace refused, 403 `closed`, to all but the organisers; the traces shared stay and can be removed), `solo`
   (on; off: « Analyse solo » on the organiser's map refused, `an.orga.closed`, and the analysis left out of tile 2's picker — summary
   `solo` "0"), `mymaps` (on: « Enregistrer dans Mes cartes » in Solo's orga mode and, new, in the multi replay for one's own trace,
@@ -3309,8 +3332,7 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   can be drawn again), the courses found are listed under the circuits (ticked, « remplace » on a name already there, the results'
   circuit picked for a competition), the first shown at once on the map card as it will be published (`showPending`, `renderOf`:
   `circuitOf` at 150 dpi, kept for the adding; a click on another row shows it), a missing background map or a blank render said
-  there before anything is sent, a file missing dropped on the same zone (« Il manque un fichier ? »); one consent box and
-  « Ajouter les N circuits » (`addImport`, progress in the card), then the card shows them as circuits, the first chosen. The
+  there before anything is sent, a file missing dropped on the same zone (« Il manque un fichier ? »); « Ajouter les N circuits » (`addImport`, progress in the card), then the card shows them as circuits, the first chosen. The
   circuits card is the left column's first, above « Publication et accès ». A file dropped on the circuit editor is handed over
   (`ctx.ocad`). **The OCAD import** (`shared.js` `take` / `addImport`,
   `tracer/circuits.js` `readCourseFiles`): an OCAD course-setting project —
