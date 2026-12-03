@@ -2093,9 +2093,13 @@ table.data.ma-two .ma-name .ma-l2 { white-space: nowrap; overflow: hidden; text-
 .sh-setup { margin-bottom: 12px; }
 /* the organisers' page of one analysis (owner, 2026-11-04): the circuits beside the map of the one chosen, then the attendance and
    the runners' features; no replay */
-.sh-m-grid { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(320px, 6fr); gap: 12px; align-items: start; margin-bottom: 12px; }
-.sh-m-left { display: grid; gap: 12px; min-width: 0; }
-.sh-m-grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; align-items: start; margin-bottom: 12px; }
+.sh-m-grid { display: grid; grid-template-columns: minmax(420px, 5fr) minmax(320px, 6fr); gap: 12px; align-items: start; margin-bottom: 12px; }
+/* the left column's cards never grow past their track (2026-12-03: the circuits' table, with « +1 réservée aux entraîneurs »,
+   widened its card under the map): one column that may shrink, the table scrolling in its own box, the notes under the count */
+.sh-m-left { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+.sh-m-left > .card, .sh-m-mapcard { min-width: 0; }
+.sh-m-table td.num .muted { display: block; white-space: nowrap; font-size: 12px; line-height: 1.3; }
+.sh-m-grid2 { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; margin-bottom: 12px; }
 .sh-m-h { font-size: 16px; margin: 0 0 8px; }
 .sh-m-sub { margin: -4px 0 8px; font-size: 13px; }
 .sh-m-mapcard { position: sticky; top: calc(var(--bar-h, 56px) + 8px); padding: 8px; }
