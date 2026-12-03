@@ -47,7 +47,7 @@ const VIEW_ICONS = [
 const DRAIN = { 3: 60 }, REFILL = { 1: 120, 2: 300, still: 90 }, REST = 0.1, TIRED = 2;
 const REACH = 6;                    // m: a control within reach (its cue)
 // m: a control punched by itself, the runner at its flag (owner, 2026-12-03: as a SPORTident SIAC, no key — the space bar until then)
-const AUTO_PUNCH = 2.5;
+const AUTO_PUNCH = 2;
 const PURPLE = "rgba(181, 23, 158, 0.9)";
 const fmt = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(x).padStart(2, "0")}`; };
 const num = (v, d = 1) => v.toLocaleString(lang(), { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1079,18 +1079,17 @@ export function mount(root, raceId, opts = {}) {
       camera.lookAt(st.x + dx * look, y + (st.view === "first" ? 1.7 : 1.1) + Math.tan(st.pitch) * look, st.z + dz * look);
       sun.position.set(st.x + SUN.x * 120, y + SUN.y * 120, st.z + SUN.z * 120); sun.target.position.set(st.x, y, st.z);
       ENV?.update(now, st.x, y, st.z, st.yaw, st.pitch);
-      // the controls' cues: the glow and « Poste 34 — allez jusqu'au drapeau » only for the control that can be punched (the next one, the
-      // finish once every control is); a control already punched shows no glow and says so, one out of order or the finish too
-      // early says what a punch there would (owner, 2026-11-25: « Poste 34 — Espace pour poinçonner » stayed after punching it)
+      // the controls' cues: the glow only for the control that can be punched (the next one, the finish once every control is), no
+      // banner (owner, 2026-12-03: « glowing is enough »); a control already punched shows no glow and says so, one out of order or
+      // the finish too early says why it will not punch (owner, 2026-11-25: a banner stayed after punching)
       let n = nearest(), lastI = course.length - 1;
       if (n && n.i === st.next && n.d <= AUTO_PUNCH && st.phase === "run") { punch(); n = nearest(); }   // the punch, by itself
       course.forEach((c, i) => { if (i) world.cue(i, i < st.next ? 0 : n && n.i === i && i === st.next ? 1 : Math.hypot(c.x - st.x, c.z - st.z) < 15 ? 0.25 : 0, now / 1000); });
       const cueEl = $("#vt-cue", root);
-      if (n && st.phase === "run" && $("#vt-punchflash", root).hidden) {   // (not over the punch's flash)
-        const c = course[n.i], can = n.i === st.next;
-        cueEl.textContent = can ? (n.i === lastI ? t("vt.cueFinish") : t("vt.cue", { code: c.code }))
-          : n.i < st.next ? t("vt.already", { code: c.code }) : n.i === lastI ? t("vt.finishNotYet", { n: lastI - st.next }) : t("vt.wrong", { code: c.code, n: st.next });
-        cueEl.classList.toggle("vt-cue-off", !can);
+      if (n && n.i !== st.next && st.phase === "run" && $("#vt-punchflash", root).hidden) {   // (not over the punch's flash)
+        const c = course[n.i];
+        cueEl.textContent = n.i < st.next ? t("vt.already", { code: c.code }) : n.i === lastI ? t("vt.finishNotYet", { n: lastI - st.next }) : t("vt.wrong", { code: c.code, n: st.next });
+        cueEl.classList.add("vt-cue-off");
         cueEl.hidden = false;
       } else cueEl.hidden = true;
       if (st.msgUntil && now > st.msgUntil) { $("#vt-toast", root).hidden = true; st.msgUntil = 0; }
