@@ -6,16 +6,28 @@
 import { prng } from "./vgen.js";
 
 export const LEVELS = [
-  { id: "blue", n: 8, km: 2.2, leg: [120, 360], site: 15, line: [35, 90], reward: "easy" },
-  { id: "yellow", n: 10, km: 3.0, leg: [150, 420], site: 40, line: [80, 160], reward: "easy" },
+  // Bleu and Jaune (owner, 2026-12-03: « too difficult »): the Bleu runs on the visible tracks only (paths, tracks, roads), every
+  // control seen from the track, each leg followed along the tracks (`track`: its length measured there); the Jaune's controls are
+  // never on a path nor seen from one, but always close to a linear element and hidden from it (`sites`, `lin`: its legs' straight
+  // lines near the linear elements). tools/virtually/course.py has the same rules.
+  { id: "blue", n: 8, km: 2.2, leg: [120, 400], site: null, line: null, sites: "blue", track: true, reward: "easy", relax: [{ net: "all" }, { net: "all", leg: [80, 400], ratio: 1.8, sep: 15 }, { net: "all", n: 6, km: 1.6, leg: [70, 400], ratio: 2, sep: 0 }] },
+  { id: "yellow", n: 10, km: 3.0, leg: [150, 420], site: null, line: [45, 110], lin: true, sites: "yellow", reward: "easy", relax: [{ yl: 60, line: [60, 150] }, { yl: 60, yt: 12, line: [70, 180], n: 9 }, { yl: 80, yt: 12, line: [90, 220], n: 8, km: 2.6, sep: 25, seen: true }] },
   { id: "orange_md", n: 12, km: 3.4, leg: [140, 420], site: null, line: null, reward: "features" },
   { id: "orange_ld", n: 10, km: 5.0, leg: [280, 800], site: null, line: null, reward: "choice" },
   { id: "violet_md", n: 15, km: 4.0, leg: [140, 450], site: null, line: null, reward: "hard" },
   { id: "violet_ld", n: 13, km: 7.0, leg: [300, 1150], site: null, line: null, reward: "choice" },
 ];
-// an invented forest's paths are sparser than a real forest's: the Bleu's legs may run a little farther from them (measured on the
-// five terrain types, 2026-11-12: 35 / 90 m found no Bleu on three of them, 45 / 110 m on all)
-export const GEN_LEVELS = LEVELS.map((L) => (L.id === "blue" ? { ...L, line: [45, 110] } : L));
+// the invented forests' levels: the same since the Bleu follows the tracks (2026-12-03; before, its legs' straight lines were let
+// run farther from the paths there, the invented path networks being sparser)
+export const GEN_LEVELS = LEVELS;
+// what the Bleu and the Jaune call seen: within SEE.near m; or within SEE.far m over ground of SEE.speed or faster with no rise of
+// more than SEE.bump m above the line of sight. The Jaune: SEE_Y.track m from any path at least, SEE_Y.lin m from a linear element
+// at most.
+// `relax`: a level found nowhere is tried again with these changes, one after the other (a sparse invented forest): `net` "all" the
+// Bleu run on every path, `ratio` its tracks' way against the straight line, `sep` how close two legs that do not follow each other
+// may run (40 m otherwise: on a sparse network the Bleu must run the same path twice), `yl` / `yt` the Jaune's SEE_Y.lin / SEE_Y.track,
+// `seen` its controls may be seen from the path or the linear element (still off the paths).
+const SEE = { near: 10, far: 25, speed: 0.75, bump: 1.2 }, SEE_Y = { track: 15, lin: 40 };
 // the last control and the finish (owner, 2026-11-26), one pair a map: the finish `fin` m from the last control, every course's start
 // within `fromStart` m of the finish; tools/virtually/course.py has the same numbers
 export const LAST = { fromStart: 350, fin: [60, 150], code: 100 };
@@ -135,6 +147,66 @@ const COS150 = -0.8660254037844387;
 // the climb a course should keep under, a share of its length (IOF's guidance: little for beginners, 4-5 % at most for the others)
 const CLIMB = { blue: 0.025, yellow: 0.03, orange: 0.04, orange_md: 0.04, orange_ld: 0.04, orange_s: 0.04, orange_l: 0.04, violet_md: 0.05, violet_ld: 0.05 };
 
+// a ring of 8 m in whole cells, in order round the circle (no trigonometry: one order on every machine)
+const RING8 = (() => {
+  const out = [];
+  for (let dz = -9; dz <= 9; dz++) for (let dx = -9; dx <= 9; dx++) { const r2 = dx * dx + dz * dz; if (r2 >= 56.25 && r2 < 72.25) out.push([dx, dz]); }
+  const key = ([dx, dz]) => { const s = Math.abs(dx) + Math.abs(dz), t = dz / s; return dx >= 0 ? 1 - t : 3 + t; };   // a pseudo-angle
+  return out.sort((a, b) => key(a) - key(b));
+})();
+/** The distance (as `distance`) and the nearest source cell, from the cells where `src` is true. */
+function nearestField(src, W, H) {
+  const d = new Float32Array(W * H), s = new Int32Array(W * H), INF = 1e9, D = 1.4142135623730951;
+  for (let q = 0; q < W * H; q++) { d[q] = src[q] ? 0 : INF; s[q] = src[q] ? q : -1; }
+  const take = (q, r, w) => { if (d[r] + w < d[q]) { d[q] = d[r] + w; s[q] = s[r]; } };
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+    const q = z * W + x;
+    if (x > 0) take(q, q - 1, 1);
+    if (z > 0) { take(q, q - W, 1); if (x > 0) take(q, q - W - 1, D); if (x < W - 1) take(q, q - W + 1, D); }
+  }
+  for (let z = H - 1; z >= 0; z--) for (let x = W - 1; x >= 0; x--) {
+    const q = z * W + x;
+    if (x < W - 1) take(q, q + 1, 1);
+    if (z < H - 1) { take(q, q + W, 1); if (x < W - 1) take(q, q + W + 1, D); if (x > 0) take(q, q + W - 1, D); }
+  }
+  return { d, s };
+}
+/** One step of erosion or dilation with the cross (scipy's default structure). */
+function morph(m, W, H, grow) {
+  const o = new Uint8Array(W * H);
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+    const q = z * W + x;
+    const a = x > 0 ? m[q - 1] : grow ? 0 : 1, b = x < W - 1 ? m[q + 1] : grow ? 0 : 1, c = z > 0 ? m[q - W] : grow ? 0 : 1, e = z < H - 1 ? m[q + W] : grow ? 0 : 1;
+    o[q] = grow ? (m[q] | a | b | c | e) : (m[q] & a & b & c & e);
+  }
+  return o;
+}
+/** The patches of a mask (4-connected): a label a cell (0 none) and the cells of each label. */
+function patchesOf(m, W, H) {
+  const lab = new Int32Array(W * H), cells = [[]], st = [];
+  for (let q0 = 0; q0 < W * H; q0++) {
+    if (!m[q0] || lab[q0]) continue;
+    const k = cells.length, list = []; lab[q0] = k; st.push(q0);
+    while (st.length) {
+      const q = st.pop(); list.push(q); const x = q % W;
+      for (const r of [x > 0 ? q - 1 : -1, x < W - 1 ? q + 1 : -1, q - W, q + W]) if (r >= 0 && r < W * H && m[r] && !lab[r]) { lab[r] = k; st.push(r); }
+    }
+    cells.push(list);
+  }
+  return { lab, cells };
+}
+/** Marks into `into` the outer edge of the mask's patches of minA m² or more, small specks taken out first. */
+function edgeInto(into, mask, minA, W, H) {
+  let m = mask; for (let k = 0; k < 3; k++) m = morph(m, W, H, false); for (let k = 0; k < 3; k++) m = morph(m, W, H, true);
+  const { lab, cells } = patchesOf(m, W, H), keep = new Uint8Array(W * H);
+  for (let k = 1; k < cells.length; k++) if (cells[k].length >= minA) for (const q of cells[k]) keep[q] = 1;
+  for (let z = 0; z < H; z++) for (let x = 0; x < W; x++) {
+    const q = z * W + x; if (keep[q]) continue;
+    if ((x > 0 && keep[q - 1]) || (x < W - 1 && keep[q + 1]) || (z > 0 && keep[q - W]) || (z < H - 1 && keep[q + W])) into[q] = 1;
+  }
+  void lab;
+}
+
 /** Chamfer distance (metres, 3-4 weights ÷ 3) from the cells where `src` is true, on a W × H grid of 1 m. */
 function distance(src, W, H) {
   const d = new Float32Array(W * H), INF = 1e9;
@@ -158,7 +230,7 @@ function distance(src, W, H) {
  * The courses of a package: { W, H, h (Float32, m), cls, classes (names), speed (by class), features [{ k, x, z }] }; seed;
  * tries a level (course.py's time budget made a count). Returns race.json's `courses`.
  */
-export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends = 3 } = {}) {
+export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends = 3, keep = null } = {}) {
   const { W, H, h, cls, classes, speed: SP, features } = pkg;
   const C = Object.fromEntries(classes.map((n, i) => [n, i]));
   const speedAt = (x, z) => SP[cls[Math.floor(z) * W + Math.floor(x)]];
@@ -172,7 +244,6 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
   // distinct sites only: another of its kind within 12 m makes it ambiguous
   sites = sites.filter((s, i) => !sites.some((t, j) => j !== i && t[2] === s[2] && (t[0] - s[0]) * (t[0] - s[0]) + (t[1] - s[1]) * (t[1] - s[1]) < 144));
   const XY = sites.map((s) => [s[0], s[1]]), KIND = sites.map((s) => s[2]);
-  const siteHand = XY.map(([x, z]) => dHand[Math.floor(z) * W + Math.floor(x)]);
   // the starts: path cells away from slow ground and from the edges (every 4 m)
   const starts = [];
   for (let z = 120; z < H - 120; z += 4) for (let x = 120; x < W - 120; x += 4) { const q = z * W + x; if (pathy[q] && dBad[q] >= 8) starts.push([x + 0.5, z + 0.5]); }
@@ -202,6 +273,119 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
     return Math.abs(ux * vx + uz * vz) <= 0.7071067811865476 * Math.sqrt(ux * ux + uz * uz) * Math.sqrt(vx * vx + vz * vz);
   };
 
+  // ---- the Bleu's and the Jaune's ground (course.py's) ----
+  const ofCls = (names) => { const set = new Set(names.map((k) => C[k])), m = new Uint8Array(n); for (let q = 0; q < n; q++) m[q] = set.has(cls[q]) ? 1 : 0; return m; };
+  const vis = ofCls(["path", "track", "road"]), lin = new Uint8Array(n);
+  for (let q = 0; q < n; q++) lin[q] = hand[q] || cls[q] === C.cliff || cls[q] === C.rockstep ? 1 : 0;
+  const openM = ofCls(["open", "open_t", "rough", "rough_t", "cultivated"]), greenM = ofCls(["walk", "walk_vis", "fight"]);
+  edgeInto(lin, openM, 1500, W, H); edgeInto(lin, greenM, 1500, W, H); edgeInto(lin, ofCls(["water", "marsh", "marsh_x", "shallow"]), 300, W, H);
+  const NV = nearestField(vis, W, H), NA = nearestField(pathy, W, H), NL = nearestField(lin, W, H);
+  const at = (p) => Math.floor(p[1]) * W + Math.floor(p[0]), pt = (q) => [(q % W) + 0.5, Math.floor(q / W) + 0.5];
+  const visible = (a, b) => {
+    const d = dist(a, b); if (d <= SEE.near) return true; if (d > SEE.far) return false;
+    const qs = along(a, b), h0 = h[qs[0]] + 1, h1 = h[qs[qs.length - 1]] + 1;
+    for (let k = 0; k < qs.length; k++) {
+      if (SP[cls[qs[k]]] < SEE.speed) return false;
+      if (h[qs[k]] - (h0 + ((h1 - h0) * k) / Math.max(1, qs.length - 1)) > SEE.bump) return false;
+    }
+    return true;
+  };
+  // more sites for the Bleu and the Jaune (a map has few point features off the paths): the path junctions the features do not list
+  // (course.py's: path cells every 6 m where a ring of 8 m meets the paths three times or more), small clearings in the forest, small
+  // thickets in runnable forest (the flag at its edge)
+  const NF = XY.length;
+  {
+    const arms = (x, z) => { let k = 0, prev = pathy[(z + RING8[RING8.length - 1][1]) * W + x + RING8[RING8.length - 1][0]];
+      for (const [dx, dz] of RING8) { const v = pathy[(z + dz) * W + x + dx]; if (v && !prev) k++; prev = v; } return k; };
+    for (let z = 66; z < H - 66; z += 6) for (let x = 66; x < W - 66; x += 6) {
+      if (!pathy[z * W + x] || arms(x, z) < 3 || !okGround(x, z)) continue;
+      const p = [x, z]; if (XY.some((o) => dist(o, p) <= 15)) continue;
+      XY.push(p); KIND.push("junction");
+    }
+  }
+  {
+    const forestM = ofCls(["forest", "slow", "slow_vis", "walk", "walk_vis", "fight"]), whiteM = new Uint8Array(n);
+    for (let q = 0; q < n; q++) whiteM[q] = SP[cls[q]] >= 0.6 && !greenM[q] ? 1 : 0;
+    for (const [mask, kind, around, amin, amax] of [[openM, "clearing", forestM, 40, 800], [greenM, "thicket", whiteM, 40, 600]]) {
+      const { lab, cells } = patchesOf(mask, W, H);
+      for (let k = 1; k < cells.length; k++) {
+        const list = cells[k]; if (list.length < amin || list.length > amax) continue;
+        // the ring: cells within 6 steps (4-connected) of the patch
+        const ring = new Map(); let fr = list.slice(); for (const q of list) ring.set(q, 0);
+        for (let step = 1; step <= 6; step++) {
+          const nx = [];
+          for (const q of fr) { const x = q % W; for (const r of [x > 0 ? q - 1 : -1, x < W - 1 ? q + 1 : -1, q - W, q + W]) if (r >= 0 && r < n && !ring.has(r)) { ring.set(r, step); nx.push(r); } }
+          fr = nx;
+        }
+        let tot = 0, good = 0; for (const [q, st] of ring) if (st > 0) { tot++; good += around[q]; }
+        if (!tot || good / tot < 0.7) continue;
+        let cx = 0, cz = 0; for (const q of list) { cx += q % W; cz += Math.floor(q / W); } cx /= list.length; cz /= list.length;
+        let bq = -1, bd = Infinity;
+        for (const [q, st] of ring) {
+          if (kind === "clearing" ? st !== 0 : st !== 1) continue;
+          const dx = (q % W) - cx, dz = Math.floor(q / W) - cz, dd = dx * dx + dz * dz; if (dd < bd) { bd = dd; bq = q; }
+        }
+        if (bq < 0) continue;
+        const p = pt(bq);
+        if (!(p[0] > M && p[0] < W - M && p[1] > M && p[1] < H - M) || speedAt(p[0], p[1]) < 0.6) continue;
+        if (XY.some((o) => dist(o, p) <= 15)) continue;
+        XY.push(p); KIND.push(kind);
+      }
+      void lab;
+    }
+  }
+  const EXTRA = XY.map((_, i) => i >= NF);           // the Bleu's and the Jaune's only: the other levels' sites unchanged
+  const siteHand = XY.map(([x, z]) => dHand[Math.floor(z) * W + Math.floor(x)]);
+  const BOK = [], yoks = new Map();
+  XY.forEach((p, i) => {
+    const q = at(p);
+    BOK.push(KIND[i] === "junction" ? NV.d[q] <= 3 : NV.d[q] <= SEE.near || (NV.d[q] <= SEE.far && NV.s[q] >= 0 && visible(pt(NV.s[q]), p)));
+  });
+  const yok = (L) => {
+    const lm = L.yl ?? SEE_Y.lin, tm = L.yt ?? SEE_Y.track, key = lm + "/" + tm + "/" + !!L.seen;
+    if (!yoks.has(key)) yoks.set(key, XY.map((p, i) => {
+      const q = at(p);
+      return KIND[i] !== "junction" && NA.d[q] >= tm && NL.d[q] <= lm && (L.seen || (NL.s[q] >= 0 && !visible(pt(NL.s[q]), p) && NA.s[q] >= 0 && !visible(pt(NA.s[q]), p)));
+    }));
+    return yoks.get(key);
+  };
+  // the visible tracks as a network of 2 m cells: a leg of the Bleu is the shortest way along them between the cells nearest its ends
+  // (a map whose visible tracks alone give no Bleu — an invented forest's sparse network — is run on every path: `useNet(true)`)
+  const TS = 2, NX2 = Math.ceil(W / TS), NZ2 = Math.ceil(H / TS), V2 = new Uint8Array(NX2 * NZ2), trees = new Map();
+  let NET = NV, netAll = false;
+  const useNet = (all) => {
+    netAll = all; NET = all ? NA : NV; V2.fill(0); trees.clear();
+    const src = all ? pathy : vis;
+    for (let q = 0; q < n; q++) if (src[q]) V2[Math.floor(Math.floor(q / W) / TS) * NX2 + Math.floor((q % W) / TS)] = 1;
+  };
+  useNet(false);
+  const tcell = (p) => { const q = at(p), v = NET.s[q]; if (v < 0) return [-1, 0]; return [Math.floor(Math.floor(v / W) / TS) * NX2 + Math.floor((v % W) / TS), NET.d[q]]; };
+  const DX = [-1, 1, 0, 0, -1, 1, -1, 1], DZ = [0, 0, -1, 1, -1, -1, 1, 1], DW = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
+  const tree = (c0, limit) => {
+    const got = trees.get(c0); if (got && got.limit >= limit) return got.d;
+    const d = new Map([[c0, 0]]), hc = [c0], hk = [0];
+    const push = (c, k) => { let i = hc.length; hc.push(c); hk.push(k); while (i) { const p = (i - 1) >> 1; if (hk[p] <= k) break; hc[i] = hc[p]; hk[i] = hk[p]; i = p; } hc[i] = c; hk[i] = k; };
+    const pop = () => { const c = hc[0], k = hk[0], lc = hc.pop(), lk = hk.pop(); if (hc.length) { let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = -1, mk = lk; if (l < hc.length && hk[l] < mk) { m = l; mk = hk[l]; } if (r < hc.length && hk[r] < mk) m = r; if (m < 0) break; hc[i] = hc[m]; hk[i] = hk[m]; i = m; } hc[i] = lc; hk[i] = lk; } return [c, k]; };
+    while (hc.length) {
+      const [c, g] = pop(); if (g > (d.get(c) ?? Infinity) || g > limit) continue;
+      const cx = c % NX2, cz = (c - cx) / NX2;
+      for (let k = 0; k < 8; k++) {
+        const mx = cx + DX[k], mz = cz + DZ[k]; if (mx < 0 || mz < 0 || mx >= NX2 || mz >= NZ2) continue;
+        const m = mz * NX2 + mx; if (!V2[m]) continue;
+        const ng = g + DW[k] * TS; if (ng < (d.get(m) ?? Infinity)) { d.set(m, ng); push(m, ng); }
+      }
+    }
+    trees.set(c0, { limit, d });
+    return d;
+  };
+  const trackLeg = (a, b, limit) => { const [ca, da] = tcell(a), [cb, db] = tcell(b); if (ca < 0 || cb < 0) return null; const g = tree(ca, limit).get(cb); return g === undefined ? null : g + da + db; };
+  const linStats = (a, b) => { const qs = along(a, b); let s = 0, mx = 0; for (const q of qs) { const d = NL.d[q]; s += d; if (d > mx) mx = d; } return [s / qs.length, mx]; };
+  const legOk = (L, a, b) => {
+    const d = dist(a, b);
+    if (L.track) { const r = trackLeg(a, b, L.leg[1] * 1.6 + 60); return r === null || r > L.leg[1] * 1.25 || r > (L.ratio ?? 1.5) * d + 50 ? null : r; }
+    if (L.lin) { const [m, mx] = linStats(a, b); if (m > L.line[0] || mx > L.line[1]) return null; }
+    return d;
+  };
   // the last control and the finish, one pair for the whole map (owner, 2026-11-26: « that last control, hence last leg, is always
   // the same for all courses »): a path junction (else a site within 5 m of a path) near the map's middle, the finish LAST.fin m
   // from it on a runnable straight way (it is taped); every course's start within LAST.fromStart m of that finish
@@ -210,11 +394,11 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
   const ENDS = (() => {
     const rnd = prng(seed * 100 + 99), cx = W / 2, cz = H / 2, found = [];
     // where the Bleu has room: the most sites within 15 m of a path within 400 m, the map's middle breaking ties
-    const easy = XY.map((_, i) => i).filter((i) => siteHand[i] <= 15);
+    const easy = XY.map((_, i) => i).filter((i) => siteHand[i] <= 15 && !EXTRA[i]);
     const room = (i) => easy.reduce((n, j) => n + (dist(XY[i], XY[j]) <= 400 ? 1 : 0), 0);
     const order = (arr) => arr.map((i) => [i, -room(i) * (0.9 + 0.2 * rnd()) + dist(XY[i], [cx, cz]) / 50]).sort((a, b) => a[1] - b[1]).map((a) => a[0]);
     const junc = [], nearp = [];
-    for (let i = 0; i < XY.length; i++) { if (KIND[i] === "junction") junc.push(i); else if (siteHand[i] <= 5) nearp.push(i); }
+    for (let i = 0; i < XY.length; i++) { if (EXTRA[i]) continue; if (KIND[i] === "junction") junc.push(i); else if (siteHand[i] <= 5) nearp.push(i); }
     for (const i of [...order(junc), ...order(nearp)].slice(0, 400)) {
       const lc = XY[i];
       if (found.some((e) => dist(e.lc, lc) < 150)) continue;
@@ -229,17 +413,28 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
     }
     return found;
   })();
-  let END = null, near = [];
+  if (keep) {                                       // the map's last control and finish kept (the other levels set before)
+    const old = keep.find((c) => c.controls.some((k) => k.code === String(LAST.code)));
+    if (!old) return [];
+    const lk = old.controls.find((k) => k.code === String(LAST.code)), fk = old.controls[old.controls.length - 1], lc = [lk.x, lk.z];
+    let i = XY.findIndex((p) => dist(p, lc) <= 3);
+    if (i < 0) { XY.push(lc); KIND.push(lk.feature || "junction"); siteHand.push(dHand[at(lc)]); BOK.push(false); EXTRA.push(false); yoks.clear(); i = XY.length - 1; }
+    ENDS.splice(0, ENDS.length, { i, lc, fin: [fk.x, fk.z] });
+  }
+  let END = null, near = [], nearV = [];
 
   function make(L, rnd) {
     const [lo, hi] = L.leg;
-    const pts = [near[Math.floor(rnd() * near.length)]], used = new Set([END.i]), kinds = [], legs = [];
+    const from = L.track ? (netAll ? near : nearV) : near;
+    if (!from.length) return null;
+    const pts = [from[Math.floor(rnd() * from.length)]], used = new Set([END.i]), kinds = [], legs = [], run = [];
     let score = 0;
     for (let c = 0; c < L.n - 1; c++) {
       const last = pts[pts.length - 1], ok = [];
       const toEnd = c === L.n - 2;                          // the course's last control before the shared one: within a leg of it
       for (let i = 0; i < XY.length; i++) {
-        const d = dist(XY[i], last); if (!(d > lo && d < hi && (L.site == null || siteHand[i] <= L.site))) continue;
+        const d = dist(XY[i], last); if (!(d > (L.track ? lo * 0.6 : lo) && d < hi && (L.site == null || siteHand[i] <= L.site))) continue;
+        if (L.sites ? !(L.sites === "blue" ? BOK[i] : yok(L)[i]) : EXTRA[i]) continue;
         if (toEnd) { const e = dist(XY[i], END.lc); if (e < Math.max(60, lo * 0.4) || e > hi) continue; }
         ok.push(i);
       }
@@ -258,18 +453,21 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
           const a = pts[pts.length - 2], ux = last[0] - a[0], uz = last[1] - a[1], vx = p[0] - last[0], vz = p[1] - last[1];
           if ((ux * vx + uz * vz) / (Math.sqrt(ux * ux + uz * uz) * Math.sqrt(vx * vx + vz * vz) || 1) < COS150) continue;
         }
-        let near = false; for (let j = 0; j < pts.length - 2; j++) if (segDist(last, p, pts[j], pts[j + 1]) < 40 && !(L.cross && crossing(last, p, pts[j], pts[j + 1]))) { near = true; break; }
+        let near = false; for (let j = 0; j < pts.length - 2; j++) if (segDist(last, p, pts[j], pts[j + 1]) < (L.sep ?? 40) && !(L.cross && crossing(last, p, pts[j], pts[j + 1]))) { near = true; break; }
         if (near) continue;
         const [imp, slow, meanH, maxH] = lineStats(last, p);
         if (imp > 0.25) continue;
-        if (L.line && (meanH > L.line[0] || maxH > L.line[1])) continue;
-        chosen = [i, p, imp, slow, meanH]; break;
+        if (L.line && !L.lin && (meanH > L.line[0] || maxH > L.line[1])) continue;
+        const r = legOk(L, last, p); if (r === null || (L.track && r < lo)) continue;
+        chosen = [i, p, imp, slow, meanH, r]; break;
       }
       if (!chosen) return null;
-      const [i, p, imp, slow, meanH] = chosen;
-      used.add(i); pts.push(p); kinds.push(KIND[i]); legs.push(dist(p, last));
+      const [i, p, imp, slow, meanH, r] = chosen;
+      used.add(i); pts.push(p); kinds.push(KIND[i]); legs.push(dist(p, last)); run.push(r);
       const g = GOOD[KIND[i]] ?? 0.7;
-      if (L.reward === "easy") score += 1 - meanH / 100 + (KIND[i] === "junction" ? 0.5 : 0);
+      if (L.reward === "easy" && L.track) score += 1 - 2 * (r / Math.max(legs[legs.length - 1], 1) - 1) + (KIND[i] === "junction" ? 0.5 : 0);
+      else if (L.reward === "easy" && L.lin) score += 1 - linStats(last, p)[0] / 60 + 0.3 * g;
+      else if (L.reward === "easy") score += 1 - meanH / 100 + (KIND[i] === "junction" ? 0.5 : 0);
       else if (L.reward === "features") score += g + 0.4 * Math.min(slow, 0.5);
       else if (L.reward === "hard") score += g + (0.3 * Math.min(siteHand[i], 120)) / 120 - (KIND[i] === "junction" ? 0.6 : 0);
       else score += g + 1.2 * Math.min(slow, 0.5) + 1.5 * Math.min(imp, 0.2) + (legs[legs.length - 1] > 0.6 * hi ? 0.6 : 0);
@@ -285,14 +483,16 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
       const a = pts[pts.length - 2], ux = prev[0] - a[0], uz = prev[1] - a[1], vx = lcp[0] - prev[0], vz = lcp[1] - prev[1];
       if ((ux * vx + uz * vz) / (Math.sqrt(ux * ux + uz * uz) * Math.sqrt(vx * vx + vz * vz) || 1) < COS150) return null;
     }
-    for (let j = 0; j < pts.length - 2; j++) if (segDist(prev, lcp, pts[j], pts[j + 1]) < 40 && !(L.cross && crossing(prev, lcp, pts[j], pts[j + 1]))) return null;
+    for (let j = 0; j < pts.length - 2; j++) if (segDist(prev, lcp, pts[j], pts[j + 1]) < (L.sep ?? 40) && !(L.cross && crossing(prev, lcp, pts[j], pts[j + 1]))) return null;
     if (lineStats(prev, lcp)[0] > 0.25) return null;
-    pts.push(lcp); kinds.push(KIND[END.i]); legs.push(dl);
+    const rl = legOk(L, prev, lcp); if (rl === null) return null;
+    pts.push(lcp); kinds.push(KIND[END.i]); legs.push(dl); run.push(rl);
     if (L.long && legs.filter((d) => d >= L.long[0]).length < L.long[1]) return null;   // the week's long legs
     const fin = END.fin;
     if (!fin) return null;
     const all = [...pts, fin];
     let length = 0; for (let k = 1; k < all.length; k++) length += dist(all[k - 1], all[k]);
+    if (L.track) { length = dist(lcp, fin); for (const v of run) length += v; }   // the Bleu's length: the way run along the tracks
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (const [x, z] of all) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     score = (score / L.n) * 4 + (2 * new Set(kinds).size) / kinds.length - (8 * Math.abs(length / 1000 - L.km)) / L.km + (2 * (x1 - x0) * (z1 - z0)) / (W * H);
     // the climb kept to the level's (owner, 2026-11-14: more relief, the courses still runnable): beyond its share of the length,
@@ -355,8 +555,16 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
       for (let t = 0; t < tries; t++) { const r = make(L, rnd); if (r) found.push(r); }
       found.sort((a, b) => b.score - a.score);
       for (const c of found.slice(0, L.judge ? 6 : 16)) { const s = c.score + judge(L, c); if (!best || s > best.s) best = { ...c, s }; }
-    } else
-    for (let t = 0, n = L.id === "blue" ? tries * 3 : tries; t < n; t++) { const r = make(L, rnd); if (r && (!best || r.score > best.score)) best = r; }
+    } else {
+      for (let t = 0, n = L.id === "blue" ? tries * 3 : tries; t < n; t++) { const r = make(L, rnd); if (r && (!best || r.score > best.score)) best = r; }
+      for (const fb of best ? [] : L.relax || []) {         // found nowhere: the level's relaxations, one after the other
+        const L2 = { ...L, ...fb };
+        useNet(fb.net === "all");
+        for (let t = 0, n = L.id === "blue" ? tries * 3 : tries; t < n; t++) { const r = make(L2, rnd); if (r && (!best || r.score > best.score)) best = r; }
+        useNet(false);
+        if (best) break;
+      }
+    }
     if (!best) return;
     let up = 0; for (let j = 1; j < best.all.length; j++) up += climb(best.all[j - 1], best.all[j]);
     // the codes shuffled, but the shared last control's: LAST.code on every course
@@ -375,6 +583,7 @@ export function setCourses(pkg, { seed = 7, tries = 260, levels = LEVELS, ends =
   for (const e of ENDS) {
     END = e;
     near = starts.filter((p) => { const d = dist(p, END.fin); return d >= 40 && d <= LAST.fromStart && dist(p, END.lc) >= 60; });
+    nearV = near.filter((p) => vis[at(p)]);         // the Bleu starts on a visible track
     if (!near.length) continue;
     const out = setAll();
     if (out.length > best.length) best = out;

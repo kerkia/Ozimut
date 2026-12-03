@@ -101,6 +101,7 @@ export default {
   "vt.f.bigtree": "Árbol grande", "vt.f.manmade": "Elemento artificial", "vt.f.tower": "Torre", "vt.f.waterhole": "Charca",
   "vt.f.cave": "Cueva", "vt.f.landform": "Elemento de relieve",
   "vt.f.junction": "Cruce de caminos",
+  "vt.f.clearing": "Claro", "vt.f.thicket": "Espesura",
   // Coach › Virtually, the page (pages/virtually.js; 2026-11-11)
   "vt.tab.training": "Entrenamiento",
   "vt.tab.results": "Resultados",

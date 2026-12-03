@@ -1156,7 +1156,7 @@ const FEATURE_CD = {
   boulder: ["2.4"], bigboulder: ["2.4"], cluster: ["2.6"], knoll: ["1.10"], eknoll: ["1.10"], mini: ["1.10"], depression: ["1.13"],
   pit: ["1.14"], rockpit: ["1.14", "8.6"], rockface: ["2.1"], cairn: ["5.17"], vegspec: ["6.1"], bigtree: ["4.9"], manmade: ["6.2"],
   tower: ["5.15"], waterhole: ["3.3"], cave: ["2.3"], landform: ["6.1"], junction: ["5.2", null, "10.2"], monument: ["5.20"],
-  fountain: ["3.9"], bush: ["4.9"], stairs: ["5.24"], corner: ["5.11", null, null, "11.5"], wallend: ["5.8", null, null, "11.8"],
+  fountain: ["3.9"], bush: ["4.9"], clearing: ["4.4"], thicket: ["4.5"], stairs: ["5.24"], corner: ["5.11", null, null, "11.5"], wallend: ["5.8", null, null, "11.8"],
 };
 const SECTORS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 /** Which side of what blocks round (x, z) the flag stands on (a building's outside corner, a wall's end), or null. */

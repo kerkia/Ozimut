@@ -101,6 +101,7 @@ export default {
   "vt.f.bigtree": "Large tree", "vt.f.manmade": "Man-made feature", "vt.f.tower": "Tower", "vt.f.waterhole": "Waterhole",
   "vt.f.cave": "Cave", "vt.f.landform": "Landform feature",
   "vt.f.junction": "Path junction",
+  "vt.f.clearing": "Clearing", "vt.f.thicket": "Thicket",
   // Coach › Virtually, the page (pages/virtually.js; 2026-11-11)
   "vt.tab.training": "Training",
   "vt.tab.results": "Results",

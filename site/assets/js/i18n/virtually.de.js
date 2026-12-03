@@ -101,6 +101,7 @@ export default {
   "vt.f.bigtree": "Großer Baum", "vt.f.manmade": "Künstliches Objekt", "vt.f.tower": "Turm", "vt.f.waterhole": "Wasserloch",
   "vt.f.cave": "Höhle", "vt.f.landform": "Besondere Geländeform",
   "vt.f.junction": "Wegkreuzung",
+  "vt.f.clearing": "Lichtung", "vt.f.thicket": "Dickicht",
   // Coach › Virtually, the page (pages/virtually.js; 2026-11-11)
   "vt.tab.training": "Training",
   "vt.tab.results": "Ergebnisse",
