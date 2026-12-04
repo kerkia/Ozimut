@@ -6275,4 +6275,12 @@ export default {
   "sh.wz.when.now": "Now",
   "sh.wz.when.later": "Later, on",
   "sh.wz.publish": "Publish",
+  "od.st.making": "Preparing the live results…",
+  "od.st.failed": "The live results could not be prepared",
+  "od.st.none": "Live results ready: nothing received yet",
+  "od.st.got": "Live results: last sent on {t}",
+  "od.st.results": "The results sent here also show in the “Results” tab.",
+  "od.res.none": "Live broadcast: nothing received yet",
+  "od.res.got": "Live broadcast: last sent on {t}",
+  "od.res.hint": "The results received live are published here by themselves, a few minutes after each sending; “Publish now” does it at once.",
 };

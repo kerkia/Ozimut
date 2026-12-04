@@ -629,7 +629,10 @@ async function eventPage(main, id, q) {
   if (tab === "direct") return (await import("./orgdirect.js")).render(panel, { event: { key: ev.race, name: ev.name, date: ev.date, org: ev.club } });
   if (tab === "resultats") {
     if (ev.date > today()) { panel.innerHTML = html`<div class="card"><div class="empty">${t("mg.results.later", { d: fmtDate(ev.date) })}</div></div>`; return; }
-    return (await import("./deposit.js")).render(panel, { query: { ...q, course: ev.race, orga: "1" }, embedded: true,
+    // the event's live broadcast first (owner, 2026-12-04: Direct's « Après la course » moved here), then the deposit
+    panel.innerHTML = html`<div id="mg-res-live"></div><div id="mg-res-dep"></div>`;
+    import("./orgdirect.js").then((m) => m.resultsLine($("#mg-res-live", panel), ev.race)).catch(() => {});
+    return (await import("./deposit.js")).render($("#mg-res-dep", panel), { query: { ...q, course: ev.race, orga: "1" }, embedded: true,
       organiser: { key: ev.race, name: ev.name, date_iso: ev.date, place: ev.place, org: ev.club, country: ev.country } });
   }
 }

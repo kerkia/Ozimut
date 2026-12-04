@@ -170,10 +170,11 @@ export async function render(main, { event = null } = {}) {
     <div class="page-head" ${raw(event ? "hidden" : "")}><div><h1>${t("od.title")} ${raw(betaTag())}</h1>
       <p class="lede">${t("od.lede")}</p></div></div>
     ${raw(betaNote("direct"))}
-    ${raw(text.overview)}
-    <section class="card"><div class="card-head"><div><h2>${t("od.race")}</h2><div class="hint">${t("od.race.hint")}</div></div></div>
+    ${event ? "" : raw(text.overview)}
+    <section class="pub-state none" id="od-state" role="status" ${raw(event ? "" : "hidden")}></section>
+    <section class="card" ${raw(event ? "hidden" : "")}><div class="card-head"><div><h2>${t("od.race")}</h2><div class="hint">${t("od.race.hint")}</div></div></div>
       <div class="card-body" id="od-race"><div class="empty">${t("misc.loading")}</div></div></section>
-    <section class="card"><div class="card-head"><div><h2>${t("od.send")}</h2><div class="hint">${t("od.send.hint")}</div></div></div>
+    <section class="card"><div class="card-head"><div><h2>${event ? t("od.send").replace(/^\d+\.\s*/, "") : t("od.send")}</h2><div class="hint">${t("od.send.hint")}</div></div></div>
       <div class="card-body">
         <div class="field od-via"><span>${t("od.via")}</span>${raw(seg("odvia", [["meos", t("od.via.meos")], ["file", t("od.via.file")]], st.via))}</div>
         <p class="muted" data-via="" style="margin-bottom:0">${t("od.via.none")}</p>
@@ -181,7 +182,7 @@ export async function render(main, { event = null } = {}) {
         <div data-via="file" hidden>${raw(text.file)}<h3>${t("od.file.box")}</h3><div id="od-file"></div></div>
         <p class="muted od-common">${raw(text.common)}</p>
       </div></section>
-    <section class="card"><div class="card-head"><div><h2>${t("od.after")}</h2><div class="hint">${t("od.after.hint")}</div></div></div>
+    <section class="card" ${raw(event ? "hidden" : "")}><div class="card-head"><div><h2>${t("od.after")}</h2><div class="hint">${t("od.after.hint")}</div></div></div>
       <div class="card-body"><div id="od-after"></div>${raw(text.after)}</div></section>
     <section class="card"><div class="card-head"><div><h2>${t("trk.org.title")}</h2><div class="hint">${t("trk.org.hint")}</div></div></div>
       <div class="card-body" id="od-trk"><div class="empty">${t("misc.loading")}</div></div></section>
@@ -258,7 +259,33 @@ export async function render(main, { event = null } = {}) {
     return e === "not organiser" ? t("od.notOrganiser") : has(k) ? t(k) : typeof e === "number" ? String(e) : t("od.err.other");
   };
   const current = () => list.find((b) => b.id === st.id) || null;
+  // ---- the event's broadcast (owner, 2026-12-04: « La course » did nothing one could see): made by itself the first time, and
+  // its state on top of the tab — nothing received yet, or the last sending —, where spectators follow it, and that its results
+  // go to the « Résultats » tab
+  let made = false, stateErr = "";
+  async function ensureBroadcast() {
+    if (!event?.key || list.length || made) return;
+    made = true;
+    try {
+      const r = await fetch("/api/live/broadcasts", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ race: event.key, organizer: event.org || "" }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.id) { stateErr = t("od.createFailed", { e: errWord(d.error || r.status) }); return; }
+      st.id = d.id; pref.set({ id: st.id });
+      await loadList();
+    } catch (e) { stateErr = t("od.createFailed", { e: errWord("other") }); }
+  }
+  function drawState() {
+    const el = $("#od-state");
+    if (!el || !event) return;
+    const b = current(), last = b?.last ? Number(new Date(b.last)) : 0, fresh = last && Date.now() - last < 30 * 60e3;
+    el.className = `pub-state ${!b ? "none" : fresh ? "on" : last ? "later" : "none"}`;
+    el.innerHTML = html`<span class="pub-dot" aria-hidden="true"></span>
+      <div class="pub-text"><b>${!b ? (stateErr ? t("od.st.failed") : t("od.st.making")) : last ? t("od.st.got", { t: new Date(last).toLocaleString(locale()) }) : t("od.st.none")}</b>
+        <span class="muted">${!b ? stateErr : html`${t("od.watch")} <b>${t("od.liveLink", { name: b.name })}</b>. ${t("od.st.results")}`}</span></div>`;
+  }
   function drawRace() {
+    if (event) { drawState(); drawMeos(); drawFile(); drawAfter(); showVia(); return; }
     const b = current();
     $("#od-race").innerHTML = html`
       ${list.length ? html`<label class="field" style="max-width:520px"><span>${t("od.existing")}</span>
@@ -540,6 +567,7 @@ export async function render(main, { event = null } = {}) {
   }
 
   await loadList();
+  await ensureBroadcast();
   if (st.id && !list.some((b) => b.id === st.id)) st.id = null;
   drawTrack();
   drawRace();
@@ -549,7 +577,31 @@ export async function render(main, { event = null } = {}) {
     if (!main.isConnected) { clearInterval(tick); stop(); ticker.terminate(); return; }
     if (st.running) drawStatus();
     // MeOS's last message: the broadcasts read again every 15 s while one is chosen
-    if (st.id && ++n % 3 === 0 && !document.hidden) { await loadList(); meosStatus(); } else meosStatus();
+    if (st.id && ++n % 3 === 0 && !document.hidden) { await loadList(); meosStatus(); drawState(); } else meosStatus();
   }, 5000);
   return { title: t("nav.orgDirect") };
+}
+
+/** The event's live broadcast, in its « Résultats » tab (owner, 2026-12-04: Direct's « 3. Après la course » moved here): what it
+ *  sent last, that « Résultats » takes it by itself every few minutes, and « Publier maintenant ». Nothing when the event has none. */
+export async function resultsLine(el, key) {
+  if (!el || !key) return;
+  let list = [];
+  try { list = (await (await fetch("/api/live/broadcasts", { credentials: "same-origin" })).json()).broadcasts || []; } catch (e) { return; }
+  const b = list.find((x) => x.race === key && (x.mine || auth.session()?.admin));
+  if (!b) return;
+  const last = b.last ? Number(new Date(b.last)) : 0;
+  el.innerHTML = html`<section class="pub-state ${last ? "on" : "none"}" role="status"><span class="pub-dot" aria-hidden="true"></span>
+    <div class="pub-text"><b>${last ? t("od.res.got", { t: new Date(last).toLocaleString(locale()) }) : t("od.res.none")}</b>
+      <span class="muted" id="od-res-msg">${t("od.res.hint")}</span></div>
+    ${last ? html`<button type="button" class="btn" id="od-res-pub">${t("od.publish")}</button>` : ""}</section>`;
+  $("#od-res-pub", el)?.addEventListener("click", async (e) => {
+    e.currentTarget.disabled = true;
+    const r = await fetch("/api/live/broadcasts", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ op: "publish", id: b.id }) });
+    const d = await r.json().catch(() => ({}));
+    $("#od-res-pub", el).disabled = false;
+    $("#od-res-msg", el).textContent = !r.ok ? t("od.publish.failed", { e: d.error || r.status })
+      : !d.saved ? t("od.publish.empty") : d.run ? t("od.publish.ok") : t("od.publish.queued");
+  });
 }

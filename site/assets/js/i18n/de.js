@@ -6490,4 +6490,12 @@ export default {
   "sh.wz.when.now": "Jetzt",
   "sh.wz.when.later": "Später, am",
   "sh.wz.publish": "Veröffentlichen",
+  "od.st.making": "Liveergebnisse werden vorbereitet…",
+  "od.st.failed": "Die Liveergebnisse konnten nicht vorbereitet werden",
+  "od.st.none": "Liveergebnisse bereit: noch nichts empfangen",
+  "od.st.got": "Liveergebnisse: zuletzt gesendet am {t}",
+  "od.st.results": "Die hier gesendeten Ergebnisse erscheinen auch im Tab „Ergebnisse“.",
+  "od.res.none": "Liveübertragung: noch nichts empfangen",
+  "od.res.got": "Liveübertragung: zuletzt gesendet am {t}",
+  "od.res.hint": "Die live empfangenen Ergebnisse werden hier von selbst veröffentlicht, einige Minuten nach jeder Sendung; „Jetzt veröffentlichen“ tut es sofort.",
 };

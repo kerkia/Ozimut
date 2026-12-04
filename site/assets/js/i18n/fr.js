@@ -5445,4 +5445,12 @@ export default {
   "sh.wz.when.now": "Maintenant",
   "sh.wz.when.later": "Plus tard, le",
   "sh.wz.publish": "Publier",
+  "od.st.making": "Préparation du direct…",
+  "od.st.failed": "Le direct n'a pas pu être préparé",
+  "od.st.none": "Direct prêt : rien reçu pour l'instant",
+  "od.st.got": "Direct : dernier envoi le {t}",
+  "od.st.results": "Les résultats envoyés ici s'affichent aussi dans l'onglet « Résultats ».",
+  "od.res.none": "Diffusion en direct : rien reçu pour l'instant",
+  "od.res.got": "Diffusion en direct : dernier envoi le {t}",
+  "od.res.hint": "Les résultats reçus en direct sont publiés ici d'eux-mêmes, quelques minutes après chaque envoi ; « Publier maintenant » le fait tout de suite.",
 };

@@ -6490,4 +6490,12 @@ export default {
   "sh.wz.when.now": "Ahora",
   "sh.wz.when.later": "Más tarde, el",
   "sh.wz.publish": "Publicar",
+  "od.st.making": "Preparando el directo…",
+  "od.st.failed": "No se pudo preparar el directo",
+  "od.st.none": "Directo listo: aún no se ha recibido nada",
+  "od.st.got": "Directo: último envío el {t}",
+  "od.st.results": "Los resultados enviados aquí también aparecen en la pestaña «Resultados».",
+  "od.res.none": "Emisión en directo: aún no se ha recibido nada",
+  "od.res.got": "Emisión en directo: último envío el {t}",
+  "od.res.hint": "Los resultados recibidos en directo se publican aquí solos, unos minutos después de cada envío; «Publicar ahora» lo hace en el acto.",
 };

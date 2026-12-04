@@ -1116,6 +1116,12 @@ it opens in place (it reloaded the whole site: a blink, then « Chargement » fo
 `.ozmt` are preferred (the routes computed from the map's symbols) and that only an image of each circuit and the terrain read are
 sent — the files themselves only when kept for the course setting —, and reads a `.ozmt` (`tracer/circuits.js readCourseFiles`:
 the Tracer's event and its courses on the map inside it, or the map file dropped beside it by name).
+**Direct in an event** (owner, the same day: « La course » did nothing one could see, « Après la course » repeated Résultats; Direct
+exists only as an event's tab since 2026-11-11 — `#/orga-direct` leads there —, the page's other branches are of before): the event's
+broadcast is made by itself the first time the tab opens (`orgdirect.js ensureBroadcast`, tied to the event's competition), its
+state on top (`#od-state`: nothing received / the last sending, where spectators follow it), then « L'envoi des résultats » and the
+GPS link — no « 1. La course », no « 3. Après la course », no overview; the « Résultats » tab starts with the broadcast's line and
+« Publier maintenant » (`orgdirect.resultsLine`, before the deposit).
 
 ## Changing a method: migrations
 
