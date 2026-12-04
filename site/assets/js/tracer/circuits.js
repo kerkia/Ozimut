@@ -71,6 +71,24 @@ const fail = (code) => Object.assign(new Error(code), { code });
 export async function readCourseFiles(files) {
   const { openMap, mimeOf } = await import("./mapsrc.js");
   const open = async (f) => { const bytes = new Uint8Array(await f.arrayBuffer()); return openMap(bytes, mimeOf(f.name, f.type), f.name).catch(() => null); };
+  // an Ozimut file (.ozmt, the Tracer's own; owner, 2026-12-04): the event and its courses as set, on the map inside it (or the
+  // map file dropped beside it, by its name), in the event's own frame
+  const { isOcnFile, readOcn } = await import("./ocnfile.js");
+  const oz = files.find(isOcnFile);
+  if (oz) {
+    let r;
+    try { r = await readOcn(await oz.arrayBuffer()); } catch (e) { throw fail("unreadable"); }
+    const ev = r.ev, want = String(ev.map?.file || "").split(/[\\/]/).pop().toLowerCase();
+    let bytes = r.map?.bytes || null, name = r.map?.name || "";
+    if (!bytes) { const f = files.find((x) => x !== oz && x.name.toLowerCase() === want); if (f) { bytes = new Uint8Array(await f.arrayBuffer()); name = f.name; } }
+    if (!bytes) throw Object.assign(fail("needMap"), { name: ev.map?.file || "" });
+    const src = await openMap(bytes, mimeOf(name, ""), name, ev.map?.dpi || 0, ev.map?.kind === "ocad" ? ev.map : null).catch(() => null);
+    if (!src) throw fail("unreadable");
+    if (!M.courseIds(ev, false).length) throw fail("noCourses");
+    if (!ev.geo) throw fail("noGeo");
+    await (await import("./fonts.js")).loadFonts().catch(() => {});
+    return { E: { ev, map: src }, designs: designs(ev), info: { format: "ozmt", version: "", scale: ev.map?.scale || src.scale, geo: "", courses: oz.name, map: name } };
+  }
   const vec = files.filter((f) => /\.(ocd|omap|xmap)$/i.test(f.name));
   const read = [];
   for (const f of vec) { const src = await open(f); if (src?.kind === "vector") read.push({ f, src }); }

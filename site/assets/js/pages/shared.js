@@ -1062,6 +1062,7 @@ async function managePage(main, id, data, race, embed = false) {
       <span class="tag" id="sh-m-state"></span><span class="muted sh-m-by" id="sh-m-by"></span>
       <button type="button" class="btn btn-sm" id="sh-wz-open" title="${t("sh.wz.open.tip")}" style="margin-left:auto">${t("sh.wz.open")}</button>
       <a class="btn btn-sm" href="${runnersHref}" target="_blank" rel="opener" title="${t("sh.m.asRunner.hint")}">${t("sh.org.asRunner")} ↗</a></div>
+    <section class="pub-state" id="sh-m-pubstate" role="status"></section>
     <div id="sh-editor"></div>
     <div id="sh-wiz" hidden></div>
     <div class="sh-m" id="sh-m">
@@ -1125,6 +1126,38 @@ async function managePage(main, id, data, race, embed = false) {
     const st = $("#sh-m-state");
     st.textContent = stateText(A);
     st.className = `tag ${stateClass(A)}`;
+    st.hidden = true;                                          // (said by the line under the head)
+    stateLine();
+  }
+  // ---- the line under the head: published or not, said plainly, with the button that changes it (owner, 2026-12-04)
+  function stateLine() {
+    const box = $("#sh-m-pubstate"), ready = A.courses.length > 0 || pendingCount() > 0;
+    const when = A.draft && A.openAt ? fmtWhen(A.openAt) : "";
+    box.className = `pub-state ${A.draft ? (when ? "later" : "off") : "on"}`;
+    box.hidden = !!wiz;
+    box.innerHTML = html`<span class="pub-dot" aria-hidden="true"></span>
+      <div class="pub-text"><b>${A.draft ? (when ? t("sh.st.later", { when }) : t("sh.st.draft")) : t("sh.st.live")}</b>
+        <span class="muted">${A.draft ? (when ? t("sh.st.later.hint", { where: t("sh.m.where") }) : t(ready ? "sh.st.draft.hint" : "sh.m.draft.empty"))
+          : t(`sh.m.live.${A.vis === "club" && A.code ? "clubCode" : A.vis}`, { where: t("sh.m.where") })}</span></div>
+      ${A.draft ? html`<button type="button" class="btn btn-primary" id="sh-st-pub" ${raw(ready ? "" : "disabled")}>${t("sh.wz.pubNow")}</button>`
+        : html`<button type="button" class="btn" id="sh-st-unpub">${t("sh.st.unpublish")}</button>`}`;
+    const set = async (b, body) => {
+      b.disabled = true;
+      try {
+        if (body.draft === false && pendingCount()) {
+          if (!(await addImport())) throw Object.assign(new Error(imp.note || t("sh.ocad.none")), { shown: true });
+        }
+        if (body.draft === false && !A.courses.length) throw Object.assign(new Error(t("sh.m.draft.empty")), { shown: true });
+        const r = await api(`/${id}`, { method: "PUT", body, key: keyOf(id) });
+        Object.assign(A, r.analysis);
+        if (imported) { imported = false; await reload(); } else { head(); pubCard(); optsCard(); statsCard(); }
+      } catch (e) { b.disabled = false; alertBox(e.shown ? e.message : errText(e)); }
+    };
+    $("#sh-st-pub", box)?.addEventListener("click", (e) => set(e.currentTarget, { draft: false }));
+    $("#sh-st-unpub", box)?.addEventListener("click", async (e) => {
+      const b = e.currentTarget;
+      if (await confirmBox(t("sh.m.unpublish.confirm"), { ok: t("sh.st.unpublish") })) set(b, { draft: true, openAt: null });
+    });
   }
 
   // ---- publication and access
@@ -1133,10 +1166,7 @@ async function managePage(main, id, data, race, embed = false) {
     const when = A.draft && A.openAt ? fmtWhen(A.openAt) : "";
     box.innerHTML = html`<div class="card-body">
       <h2 class="sh-m-h">${t("sh.m.pub")}</h2>
-      <div class="sh-m-status ${A.draft ? (when ? "later" : "draft") : "live"}">
-        <p>${when ? t("sh.m.scheduled", { when, where: t("sh.m.where") })
-          : t(A.draft ? (ready ? "sh.m.draft.ready" : "sh.m.draft.empty") : `sh.m.live.${A.vis === "club" && A.code ? "clubCode" : A.vis}`, { where: t("sh.m.where") })}</p>
-        ${A.draft ? "" : html`<button type="button" class="btn btn-sm" id="sh-m-unpublish">${t("sh.m.unpublish")}</button>`}</div>
+      <!-- published or not: said by the line on top of the page (owner, 2026-12-04) -->
       <!-- three rows (owner, 2026-11-07): the title and the date, the club shown under them, the access and what it adds -->
       <div class="filters sh-m-fields">
         <div class="sh-s-row sh-s-titlerow"><label class="field sh-s-titlef"><span>${t("sh.col.title")}</span><input type="text" id="sh-s-title" value="${A.title}" maxlength="120"></label>
@@ -1148,15 +1178,13 @@ async function managePage(main, id, data, race, embed = false) {
             <input type="text" id="sh-s-codev" style="width:160px" autocomplete="off" aria-label="${t("ma.code")}" placeholder="${A.code ? t("sh.pw.keep") : t("sh.pw.ph")}"></div>
           <div class="sh-s-sub sh-s-visitors" ${raw(A.vis === "public" ? "" : "hidden")}><label class="an-opt" title="${t("sh.visitors.hint")}"><input type="checkbox" id="sh-s-visitors" ${raw(A.visitors && A.vis === "public" ? "checked" : "")}> ${t("sh.visitors")}</label></div></div>
         <label class="field" id="sh-s-pwf" ${raw(A.vis === "password" ? "" : "hidden")}><span>${t("sh.pw.new")}</span><input type="text" id="sh-s-pw" style="width:160px" autocomplete="off" placeholder="${A.vis === "password" ? t("sh.pw.keep") : ""}"></label></div></div>
-      <!-- the whole analysis shown to a person the organisers invite (owner, 2026-12-01; docs/analyses/sharing.md) -->
-      <p class="sh-s-share"><button type="button" class="btn btn-sm" id="sh-s-share">${t("sw.btn.an")}</button> <span class="hint">${t("sw.btn.an.hint")}</span></p>
       ${A.draft ? html`<!-- three equal ways to save, none put forward (owner, 2026-11-21: one highlighted read as the expected one) -->
         <div class="sh-s-actions">
           <button type="button" class="btn" id="sh-s-pubnow" ${raw(ready ? "" : "disabled")}>${t("sh.m.saveNow")}</button>
           <div class="sh-s-later"><button type="button" class="btn" id="sh-s-publater" ${raw(ready ? "" : "disabled")}>${t("sh.m.saveLater")}</button>
             <span class="sh-s-at"><input type="date" id="sh-s-at" value="${atValue(A).day}" aria-label="${t("sh.m.atDay")}" title="${t("sh.m.atDay")}">
               <span>${t("sh.m.atJoin")}</span>
-              <input type="text" id="sh-s-attime" class="sh-s-time" value="${atValue(A).time}" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="${t("df.ph.time")}" aria-label="${t("sh.m.atTime")}" title="${t("sh.m.atTime")}"></span></div>
+              <input type="time" id="sh-s-attime" class="sh-s-time" value="${atValue(A).time}" step="300" aria-label="${t("sh.m.atTime")}" title="${t("sh.m.atTime")}"></span></div>
           <button type="button" class="btn" id="sh-s-save">${t("sh.m.saveDraft")}</button>
           <span class="muted" id="sh-s-note"></span></div>`
         : html`<div class="row sh-s-saverow"><button type="button" class="btn btn-sm" id="sh-s-save">${t("sh.save")}</button><span class="muted" id="sh-s-note"></span></div>`}</div>`;
@@ -1184,7 +1212,6 @@ async function managePage(main, id, data, race, embed = false) {
         const el = note ? $(note) : null; if (el) el.textContent = msg; else alertBox(msg);
       }
     };
-    $("#sh-m-unpublish")?.addEventListener("click", async () => { if (await confirmBox(t("sh.m.unpublish.confirm"), { ok: t("sh.m.unpublish") })) put({ draft: true, openAt: null }); });
     // the settings typed, as the server takes them; null when one is wrong (said in the note)
     const settings = () => {
       const body = { title: $("#sh-s-title").value, date: $("#sh-s-date").value, vis: $("#sh-s-vis").value, visitors: $("#sh-s-vis").value === "public" && $("#sh-s-visitors").checked };
@@ -1211,6 +1238,7 @@ async function managePage(main, id, data, race, embed = false) {
     });
     // the time written again as "HH:MM" once left (« 20h30 » → 20:30), or marked when it is no time
     $("#sh-s-attime")?.addEventListener("blur", (e) => {
+      if (e.target.type === "time") return;
       const v = parseTime(e.target.value);
       if (v) { e.target.value = v; e.target.removeAttribute("aria-invalid"); } else if (e.target.value.trim()) e.target.setAttribute("aria-invalid", "true");
     });
@@ -1218,7 +1246,6 @@ async function managePage(main, id, data, race, embed = false) {
     // a club training's analysis: its access is the event's (owner, 2026-11-30: set when the event is created and in its
     // « Modifier » window, for its sign-up and its analysis alike) — not shown here
     if (A.tr) for (const el of document.querySelectorAll(".sh-s-accrow, #sh-s-pwf")) el.hidden = true;
-    $("#sh-s-share")?.addEventListener("click", () => SW.open({ kind: "an", ref: id, title: A.title }));
     $("#sh-s-vis").addEventListener("change", (e) => {
       const v = e.target.value;
       $(".sh-s-visitors").hidden = v !== "public"; if (v !== "public") $("#sh-s-visitors").checked = false;
@@ -1239,7 +1266,7 @@ async function managePage(main, id, data, race, embed = false) {
   // dropped on the circuits card, the courses they hold listed there, each shown on the map card as it will be published — the
   // first at once, so a missing background map shows before anything is sent —, then added with one button. Nothing is sent
   // before « Ajouter ». The state lives here, so the card can be drawn again (the counts arriving) without losing a tick.
-  const isVec = (f) => /\.(ocd|omap|xmap)$/i.test(f.name);
+  const isVec = (f) => /\.(ocd|omap|xmap|ozmt|ocnt)$/i.test(f.name);
   const nm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const raceCircuits = race ? [...new Set((race.docs || []).filter((d) => d.by !== "category").flatMap((d) => (d.classes || []).map((k) => k.name)))] : [];
   // imp.club: « Une carte du club » taken (docs/clubs/design.md §2, orgmapuse.js) — its source kept with the circuits drawn on it
@@ -1353,7 +1380,7 @@ async function managePage(main, id, data, race, embed = false) {
       // the files themselves, for the event's course setting (owner, 2026-11-12: no second upload); the organisers' alone.
       // The circuits are in: a failure here is said, not undone
       if (imp.keep) {
-        const used = [...new Set([read.info.courses, read.info.map])].map((n) => imp.got.find((g) => g.name === n)).filter((g) => g && /\.(ocd|omap|xmap)$/i.test(g.name));
+        const used = [...new Set([read.info.courses, read.info.map])].map((n) => imp.got.find((g) => g.name === n)).filter((g) => g && /\.(ocd|omap|xmap|ozmt|ocnt)$/i.test(g.name));
         try {
           note(t("sh.imp.keeping"), 0.98);
           await api(`/${id}/source`, { method: "DELETE", key: keyOf(id) });
@@ -1380,7 +1407,7 @@ async function managePage(main, id, data, race, embed = false) {
     const { designs, info } = imp.read, taken = new Set(A.courses.map((c) => nm(c.name))), n = picked().length, dis = imp.busy ? "disabled" : "";
     return html`<div class="sh-imp">
       <div class="sh-imp-h"><b>${tn("sh.imp.found", designs.length)}</b>
-        <span class="muted">${t("sh.ocad.info", { f: info.courses, map: info.map, format: info.format === "oom" ? "OpenOrienteering Mapper" : `OCAD ${info.version}`, scale: fmt(info.scale), n: designs.length, geo: info.geo || "—" })}</span></div>
+        <span class="muted">${t("sh.ocad.info", { f: info.courses, map: info.map, format: info.format === "oom" ? "OpenOrienteering Mapper" : info.format === "ozmt" ? "Ozimut (.ozmt)" : `OCAD ${info.version}`, scale: fmt(info.scale), n: designs.length, geo: info.geo || "—" })}</span></div>
       <div class="table-wrap"><table class="data compact sh-m-table sh-imp-table"><thead><tr><th></th><th>${t("sh.ocad.col.course")}</th><th class="r">${t("sh.m.col.ctrls")}</th>
           ${raceCircuits.length ? html`<th>${t("sh.course.circuit")}</th>` : ""}</tr></thead>
         <tbody>${designs.map((d, i) => html`<tr data-i="${i}" tabindex="0" class="${imp.prev === i ? "sel" : ""}">
@@ -1424,7 +1451,7 @@ async function managePage(main, id, data, race, embed = false) {
           <td class="r sh-m-act"><button type="button" class="btn btn-sm" data-edit="${c.n}">${t("sh.edit")}</button> <button type="button" class="btn btn-sm" data-del="${c.n}">${t("sh.remove")}</button></td></tr>`; })}</tbody></table></div>
         ${imp.got.length ? "" : html`<p class="hint">${t("sh.m.courses.hint")}</p>`}` : imp.got.length ? "" : html`<p class="muted">${t("sh.m.courses.none")}</p>`}
       ${raw(impHtml())}
-      <label class="dropzone an-drop" id="sh-drop" style="margin-top:10px" ${raw(imp.busy ? "hidden" : "")}><input type="file" id="sh-drop-in" multiple hidden accept=".ocd,.omap,.xmap,.png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.kmz,.kml,.jgw,.pgw,.tfw,.gfw,.wld,.prj,.xml,.gpx,.tcx,.fit,image/*,application/pdf">
+      <label class="dropzone an-drop" id="sh-drop" style="margin-top:10px" ${raw(imp.busy ? "hidden" : "")}><input type="file" id="sh-drop-in" multiple hidden accept=".ocd,.omap,.xmap,.ozmt,.ocnt,.png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.kmz,.kml,.jgw,.pgw,.tfw,.gfw,.wld,.prj,.xml,.gpx,.tcx,.fit,image/*,application/pdf">
         <strong>${t(imp.got.length ? "sh.drop.imp" : A.courses.length ? "sh.drop.more" : "sh.drop")}</strong><span class="muted">${t(imp.got.length ? "sh.drop.imp.hint" : "sh.drop.hint")}</span></label>
       <div class="om-pick" id="sh-club" hidden></div></div>`;
     bindImp(box);
@@ -1557,13 +1584,6 @@ async function managePage(main, id, data, race, embed = false) {
     const put = async (body) => { const r = await api(`/${id}`, { method: "PUT", body, key: keyOf(id) }); Object.assign(A, r.analysis); };
     const kept = (body) => put(body).catch((e) => { throw new Error(errText(e)); });
     const v = (sel) => $(sel, $("#sh-wiz"));
-    const accBody = () => {
-      if (A.tr) return {};
-      const b = { vis: W.vis, visitors: W.vis === "public" && W.visitors };
-      if (W.vis === "password" && W.pw) b.password = W.pw;
-      if (W.vis === "club") { b.code = W.code; if (W.code && W.codev) b.password = W.codev; }
-      return b;
-    };
     const warnings = () => A.courses.flatMap((c) => {
       const P = c.controls || [], out = [];
       if (!validGeo(c.geo)) out.push(t("sh.wz.w.noGeo", { c: c.name }));
@@ -1600,39 +1620,6 @@ async function managePage(main, id, data, race, embed = false) {
         check: () => (v("#sh-wz-title").value.trim() ? null : t("sh.wz.err.title")),
         leave: () => { W.title = v("#sh-wz-title").value.trim() || W.title; W.date = v("#sh-wz-date").value || W.date; W.orgName = v("#sh-wz-org").value.trim();
           return kept({ title: W.title, date: W.date, ...(W.orgName !== (A.orgName || "") ? { orgName: W.orgName } : {}) }); } },
-      { key: "access", label: t("sh.wz.s.access"),
-        draw: (body) => {
-          body.innerHTML = A.tr ? html`<p>${t("sh.wz.acc.event")}</p><p class="muted">${t(`sh.m.live.${A.vis === "club" && A.code ? "clubCode" : A.vis}`, { where: t("sh.m.where") })}</p>`
-            : html`<p class="muted">${t("sh.wz.access.lede")}</p><div class="wz-choices">${["public", "club", "password"].map((x) => html`<label class="check">
-              <input type="radio" name="sh-wz-vis" value="${x}" ${raw(W.vis === x ? "checked" : "")}><span><b>${t(`sh.vis.${x}.long`)}</b></span></label>
-              ${x === "public" ? html`<label class="an-opt wz-sub" data-for="public" title="${t("sh.visitors.hint")}"><input type="checkbox" id="sh-wz-visitors" ${raw(W.visitors ? "checked" : "")}> ${t("sh.visitors")}</label>` : ""}
-              ${x === "club" ? html`<div class="wz-sub" data-for="club"><label class="an-opt" title="${t("sh.code.tip")}"><input type="checkbox" id="sh-wz-code" ${raw(W.code ? "checked" : "")}> ${t("sh.code")}</label>
-                <input type="text" id="sh-wz-codev" style="width:160px" autocomplete="off" aria-label="${t("ma.code")}" value="${W.codev}" placeholder="${A.code ? t("sh.pw.keep") : t("sh.pw.ph")}"></div>` : ""}
-              ${x === "password" ? html`<label class="field wz-sub" data-for="password"><span>${t("sh.pw.new")}</span><input type="text" id="sh-wz-pw" style="width:160px" autocomplete="off" value="${W.pw}" placeholder="${A.vis === "password" ? t("sh.pw.keep") : ""}"></label>` : ""}`)}</div>`;
-          body.insertAdjacentHTML("beforeend", html`<p class="sh-s-share"><button type="button" class="btn btn-sm" id="sh-wz-share">${t("sw.btn.an")}</button> <span class="hint">${t("sw.btn.an.hint")}</span></p>`);
-          const sync = () => { const x = $("input[name=sh-wz-vis]:checked", body)?.value; $$("[data-for]", body).forEach((el) => { el.hidden = el.dataset.for !== x; }); };
-          $$("input[name=sh-wz-vis]", body).forEach((r) => r.addEventListener("change", sync)); sync();
-          $("#sh-wz-codev", body)?.addEventListener("input", (e) => { if (e.target.value) $("#sh-wz-code", body).checked = true; });
-          $("#sh-wz-share", body).addEventListener("click", () => SW.open({ kind: "an", ref: id, title: A.title }));
-        },
-        check: () => {
-          if (A.tr) return null;
-          const vis = $("input[name=sh-wz-vis]:checked", $("#sh-wiz"))?.value, code = v("#sh-wz-code")?.checked, cv = v("#sh-wz-codev")?.value || "", pw = v("#sh-wz-pw")?.value || "";
-          if (vis === "club" && code && ((!A.code && !cv) || (cv && cv.length < 2))) return t("ma.code.short");
-          if (vis === "password" && A.vis !== "password" && pw.length < 2) return t("ma.code.short");
-          return null;
-        },
-        leave: () => {
-          if (A.tr) return Promise.resolve();
-          W.vis = $("input[name=sh-wz-vis]:checked", $("#sh-wiz"))?.value || W.vis; W.visitors = !!v("#sh-wz-visitors")?.checked;
-          W.code = !!v("#sh-wz-code")?.checked; W.codev = v("#sh-wz-codev")?.value || ""; W.pw = v("#sh-wz-pw")?.value || "";
-          // a code or password too short is not sent: kept typed, said by the step's check when moving on
-          const b = accBody();
-          if (b.password && b.password.length < 2) delete b.password;
-          if (b.vis === "club" && b.code && !A.code && !b.password) b.code = false;
-          if (b.vis === "password" && A.vis !== "password" && !b.password) return Promise.resolve();
-          return kept(b);
-        } },
       { key: "opts", label: t("sh.wz.s.opts"),
         draw: (body) => { body.innerHTML = html`<p class="muted">${t("sh.wz.opts.lede")}</p>
           <ul class="sh-m-opts">${OPT_KEYS.map((k) => html`<li><label class="sh-m-opt"><input type="checkbox" data-wopt="${k}" ${raw(W.opts[k] ? "checked" : "")}>
@@ -1646,23 +1633,30 @@ async function managePage(main, id, data, race, embed = false) {
           body.innerHTML = html`<p class="muted">${t(A.draft ? "sh.wz.publish.lede" : "sh.wz.publish.live")}</p>${summary([
             [t("sh.courses"), A.courses.map((c) => c.name).join(", "), 0],
             [t("sh.col.title"), W.title, 2], [t("f.date"), fmtDate(W.date), 2], [t("sh.s.org"), W.orgName, 2],
-            [t("sh.col.access"), accText(), 3],
-            [t("sh.wz.s.opts"), OPT_KEYS.filter((k) => k !== "openOnly").map((k) => `${t(`sh.opt.${k}`)} : ${W.opts[k] ? yes : no}`).join(" · "), 4]])}
-            ${A.draft ? html`<div class="sh-s-at wz-later"><span>${t("sh.wz.later")}</span><input type="date" id="sh-wz-at" value="${at.day}" aria-label="${t("sh.m.atDay")}">
-              <span>${t("sh.m.atJoin")}</span><input type="text" id="sh-wz-attime" class="sh-s-time" value="${at.time}" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="${t("df.ph.time")}" aria-label="${t("sh.m.atTime")}"></div>` : ""}`;
+            [t("sh.col.access"), accText(), null],
+            [t("sh.wz.s.opts"), OPT_KEYS.filter((k) => k !== "openOnly").map((k) => `${t(`sh.opt.${k}`)} : ${W.opts[k] ? yes : no}`).join(" · "), 3]])}
+            ${A.draft ? html`<fieldset class="wz-when"><legend>${t("sh.wz.when")}</legend>
+              <label class="check"><input type="radio" name="sh-wz-when" value="now" ${raw(A.openAt ? "" : "checked")}><span>${t("sh.wz.when.now")}</span></label>
+              <label class="check wz-later"><input type="radio" name="sh-wz-when" value="later" ${raw(A.openAt ? "checked" : "")}><span>${t("sh.wz.when.later")}</span>
+                <input type="date" id="sh-wz-at" value="${at.day}" aria-label="${t("sh.m.atDay")}">
+                <span>${t("sh.m.atJoin")}</span><input type="time" id="sh-wz-attime" class="sh-s-time" value="${at.time}" step="300" aria-label="${t("sh.m.atTime")}"></label></fieldset>` : ""}`;
+          // a day or a time chosen picks « later »
+          for (const el of $$("#sh-wz-at, #sh-wz-attime", body)) el.addEventListener("input", () => { const r = $("input[name=sh-wz-when][value=later]", body); if (r) r.checked = true; });
         },
         actions: [
-          { label: t(A.draft ? "sh.wz.pubNow" : "sh.wz.done"), primary: true, run: async () => {
-            try { await put({ draft: false }); } catch (e) { return errText(e); }
+          { label: t(A.draft ? "sh.wz.publish" : "sh.wz.done"), primary: true, run: async () => {
+            if (A.draft && $("input[name=sh-wz-when]:checked", $("#sh-wiz"))?.value === "later") {
+              const day = v("#sh-wz-at").value, time = parseTime(v("#sh-wz-attime").value), when = day && time ? new Date(`${day}T${time}`) : null;
+              if (!when || !(when.getTime() > Date.now())) return t("sh.m.atFuture");
+              try { await put({ draft: true, openAt: when.toISOString() }); } catch (e) { return errText(e); }
+            } else {
+              try { await put({ draft: false }); } catch (e) { return errText(e); }
+            }
             closeWizard(); return null; } },
-          ...(A.draft ? [{ label: t("sh.wz.pubLater"), run: async () => {
-            const day = v("#sh-wz-at").value, time = parseTime(v("#sh-wz-attime").value), when = day && time ? new Date(`${day}T${time}`) : null;
-            if (!when || !(when.getTime() > Date.now())) return t("sh.m.atFuture");
-            try { await put({ draft: true, openAt: when.toISOString() }); } catch (e) { return errText(e); }
-            closeWizard(); return null; } }] : []),
         ] },
     ];
     $("#sh-m").hidden = true;
+    $("#sh-m-pubstate").hidden = true;
     const host = $("#sh-wiz");
     host.hidden = false;
     wiz = wizard(host, { title: t("sh.wz.title"), steps, onCancel: () => closeWizard(true) });
@@ -1764,7 +1758,7 @@ async function editor(box, ctx) {
   if (ctx.files?.length) queueMicrotask(() => take(ctx.files));   // the files dropped on the analysis's zone
 
   async function take(list) {
-    const vec = [...list].find((f) => /\.(ocd|omap|xmap)$/i.test(f.name));
+    const vec = [...list].find((f) => /\.(ocd|omap|xmap|ozmt|ocnt)$/i.test(f.name));
     // an OCAD or Mapper project goes to the circuits card, where its courses are listed (managePage's take)
     if (vec) { mv.destroy(); box.innerHTML = ""; ctx.done?.(); return ctx.ocad?.(list); }
     for (const f of list) {

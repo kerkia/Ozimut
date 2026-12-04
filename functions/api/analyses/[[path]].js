@@ -80,7 +80,7 @@ import { orgsOf, inForce, clubTeam, coachesFor, coachedBy, ready as orgsReady } 
 import { isMember, kindOf, scoreEvent, strict, teamIndex, withScore } from "../../_lib/events.js";
 import { openedForAnalysis } from "../../_lib/plans.js";
 import { checkSource, recordUse } from "../../_lib/orgmaps.js";
-import { accessOf, clubPass, getReg } from "../../_lib/trainings.js";
+import { accessOf, passOf, getReg } from "../../_lib/trainings.js";
 import * as SH from "../../_lib/shares.js";
 
 const META = "analyses-meta/";
@@ -112,9 +112,11 @@ const newId = () => Array.from(randomBytes(12), (b) => "abcdefghijkmnpqrstuvwxyz
 async function hmacKey(env) {
   return crypto.subtle.importKey("raw", new TextEncoder().encode(`an:${env.SESSION_SECRET}`), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
 }
+/** A club training's analysis: the training's own code, else (a training of before) its club's. */
+const trainingPass = async (env, meta) => passOf(env, await getReg(env, meta.tr).catch(() => null), meta.trOrg).catch(() => "");
 async function unlockKey(env, meta, uid) {
-  // (a club training's analysis: the club's code of the moment stands for the salt, so a code changed ends the keys given)
-  const salt = meta.pw?.club ? `club:${await clubPass(env, meta.trOrg).catch(() => "")}` : meta.pw?.pw_salt || "";
+  // (a club training's analysis: the training's code of the moment stands for the salt, so a code changed ends the keys given)
+  const salt = meta.pw?.club ? `club:${await trainingPass(env, meta)}` : meta.pw?.pw_salt || "";
   const sig = await crypto.subtle.sign("HMAC", await hmacKey(env), new TextEncoder().encode(`${meta.id}:${uid}:${salt}`));
   return b64url(sig);
 }
@@ -122,7 +124,7 @@ async function unlockKey(env, meta, uid) {
  * A club training's analysis has the access of the training's sign-up (owner, 2026-11-30: one setting for both, said when the
  * training is created): written here into the analysis whenever that access is set or the analysis becomes the event's —
  * « club ou code » a club's analysis with a code, « club » a club's, « code » one with a password, « tous » public and open
- * to visitors; the code is the club's own (_lib/trainings.js clubPass), never copied here (`pw.club`). `tr` (the event) marks
+ * to visitors; the code is the training's own (_lib/trainings.js passOf), never copied here (`pw.club`). `tr` (the event) marks
  * such an analysis: its own page no longer sets its access.
  */
 export async function syncTraining(env, ev, access, org) {
@@ -613,8 +615,8 @@ const forUsers = withUser(async (ctx, user) => {
     if (!(meta.vis === "password" || hasCode(meta)) || !meta.pw) return json({ error: "bad request" }, 400);
     if (!(await allow(env, `anunlock:${user.id}`, 20, 3600))) return json({ error: "too many" }, 429);
     const b = await readBody(request);
-    // (a club training's analysis: the club's code)
-    const right = meta.pw.club ? (async () => { const p = await clubPass(env, meta.trOrg).catch(() => ""); return !!p && String(b?.password || "").trim().toLowerCase() === p; })()
+    // (a club training's analysis: the training's code)
+    const right = meta.pw.club ? (async () => { const p = await trainingPass(env, meta); return !!p && String(b?.password || "").trim().toLowerCase() === p; })()
       : checkPassword(String(b?.password || ""), meta.pw, env);
     if (!(await right)) return json({ error: "invalid" }, 401);
     return json({ key: await unlockKey(env, meta, user.id) });

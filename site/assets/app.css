@@ -5821,7 +5821,30 @@ table.bl-inv td { vertical-align: top; }
 .wz-choices > .check { align-items: flex-start; }
 .wz-sub { margin: -2px 0 4px 28px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .wz-sub[hidden] { display: none; }
-.wz-later { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+.wz-later { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.mg-accbox { display: flex; flex-direction: column; gap: 10px; }
+.mg-accbox[hidden] { display: none; }
+.wz-when { border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px 12px; margin: 14px 0 0; }
+.wz-when legend { font-weight: 600; padding: 0 4px; }
+.wz-when .check { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.wz-when input[type=time], input.sh-s-time[type=time] { width: 7.5em; }
+/* a sign-up's or an analysis's state, on top of its page (owner, 2026-12-04: « very clearly visible », with its button) */
+.pub-state { display: flex; align-items: center; gap: 14px; padding: 12px 16px; margin: 0 0 14px; border-radius: 10px;
+  border: 1px solid var(--border); border-left: 6px solid var(--muted); background: var(--surface); }
+.pub-state[hidden] { display: none; }
+.pub-state .pub-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); }
+.pub-state .pub-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.pub-state .pub-text b { font-size: 1.15rem; }
+.pub-state > .btn { flex: none; }
+.pub-state.on { border-left-color: var(--forest); background: var(--forest-wash, var(--surface)); }
+.pub-state.on .pub-dot { background: var(--forest); box-shadow: 0 0 0 4px color-mix(in srgb, var(--forest) 25%, transparent); }
+.pub-state.off { border-left-color: var(--flag); }
+.pub-state.off .pub-dot { background: var(--flag); }
+.pub-state.later { border-left-color: var(--water); background: var(--water-wash, var(--surface)); }
+.pub-state.later .pub-dot { background: var(--water); }
+.pub-state.none { border-left-color: var(--flag); }
+.pub-state.none .pub-dot { background: transparent; border: 2px solid var(--flag); }
+@media (max-width: 640px) { .pub-state { flex-wrap: wrap; } .pub-state > .btn { width: 100%; } }
 .wz-sum { display: grid; gap: 0; margin: 8px 0 0; }
 .wz-sum > div { display: grid; grid-template-columns: minmax(120px, 220px) 1fr auto; gap: 12px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .wz-sum dt { font-weight: 600; }

@@ -1103,6 +1103,19 @@ that event or analysis, never after (`seen` / `markSeen`, `localStorage ocn.wz.<
   `limit()` makes the later steps be gone through again when an answer they depend on changes.
 The circuit editor's and the OCAD import's « J'ai le droit de publier cette carte » box is gone (owner, 2026-12-03: who may
 publish is the clubs' roles in « Mon club »); the runners' consent to share their track stays.
+**The owner's review of 2026-12-04**: a club training's access is asked once, at the event's creation and in « Modifier » (no
+access step in the sign-up's or the analysis's assistant; the sign-up page only says it), with **the training's own code**
+(« code de l'entraînement », below); **the state on top of the page** (`.pub-state`): the sign-up's « Inscriptions ouvertes /
+fermées / pas encore ouvertes » with « Fermer » / « Rouvrir les inscriptions » (`trainreg.js #ct-toggle`; the page's « open »
+checkbox gone, the phone panel keeps its own), the analysis's « Analyse publiée / non publiée / Publication programmée le … » with
+« Publier maintenant » / « Dépublier » (`shared.js stateLine`; the publication card no longer says it); the analysis assistant's
+last step chooses « Maintenant » or « Plus tard, le [date] à [heure] » (an `<input type="time">`, the page's too) and one
+« Publier »; the organisers' « Inviter une personne » on an analysis is gone (the event's code does it; the runners' own sharing
+stays); the events list's « Équipe n » chip shows only while someone asks to join; a new event's « Analyse » tab draws the analysis
+it opens in place (it reloaded the whole site: a blink, then « Chargement » for some 20 s); the analysis's drop zone says OCAD and
+`.ozmt` are preferred (the routes computed from the map's symbols) and that only an image of each circuit and the terrain read are
+sent — the files themselves only when kept for the course setting —, and reads a `.ozmt` (`tracer/circuits.js readCourseFiles`:
+the Tracer's event and its courses on the map inside it, or the map file dropped beside it by name).
 
 ## Changing a method: migrations
 
@@ -2341,6 +2354,12 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   /api/trainings/<event>/view`); the analyses online come from one listing of `analyses-meta/`. **To come and past are told
   apart**: two headed groups in the list (the coming ones on the forest's wash, the past ones dashed and greyed under a
   rule, with their number), a « passé » tag on the card; Orga's side list likewise (`mg.side.next` / `.past`).
+  **A training's own code since 2026-12-04** (owner: « code de l'entraînement », not the club's): `trainreg` record `pass` (and R2
+  metadata `p`), typed under the access at the event's creation and in « Modifier » (`manage.js bindPass`; a random one proposed,
+  4-12 letters or digits; `PUT { access, hold: true, pass }`), made by the server when an access takes a code and none is set,
+  changed in the sign-up's link card (`POST …/pass` now the training's); `T.passOf` (the training's, else — a training of before —
+  its club's) checks `/unlock`, the lists (`T.passOk`) and the training's analysis (`api/analyses` `trainingPass`: its unlock and
+  its key's salt). What follows describes the club's code of before, still read for trainings without their own.
   **The club's code** (owner, 2026-11-30, night: someone outside the club who gets the address must not see who signed up nor
   open the analyses): **the club's address only lists** its trainings — title, day, time, meeting point, how many signed up
   (`_lib/trainings.js lockedView`, `locked`; no name, no sign-up, « Voir l'analyse » greyed, `analysisLocked`) —, and **the
@@ -3524,8 +3543,8 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   API `/api/shares` (its header), reading through `/api/mymaps/a/<run>` (`trace/mymaps.js` token « @<run> ») and the analyses' own
   access (`given()` in `api/analyses`). Dropped with the run, the track, the analysis (also through `_lib/events.js dropAnalyses`)
   and the account. Pages: `site/assets/js/sharewith.js` (the window); « Partager » on a kept solo analysis's card and in Solo's top
-  line once kept, « Partager ma trace avec une personne » under the runners' list, « Inviter une personne » in the organisers'
-  « Publication et accès »; Coach › Analyses lists what is shared with the account (tag « partagée avec vous », a shared solo
+  line once kept, « Partager ma trace avec une personne » under the runners' list (the organisers' « Inviter une personne » in
+  « Publication et accès » removed on 2026-12-04, owner: the event's code does it; `an` shares made before still open); Coach › Analyses lists what is shared with the account (tag « partagée avec vous », a shared solo
   replayed at `#/analyse-solo?partage=<run>`, read only, nothing kept, « Ne plus voir »). Tested locally (`t_share.mjs`, 41 checks,
   in `C:\Kerkia\Ozimut\work\scratch-scripts\coach-visibility`; the three entry points and a shared replay in the browser).
 - **Réservation des horaires** (owner, 2026-11-03: (**replaced by the entries on 2026-11-23**, below) the Google Sheets clubs pass round for runners to put their names down for a start

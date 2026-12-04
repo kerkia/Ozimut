@@ -129,8 +129,8 @@ function stateOf(ev, k, S) {
     else if (a) { note = t("mg.chip.anLive"); cls = "ok"; }
     else if (ev.analysis) { note = "✓"; cls = "ok"; }
   } else if (k === "equipe") {
-    note = String(ev.members || 1);
-    if (ev.asks) { note += ` · ${tn("mg.chip.asks", ev.asks, { n: ev.asks })}`; cls = "ask"; }
+    // the team's size is not news (owner, 2026-12-04): the chip shows only while someone asks to join
+    if (ev.asks) { note = tn("mg.chip.asks", ev.asks, { n: ev.asks }); cls = "ask"; }
   }
   return { note, cls };
 }
@@ -192,7 +192,7 @@ async function listPage(main, q) {
         <div class="mg-name"><a href="${href({ ev: e.id, onglet: defaultTab(e, S) })}"><b>${e.name}</b></a>
           <div class="muted">${[typeLabel(e.type), terrainLabel(e.terrain), e.epreuve !== e.terrain ? formatLabel(e.epreuve) : "", e.club, e.place].filter(Boolean).join(" · ")} ${linkTag(e)}
             ${D.admin && !e.me ? html`<span class="tag">${t("mg.notMember")}</span>` : ""}</div></div>
-        <div class="mg-chips">${tabsOf(e).map((k) => chipOf(e, k, S))}</div></div>`);
+        <div class="mg-chips">${tabsOf(e).filter((k) => k !== "equipe" || e.asks).map((k) => chipOf(e, k, S))}</div></div>`);
     }
     if (!line && f.when.includes("past")) rows.push(html`<div class="mg-now">${t("mg.today", { d: fmtDate(now) })}</div>`);
     $("#mg-list").innerHTML = html`${rows}`;
@@ -398,6 +398,8 @@ async function createPage(main, q) {
         showFields(body, training);
         $$(".mg-acc", body).forEach((el) => { el.hidden = !training; });
         const acc = $("[data-acc]", body); if (acc) acc.value = st.acc;
+        const pin = $("[data-pass]", body); if (pin) pin.value = st.pass || "";
+        bindPass(body, () => training);
         st.myClub = await fillClubs(body, st.cc, { setDefault: !x });
         setForm(x ? { name: x.e.name, place: x.e.place, club: x.e.org, terrain: terrainOf(x.e), epreuve: FORMATS.includes(x.e.epr) ? x.e.epr : "", site: x.e.site } : st.fields, body);
         if (!x && !st.fields.club && st.myClub) { const c = $("[data-f=club]", body); if (c && !c.value) c.value = st.myClub; }
@@ -406,8 +408,13 @@ async function createPage(main, q) {
         line.hidden = !(training && st.myClub);
         line.textContent = st.myClub ? t("mg.new.trainingClub", { club: st.myClub }) : "";
       },
-      check: () => (picked() || $("[data-f=name]", $("#mg-wiz"))?.value.trim() ? null : t("mg.wz.err.name")),
-      leave: () => { const root = $("#mg-wiz"); if (!picked()) st.fields = readForm(root); st.acc = $("[data-acc]", root)?.value || st.acc; keep(); } },
+      check: () => {
+        const root = $("#mg-wiz");
+        if (!picked() && !$("[data-f=name]", root)?.value.trim()) return t("mg.wz.err.name");
+        if (st.kind === "training" && takesCode($("[data-acc]", root)?.value) && !PASS.test(passOf(root))) return t("mg.err.pass");
+        return null;
+      },
+      leave: () => { const root = $("#mg-wiz"); if (!picked()) st.fields = readForm(root); st.acc = $("[data-acc]", root)?.value || st.acc; st.pass = passOf(root); keep(); } },
     { key: "next", label: t("mg.wz.s.next"), skip: () => !!picked()?.holder,
       draw: (body) => {
         const list = nextOf(st.kind, st.form);
@@ -427,6 +434,7 @@ async function createPage(main, q) {
             training ? [t("mg.f.club"), st.myClub, 3] : [t("mg.f.club"), f.club, 3],
             training ? null : [t("mg.f.place"), f.place, 3],
             training ? [t("mg.f.access"), t(`mg.acc.${st.acc}`), 3] : null,
+            training && takesCode(st.acc) ? [t("mg.f.pass"), st.pass, 3] : null,
             [t("mg.wz.s.next"), st.next ? t(`mg.next.${st.next}`) : t("mg.next.equipe"), 4]])}`;
       },
       actions: [{ label: t("mg.new.create"), primary: true, run: async () => {
@@ -446,7 +454,7 @@ async function createPage(main, q) {
         try {
           const r = await api("", { method: "POST", body }), e = r.event;
           if (st.kind === "training") await fetch(`api/trainings/${e.id}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ access: st.acc || "clubcode", hold: true }) }).catch(() => {});
+            body: JSON.stringify({ access: st.acc || "clubcode", hold: true, ...(takesCode(st.acc) && PASS.test(st.pass || "") ? { pass: st.pass } : {}) }) }).catch(() => {});
           sessionStorage.removeItem(NEW_KEY);
           const next = st.next || "equipe";
           // straight to the next step chosen (owner, 2026-11-16), whose own assistant opens by itself (a new event); the course
@@ -468,7 +476,7 @@ async function createPage(main, q) {
 let formSeq = 0;
 function formFields(v) {
   const dl = `mg-clubs-${++formSeq}`;
-  return html`<div class="filters" style="margin:0">
+  return html`<div class="filters" style="margin:0;align-items:flex-start">
     <label class="field" style="flex:2;min-width:240px"><span>${t("mg.f.name")}</span><input data-f="name" value="${v.name || ""}" maxlength="120"></label>
     <label class="field mg-comp"><span>${t("mg.f.place")}</span><input data-f="place" value="${v.place || ""}" maxlength="80"></label>
     <label class="field mg-comp" style="flex:2;min-width:260px"><span>${t("mg.f.club")}</span><input data-f="club" value="${v.club || ""}" maxlength="80"
@@ -478,11 +486,34 @@ function formFields(v) {
     <label class="field mg-comp"><span>${t("mg.f.format")}</span><select data-f="epreuve"><option value=""></option>
       ${FORMATS.map((x) => html`<option value="${x}" ${raw(v.epreuve === x ? "selected" : "")}>${t(`mg.format.${x}`)}</option>`)}</select></label>
     <label class="field mg-comp" style="flex:2;min-width:240px"><span>${t("mg.f.site")}</span><input data-f="site" type="url" value="${v.site || ""}" placeholder="https://"></label>
-    <label class="field mg-acc" style="flex:2;min-width:260px" hidden><span>${t("mg.f.access")}</span><select data-acc>
-      ${["clubcode", "club", "code", "public"].map((a) => html`<option value="${a}">${t(`mg.acc.${a}`)}</option>`)}</select></label>
+    <div class="mg-acc mg-accbox" style="flex:2;min-width:260px" hidden>
+      <label class="field"><span>${t("mg.f.access")}</span><select data-acc>
+        ${["clubcode", "club", "code", "public"].map((a) => html`<option value="${a}">${t(`mg.acc.${a}`)}</option>`)}</select></label>
+      <!-- the training's own code, right under the access that takes one (owner, 2026-12-04) -->
+      <label class="field mg-pass" hidden><span>${t("mg.f.pass")}</span><input data-pass maxlength="12" autocapitalize="none" autocomplete="off" spellcheck="false" style="max-width:14em">
+        <span class="hint">${t("mg.f.pass.hint")}</span></label></div>
   </div>
   <p class="muted mg-train-club" hidden></p>`;
 }
+// A training's own code (owner, 2026-12-04: « code de l'entraînement », in the place of the club's): typed under the access
+// when the access takes one, a random one proposed
+const PASS = /^[a-z0-9]{4,12}$/;
+const takesCode = (a) => a === "code" || a === "clubcode";
+const newPass = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
+/** The code field shown under the access while it takes a code (and the training's fields are shown). */
+function bindPass(root, training) {
+  const sel = $("[data-acc]", root), box = $(".mg-pass", root);
+  if (!sel || !box) return;
+  const sync = () => {
+    box.hidden = !training() || !takesCode(sel.value);
+    const inp = $("[data-pass]", box);
+    if (!box.hidden && !inp.value) inp.value = newPass();
+  };
+  sel.addEventListener("change", sync);
+  sync();
+  return sync;
+}
+const passOf = (root) => ($("[data-pass]", root)?.value || "").trim().toLowerCase();
 /** Shows a training's fields or a competition's. */
 function showFields(root, training) {
   $$(".mg-comp", root).forEach((el) => { el.hidden = training; });
@@ -634,7 +665,8 @@ async function analysisTab(panel, D, q) {
   if (!pending && D.member) {
     panel.innerHTML = html`<div class="boot"><div class="spinner"></div></div>`;
     let err = null;
-    try { await openAnalysis(ev); location.reload(); return; } catch (e) { err = e; }
+    // drawn in place, not by reloading the whole site (owner, 2026-12-04: a blink, then « Chargement » for some 20 s)
+    try { ev.analysis = await openAnalysis(ev); return analysisTab(panel, D, q); } catch (e) { err = e; }
     q = { ...q, err };
   }
   panel.innerHTML = html`<section class="card"><div class="card-body">
@@ -642,7 +674,7 @@ async function analysisTab(panel, D, q) {
     <div class="row" style="gap:10px;align-items:center"><button type="button" class="btn btn-primary" id="mg-an-open" ${raw(pending ? "disabled" : "")}>${t("mg.an.open")}</button>
       <span class="muted" id="mg-an-msg">${pending ? t("mg.link.waitTools") : q.err ? errText(q.err) : ""}</span></div></div></section>`;
   $("#mg-an-open").addEventListener("click", async () => {
-    try { await openAnalysis(ev); location.reload(); } catch (e) { $("#mg-an-msg").textContent = errText(e); }
+    try { ev.analysis = await openAnalysis(ev); analysisTab(panel, D, q); } catch (e) { $("#mg-an-msg").textContent = errText(e); }
   });
 }
 /** The event's map analysis created (a competition's own, or a training's) and kept with the event. */
@@ -654,6 +686,7 @@ async function openAnalysis(ev) {
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.id) throw Object.assign(new Error(j.error || r.status), { code: j.error || "other" });
   if (body.kind === "race") await api(`/${ev.id}`, { method: "PUT", body: { analysis: j.id } });
+  return j.id;
 }
 
 // ---- Tracé: the event's course setting, in the Tracer (its own team: the courses are theirs until the race) ----------------
@@ -762,18 +795,24 @@ async function editDialog(D) {
     formSel.innerHTML = html`${KINDS[k].map((x) => html`<option value="${x}" ${raw(x === f ? "selected" : "")}>${formLabel(x)}</option>`)}`;
     showFields(dlg, k === "training");
     $$(".mg-acc", dlg).forEach((el) => { el.hidden = k !== "training"; });
+    syncPass?.();
     if (k !== "training") fillClubs(dlg, ev.country, { setDefault: false });
     const change = k !== kind0 ? (k === "training" ? "toTraining" : kind0 === "training" ? "fromTraining" : "") : "";
     note.hidden = !change;
     note.textContent = change ? t(`mg.edit.kind.${change}`) : "";
   };
+  let syncPass = null;
   kindSel.addEventListener("change", syncKind);
   syncKind();
   // a club training's access (who sees its time, place and names, signs up and opens its analysis): the one in force
-  let access0 = null;
+  let access0 = null, pass0 = "";
+  syncPass = bindPass(dlg, () => kindSel.value === "training");
   if (kind0 === "training") fetch(`api/trainings/${ev.id}`, { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => {
     const sel = $("[data-acc]", dlg);
     if (j?.access && sel) { access0 = j.access; sel.value = j.access; }
+    pass0 = j?.pass || "";
+    const pin = $("[data-pass]", dlg); if (pin && pass0) pin.value = pass0;
+    syncPass?.();
   }).catch(() => {});
   dlg.addEventListener("close", () => dlg.remove());
   $("#mg-dl-cancel", dlg).addEventListener("click", () => dlg.close());
@@ -805,13 +844,14 @@ async function editDialog(D) {
   }
   drawLink();
   $("#mg-dl-save", dlg).addEventListener("click", async () => {
+    if (kindSel.value === "training" && takesCode($("[data-acc]", dlg)?.value) && !PASS.test(passOf(dlg))) { say(t("mg.err.pass")); return; }
     const body = { ...readForm(dlg), country: ev.country };
     if (linked) delete body.date;
     try {
       const saved = await api(`/${ev.id}`, { method: "PUT", body });
-      const acc = $("[data-acc]", dlg)?.value;
-      if (kindOf(saved.event?.type || "") === "training" && acc && acc !== access0) {
-        const r = await fetch(`api/trainings/${ev.id}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access: acc, hold: true }) });
+      const acc = $("[data-acc]", dlg)?.value, pass = takesCode(acc) ? passOf(dlg) : "";
+      if (kindOf(saved.event?.type || "") === "training" && acc && (acc !== access0 || (pass && pass !== pass0))) {
+        const r = await fetch(`api/trainings/${ev.id}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ access: acc, hold: true, ...(pass ? { pass } : {}) }) });
         if (!r.ok) throw Object.assign(new Error("access"), { code: "other" });
       }
       dlg.close();

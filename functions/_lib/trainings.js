@@ -27,7 +27,7 @@ export const accessOf = (r) => (ACCESS.includes(r?.access) ? r.access : "clubcod
 
 const metaOf = (r) => {
   const uids = [...new Set((r.people || []).map((p) => p.uid).filter(Boolean))].join(",");
-  return { o: String(r.org || 0), a: accessOf(r), op: r.open ? "1" : "0", nv: r.never ? "1" : "", n: String((r.people || []).length), b: String(r.by || 0), u: uids.length > 1200 ? "*" : uids };
+  return { o: String(r.org || 0), a: accessOf(r), op: r.open ? "1" : "0", nv: r.never ? "1" : "", n: String((r.people || []).length), b: String(r.by || 0), u: uids.length > 1200 ? "*" : uids, p: r.pass || "" };
 };
 
 /** Every sign-up list's summary: [{ ev, org, access, open, n }] (the list's metadata alone). */
@@ -38,7 +38,7 @@ export async function summaries(env) {
     const r = await env.BUCKET.list({ prefix: PREFIX, cursor, limit: 1000, include: ["customMetadata"] });
     for (const o of r.objects) {
       const m = o.customMetadata || {};
-      out.push({ ev: o.key.slice(PREFIX.length).replace(/\.json$/, ""), org: Number(m.o) || 0, access: m.a || "clubcode", open: m.op === "1", never: m.nv === "1", n: Number(m.n) || 0 });
+      out.push({ ev: o.key.slice(PREFIX.length).replace(/\.json$/, ""), org: Number(m.o) || 0, access: m.a || "clubcode", open: m.op === "1", never: m.nv === "1", n: Number(m.n) || 0, pass: m.p || "" });
     }
     cursor = r.truncated ? r.cursor : undefined;
   } while (cursor);
@@ -115,6 +115,11 @@ export async function clubPass(env, org, create = false) {
   await env.BUCKET.put(clubKey(org), JSON.stringify({ ...rec, pass, at: nowIso() }), JSON_TYPE);
   return pass;
 }
+/** A training's own code (owner, 2026-12-04: « code de l'entraînement », set when the training is created, `pass` in its
+ *  record), else — a training of before — its club's. */
+export async function passOf(env, r, org) { return r?.pass || clubPass(env, org || r?.org || 0); }
+/** Does a code typed open this training (its own code, else its club's that the asker typed — `who.pass`)? */
+export const passOk = (r, who) => (r?.pass ? who.typed.has(r.pass) : !!r?.org && who.pass.has(r.org));
 export async function setClubPass(env, org, pass) {
   pass = String(pass || "").trim().toLowerCase();
   if (!PASS.test(pass) || !(Number(org) > 0)) return { error: "pass" };

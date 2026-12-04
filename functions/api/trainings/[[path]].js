@@ -105,7 +105,7 @@ async function prime(env, who, orgs) {
 }
 /** May the asker list this club's trainings (its members, the holders of its address or of its code)? */
 const lists = (who, org) => !!org && (who.orgs.has(org) || who.clubs.has(org) || who.pass.has(org));
-const clubLinkOf = async (env, org) => ({ org: org.id, code: await T.clubCode(env, org.id, true), slug: await T.clubSlug(env, org.id, org.name), pass: await T.clubPass(env, org.id, true) });
+const clubLinkOf = async (env, org) => ({ org: org.id, code: await T.clubCode(env, org.id, true), slug: await T.clubSlug(env, org.id, org.name), pass: await T.clubPass(env, org.id) });
 /** The map analyses of these events that are online (published, not drafts): a Set of their ids, from one listing. */
 async function analysesOnline(env, rows) {
   const want = new Set(rows.map((e) => e.analysis).filter(Boolean)), out = new Set();
@@ -144,7 +144,7 @@ const orgIds = async (env, user) => new Set(user ? (await orgsOf(env, user.id).c
 function sees(r, who) {
   if (!r?.open) return false;
   const a = T.accessOf(r);
-  return a === "public" || (!!r.org && who.orgs.has(r.org) && (a === "club" || a === "clubcode")) || ((who.codes.get(r.ev) === r.code || (!!r.org && who.pass.has(r.org))) && (a === "code" || a === "clubcode"));
+  return a === "public" || (!!r.org && who.orgs.has(r.org) && (a === "club" || a === "clubcode")) || ((who.codes.get(r.ev) === r.code || T.passOk(r, who)) && (a === "code" || a === "clubcode"));
 }
 
 export async function onRequest(ctx) {
@@ -215,7 +215,7 @@ export async function onRequest(ctx) {
       // opened or only listed, by its access (one without a list: as « club et code »), whether its sign-up is still open or not
       const acc = s?.access || "clubcode", org = s?.org || ev.org_id || 0;
       const full = teams.has(ev.id) || admin || (!!s && acc === "public") || who.codes.has(ev.id)
-        || ((org ? who.orgs.has(org) : who.orgs.size > 0) && acc !== "code") || (who.pass.has(org) && acc !== "club");
+        || ((org ? who.orgs.has(org) : who.orgs.size > 0) && acc !== "code") || (T.passOk({ org, pass: s?.pass }, who) && acc !== "club");
       if (s && who.codes.has(ev.id)) opened.add(ev.id);
       const an = online.has(ev.analysis);
       sessions.push({ id: ev.id, title: ev.name, date: ev.date, club: clubName(ev), time: "", n: s?.n || 0, open: !!s?.open, people: null, lazy: true, noreg: !s || s.never,
@@ -283,7 +283,7 @@ export async function onRequest(ctx) {
     // the club's own link, made at the first need
     const clubLink = org ? await clubLinkOf(env, org) : null;
     // (a list held since the event's creation for its access alone — `never` — reads as none: « Ouvrir les inscriptions »)
-    const out = (r) => ({ clubLink, access: T.accessOf(r), event: { id: ev.id, name: ev.name, date: ev.date, club: clubName(ev), clubCode: org?.cc === "FR" && org.kind === "club" ? org.code : "" }, org: org ? { id: org.id, name: org.name } : null, today,
+    const out = (r) => ({ clubLink, access: T.accessOf(r), pass: r?.pass || clubLink?.pass || "", event: { id: ev.id, name: ev.name, date: ev.date, club: clubName(ev), clubCode: org?.cc === "FR" && org.kind === "club" ? org.code : "" }, org: org ? { id: org.id, name: org.name } : null, today,
       reg: r && !r.never ? { ...T.view(ev, r, { ...mine, manage: true, club: clubName(ev) }), code: r.code } : null,
       // what the assistant kept of a list not yet opened
       draft: r && r.never ? Object.fromEntries(["access", "time", "place", "lat", "lon", "url", "deadline", "note"].map((k) => [k, r[k] ?? (k === "lat" || k === "lon" ? null : "")])) : null });
@@ -302,6 +302,11 @@ export async function onRequest(ctx) {
         // « Inscriptions » tab's assistant opens on its first visit; an existing list keeps its state
         if (b.hold) {
           if (T.ACCESS.includes(b.access)) r.access = b.access;
+          // the training's own code (owner, 2026-12-04), typed under the access; one made when the access takes a code
+          const pass = String(b.pass || "").trim().toLowerCase();
+          if (pass && !T.PASS.test(pass)) return { error: "pass" };
+          if (pass) r.pass = pass;
+          else if (!r.pass && (r.access === "code" || r.access === "clubcode")) r.pass = T.randomId(6);
           if (r.fresh) { r.never = true; r.open = false; }
           delete r.fresh;
           r.org = org?.id || 0;
@@ -320,6 +325,7 @@ export async function onRequest(ctx) {
         if (r.never && b.open === undefined) f.fields.open = true;
         delete r.never; delete r.fresh;
         Object.assign(r, f.fields, { org: org?.id || 0 });
+        if (!r.pass && (r.access === "code" || r.access === "clubcode")) r.pass = T.randomId(6);
         saved = r;
         return {};
       }, () => ({ ev: ev.id, org: org?.id || 0, open: true, fresh: true, access: "clubcode", code: T.randomId(12), by: user.id, byName: user.display_name || "", created: nowIso(), people: [] }));
@@ -339,22 +345,27 @@ export async function onRequest(ctx) {
     const res = await T.setClubSlug(env, org.id, ((await readBody(request)) || {}).slug);
     return res.error ? json(res, res.error === "taken" ? 409 : 400) : json({ clubLink: await clubLinkOf(env, org) });
   }
-  // ---- the club's code changed: the one given out before opens nothing ------------------------------------------------------
+  // ---- the training's code changed (owner, 2026-12-04: a code a training, no longer the club's): the one before opens nothing
   if (parts[1] === "pass") {
     if (!manage) return json({ error: "forbidden" }, 403);
     if (!(await allow(env, `ct:code:${user.id}`, 20, 86400))) return json({ error: "rate" }, 429);
+    const pass = String(((await readBody(request)) || {}).pass || "").trim().toLowerCase();
+    if (!T.PASS.test(pass)) return json({ error: "pass" }, 400);
+    const res = await T.mutate(env, ev.id, (r) => { r.pass = pass; return { pass }; });
+    if (res.error) return json(res, 404);
     const org = await orgOfEvent(env, request, ev).catch(() => null);
-    if (!org) return json({ error: "not found" }, 404);
-    const res = await T.setClubPass(env, org.id, ((await readBody(request)) || {}).pass);
-    return res.error ? json(res, 400) : json({ clubLink: await clubLinkOf(env, org) });
+    const r = await T.getReg(env, ev.id);
+    await syncTraining(env, ev, T.accessOf(r), org).catch(() => {});
+    return json({ pass });
   }
-  // ---- a code typed: is it the club's? (the page then keeps it and sends it with its requests) --------------------------
+  // ---- a code typed: is it the training's (else, a training of before, its club's)? (the page keeps it and sends it) ----
   if (parts[1] === "unlock") {
     if (!user) return json({ error: "login required" }, 401);
     if (!(await allow(env, `ct:unl:${user.id}`, 30, 3600))) return json({ error: "rate" }, 429);
     const code = String(((await readBody(request)) || {}).code || "").trim().toLowerCase();
-    const org = (await T.getReg(env, ev.id))?.org || (await orgOfEvent(env, request, ev).catch(() => null))?.id || 0;
-    const pass = T.PASS.test(code) ? await T.clubPass(env, org) : "";
+    const reg = await T.getReg(env, ev.id);
+    const org = reg?.org || (await orgOfEvent(env, request, ev).catch(() => null))?.id || 0;
+    const pass = T.PASS.test(code) ? await T.passOf(env, reg, org) : "";
     return pass && pass === code ? json({ ok: true }) : json({ error: "code" }, 400);
   }
   // ---- a new code: the link handed out before stops working ----------------------------------------------------------------
