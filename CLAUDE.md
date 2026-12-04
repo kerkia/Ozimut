@@ -1269,6 +1269,12 @@ Run variants with `run_method` / `derive` on DB copies with `dataclasses.replace
   The card shows them. **Figures**, in the browser (`clubStats`): per club, the licensees holding a value in the site's method at
   the last month-end, in any discipline (by discipline in the card and the tooltip), and the runners whose last race is within
   12 months; summed by département and ligue, in the rows and the card.
+  **Écoles de CO** (owner, 2026-12-04): each club's orienteering school and its label (« Déclarée », « Labellisée »,
+  « Homologuée ») for the last two seasons, from FFCO's JSON API (`api.ffcorientation.fr/v1`, alpha, public, no login):
+  `clubdir.read_ecoles` reads its `/ecoles` list (incomplete: 76 clubs on 2026-12-04) and the clubs' list once a week and each
+  club's own page `/structures/<id>` (its latest school: 96 clubs) 30 a run, kept in prov_meta « ecoles_api »; `clubdir.json`'s clubs
+  carry `ecole` [[season, label]], `counts.ecoles` / `ecolesLabel`; the tree tags a club (« école labellisée » in green when any
+  label but « Déclarée »), the card says it by season, the summary line counts them.
   A club's site: FFCO's directory's, else the agenda's (`prov_clubs`, tagged « d'après l'agenda », payment and registration hosts
   and the structures' own sites left out). `clubdir.build` writes `fr/clubdir.json` and `fr/clubdir_contacts.json` only once every
   listed page was read and when their content changed (a deploy then). On 2026-10-31: 13 ligues (13 with a site), 95 committees (41), 189 clubs (163; 2 from the

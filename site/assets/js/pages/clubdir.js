@@ -38,6 +38,15 @@ const siteCell = (site, none, src) => (site
   ? html`<a class="cdir-site" href="${site}" target="_blank" rel="noopener noreferrer" title="${site}">${shortUrl(site)}</a>${
     src === "agenda" ? html` <span class="cdir-src" title="${t("cdir.fromAgenda.tip")}">${t("cdir.fromAgenda")}</span>` : ""}`
   : html`<span class="cdir-none">${none}</span>`);
+// a club's orienteering school, as FFCO's API gives it: [[season, « Déclarée » | « Labellisée » | « Homologuée »], …], latest first
+const ECOLE_KEY = { "déclarée": "declared", "labellisée": "labelled", "homologuée": "approved" }; // i18n-ignore (FFCO's words)
+const ecoleWord = (l) => (ECOLE_KEY[l.toLowerCase()] ? t(`cdir.ecole.${ECOLE_KEY[l.toLowerCase()]}`) : l);
+const ecoleText = (ec) => ec.map(([s, l]) => `${ecoleWord(l)} (${s})`).join(" · ");
+const ecoleLabelled = (ec) => (ec || []).some(([, l]) => l.toLowerCase() !== "déclarée"); // i18n-ignore
+const ecoleTag = (ec) => (ec?.length
+  ? html` <span class="cdir-ecole${ecoleLabelled(ec) ? " lab" : ""}" title="${t("ui.colon", { a: t("cdir.ecole") })} ${ecoleText(ec)}">${
+    ecoleLabelled(ec) ? t("cdir.ecole.tagLabelled") : t("cdir.ecole.tag")}</span>`
+  : "");
 /** A phone number as a link: France's « 06 14 17 54 71 » dialled as +33614175471. */
 const telHref = (s) => {
   const d = s.replace(/[^\d+]/g, "");
@@ -150,7 +159,8 @@ export async function render(el, { query }) {
         <p class="cdir-sum"><span class="cdir-lab">${t("cdir.sum.label")}</span>
           <span><b>${fmt(c.liguesSite)}/${fmt(c.ligues)}</b> ${t("cdir.sum.ligues")}</span>
           <span><b>${fmt(c.cdcoSite)}/${fmt(c.cdco)}</b> ${t("cdir.sum.cdco")}</span>
-          <span><b>${fmt(c.clubsSite)}/${fmt(c.clubs)}</b> ${t("cdir.sum.clubs")}</span></p>
+          <span><b>${fmt(c.clubsSite)}/${fmt(c.clubs)}</b> ${t("cdir.sum.clubs")}</span>${c.ecoles ? html`
+          <span class="cdir-lab">${t("cdir.sum.ecoles", { n: fmt(c.ecoles), m: fmt(c.ecolesLabel || 0) })}</span>` : ""}</p>
         <section class="card cdir-list">
           <div class="card-head"><h2>${t("cdir.title")}</h2>
             <div class="row">
@@ -186,7 +196,7 @@ export async function render(el, { query }) {
     return html`<li class="cdir-node cdir-club${sel === ck ? " sel" : ""}" role="treeitem" data-key="${ck}">
       <div class="cdir-row">
         <span class="cdir-code">${cl.code}</span>
-        <button type="button" class="cdir-pick cdir-name" data-pick="${ck}" aria-pressed="${sel === ck}">${cl.name}</button>
+        <button type="button" class="cdir-pick cdir-name" data-pick="${ck}" aria-pressed="${sel === ck}">${cl.name}</button>${ecoleTag(cl.ecole)}
         ${f?.all ? html`<span class="cdir-meta" title="${rankedTip(f)}">${count(f.all, t("cdir.ranked.one"), t("cdir.ranked.other"))}</span>` : ""}
         ${siteCell(cl.site, t("cdir.noSite"), cl.src)}
       </div>
@@ -258,6 +268,7 @@ export async function render(el, { query }) {
       <dl class="cdir-dl">
         <dt>${t("cdir.info.site")}</dt><dd>${site}</dd>
         ${size ? html`<dt>${t("cdir.info.size")}</dt><dd>${size}</dd>` : ""}
+        ${kind === "C" && node.ecole?.length ? html`<dt>${t("cdir.ecole")}</dt><dd>${ecoleText(node.ecole)}<div class="dim cdir-small">${t("cdir.ecole.source")}</div></dd>` : ""}
         ${f ? html`<dt>${t("cdir.info.figs")}</dt><dd>${t("cdir.figs", { n: fmt(f.all), active: fmt(f.active) })}<div class="dim cdir-small">${rankedTip(f)}</div></dd>` : ""}
         ${ct?.bureau?.length ? html`<dt>${t("cdir.bureau")}</dt><dd><ul class="cdir-people">${ct.bureau.map(([n, r]) => html`<li><span class="cdir-person">${n}</span>${r ? html` <span class="dim">(${r})</span>` : ""}</li>`)}</ul></dd>` : ""}
         ${ct?.tel ? html`<dt>${t("cdir.tel")}</dt><dd><a href="${telHref(ct.tel)}">${ct.tel}</a></dd>` : ""}

@@ -3971,6 +3971,8 @@ button.cd-letter:hover { background: var(--grp, var(--ink)); color: var(--surfac
 .cdir-site { font-size: 13px; overflow-wrap: anywhere; }
 .cdir-none { font-size: 12.5px; font-style: italic; color: var(--amber); }
 .cdir-src { font-size: 11px; color: var(--ink-3); }
+.cdir-ecole { font-size: 11px; padding: 0 6px; border-radius: 8px; border: 1px solid var(--line); color: var(--ink-2); white-space: nowrap; }
+.cdir-ecole.lab { background: var(--forest-wash); border-color: var(--forest); color: var(--ink); }
 .cdir-club > .cdir-row { align-items: baseline; padding-left: 10px; }
 .cdir-club .cdir-name { font-size: 13.5px; font-weight: 500; }
 .cdir-club .cdir-code { font-size: 12px; min-width: 2.6em; }

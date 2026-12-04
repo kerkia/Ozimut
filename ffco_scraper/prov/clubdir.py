@@ -211,8 +211,102 @@ def read(con, f, per_run: int = 12) -> dict:
             con.execute("UPDATE prov_struct SET seen_at = ? WHERE kind = 'comite' AND id = ?", (stamp, sid))
             for cid, code, name in p["clubs"]:
                 _club(con, cid, code, name, sid, p["ligue"], stamp)
+    read_ecoles(con, f)
     con.commit()
     return got
+
+
+# ---- the clubs' orienteering schools (owner, 2026-12-04) ------------------------------------------------------------
+# FFCO's JSON API (alpha, read-only, no login). Its list of schools is incomplete (2026-12-04: 136 entries, 76 clubs) while each
+# club's own page gives its latest school (96 clubs): both are read, the list once a week, the clubs' pages a few a run.
+API = "https://api.ffcorientation.fr/v1"
+ECOLE_SEASONS = 2       # the last seasons shown: a season's labels come after its schools are declared (2026: all « Déclarée »)
+ECOLE_PAGES = 30        # clubs' pages a run (~205 clubs: each read again within a week)
+
+
+def _api_all(f, url) -> list | None:
+    rows = []
+    while url:
+        a = f.get(url, conditional=False)
+        if a.status != 200:
+            return None
+        try:
+            d = json.loads(a.content.decode("utf-8"))
+            rows += d["results"]
+            url = d.get("next")
+        except (ValueError, KeyError, TypeError):
+            return None
+    return rows
+
+
+def _code(c: str) -> str:
+    return c.zfill(4) if c.isdigit() else c
+
+
+def read_ecoles(con, f, per_run: int = ECOLE_PAGES) -> int:
+    """FFCO's « écoles de CO » by club, kept in prov_meta « ecoles_api »: {"list": {club: [[season, label], …]}, "at",
+    "ids": {club: FFCO id}, "page": {club: {"e": [season, label] | null, "at"}}}, the label as FFCO writes it
+    (« Déclarée », « Labellisée », « Homologuée »). Returns the number of requests made."""
+    row = con.execute("SELECT v FROM prov_meta WHERE k = 'ecoles_api'").fetchone()
+    try:
+        st = json.loads(row[0]) if row else {}
+    except ValueError:
+        st = {}
+    st.setdefault("page", {})
+    week = (datetime.now(timezone.utc) - timedelta(days=EVERY_DAYS)).isoformat()
+    n = 0
+    if st.get("at", "") < week:
+        eco, clubs = _api_all(f, f"{API}/ecoles?limit=1000"), _api_all(f, f"{API}/structures?type=club&limit=1000")
+        n += 2
+        if eco is not None and clubs is not None:
+            by: dict[str, list] = {}
+            for e in eco:
+                code, label = ((e.get("club") or {}).get("code") or ""), ((e.get("label") or {}).get("nom") or "")
+                if code and label and e.get("saison"):
+                    by.setdefault(_code(code), []).append([int(e["saison"]), label])
+            st.update(list=by, ids={_code(c["code"]): c["id"] for c in clubs if c.get("code")}, at=_now())
+    due = sorted((st["page"].get(c, {}).get("at", ""), c) for c in st.get("ids", {}))
+    for at, code in due[:per_run]:
+        if at >= week or f.out_of_time():
+            break
+        a = f.get(f"{API}/structures/{st['ids'][code]}", conditional=False)
+        n += 1
+        if a.status == 404:
+            st["page"][code] = {"e": None, "at": _now()}
+            continue
+        if a.status != 200:
+            continue
+        try:
+            e = json.loads(a.content.decode("utf-8")).get("ecole") or None
+        except ValueError:
+            continue
+        st["page"][code] = {"e": [int(e["saison"]), e["label"]] if e and e.get("saison") and e.get("label") else None, "at": _now()}
+    st["page"] = {c: v for c, v in st["page"].items() if c in st.get("ids", {})}
+    con.execute("INSERT OR REPLACE INTO prov_meta (k, v) VALUES ('ecoles_api', ?)", (json.dumps(st, ensure_ascii=False),))
+    return n
+
+
+def ecoles(con) -> dict:
+    """{club: [[season, label], …]}, latest first, the last ECOLE_SEASONS seasons ({} before the first read)."""
+    row = con.execute("SELECT v FROM prov_meta WHERE k = 'ecoles_api'").fetchone()
+    try:
+        st = json.loads(row[0]) if row else {}
+    except ValueError:
+        return {}
+    by: dict[str, dict] = {}
+    for code, v in (st.get("list") or {}).items():
+        for season, label in v:
+            by.setdefault(code, {})[season] = label
+    for code, p in (st.get("page") or {}).items():
+        if p.get("e"):
+            by.setdefault(code, {})[p["e"][0]] = p["e"][1]           # the club's page: its latest season, as FFCO has it now
+    top = max((s for v in by.values() for s in v), default=0)
+    out = {}
+    for code, v in by.items():
+        keep = sorted(([s, l] for s, l in v.items() if s > top - ECOLE_SEASONS), reverse=True)
+        if keep:
+            out[code] = keep
+    return out
 
 
 # ---- the site's file -----------------------------------------------------------------------------------------
@@ -257,6 +351,7 @@ def directory(con, names: dict | None = None, depts: dict | None = None) -> dict
     ffco_site = {r[0]: r[1] for r in con.execute("SELECT code, site FROM prov_club_dir WHERE code IS NOT NULL")}
     in_dir = set(ffco_site)
     agenda_site = {r[0]: r[1] for r in con.execute("SELECT code, site FROM prov_clubs WHERE length(code) = 4")}
+    schools = ecoles(con)
 
     def club_site(code):
         s = ffco_site.get(code)
@@ -306,7 +401,8 @@ def directory(con, names: dict | None = None, depts: dict | None = None) -> dict
         site, src = club_site(code)
         node = dept_node(lcode, d or "", None)
         node["clubs"][code] = {"code": code, "name": r["name"] or names.get(code) or code, "site": site,
-                               **({"src": src} if src == "agenda" else {})}
+                               **({"src": src} if src == "agenda" else {}),
+                               **({"ecole": schools[code]} if code in schools else {})}
         placed.add(code)
     # the club directory's clubs no structure page listed (its map lists clubs the committees' pages may not)
     for code in sorted(in_dir - placed):
@@ -316,7 +412,8 @@ def directory(con, names: dict | None = None, depts: dict | None = None) -> dict
             continue
         site, src = club_site(code)
         dept_node(lcode, d, None)["clubs"][code] = {"code": code, "name": names[code], "site": site,
-                                                    **({"src": src} if src == "agenda" else {})}
+                                                    **({"src": src} if src == "agenda" else {}),
+                                                    **({"ecole": schools[code]} if code in schools else {})}
         placed.add(code)
 
     out = []
@@ -333,7 +430,9 @@ def directory(con, names: dict | None = None, depts: dict | None = None) -> dict
     counts = {"ligues": len(out), "liguesSite": sum(1 for x in out if x["site"]),
               "cdco": len(cdcos), "cdcoSite": sum(1 for d in cdcos if d["site"]),
               "clubs": len(clubs), "clubsSite": sum(1 for c in clubs if c["site"]),
-              "clubsAgenda": sum(1 for c in clubs if c.get("src") == "agenda")}
+              "clubsAgenda": sum(1 for c in clubs if c.get("src") == "agenda"),
+              "ecoles": sum(1 for c in clubs if c.get("ecole")),
+              "ecolesLabel": sum(1 for c in clubs if any(l != "Déclarée" for _, l in c.get("ecole") or []))}
     return {"ligues": out, "counts": counts}
 
 
