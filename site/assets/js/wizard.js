@@ -15,7 +15,8 @@ export function markSeen(key) { try { localStorage.setItem(`ocn.wz.${key}`, "1")
  * host: the element the assistant is drawn in. steps: [{ key, label, draw(body), check?() -> message | null (may be async),
  * leave?() -> Promise (keeps what the step holds; a thrown error is shown and the move refused) }]; the last step's
  * `actions`: [{ label, primary, run() -> message | null (async; a message keeps the assistant open) }]. onCancel(): after the
- * current step was kept. title: the frame's heading. -> { go(i), close(), say(msg), busy(on) }.
+ * current step was kept. title: the frame's heading. A step's `skip?()` true leaves it out (not in the rail, passed over), read
+ * at every move: a step that applies only to some answers of the steps before. -> { go(i), close(), say(msg), busy(on) }.
  */
 export function wizard(host, { title, steps, onCancel, start = 0 }) {
   let i = Math.max(0, Math.min(start, steps.length - 1)), reached = i, closed = false;
@@ -32,16 +33,20 @@ export function wizard(host, { title, steps, onCancel, start = 0 }) {
   let working = false;
   const busy = (on) => { working = on; $$("#wz-foot button, #wz-steps button", host).forEach((b) => { if (on) b.disabled = true; }); if (!on) draw(); };
 
+  const live = (j) => !steps[j].skip?.();
+  /** The next step shown after j in direction d (skipped ones passed over), or -1. */
+  const along = (j, d) => { for (let k = j + d; k >= 0 && k < steps.length; k += d) if (live(k)) return k; return -1; };
   function draw() {
     if (closed) return;
-    $("#wz-count", host).textContent = t("wz.count", { i: i + 1, n: steps.length });
-    $("#wz-steps", host).innerHTML = steps.map((s, j) => html`<li class="${j === i ? "on" : j <= reached ? "done" : ""}">
+    const shown = steps.map((s, j) => j).filter(live);
+    $("#wz-count", host).textContent = t("wz.count", { i: shown.indexOf(i) + 1, n: shown.length });
+    $("#wz-steps", host).innerHTML = shown.map((j, k) => { const s = steps[j]; return html`<li class="${j === i ? "on" : j <= reached ? "done" : ""}">
       <button type="button" data-step="${j}" ${raw(j <= reached && j !== i ? "" : "disabled")} ${raw(j === i ? 'aria-current="step"' : "")}>
-        <span class="wz-n">${j < i || (j <= reached && j !== i) ? "✓" : j + 1}</span><span class="wz-l">${s.label}</span></button></li>`).join("");
-    const last = i === steps.length - 1, s = steps[i];
+        <span class="wz-n">${j <= reached && j !== i ? "✓" : k + 1}</span><span class="wz-l">${s.label}</span></button></li>`; }).join("");
+    const last = along(i, 1) < 0, s = steps[i];
     $("#wz-foot", host).innerHTML = html`<button type="button" class="btn" data-wz="cancel" title="${t("wz.cancel.tip")}">${t("wz.cancel")}</button>
       <span class="wz-gap"></span>
-      ${i ? html`<button type="button" class="btn" data-wz="prev">‹ ${t("wz.prev")}</button>` : ""}
+      ${along(i, -1) >= 0 ? html`<button type="button" class="btn" data-wz="prev">‹ ${t("wz.prev")}</button>` : ""}
       ${last ? (s.actions || []).map((a, k) => html`<button type="button" class="btn ${a.primary ? "btn-primary" : ""}" data-wact="${k}">${a.label}</button>`)
         : html`<button type="button" class="btn btn-primary" data-wz="next">${t("wz.next")} ›</button>`}`;
   }
@@ -68,12 +73,21 @@ export function wizard(host, { title, steps, onCancel, start = 0 }) {
     busy(false);
     if (ok) await show(j);
   }
+  /** On to the next step shown, or back: which one is decided once the current step is kept (its answers may make a step apply). */
+  async function step(d) {
+    if (working) return;
+    busy(true);
+    const ok = await leaveStep(d > 0);
+    busy(false);
+    const j = along(i, d);
+    if (ok && j >= 0) await show(j);
+  }
   root.addEventListener("click", async (e) => {
     const b = e.target.closest("button");
     if (!b || working || !root.contains(b)) return;
     if (b.dataset.step != null) return go(Number(b.dataset.step));
-    if (b.dataset.wz === "next") return go(i + 1);
-    if (b.dataset.wz === "prev") return go(i - 1);
+    if (b.dataset.wz === "next") return step(1);
+    if (b.dataset.wz === "prev") return step(-1);
     if (b.dataset.wz === "cancel") {
       busy(true);
       const ok = await leaveStep(false);
@@ -93,7 +107,8 @@ export function wizard(host, { title, steps, onCancel, start = 0 }) {
   });
   function close() { closed = true; root.remove(); }
   show(i);
-  return { go, close, say, busy, redraw: () => show(i), get step() { return i; } };
+  // limit(): the steps after the current one are to be gone through again (an answer they depend on changed)
+  return { go, close, say, busy, redraw: () => show(i), limit: () => { reached = i; }, get step() { return i; } };
 }
 
 /** The last step's summary: [label, value, step index] rows, each with « Modifier » leading back to its step. */

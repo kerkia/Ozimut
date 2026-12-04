@@ -16,6 +16,7 @@ import { getProv } from "./provisional.js";
 import { confirmBox, alertBox } from "../askbox.js";
 import { dateWords } from "../datewords.js";
 import { betaTag, betaNote } from "../beta.js";
+import { wizard, summary } from "../wizard.js";
 
 export const BASE = "#/orga";
 // an event's kind and form (owner, 2026-11-18): a competition (individual, score / rogaine, relay), a public training (open to
@@ -307,6 +308,12 @@ const myCountries = () => {
 };
 
 // ---- a new event -----------------------------------------------------------------------------------------------------------
+// An assistant since 2026-12-03 (owner: « creating an event should itself be a wizard »; wizard.js): the kind and form, the
+// country and day, the federation's calendar (a French competition only), the event's description, what to do next, then a review
+// and « Créer l'événement ». It leads straight to the tab chosen, whose own assistant (Inscriptions, Inscriptions et départs,
+// Analyse) then opens by itself, the event being new. Nothing chosen in advance (owner, 2026-11-21) but what a competition picked
+// in the calendar says; « Annuler » keeps the answers for this browser's session (`sessionStorage ocn.mg.new`).
+const NEW_KEY = "ocn.mg.new";
 async function createPage(main, q) {
   const cs = myCountries();
   let pre = null;
@@ -315,122 +322,143 @@ async function createPage(main, q) {
     const p = pre ? null : (await getProv("index.json").catch(() => null))?.races?.find((r) => r.key === q.course);
     if (p) pre = { id: null, key: p.key, name: p.name, date: p.date_iso, epr: p.epreuve };
   }
-  // nothing chosen in advance (owner, 2026-11-21: a choice already made read as the expected one), but what a competition picked in
-  // the calendar says: the user chooses the kind and the form, the next step only if they wish (else the event's team)
-  const st = { next: "", kind: pre ? "competition" : "", form: pre ? asForm(pre) : "", cc: pre ? "FR" : cs.includes("FR") ? "FR" : cs[0] || "", day: pre?.date || "", pick: pre ? pre.key || `a${pre.id}` : "", list: [] };
+  let kept = null;
+  if (!pre) try { kept = JSON.parse(sessionStorage.getItem(NEW_KEY) || "null"); } catch (e) { kept = null; }
+  const st = { next: "", kind: pre ? "competition" : "", form: pre ? asForm(pre) : "", cc: pre ? "FR" : cs.includes("FR") ? "FR" : cs[0] || "",
+    day: pre?.date || "", pick: pre ? pre.key || `a${pre.id}` : "", list: [], fields: {}, acc: "clubcode", myClub: "", ...(kept || {}) };
+  if (!cs.includes(st.cc)) st.cc = cs[0] || "";
+  const keep = () => { try { const { list, ...rest } = st; sessionStorage.setItem(NEW_KEY, JSON.stringify(rest)); } catch (e) { /* private mode */ } };
   main.innerHTML = html`
     <a class="back-link" href="${BASE}">‹ ${t("mg.back")}</a>
-    <div class="page-head"><div><h1>${t("mg.new.title")}</h1><p class="lede">${t("mg.new.lede")}</p></div></div>
     ${cs.length ? "" : html`<div class="notice">${t("mg.new.noCountry")}</div>`}
-    <section class="card"><div class="card-head"><h2><span class="mg-num"></span>${t("mg.new.s1")}</h2></div><div class="card-body">
-      <div class="mg-types">${Object.keys(KINDS).map((x) => html`<label class="mg-type"><input type="radio" name="mg-kind" value="${x}" ${raw(st.kind === x ? "checked" : "")}>
-        <b>${kindLabel(x)}</b><span class="muted">${t(`mg.kind.${x}.hint`)}</span></label>`)}</div>
-      <div class="mg-forms" id="mg-formbox" hidden><h3>${t("mg.f.form")}</h3><div class="mg-types" id="mg-forms"></div></div>
-      <div class="filters" style="margin-top:12px">
-        <label class="field"><span>${t("mg.f.country")}</span><select id="mg-cc">${cs.map((c) => html`<option value="${c}" ${raw(c === st.cc ? "selected" : "")}>${country.name(c)}</option>`)}</select></label>
-        <label class="field"><span>${t("mg.f.date")}</span><input type="date" id="mg-day" value="${st.day}"></label>
-      </div></div></section>
-    <section class="card" id="mg-cal" hidden><div class="card-head"><div><h2><span class="mg-num"></span>${t("mg.new.s2")}</h2><div class="hint" id="mg-cal-hint"></div></div></div>
-      <div class="card-body" id="mg-cands"></div></section>
-    <section class="card" id="mg-desc" hidden><div class="card-head"><h2><span class="mg-num"></span>${t("mg.new.s3")}</h2></div><div class="card-body">
-      <div class="mg-form">${formFields({})}</div>
-      <div class="mg-next" id="mg-next"><h3><span class="mg-num"></span>${t("mg.next.title")}</h3><div class="mg-types" id="mg-next-list"></div></div>
-      <div class="row" style="gap:10px;margin-top:12px;align-items:center"><button type="button" class="btn btn-primary" id="mg-create">${t("mg.new.create")}</button>
-        <span class="muted" id="mg-create-msg"></span></div></div></section>`;
-  dateWords($("#mg-day"));
+    <div id="mg-wiz" style="margin-top:10px"></div>`;
   const linkable = () => st.cc === "FR" && st.kind === "competition" && !!st.day;
-  /** The forms the kind offers (a relay only for a competition), the one chosen kept when the kind has it. */
-  function drawForms() {
-    $("#mg-formbox").hidden = !st.kind;
-    if (!st.kind) return;
-    if (!KINDS[st.kind].includes(st.form)) st.form = "";
-    $("#mg-forms").innerHTML = html`${KINDS[st.kind].map((x) => html`<label class="mg-type"><input type="radio" name="mg-form" value="${x}" ${raw(st.form === x ? "checked" : "")}>
-      <b>${formLabel(x)}</b><span class="muted">${t(`mg.form.${x}.hint`)}</span></label>`)}`;
-    $$("input[name=mg-form]").forEach((r) => r.addEventListener("change", () => { st.form = r.value; drawNext(); drawDesc(); }));
-    drawNext();
-  }
-  /** « Et ensuite ? »: the event's own tabs, by its kind and form; none chosen in advance. */
-  function drawNext() {
-    if (!st.kind || !st.form) return;
-    const list = nextOf(st.kind, st.form);
-    if (!list.includes(st.next)) st.next = "";
-    $("#mg-next-list").innerHTML = html`${list.map((x) => html`<label class="mg-type"><input type="radio" name="mg-next" value="${x}" ${raw(x === st.next ? "checked" : "")}>
-      <b>${t(`mg.next.${x}`)}</b><span class="muted">${t(`mg.next.${x}.hint`)}</span></label>`)}`;
-    $$("input[name=mg-next]").forEach((r) => r.addEventListener("change", () => { st.next = r.value; }));
-  }
-  drawForms();
-  async function refresh() {
-    $("#mg-cal").hidden = !linkable();
-    if (linkable()) {
-      $("#mg-cands").innerHTML = html`<div class="spinner"></div>`;
-      st.list = await candidates(st.day);
-      if (st.pick && !st.list.some((x) => x.key === st.pick)) st.pick = "";
-      drawCands();
-    } else st.pick = "";
-    drawDesc();
-  }
-  function drawCands() {
-    $("#mg-cal-hint").textContent = t("mg.new.s2.hint", { d: fmtDate(st.day) });
-    const opt = (x) => {
-      const h = x.holder, state = h ? (h.mine ? t("mg.cand.yours") : h.pending ? t("mg.cand.pendingOther", { by: h.by }) : t("mg.cand.held", { by: h.by }))
-        : x.mine ? t("mg.cand.club") : t("mg.cand.admin");
-      return html`<label class="mg-opt ${st.pick === x.key ? "on" : ""}"><input type="radio" name="mg-pick" value="${x.key}" ${raw(st.pick === x.key ? "checked" : "")}>
-        <div><b>${x.e.name}</b>${x.e.epr ? html` · ${x.e.epr}` : ""}<br><span class="muted">${[x.e.place, x.e.org].filter(Boolean).join(" · ")}</span><br>
-        <span class="tag ${h ? "" : x.mine ? "tag-in" : "mg-wait"}">${state}</span></div></label>`;
-    };
-    $("#mg-cands").innerHTML = html`${st.list.length ? st.list.map(opt) : html`<p class="muted">${t("mg.new.noneThatDay")}</p>`}
-      <label class="mg-opt ${st.pick === "none" ? "on" : ""}"><input type="radio" name="mg-pick" value="none" ${raw(st.pick === "none" ? "checked" : "")}>
-        <div><b>${t("mg.cand.none")}</b><br><span class="muted">${t("mg.cand.none.hint")}</span></div></label>`;
-    $$("input[name=mg-pick]").forEach((r) => r.addEventListener("change", () => { st.pick = r.value; drawCands(); drawDesc(); }));
-  }
-  function drawDesc() {
-    const x = st.list.find((y) => y.key === st.pick);
-    $("#mg-desc").hidden = !st.kind || !st.form || !st.day || (linkable() && !st.pick);
-    $$(".mg-form [data-f]").forEach((el) => { el.disabled = !!x; });
-    const training = st.kind === "training", line = $(".mg-train-club");
-    $("#mg-next").hidden = !!x?.holder;
-    // the steps numbered as shown (owner, 2026-11-30: a training, which has no calendar step, read 1, 3, 4)
-    let step = 0;
-    for (const el of $$(".mg-num")) el.textContent = el.closest("[hidden]") ? "" : `${++step}. `;
-    showFields($("#mg-desc"), training);
-    // a club training: who may see who signed up, sign up and open its analysis, said from the start (owner, 2026-11-30)
-    $$(".mg-acc", $("#mg-desc")).forEach((el) => { el.hidden = !training; });
-    line.hidden = !(training && st.myClub);
-    line.textContent = st.myClub ? t("mg.new.trainingClub", { club: st.myClub }) : "";
-    if (x) {
-      setForm({ name: x.e.name, place: x.e.place, club: x.e.org, terrain: terrainOf(x.e), epreuve: FORMATS.includes(x.e.epr) ? x.e.epr : "", site: x.e.site });
-      const h = x.holder;
-      $("#mg-create").textContent = h && !h.mine ? t("mg.cand.ask") : h?.mine ? t("mg.cand.open") : t("mg.new.createLink");
-    } else $("#mg-create").textContent = t("mg.new.create");
-  }
-  // the organising club: the account's own in the chosen country by default, the country's clubs offered
-  const clubs = async () => { st.myClub = await fillClubs($("#mg-desc"), st.cc, { setDefault: !st.list.some((y) => y.key === st.pick) }); drawDesc(); };
-  $$("input[name=mg-kind]").forEach((r) => r.addEventListener("change", () => { st.kind = r.value; drawForms(); refresh(); }));
-  $("#mg-cc").addEventListener("change", (e) => { st.cc = e.target.value; refresh().then(clubs); });
-  $("#mg-day").addEventListener("change", (e) => { st.day = e.target.value; refresh(); });
-  $("#mg-create").addEventListener("click", async () => {
-    const x = st.list.find((y) => y.key === st.pick), msg = $("#mg-create-msg");
-    if (x?.holder?.mine) { location.hash = href({ ev: x.holder.id }); return; }
-    if (x?.holder) {                      // claimed by another team: ask to join it
-      try { await api(`/${x.holder.id}/join`, { method: "POST", body: {} }); msg.textContent = t("mg.join.sent"); }
-      catch (e) { msg.textContent = errText(e); }
-      return;
-    }
-    const body = { kind: st.kind, form: st.form, country: st.cc, date: st.day, ...readForm(), ...(x ? { link: x.key } : {}),
-      ...(st.kind === "training" ? { club: st.myClub || "" } : {}) };
-    try {
-      const r = await api("", { method: "POST", body }), e = r.event;
-      if (st.kind === "training") await fetch(`api/trainings/${e.id}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ access: $("[data-acc]", $("#mg-desc"))?.value || "clubcode", hold: true }) }).catch(() => {});
-      const next = $("input[name=mg-next]:checked")?.value || "equipe";
-      // straight to the next step chosen (owner, 2026-11-16), the course setting in the Tracer; a link waiting for an
-      // administrator: the event's tab chosen all the same, which says the tools wait (owner, 2026-11-21: not the team instead)
-      if (next === "trace" && e.linkState !== "pending") location.hash = `#/orga-tracer?${new URLSearchParams({ ev: e.id, nouveau: "1" })}`;
-      else location.hash = href({ ev: e.id, onglet: tabsOf(e).includes(next) ? next : "equipe" });
-    } catch (e) { msg.textContent = e.code === "held" ? t("mg.err.held", { by: e.data?.holder?.by || "" }) : errText(e); }
-  });
-  await refresh();
-  await clubs();
+  const picked = () => st.list.find((y) => y.key === st.pick) || null;
+  const radios = (name, values, cur, label, hint) => html`<div class="mg-types">${values.map((x) => html`<label class="mg-type"><input type="radio" name="${name}" value="${x}" ${raw(cur === x ? "checked" : "")}>
+    <b>${label(x)}</b><span class="muted">${hint(x)}</span></label>`)}</div>`;
+  const val = (name) => $(`input[name=${name}]:checked`, $("#mg-wiz"))?.value || "";
+  let W = null;
+  const steps = [
+    { key: "type", label: t("mg.wz.s.type"),
+      draw: (body) => {
+        body.innerHTML = html`<p class="muted">${t("mg.wz.type.lede")}</p>
+          ${radios("mg-kind", Object.keys(KINDS), st.kind, kindLabel, (x) => t(`mg.kind.${x}.hint`))}
+          <div class="mg-forms" id="mg-formbox"><h3>${t("mg.f.form")}</h3><div id="mg-forms"></div></div>`;
+        const forms = () => {
+          const k = val("mg-kind");
+          $("#mg-formbox", body).hidden = !k;
+          if (!k) return;
+          const f = KINDS[k].includes(val("mg-form") || st.form) ? val("mg-form") || st.form : "";
+          $("#mg-forms", body).innerHTML = radios("mg-form", KINDS[k], f, formLabel, (x) => t(`mg.form.${x}.hint`));
+        };
+        $$("input[name=mg-kind]", body).forEach((r) => r.addEventListener("change", forms));
+        forms();
+      },
+      check: () => (!val("mg-kind") ? t("mg.wz.err.kind") : !val("mg-form") ? t("mg.wz.err.form") : null),
+      leave: () => { const k = val("mg-kind") || st.kind, f = val("mg-form") || (KINDS[k]?.includes(st.form) ? st.form : "");
+        if (k !== st.kind || f !== st.form) W.limit();
+        st.kind = k; st.form = f; keep(); } },
+    { key: "when", label: t("mg.wz.s.when"),
+      draw: (body) => {
+        body.innerHTML = html`<p class="muted">${t("mg.wz.when.lede")}</p><div class="filters">
+          <label class="field"><span>${t("mg.f.country")}</span><select id="mg-cc">${cs.map((c) => html`<option value="${c}" ${raw(c === st.cc ? "selected" : "")}>${country.name(c)}</option>`)}</select></label>
+          <label class="field"><span>${t("mg.f.date")}</span><input type="date" id="mg-day" value="${st.day}"></label></div>`;
+        dateWords($("#mg-day", body));
+      },
+      check: () => (!cs.length ? t("mg.new.noCountry") : !$("#mg-day").value ? t("mg.wz.err.day") : null),
+      leave: async () => {
+        const cc = $("#mg-cc").value || st.cc, day = $("#mg-day").value || st.day;
+        if (cc !== st.cc || day !== st.day) { W.limit(); st.pick = ""; }
+        st.cc = cc; st.day = day; keep();
+        if (linkable()) { st.list = await candidates(st.day); if (st.pick && st.pick !== "none" && !picked()) st.pick = ""; }
+        else { st.list = []; st.pick = ""; }
+      } },
+    { key: "cal", label: t("mg.wz.s.cal"), skip: () => !linkable(),
+      draw: (body) => {
+        const opt = (x) => {
+          const h = x.holder, state = h ? (h.mine ? t("mg.cand.yours") : h.pending ? t("mg.cand.pendingOther", { by: h.by }) : t("mg.cand.held", { by: h.by }))
+            : x.mine ? t("mg.cand.club") : t("mg.cand.admin");
+          return html`<label class="mg-opt"><input type="radio" name="mg-pick" value="${x.key}" ${raw(st.pick === x.key ? "checked" : "")}>
+            <div><b>${x.e.name}</b>${x.e.epr ? html` · ${x.e.epr}` : ""}<br><span class="muted">${[x.e.place, x.e.org].filter(Boolean).join(" · ")}</span><br>
+            <span class="tag ${h ? "" : x.mine ? "tag-in" : "mg-wait"}">${state}</span></div></label>`;
+        };
+        body.innerHTML = html`<p class="muted">${t("mg.new.s2.hint", { d: fmtDate(st.day) })}</p>
+          ${st.list.length ? st.list.map(opt) : html`<p class="muted">${t("mg.new.noneThatDay")}</p>`}
+          <label class="mg-opt"><input type="radio" name="mg-pick" value="none" ${raw(st.pick === "none" ? "checked" : "")}>
+            <div><b>${t("mg.cand.none")}</b><br><span class="muted">${t("mg.cand.none.hint")}</span></div></label>`;
+        const mark = () => $$(".mg-opt", body).forEach((l) => l.classList.toggle("on", !!$("input", l).checked));
+        $$("input[name=mg-pick]", body).forEach((r) => r.addEventListener("change", mark)); mark();
+      },
+      check: () => (val("mg-pick") ? null : t("mg.wz.err.pick")),
+      leave: () => { const p = val("mg-pick") || st.pick; if (p !== st.pick) { W.limit(); st.fields = {}; } st.pick = p; keep(); } },
+    { key: "desc", label: t("mg.wz.s.desc"), skip: () => !!picked()?.holder,
+      draw: async (body) => {
+        const x = picked(), training = st.kind === "training";
+        body.innerHTML = html`<p class="muted">${t(training ? "mg.wz.desc.training" : x ? "mg.wz.desc.linked" : "mg.wz.desc.lede")}</p><div class="mg-form">${formFields({})}</div>`;
+        showFields(body, training);
+        $$(".mg-acc", body).forEach((el) => { el.hidden = !training; });
+        const acc = $("[data-acc]", body); if (acc) acc.value = st.acc;
+        st.myClub = await fillClubs(body, st.cc, { setDefault: !x });
+        setForm(x ? { name: x.e.name, place: x.e.place, club: x.e.org, terrain: terrainOf(x.e), epreuve: FORMATS.includes(x.e.epr) ? x.e.epr : "", site: x.e.site } : st.fields, body);
+        if (!x && !st.fields.club && st.myClub) { const c = $("[data-f=club]", body); if (c && !c.value) c.value = st.myClub; }
+        $$("[data-f]", body).forEach((el) => { el.disabled = !!x; });
+        const line = $(".mg-train-club", body);
+        line.hidden = !(training && st.myClub);
+        line.textContent = st.myClub ? t("mg.new.trainingClub", { club: st.myClub }) : "";
+      },
+      check: () => (picked() || $("[data-f=name]", $("#mg-wiz"))?.value.trim() ? null : t("mg.wz.err.name")),
+      leave: () => { const root = $("#mg-wiz"); if (!picked()) st.fields = readForm(root); st.acc = $("[data-acc]", root)?.value || st.acc; keep(); } },
+    { key: "next", label: t("mg.wz.s.next"), skip: () => !!picked()?.holder,
+      draw: (body) => {
+        const list = nextOf(st.kind, st.form);
+        if (!list.includes(st.next)) st.next = "";
+        body.innerHTML = html`<p class="muted">${t("mg.wz.next.lede")}</p>${radios("mg-next", list, st.next, (x) => t(`mg.next.${x}`), (x) => t(`mg.next.${x}.hint`))}`;
+      },
+      leave: () => { st.next = val("mg-next") || st.next; keep(); } },
+    { key: "review", label: t("mg.wz.s.review"),
+      draw: (body) => {
+        const x = picked(), h = x?.holder, f = x ? { name: x.e.name, place: x.e.place, club: x.e.org } : st.fields, training = st.kind === "training";
+        body.innerHTML = h ? html`<p>${h.mine ? t("mg.wz.review.yours") : t("mg.wz.review.held", { by: h.by })}</p>${summary([[t("mg.col.event"), x.e.name, 2]])}`
+          : html`<p class="muted">${t("mg.wz.review.lede")}</p>${summary([
+            [t("mg.f.type"), `${kindLabel(st.kind)} · ${formLabel(st.form)}`, 0],
+            [t("mg.f.country"), country.name(st.cc), 1], [t("mg.f.date"), fmtDate(st.day), 1],
+            linkable() ? [t("mg.wz.s.cal"), x ? x.e.name : t("mg.cand.none"), 2] : null,
+            [t("mg.f.name"), f.name, 3],
+            training ? [t("mg.f.club"), st.myClub, 3] : [t("mg.f.club"), f.club, 3],
+            training ? null : [t("mg.f.place"), f.place, 3],
+            training ? [t("mg.f.access"), t(`mg.acc.${st.acc}`), 3] : null,
+            [t("mg.wz.s.next"), st.next ? t(`mg.next.${st.next}`) : t("mg.next.equipe"), 4]])}`;
+      },
+      actions: [{ label: t("mg.new.create"), primary: true, run: async () => {
+        const x = picked();
+        if (!st.kind || !st.form) return t("mg.wz.err.kind");
+        if (!st.day) return t("mg.wz.err.day");
+        if (linkable() && !st.pick) return t("mg.wz.err.pick");
+        if (x?.holder?.mine) { sessionStorage.removeItem(NEW_KEY); location.hash = href({ ev: x.holder.id }); return null; }
+        if (x?.holder) {                      // claimed by another team: ask to join it
+          try { await api(`/${x.holder.id}/join`, { method: "POST", body: {} }); } catch (e) { return errText(e); }
+          sessionStorage.removeItem(NEW_KEY);
+          await alertBox(t("mg.join.sent")); location.hash = BASE; return null;
+        }
+        if (!x && !st.fields.name) return t("mg.wz.err.name");
+        const body = { kind: st.kind, form: st.form, country: st.cc, date: st.day, ...(x ? {} : st.fields), ...(x ? { link: x.key } : {}),
+          ...(st.kind === "training" ? { club: st.myClub || "" } : {}) };
+        try {
+          const r = await api("", { method: "POST", body }), e = r.event;
+          if (st.kind === "training") await fetch(`api/trainings/${e.id}`, { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ access: st.acc || "clubcode", hold: true }) }).catch(() => {});
+          sessionStorage.removeItem(NEW_KEY);
+          const next = st.next || "equipe";
+          // straight to the next step chosen (owner, 2026-11-16), whose own assistant opens by itself (a new event); the course
+          // setting in the Tracer; a link waiting for an administrator: the event's tab chosen all the same, which says the tools wait
+          if (next === "trace" && e.linkState !== "pending") location.hash = `#/orga-tracer?${new URLSearchParams({ ev: e.id, nouveau: "1" })}`;
+          else location.hash = href({ ev: e.id, onglet: tabsOf(e).includes(next) ? next : "equipe" });
+          return null;
+        } catch (e) { return e.code === "held" ? t("mg.err.held", { by: e.data?.holder?.by || "" }) : errText(e); }
+      } }] },
+  ];
+  if (st.pick && linkable()) st.list = await candidates(st.day);
+  W = wizard($("#mg-wiz"), { title: t("mg.wz.title"), steps, start: pre ? 2 : 0, onCancel: () => { keep(); location.hash = BASE; } });
 }
 /**
  * An event's description. A competition's: name, place, organising club (a list of the country's clubs, still free to type),

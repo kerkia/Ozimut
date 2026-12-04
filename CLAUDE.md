@@ -1077,7 +1077,7 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
 
 ## The organisers' assistants (Orga)
 
-**Built 2026-12-03** (owner, after approving the designs of the same day): three assistants in one frame, `site/assets/js/wizard.js`
+**Built 2026-12-03** (owner, after approving the designs of the same day): four assistants in one frame, `site/assets/js/wizard.js`
 (`wizard(host, { title, steps, onCancel })`: the steps named along the top — those reached clickable —, the step's fields,
 « Annuler » / « ‹ Précédent » / « Suivant › » kept at the bottom, a step's `check` refusing to move on with its reason, its `leave`
 keeping what it holds; the last step a `summary` of every choice, each with « Modifier », and its own buttons). **« Annuler » keeps
@@ -1095,6 +1095,12 @@ that event or analysis, never after (`seen` / `markSeen`, `localStorage ocn.wz.<
   l'assistant » while a draft): Dates et places, Catégories, Tarifs, Formulaire, Paiement — each the settings' own form with the
   other parts hidden (`data-sec`, `.eo-wz[data-wz]`) —, Horaires (the mode; its grid or draw set after in the « Horaires » step),
   Ouvrir (state « open »). Texts `wz.*`, `sh.wz.*`, `ct.wz.*`, `ent.wz.*`.
+- **A new event** (`manage.js` `createPage`, « Créer un événement »; owner, 2026-12-03: « creating an event should itself be a
+  wizard »): Type (kind and form), Pays et date, Calendrier (a French competition only: `skip`), L'événement (a training: its name
+  and access), Et ensuite (the tab to go to), Vérifier et créer. It goes straight to that tab, whose own assistant then opens (a
+  new event is never « seen »). Nothing is created before the last step: « Annuler » keeps the answers for the browser's session
+  (`sessionStorage ocn.mg.new`), cleared once created. A step's `skip()` is read after the current step is kept (`step(d)`);
+  `limit()` makes the later steps be gone through again when an answer they depend on changes.
 The circuit editor's and the OCAD import's « J'ai le droit de publier cette carte » box is gone (owner, 2026-12-03: who may
 publish is the clubs' roles in « Mon club »); the runners' consent to share their track stays.
 
