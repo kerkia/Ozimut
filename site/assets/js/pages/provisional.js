@@ -205,9 +205,9 @@ async function detail(main, idx, query) {
   main.innerHTML = html`
     <div class="page-head race-head"><div data-bar-title class="bar-race"><div class="bar-race-t"><h1>${race.name}</h1>
       <p class="lede">${fmtDate(race.date_iso)} · ${parts(race.place, race.org, fmtFormat(race.epreuve), fmtFormat(race.terrain))}</p></div>
-      ${race.site ? html`<a class="btn btn-sm bar-race-act" href="${race.site}" target="_blank" rel="noopener">${t("prov.site")} ↗</a>` : ""}</div>
-      <div class="row" style="gap:8px">${tracking.button(track)}
-        ${race.ffco_id ? html`<a class="btn btn-sm" href="https://cn.ffcorientation.fr/course/${race.ffco_id}/" target="_blank" rel="noopener">${t("prov.officialPage")}</a>` : ""}</div></div>
+      <span class="row bar-race-act" style="gap:8px">${tracking.button(track)}
+        ${race.site ? html`<a class="btn btn-sm" href="${race.site}" target="_blank" rel="noopener">${t("prov.site")} ↗</a>` : ""}
+        ${race.ffco_id ? html`<a class="btn btn-sm" href="https://cn.ffcorientation.fr/course/${race.ffco_id}/" target="_blank" rel="noopener">${t("prov.officialPage")}</a>` : ""}</span></div></div>
     ${withSplits.length ? html`<div data-bar-tabs>${raceTabs(race.key, true, {}, isScoreRace(race, withSplits))}</div>` : ""}
     ${race.ongoing ? html`<p class="beta-note">${tn("prov.ongoingNote", race.ongoing)}</p>` : ""}
     ${docs.length ? html`<div class="filters" id="pv-pick"></div><section class="card"><div class="card-head"><div>

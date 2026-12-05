@@ -391,7 +391,7 @@ by the offline place tables, else that unit's centre). Arena offers no choice of
 tables show **Arena's own ranking method**, chosen in Réglages (owner, 2026-10-31: « Classement utilisé dans Arena », for an account that sees France; `store.arenaMethod` / `setArenaMethod`, kept in `cnx.state` beside Stats' `method` and taken from it the first time; `store.pageMethod` fills the `{cn}` words with Arena's in Arena — the results page, « En
 direct », the runner's window: `provisional.js`, `live.js`, `runnerpop.js`). Arena has no menu: **since 2026-12-05 (owner) a race's
 name and line are in the bar** (the results page, the analysis, « En direct »'s race page: their `[data-bar-title]` moved into
-`#nav` by `app.placeBarTabs` on a computer, cut short to fit — the results page's « Site de l'organisateur » with them; a page
+`#nav` by `app.placeBarTabs` on a computer, cut short to fit — the results page's buttons with them (its GPS tracking, « Site de l'organisateur », « Page officielle »); a page
 sends « ocn:bar-title » as soon as it draws its title, so that it goes to the bar at once, not when the page has done loading) and
 its tabs under it in the page (`[data-bar-tabs]` — the results
 page's `raceTabs`, `splits.js`'s `#sp-tabs` — before, in the bar); no « ‹ Compétitions » (Arena's name leads back, the list
