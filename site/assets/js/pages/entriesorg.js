@@ -19,7 +19,6 @@ import { readCsv } from "../chrono/io/oecsv.js";
 import { readIof } from "../chrono/io/iofxml.js";
 import { parse as readStarts } from "../localstart.js";
 import { check as drawChecks, oChecklist, saveOChecklist } from "../startchecks.js";
-import { wizard, summary, seen, markSeen } from "../wizard.js";
 
 const STEPS = ["inscriptions", "horaires", "depart"];
 const uid = () => `k${Math.random().toString(36).slice(2, 8)}`;
@@ -87,7 +86,6 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
   async function stepEntries() {
     box.innerHTML = html`
       <section class="card" style="margin-bottom:16px"><details id="eo-set-d" ${!F() || F().state === "draft" ? "open" : ""}><summary class="card-head en-sum"><h2>${t("ent.org.settings")}</h2></summary>
-        ${!F() || F().state === "draft" ? html`<div class="card-body" style="padding-bottom:0"><button type="button" class="btn btn-primary" id="eo-wz">${t("ent.wz.open")}</button></div>` : ""}
         <div class="card-body" id="eo-settings"></div></details></section>
       <section class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>${t("ent.org.list")}</h2><div class="hint" id="eo-counts"></div></div>
         <div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn btn-sm" data-dl="csv">${t("ent.org.dl.csv")}</button>
@@ -97,6 +95,8 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
       <section class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>${t("ent.org.import")}</h2><div class="hint">${t("ent.org.import.hint")}</div></div></div>
         <div class="card-body" id="eo-import"></div></section>
       <section class="card"><div class="card-head"><h2>${t("ent.org.hand")}</h2></div><div class="card-body" id="eo-hand"></div></section>`;
+    // a new form: the event's courses as its categories, when it has some
+    if (!F() && !cfg) { cfg = startCfg(); await suggest("courses", true); }
     drawSettings(); drawList(); drawImport(); drawHand();
     if (!dlBound) { dlBound = true; box.addEventListener("click", (e) => { const d = e.target.closest("[data-dl]"); if (d) download(`/${id}/export?f=${d.dataset.dl}`, `entries.${d.dataset.dl === "iofxml" ? "xml" : "csv"}`); }); }
     // the entries in the event's Chrono log (its welcome desk), then at every change (functions/_lib/entrychrono.js)
@@ -117,7 +117,7 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
     const f = F();
     if (f) return JSON.parse(JSON.stringify({ state: f.state, opens: f.opens, closes: f.closes, late_until: f.late_until, places: f.places, classes: f.classes, prices: f.prices,
       fields: f.fields, pay: f.pay, refund_rule: f.refund_rule, note: f.note, starts: f.starts }));
-    const close = new Date(Date.parse(`${ev.date}T12:00:00Z`) - 5 * 86400e3).toISOString().slice(0, 10);
+    const close = new Date(Date.parse(`${ev.date}T12:00:00Z`) - 7 * 86400e3).toISOString().slice(0, 10);
     return { state: "draft", opens: null, closes: `${close}T23:59`, late_until: null, places: null, classes: [],
       prices: cleanRules({ currency: ev.country === "CH" ? "CHF" : ev.country === "GB" ? "GBP" : ev.country === "CA" ? "CAD" : "EUR" }),
       fields: { card: "ask", birth: false, note: false }, pay: { transfer: true, desk: true }, refund_rule: "", note: "", starts: { mode: "none", circuits: [], gap: 0, max: 10, blocked: {} } };
@@ -128,6 +128,7 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
     const [od, oh] = split(c.opens), [cd, ch] = split(c.closes), [ld, lh] = split(c.late_until);
     const n = (k) => live().filter((e) => e.class_id === k).length;
     $("#eo-settings").innerHTML = html`
+      <div id="eo-check">${raw(checkHtml())}</div>
       <div class="bo-status" data-sec="state" role="radiogroup" aria-label="${t("ent.org.state")}">${["draft", "open", "closed"].map((s) => html`<label class="check">
         <input type="radio" name="eo-state" value="${s}" ${c.state === s ? "checked" : ""}> <b>${t(`ent.org.st.${s}`)}</b> <span class="muted">${t(`ent.org.st.${s}.hint`)}</span></label>`)}</div>
       <div class="filters bo-fields" data-sec="dates">
@@ -199,6 +200,27 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
         <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><input readonly value="${share}" id="eo-link" style="flex:1;min-width:240px">
         <button type="button" class="btn btn-sm" id="eo-copy">${t("bk.org.copy")}</button></div></div></div>` : ""}`;
   }
+  /** What still stops the entries from opening ({ sec, text, block }), and what only deserves a look. */
+  function missing() {
+    const c = cfg, P = c.prices, out = [];
+    if (!c.classes.length) out.push({ sec: "classes", text: t("ent.ck.classes"), block: true });
+    else if (c.classes.some((k) => !k.name)) out.push({ sec: "classes", text: t("ent.org.err.className"), block: true });
+    if (!c.closes) out.push({ sec: "dates", text: t("ent.ck.closes"), block: true });
+    if (c.pay.transfer === false && !c.pay.desk) out.push({ sec: "pay", text: t("ent.ck.pay"), block: true });
+    if (c.pay.transfer !== false && st.bank?.from !== "club" && !c.pay.iban) out.push({ sec: "pay", text: t("ent.ck.iban"), block: true });
+    if (c.classes.length && !Object.keys(P.classes).length && !P.bands.length) out.push({ sec: "prices", text: t("ent.ck.free") });
+    return out;
+  }
+  /** The checklist and the button that opens the entries (while they are not open). */
+  function checkHtml() {
+    const m = missing(), blocked = m.some((x) => x.block), isOpen = F()?.state === "open";
+    if (isOpen && !m.length) return "";
+    return html`<div class="eo-check ${blocked ? "" : "ok"}">
+      ${m.length ? html`<b>${t(blocked ? "ent.ck.title" : "ent.ck.look")}</b><ul>${m.map((x) => html`<li class="${x.block ? "" : "muted"}"><button type="button" class="linkish" data-goto="${x.sec}">${x.text}</button></li>`)}</ul>`
+        : html`<b>${t("ent.ck.ready")}</b>`}
+      ${isOpen ? "" : html`<button type="button" class="btn btn-primary" id="eo-openit" ${raw(blocked ? "disabled" : "")}>${t("ent.ck.open")}</button>`}</div>`;
+  }
+  const redrawCheck = () => { const b = $("#eo-check"); if (b && cfg) { keep(); b.innerHTML = checkHtml(); } };
   /** The prices of three typical entrants under the grid as typed (the first class without a price of its own). */
   function previewHtml() {
     const P = cfg.prices, typ = typical(year), firstCls = cfg.classes.find((x) => P.classes[x.id] == null)?.id || cfg.classes[0]?.id;
@@ -251,7 +273,7 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
     if (err) return say(err);
     if (cfg.classes.some((k) => !k.name)) return say(t("ent.org.err.className"));
     if (new Set(cfg.classes.map((k) => k.name.toLowerCase())).size < cfg.classes.length) return say(t("ent.org.err.twice"));
-    if (cfg.state === "open" && !cfg.classes.length) return say(t("ent.org.err.noClass"));
+    if (cfg.state === "open") { const m = missing().find((x) => x.block); if (m) return say(m.text); }
     const y = await call("PUT", `/${id}/form`, cfg);
     if (!y.ok) return say(errText(y.data.error, { name: y.data.name || "" }));
     st.form = y.data.form; st.bank = y.data.bank; cfg = null;
@@ -261,7 +283,7 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
   }
   /** The class suggestions: the event's map analysis's circuits (else Résultats' registration circuits), the country's colour
    *  courses, its categories. */
-  async function suggest(kind) {
+  async function suggest(kind, quiet = false) {
     const have = new Set(cfg.classes.map((k) => k.name.toLowerCase()));
     const add = (name, extra = {}) => { if (!name || have.has(name.toLowerCase())) return; have.add(name.toLowerCase()); cfg.classes.push({ id: uid(), name, course: "", ...extra }); };
     if (kind === "courses") {
@@ -271,7 +293,7 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
         names = (r?.courses || r?.analysis?.courses || []).map((c) => c.name).filter(Boolean);
       }
       if (!names.length) names = (race?.e?.reg?.circuits || []).map((c) => c[0]).filter(Boolean);
-      if (!names.length) return alertBox(t("ent.org.c.noCourses"));
+      if (!names.length) return quiet ? null : alertBox(t("ent.org.c.noCourses"));
       names.forEach((n) => add(n));
     } else if (kind === "colours") packFor(ev.country).courses.forEach((n) => add(n));
     else {
@@ -290,11 +312,14 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
     else if (q("data-bdel")) { keep(); cfg.prices.bands.splice(Number(q("data-bdel").dataset.bdel), 1); drawSettings(); }
     else if (e.target.id === "eo-o-add") { keep(); cfg.prices.options.push({ id: uid(), label: "", amount: 0 }); drawSettings(); }
     else if (q("data-odel")) { keep(); cfg.prices.options.splice(Number(q("data-odel").dataset.odel), 1); drawSettings(); }
+    else if (q("data-goto")) { const sec = $(`#eo-settings [data-sec="${q("data-goto").dataset.goto}"]`); sec?.scrollIntoView({ block: "start", behavior: "smooth" }); sec?.querySelector("input, select, button")?.focus({ preventScroll: true }); }
+    else if (e.target.id === "eo-openit") { const was = $("input[name=eo-state]:checked")?.value, r = $("input[name=eo-state][value=open]"); if (r) r.checked = true; e.target.disabled = true; const ok = await saveCfg(); if (!ok && cfg) { const w = $(`input[name=eo-state][value=${was}]`); if (w) w.checked = true; redrawCheck(); } drawList(); }
     else if (e.target.id === "eo-save") { e.target.disabled = true; await saveCfg(); const b = $("#eo-save"); if (b) b.disabled = false; drawList(); }
     else if (e.target.id === "eo-copy") navigator.clipboard?.writeText(share).then(() => { e.target.textContent = t("bk.org.copied"); }).catch(() => $("#eo-link").select());
   });
   // the preview follows the prices as they are typed
   box.addEventListener("change", (e) => { if (cfg && e.target.closest("#eo-settings") && $("#eo-preview")) { keep(); $("#eo-preview").innerHTML = previewHtml(); } });
+  box.addEventListener("input", (e) => { if (e.target.closest("#eo-settings") && !e.target.closest("#eo-check")) redrawCheck(); });
 
   // ---- the list ----
   const clsName = (cid) => F()?.classes?.find((k) => k.id === cid)?.name || cid;
@@ -760,86 +785,8 @@ export async function render(panel, ev, D, q, { base, race } = {}) {
     if (race?.key && $("#eo-old")) (await import("./orgstarts.js")).deposit($("#eo-old"), race, { base });
   }
 
-  // =========================================================================================================================
-  // The assistant (owner, 2026-12-03): the entry form's first setting, step by step, ending with its opening. Each step shows a
-  // part of the settings' own form (`data-sec`, the others hidden: the same fields, keep() and handlers), kept as a draft on
-  // the server when left, so « Annuler » keeps every answer; opened by itself on this browser's first visit of a competition
-  // without an entry form.
-  // =========================================================================================================================
-  function assistant() {
-    markSeen(`en.${ev.id}`);
-    cfg = cfg || startCfg();
-    // a part of the form, as it is typed, kept unopened on the server (an entry form already open keeps its state)
-    const keepDraft = async () => {
-      const err = keep();
-      if (err) throw new Error(err);
-      const y = await call("PUT", `/${id}/form`, { ...cfg, state: F()?.state && F().state !== "draft" ? F().state : "draft" });
-      if (!y.ok) throw new Error(errText(y.data.error, { name: y.data.name || "" }));
-      st.form = y.data.form; st.bank = y.data.bank;
-      drawState();
-    };
-    const part = (sec, lede) => (body) => {
-      body.innerHTML = html`<p class="muted">${lede}</p><div id="eo-settings" class="eo-wz" data-wz="${sec}"></div><div id="eo-s-err" hidden></div>`;
-      drawSettings();
-    };
-    const steps = [
-      { key: "dates", label: t("ent.wz.s.dates"), draw: part("dates", t("ent.wz.dates.lede")),
-        check: () => { keep(); return cfg.closes ? null : t("ent.wz.err.closes"); }, leave: keepDraft },
-      { key: "classes", label: t("ent.wz.s.classes"), draw: part("classes", t("ent.wz.classes.lede")),
-        check: () => {
-          keep();
-          if (!cfg.classes.length) return t("ent.org.err.noClass");
-          if (cfg.classes.some((k) => !k.name)) return t("ent.org.err.className");
-          if (new Set(cfg.classes.map((k) => k.name.toLowerCase())).size < cfg.classes.length) return t("ent.org.err.twice");
-          return null;
-        },
-        leave: () => { keep(); return cfg.classes.some((k) => !k.name) ? Promise.resolve() : keepDraft(); } },
-      { key: "prices", label: t("ent.wz.s.prices"), draw: part("prices", t("ent.wz.prices.lede")), check: () => keep(), leave: keepDraft },
-      { key: "fields", label: t("ent.wz.s.fields"), draw: part("fields", t("ent.wz.fields.lede")), leave: keepDraft },
-      { key: "pay", label: t("ent.wz.s.pay"), draw: part("pay", t("ent.wz.pay.lede")), check: () => keep(), leave: keepDraft },
-      { key: "starts", label: t("ent.wz.s.starts"),
-        draw: (body) => {
-          const mode = cfg.starts?.mode || "none";
-          body.innerHTML = html`<p class="muted">${t("ent.wz.starts.lede")}</p><div class="wz-choices">${["none", "booking", "draw", "deposit"].map((m) => html`<label class="check">
-            <input type="radio" name="eo-wz-mode" value="${m}" ${mode === m ? "checked" : ""}><span><b>${t(`ent.org.mode.${m}`)}</b> <span class="muted">${t(`ent.org.mode.${m}.hint`)}</span></span></label>`)}</div>
-            <p class="muted">${t("ent.wz.starts.after")}</p>`;
-        },
-        leave: async () => {
-          cfg.starts = { ...cfg.starts, mode: $("input[name=eo-wz-mode]:checked", box)?.value || cfg.starts.mode };
-          if (cfg.starts.mode === "booking" && !cfg.starts.circuits?.length && F()?.classes?.length) cfg.starts.circuits = gridCircuits();
-          const y = await call("PUT", `/${id}/form`, { ...cfg, state: F()?.state && F().state !== "draft" ? F().state : "draft" });
-          if (!y.ok) throw new Error(errText(y.data.error, { name: y.data.name || "" }));
-          st.form = y.data.form; st.bank = y.data.bank; drawState();
-        } },
-      { key: "open", label: t("ent.wz.s.open"),
-        draw: (body) => {
-          const c = cfg, P = c.prices, cu = P.currency, w = (x) => (x ? `${fmtDate(split(x)[0])} ${split(x)[1]}` : "");
-          body.innerHTML = html`<p class="muted">${t("ent.wz.open.lede")}</p>${summary([
-            [t("ent.org.opens"), w(c.opens) || t("ent.wz.now"), 0], [t("ent.org.closesAt"), w(c.closes), 0], [t("ent.org.late"), w(c.late_until), 0],
-            [t("ent.org.places"), c.places ? fmt(c.places) : t("ent.org.nolimit"), 0],
-            [t("ent.org.classes"), c.classes.map((k) => `${k.name}${P.classes[k.id] != null ? ` (${money(P.classes[k.id], cu)})` : ""}`).join(", "), 1],
-            [t("ent.org.prices"), raw(previewHtml()), 2],
-            [t("ent.org.fields"), [`${t("ent.org.f.card")} : ${t(`ent.org.f.card.${c.fields.card}`)}`, c.fields.birth ? t("ent.org.f.birth") : "", c.fields.note ? t("ent.org.f.note") : ""].filter(Boolean).join(" · "), 3],
-            [t("ent.org.pay"), [c.pay.transfer !== false ? t("ent.org.pay.transfer") : "", c.pay.desk ? t("ent.org.pay.desk") : "", c.pay.before ? `${t("ent.org.pay.before")} ${fmtDate(c.pay.before)}` : ""].filter(Boolean).join(" · "), 4],
-            [t("ent.org.refund"), c.refund_rule, 4], [t("ent.org.note"), c.note, 4],
-            [t("ent.org.starts"), t(`ent.org.mode.${c.starts?.mode || "none"}`), 5]])}`;
-        },
-        actions: [{ label: t("ent.wz.openBtn"), primary: true, run: async () => {
-          if (!cfg.classes.length) return t("ent.org.err.noClass");
-          const y = await call("PUT", `/${id}/form`, { ...cfg, state: "open" });
-          if (!y.ok) return errText(y.data.error, { name: y.data.name || "" });
-          st.form = y.data.form; st.bank = y.data.bank; cfg = null;
-          wz.close(); drawState(); await stepEntries();
-          return null;
-        } }] },
-    ];
-    const wz = wizard(box, { title: t("ent.wz.title"), steps, onCancel: () => { cfg = null; stepEntries(); } });
-  }
-  box.addEventListener("click", (e) => { if (e.target.closest("#eo-wz")) { keep(); assistant(); } });
-
   // (the step drawn once every function and state above is defined)
-  if (step === "inscriptions" && !F() && !seen(`en.${ev.id}`)) assistant();
-  else if (step === "inscriptions") await stepEntries();
+  if (step === "inscriptions") await stepEntries();
   else if (step === "horaires") await stepStarts();
   else await stepPublish();
 }

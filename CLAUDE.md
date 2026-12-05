@@ -1093,7 +1093,7 @@ anyone writing), plus a **members' area** at `/<name>/membres`.
 
 ## The organisers' assistants (Orga)
 
-**Built 2026-12-03** (owner, after approving the designs of the same day): four assistants in one frame, `site/assets/js/wizard.js`
+**Built 2026-12-03** (owner, after approving the designs of the same day): four assistants in one frame (two left since 2026-12-05, below), `site/assets/js/wizard.js`
 (`wizard(host, { title, steps, onCancel })`: the steps named along the top — those reached clickable —, the step's fields,
 « Annuler » / « ‹ Précédent » / « Suivant › » kept at the bottom, a step's `check` refusing to move on with its reason, its `leave`
 keeping what it holds; the last step a `summary` of every choice, each with « Modifier », and its own buttons). **« Annuler » keeps
@@ -1104,13 +1104,14 @@ that event or analysis, never after (`seen` / `markSeen`, `localStorage ocn.wz.<
   « Suivant »), Vérification (warnings: no georeference, under two controls, no start or finish), Description, Accès (a club
   training's is the event's: said, not editable), Ce que les coureurs peuvent faire (« Valeurs recommandées » = the server's
   defaults), Publier (now, or at a day and time).
-- **A club training's sign-up** (`trainreg.js` `assistant`, Orga's « Inscriptions » tab, not the compact Coach panel): Quand, Où,
-  Qui (the four accesses, the club's address and code), Message (with the card runners will see), Ouvrir. Kept unopened by
-  `PUT { …, keep: true }`, which the team's GET returns as `draft` (functions/api/trainings).
-- **A competition's entries** (`entriesorg.js` `assistant`, « Inscriptions et départs » with no entry form yet, or « Préparer avec
-  l'assistant » while a draft): Dates et places, Catégories, Tarifs, Formulaire, Paiement — each the settings' own form with the
-  other parts hidden (`data-sec`, `.eo-wz[data-wz]`) —, Horaires (the mode; its grid or draw set after in the « Horaires » step),
-  Ouvrir (state « open »). Texts `wz.*`, `sh.wz.*`, `ct.wz.*`, `ent.wz.*`.
+- **A club training's sign-up and a competition's entries: no assistant since 2026-12-05** (owner: « overkill, not bringing
+  much » — they were the settings' own form cut into steps). The training's « Inscriptions » tab is its one short form (time, deadline,
+  meeting point, note) with « Ouvrir les inscriptions » under it; « Inscriptions et départs » opens on its settings with every
+  section stacked, a new form's categories taken from the event's courses when there are some (`suggest("courses", quiet)`), the
+  closing a week before the race, and on top a checklist (`entriesorg.js missing` / `checkHtml`: no category, no closing date, no
+  way to pay, transfers without an IBAN block the opening, « no fee: free » is only shown), each item leading to its section, and
+  « Ouvrir les inscriptions » enabled once nothing blocks. A draft kept by the former assistant (`keep: true`, the GET's `draft`)
+  still fills the training's form. Texts `wz.*`, `sh.wz.*`, `ent.ck.*`.
 - **A new event** (`manage.js` `createPage`, « Créer un événement »; owner, 2026-12-03: « creating an event should itself be a
   wizard »): Type (kind and form), Pays et date, Calendrier (a French competition only: `skip`), L'événement (a training: its name
   and access), Et ensuite (the tab to go to), Vérifier et créer. It goes straight to that tab, whose own assistant then opens (a
@@ -2456,7 +2457,7 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   action must look like a button); « Ajouter un participant » suggests the club's members as one types (a list of our own under the
   field, `members` awaiting the runners, any word's start, accents apart; choosing one writes the club); a club training's sign-up was
   open from its creation from 2026-12-01 to 03; **since 2026-12-03 (owner) it waits, unopened, until its organisers publish it**
-  (`PUT { access, hold: true }` makes a new list `never`; the « Inscriptions » tab's assistant opens it, below; Coach's « Nouvel
+  (`PUT { access, hold: true }` makes a new list `never`; the « Inscriptions » tab's form opens it; Coach's « Nouvel
   entraînement » dialog still opens it at once, being that publication). **Every event deleted is kept** (`api/events` `keepDeletion`: R2 `events-deleted/<id>.json` — name, date, the account that
   deleted it and as what, team member, club organiser or administrator —, the time, how many signed up and whether an analysis went
   with it; `GET /api/events/deleted`, the administrators', shown in Administration › Événements; the privacy page says so).

@@ -41,7 +41,11 @@ let fontsOn = false;
 const useFont = () => {
   if (fontsOn) return;
   fontsOn = true;
-  for (const f of ["400", "700", "400-italic", "700-italic"]) { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `${FONTSOURCE}/carlito@5.3.0/${f}.css`; document.head.appendChild(l); }
+  // declared here with the .woff files the site keeps (fontsource's own CSS names .woff2 files first, which are not vendored)
+  const st = document.createElement("style");
+  st.textContent = [[400, "normal"], [700, "normal"], [400, "italic"], [700, "italic"]].map(([w, i]) => ["latin"].map((sub) =>
+    `@font-face{font-family:Carlito;font-weight:${w};font-style:${i};src:url(${FONTSOURCE}/carlito@5.3.0/files/carlito-${sub}-${w}-${i}.woff) format("woff")}`).join("")).join("");
+  document.head.appendChild(st);
 };
 
 /** The tab. D: the event as /api/events/<id> gives it; race: { e: France's calendar row, if any }. */

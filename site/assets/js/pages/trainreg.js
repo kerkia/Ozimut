@@ -10,7 +10,6 @@ import { html, raw, $ } from "../util.js";
 import { t, tn, loadArea } from "../i18n.js";
 import { confirmBox, alertBox } from "../askbox.js";
 import { api, errText, bindPoint, readPoint, parseTime, coords, routeHref, whenText, linkOf, clubLinkOf, SLUG, PASS, plist, swapPlist, selected, leaveMany, LIVE_MS, joinForm, submitJoin, leave, exportPeople } from "./clubtrain.js";
-import { wizard, summary, seen, markSeen } from "../wizard.js";
 
 const ACCESS = ["clubcode", "club", "code", "public"];
 const mailto = (subject, lines) => `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.filter((x) => x != null).join("\r\n"))}`;
@@ -70,8 +69,7 @@ export async function render(panel, ev, { compact = false } = {}) {
         <span class="pub-dot" aria-hidden="true"></span>
         <div class="pub-text"><b>${t(r ? (r.open ? "ct.st.open" : "ct.st.closed") : "ct.st.none")}</b>
           <span class="muted">${r ? (r.open ? tn("ct.st.open.n", r.people.length, { n: r.people.length }) : t("ct.st.closed.hint")) : t("ct.st.none.hint")}</span></div>
-        ${r ? html`<button type="button" class="btn ${r.open ? "" : "btn-primary"}" id="ct-toggle">${t(r.open ? "ct.st.close" : "ct.st.reopen")}</button>`
-          : html`<button type="button" class="btn btn-primary" id="ct-wz">${t("ct.wz.open")}</button>`}</section>
+        ${r ? html`<button type="button" class="btn ${r.open ? "" : "btn-primary"}" id="ct-toggle">${t(r.open ? "ct.st.close" : "ct.st.reopen")}</button>` : ""}</section>
       <section class="card"><div class="card-head"><h2>${t("ct.o.set.title")}</h2></div><div class="card-body">
         <p class="muted ct-o-lede">${t(r ? "ct.o.lede" : "ct.o.lede.new")}</p>${form}</div></section>
       ${r ? html`
@@ -128,59 +126,7 @@ export async function render(panel, ev, { compact = false } = {}) {
     const next = await submitJoin(form, ev.id);
     if (next) { D.reg = { ...D.reg, ...next }; draw(); $("form.ct-join input[name=name]", panel)?.focus(); }
   };
-  // ---- the assistant (owner, 2026-12-03): the sign-up's first setting, step by step, ending with its opening. Shown by itself on
-  // this browser's first visit of the tab for this training while the list was never opened; « Annuler » keeps what was typed
-  // (saved unopened: `keep`)
-  function assistant() {
-    const W = { access: D.access || "clubcode", time: "", place: "", lat: null, lon: null, url: "", deadline: "", note: "", ...(D.draft || {}) };
-    const keep = async (extra = {}) => {
-      const j = await api(`/${ev.id}`, { method: "PUT", body: { ...W, ...extra } });
-      D = j;
-      return j;
-    };
-    const kept = () => keep({ keep: true }).then(() => {}).catch((e) => { throw new Error(errText(e)); });
-    const field = (name, label, value, extra = "") => html`<label class="field"><span>${label}</span><input name="${name}" value="${value || ""}" ${raw(extra)}></label>`;
-    const card = () => html`<div class="ct-wz-prev"><b>${D.event.name}</b><div>${whenText({ ...W, date: D.event.date })}</div>
-      ${W.place || coords(W) ? html`<div>${t("ct.place")} ${[W.place, coords(W)].filter(Boolean).join(" · ")}</div>` : ""}
-      ${W.deadline ? html`<div>${t("ct.deadline")} ${W.deadline}</div>` : ""}${W.note ? html`<p>${W.note}</p>` : ""}</div>`;
-    let f = null;
-    const steps = [
-      { key: "when", label: t("ct.wz.s.when"),
-        draw: (body) => { body.innerHTML = html`<p class="muted">${t("ct.wz.when.lede")}</p><form class="ct-grid">
-          ${field("time", t("ct.d.time"), W.time, 'maxlength="8" inputmode="numeric"')}
-          <label class="field"><span>${t("ct.d.deadline")}</span><input name="deadline" maxlength="120" value="${W.deadline || ""}"><small class="muted">${t("ct.d.deadline.hint")}</small></label></form>`; f = $("form", body); },
-        check: () => (parseTime(f.elements.time.value) === null ? t("ct.err.time") : null),
-        leave: () => { const tm = parseTime(f.elements.time.value); if (tm !== null) W.time = tm; W.deadline = f.elements.deadline.value.trim(); return kept(); } },
-      { key: "where", label: t("ct.wz.s.where"),
-        draw: (body) => { body.innerHTML = html`<p class="muted">${t("ct.wz.where.lede")}</p><form class="ct-grid">
-          <label class="field ct-wide"><span>${t("ct.d.place")}</span><input name="place" maxlength="160" value="${W.place || ""}"></label>
-          ${field("gps", t("ct.d.gps"), coords(W), 'maxlength="60"')}${field("url", t("ct.d.url"), W.url, 'maxlength="600" inputmode="url"')}</form>`; f = $("form", body); bindPoint(f); },
-        check: () => { const p = readPoint(f); return p.error ? t(`ct.d.${p.error}.bad`) : null; },
-        leave: () => { W.place = f.elements.place.value.trim(); const p = readPoint(f); if (!p.error) Object.assign(W, { lat: p.lat, lon: p.lon, url: p.url }); return kept(); } },
-      { key: "note", label: t("ct.wz.s.note"),
-        draw: (body) => { body.innerHTML = html`<p class="muted">${t("ct.wz.note.lede")}</p>
-          <label class="field"><span>${t("ct.d.note")}</span><textarea name="note" maxlength="1500" rows="5" id="ct-wz-note">${W.note || ""}</textarea></label>
-          <h3 class="wz-h">${t("ct.wz.preview")}</h3><div id="ct-wz-card">${card()}</div>`;
-          $("#ct-wz-note", body).addEventListener("input", (e) => { W.note = e.target.value; $("#ct-wz-card", body).innerHTML = card(); }); },
-        leave: () => { W.note = ($("#ct-wz-note", panel)?.value || "").trim(); return kept(); } },
-      { key: "open", label: t("ct.wz.s.open"),
-        draw: (body) => { body.innerHTML = html`<p class="muted">${t("ct.wz.open.lede")}</p>${summary([
-          [t("ct.d.time"), W.time, 0], [t("ct.d.deadline"), W.deadline, 0],
-          [t("ct.d.place"), [W.place, coords(W)].filter(Boolean).join(" · "), 1], [t("ct.d.url"), W.url, 1],
-          [t("ct.d.note"), W.note, 2]])}
-          <p class="muted">${t("ui.colon", { a: t("ct.d.access") })} ${t(`ct.acc.${W.access}.tip`)}. ${t("ct.acc.where")}</p>`; },
-        actions: [{ label: t("ct.o.openBtn"), primary: true, run: async () => {
-          try { await keep({ open: true }); } catch (e) { return errText(e); }
-          W.done = true; wz.close(); saved = t("ct.o.opened"); draw(); panel.dispatchEvent(new CustomEvent("ct:changed", { bubbles: true }));
-          return null;
-        } }] },
-    ];
-    markSeen(`ct.${ev.id}`);
-    const wz = wizard(panel, { title: t("ct.wz.title"), steps, onCancel: () => draw() });
-  }
-
   panel.onclick = async (e) => {
-    if (e.target.closest("#ct-wz")) { assistant(); return; }
     const b = e.target.closest("[data-act=leave], [data-act=leave-sel], [data-act=export], #ct-copy, #ct-mail, #ct-renew, #ct-slug-save, #ct-pass-save, #ct-toggle");
     if (!b || !D.reg) return;
     if (b.id === "ct-toggle") {
@@ -239,7 +185,7 @@ export async function render(panel, ev, { compact = false } = {}) {
     const next = b.dataset.act === "leave-sel" ? await leaveMany({ id: ev.id }, selected(b.closest(".ct-plist"))) : await leave({ ...D.reg, id: ev.id }, b.dataset.p);
     if (next) { D.reg = { ...D.reg, ...next }; draw(); panel.dispatchEvent(new CustomEvent("ct:changed", { bubbles: true })); }
   };
-  if (!compact && !D.reg && !seen(`ct.${ev.id}`)) assistant(); else draw();
+  draw();
   // what the runners (or a team-mate) change shows here by itself: asked every few seconds whether the list changed; the names
   // alone are put in place — what is being typed stays —, the whole panel only when its settings changed elsewhere
   const SET = ["open", "access", "time", "place", "lat", "lon", "url", "deadline", "note"];

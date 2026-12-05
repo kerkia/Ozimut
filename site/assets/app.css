@@ -5838,6 +5838,10 @@ table.bl-inv td { vertical-align: top; }
   border-top: 1px solid var(--border); background: var(--surface); border-radius: 0 0 var(--radius) var(--radius); }
 .wz-gap { flex: 1; }
 .wz-h { font-size: 15px; margin: 14px 0 6px; }
+.eo-check { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 10px 14px; margin-bottom: 14px; border: 1px solid #b26a00; border-left-width: 4px; border-radius: 8px; }
+.eo-check.ok { border-color: var(--forest, #2e7d32); }
+.eo-check ul { margin: 0; padding-left: 18px; flex: 1 1 260px; }
+.eo-check [data-goto] { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; text-align: left; }
 .wz-choices { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 12px; }
 .wz-choices > .check { align-items: flex-start; }
 .wz-sub { margin: -2px 0 4px 28px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -5874,13 +5878,8 @@ table.bl-inv td { vertical-align: top; }
 .wz-sum dt { font-weight: 600; }
 .wz-sum dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 .wz-sum dd .en-preview, .wz-sum dd ul { margin: 0; }
-.ct-wz-prev { border: 1px solid var(--border); border-left: 4px solid var(--course, var(--accent)); border-radius: 8px; padding: 10px 14px; max-width: 520px; background: var(--surface); }
-.ct-wz-prev p { margin: 6px 0 0; white-space: pre-line; }
 .sh-wz-grid { margin-bottom: 0; }
 /* the entries' assistant shows one part of the settings' form at a time */
-.eo-wz [data-sec] { display: none; }
-.eo-wz[data-wz="dates"] [data-sec="dates"], .eo-wz[data-wz="fields"] [data-sec="fields"] { display: flex; }
-.eo-wz[data-wz="classes"] [data-sec="classes"], .eo-wz[data-wz="prices"] [data-sec="prices"], .eo-wz[data-wz="pay"] [data-sec="pay"] { display: block; }
 @media (max-width: 640px) {
   .wz-head, .wz-body, .wz-foot { padding-left: 12px; padding-right: 12px; }
   .wz-steps { margin: 10px 12px 0; }
