@@ -52,7 +52,7 @@ export function build(X) {
             Pour la France, le nom et le numéro de licence sont vérifiés auprès de la liste des licenciés : c'est ce qui ouvre ${fr ? "les classements et votre page de coureur" : "les classements français"}.
             Le compte ne garde que ce qu'il faut ; ${P("#/compte/confidentialite", "Règles du site et confidentialité")} dit quoi, où et combien de temps.`,
           html`Sous votre nom : la page des modules, cette documentation, les ${P("#/reglages", "Réglages")}, « Nous écrire » et la déconnexion. Les pages
-            encore en essai portent la mention « bêta ».`,
+            encore en essai portent la mention « bêta », celles encore en construction « alpha ».`,
         ])}`, "menus")}
       ${slide("Le site", "Mon club", html`
         <p>${P("#/monclub", "Mon club")}, sous votre nom, réunit votre club : en France vous en êtes membre d'office par votre licence ; ailleurs, vous
@@ -1065,7 +1065,7 @@ export function build(X) {
       carte: () => html`
         ${slide("Carto", "Une carte dans le navigateur", html`
           <p>${P("#/carto", "Carto")} dessine et met à jour les cartes de course d'orientation dans le navigateur, comme OCAD ou OpenOrienteering
-            Mapper : rien à installer. Il suffit d'un compte, sans activer Orga, sur ordinateur comme sur téléphone. C'est encore une version bêta :
+            Mapper : rien à installer. Il suffit d'un compte, sans activer Orga, sur ordinateur comme sur téléphone. C'est encore une version alpha, en construction :
             gardez une copie de vos fichiers.</p>
           <p>L'écran de la carte s'ouvre tout de suite, vide, et par-dessus trois choix :</p>
           ${list([

@@ -27,10 +27,11 @@ const KINDS = { competition: ["individual", "score", "relay"], public: ["individ
 const kindOf = (type) => (/^training/.test(type || "") ? "training" : /^public/.test(type || "") ? "public" : "competition");
 const formOf = (type) => (/score$/.test(type || "") ? "score" : type === "relay" ? "relay" : "individual");
 // « Tracé » first (owner, 2026-11-12: course setting is the event's too — its own team and secrecy kept, the Tracer's)
-const ALL_TABS = ["trace", "departs", "direct", "resultats", "analyse", "equipe"];
+// « Annonce » (owner, 2026-12-05): the race announcement, first — it is written before anything else of a competition
+const ALL_TABS = ["annonce", "trace", "departs", "direct", "resultats", "analyse", "equipe"];
 // the tabs of each type (a relay's results and start list wait for « Résultats » to take relays; a club training has no race
 // page; a public training, often timed, has a competition's)
-const tabsOf = (ev) => (formOf(ev.type) === "relay" ? ["trace", "direct", "analyse", "equipe"] : kindOf(ev.type) === "training" ? ["inscrits", "trace", "analyse", "equipe"] : ALL_TABS);     // « Inscriptions » (2026-11-30): a club training's sign-up list (pages/trainreg.js)
+const tabsOf = (ev) => (formOf(ev.type) === "relay" ? ["annonce", "trace", "direct", "analyse", "equipe"] : kindOf(ev.type) === "training" ? ["inscrits", "trace", "analyse", "equipe"] : ALL_TABS);     // « Inscriptions » (2026-11-30): a club training's sign-up list (pages/trainreg.js)
 // the steps offered once an event is created: its own tabs (owner, 2026-11-21: a competition's Départs, Direct and Résultats too)
 const nextOf = (kind, form) => tabsOf({ type: kind === "competition" ? form : kind === "public" ? (form === "score" ? "public-score" : "public") : "training" });
 const TERRAINS = ["Forêt", "Sprint", "VTT", "Ski"];                    // the data's values (i18n-ignore)
@@ -54,7 +55,8 @@ const formLabel = (f) => t(`mg.form.${f}`);
 const typeLabel = (type) => [kindLabel(kindOf(type)), formOf(type) !== "individual" ? formLabel(formOf(type)) : ""].filter(Boolean).join(" · ");
 const tabLabel = (k) => t(`mg.tab.${k}`);
 // the course setting is still in beta (owner, 2026-11-12): « bêta » after its tab's name
-const tabBeta = (k) => (k === "trace" ? html`<sup class="nav-beta" title="${t("beta.mark.tip")}">${t("beta.mark")}</sup>` : "");
+// Chronoz is an alpha (owner, 2026-12-05)
+const tabBeta = (k) => (k === "trace" ? html`<sup class="nav-beta" title="${t("beta.mark.tip")}">${t("beta.mark")}</sup>` : k === "chrono" ? html`<sup class="nav-beta nav-alpha" title="${t("alpha.mark.tip")}">${t("alpha.mark")}</sup>` : "");
 // the data's discipline and format, in the reader's language
 const terrainLabel = (x) => (x ? t(`mg.terrain.${x === TERRAINS[0] ? "For" : x}`) : "");
 const formatLabel = (x) => (FORMATS.includes(x) ? t(`mg.format.${x}`) : x || "");
@@ -626,6 +628,8 @@ async function eventPage(main, id, q) {
   if (tab === "trace") return traceTab(panel, D);
   if (tab === "inscrits") return (await import("./trainreg.js")).render(panel, ev);
   if (tab === "chrono") return (await import("./chrono.js")).render(panel, { event: ev, opened: D.opened || null });
+  // (its calendar row read even while the link waits for approval: the announcement is prefilled from it)
+  if (tab === "annonce") return (await import("./annonceorg.js")).render(panel, D, await raceOf({ ...ev, race: ev.race || ev.link }));
   if (pending && tab !== "analyse") { panel.innerHTML = html`<div class="card"><div class="empty">${t("mg.link.waitTools")}</div></div>`; return; }
   if (tab === "analyse") return analysisTab(panel, D, q);
   const race = await raceOf(ev);

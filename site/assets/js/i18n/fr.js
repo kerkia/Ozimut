@@ -5258,10 +5258,10 @@ export default {
   "nav.orgMapper": "Cartographier",
   "nav.orgMapper.hint": "Dessiner et mettre à jour les cartes, comme avec OCAD ou OpenOrienteering Mapper",
   "mt.orgMapper": "Dessiner et mettre à jour ses cartes, du LiDAR au terrain",
-  "beta.mapper.title": "Cartographier, en version bêta",
+  "beta.mapper.title": "Cartographier, en version alpha",
   "beta.mapper.subject": "Cartographier : ",
-  "beta.mapper.body": "<p>Cartographier vient d'être réalisé et n'a encore été que peu testé. C'est une <b>version bêta</b> : {try}</p><p>Gardez une copie de vos fichiers OCAD : un fichier réenregistré en OCAD garde tout ce que vous n'avez pas modifié, mais il n'a pas encore été vérifié dans OCAD lui-même.</p>",
-  "beta.mapper.note": "Version bêta, encore peu testée : gardez une copie de vos fichiers OCAD.",
+  "beta.mapper.body": "<p>Cartographier est encore en construction : c'est une <b>version alpha</b>, plus jeune encore qu'une bêta. Des fonctions manquent ou changeront, et des erreurs restent probables : {try}</p><p>Gardez toujours une copie de vos fichiers OCAD : un fichier réenregistré en OCAD garde tout ce que vous n'avez pas modifié, mais il n'a pas encore été vérifié dans OCAD lui-même.</p>",
+  "beta.mapper.note": "Version alpha, encore en construction : gardez toujours une copie de vos fichiers OCAD.",
   "beta.pixel.subject": "Virtuoz : ",
   "beta.pixel.note": "Version bêta, encore peu testée : les cartes, les circuits et l'indice virtuel peuvent encore changer.",
   // « Apprendre » and its test (2026-11-10)
@@ -5456,4 +5456,7 @@ export default {
   "sh.st.schedule.ok": "Programmer",
   "sh.st.unschedule": "Annuler la programmation",
   "sh.st.schedule.confirm": "L'analyse sera retirée tout de suite et ne s'ouvrira à nouveau que le {when}. Continuer ?",
+  "alpha.mark": "alpha",
+  "alpha.mark.tip": "Version alpha : encore en construction, à essayer sans s'y fier",
+  "alpha.tag": "Alpha",
 };

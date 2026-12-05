@@ -1128,6 +1128,23 @@ state on top (`#od-state`: nothing received / the last sending, where spectators
 GPS link — no « 1. La course », no « 3. Après la course », no overview; the « Résultats » tab starts with the broadcast's line and
 « Publier maintenant » (`orgdirect.resultsLine`, before the deposit).
 
+**Annonce** (owner, 2026-12-05): a competition's (and a public training's, a relay's) first tab, the race announcement French
+organisers publish (FFCO's « annonce de course »: the owner's example was Balise 77's Dame Jouanne of 15 November 2026), written in
+an assistant of nine steps — the race (level, title, day, place, CN, the organiser's logo), the organisation (the organiser and the
+officials, roles editable), the map, access and times, the courses (a table), prices and entries, results / services / contact,
+rules / further information / the partners' logos, a check — and downloaded as Word or PDF, both made in the browser from one layout
+(`site/assets/js/annonce.js`: `prefill`, `layout`, `previewHtml`, `docxBlob` — its own OOXML on fflate —, `pdfBlob` — pdf-lib,
+WinAnsi fonts, links as annotations); the tab `pages/annonceorg.js` (the assistant on its first visit while nothing is kept, then the
+preview and the downloads). Prefilled from the event and France's calendar row (`raceOf`, the asked link too while it waits): level
+from the race's name then FFCO's group, the referee/delegate and controller, signposting, contact, the site, the online entries and
+their circuits (else the map analysis's circuits). Kept with the event: `GET|PUT /api/events/<id>/annonce`, R2
+`events-annonce/<id>.json` (4 MB with the logos, resized to 800 px in the browser), deleted with the event. **No federation's logo is
+shipped**: the organisers add theirs and their partners'. Texts: area `i18n/annonce.*.js`. The document's words follow the site's
+language. Not done: a mini-site of the competition (proposal of 2026-12-05).
+**Alpha, not beta** (owner, 2026-12-05): Carto (Cartographier) and Chronoz are marked « alpha » — `app.js` `ALPHA_MODULES`,
+`ALPHA_ROUTES`, `alphaSup` (`.nav-alpha`, keys `alpha.*`), the editor's tag, its notice (`beta.mapper.*` reworded, `v` 2: shown
+again), Orga's « Chrono » tab, the guides, and Chronoz's own `chr.beta` line (changed in kerkia/Chronoz, ebb3774).
+
 ## Changing a method: migrations
 
 `update.py` holds version numbers stored in table `engine_meta`. Bumping one makes the next run of any kind

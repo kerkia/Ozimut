@@ -6088,10 +6088,10 @@ export default {
   "nav.orgMapper": "Mapping",
   "nav.orgMapper.hint": "Draw and update maps, as with OCAD or OpenOrienteering Mapper",
   "mt.orgMapper": "Draw and update your maps, from LiDAR to the field",
-  "beta.mapper.title": "Mapping, in beta",
+  "beta.mapper.title": "Mapping, in alpha",
   "beta.mapper.subject": "Mapping: ",
-  "beta.mapper.body": "<p>Mapping has just been built and has had little testing yet. It is a <b>beta version</b>: {try}</p><p>Keep a copy of your OCAD files: a file saved back as OCAD keeps everything you did not change, but has not yet been checked in OCAD itself.</p>",
-  "beta.mapper.note": "Beta version, little tested yet: keep a copy of your OCAD files.",
+  "beta.mapper.body": "<p>Mapping is still being built: it is an <b>alpha version</b>, younger still than a beta. Features are missing or will change, and errors are likely: {try}</p><p>Always keep a copy of your OCAD files: a file saved again as OCAD keeps everything you did not change, but it has not yet been checked in OCAD itself.</p>",
+  "beta.mapper.note": "Alpha version, still being built: always keep a copy of your OCAD files.",
   "beta.pixel.subject": "Virtuoz: ",
   "beta.pixel.note": "Beta version, little tested yet: the maps, the courses and the virtual index may still change.",
   // « Apprendre » and its test (2026-11-10)
@@ -6286,4 +6286,7 @@ export default {
   "sh.st.schedule.ok": "Schedule",
   "sh.st.unschedule": "Cancel the schedule",
   "sh.st.schedule.confirm": "The analysis will be taken offline now and will open again only on {when}. Continue?",
+  "alpha.mark": "alpha",
+  "alpha.mark.tip": "Alpha version: still being built, to try without relying on it",
+  "alpha.tag": "Alpha",
 };

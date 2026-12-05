@@ -50,7 +50,7 @@ export function build(X) {
             Für Frankreich werden Name und Lizenznummer mit der Liste der Lizenzinhaber abgeglichen: Das öffnet ${fr ? "die Ranglisten und deine Läuferseite" : "die französischen Ranglisten"}.
             Das Konto speichert nur das Nötige; ${P("#/compte/confidentialite", "Website-Regeln und Datenschutz")} sagt, was, wo und wie lange.`,
           html`Unter deinem Namen: die Modulseite, diese Dokumentation, die ${P("#/reglages", "Einstellungen")}, „Kontakt“ und das Abmelden. Seiten, die
-            noch in der Testphase sind, tragen den Vermerk „Beta“.`,
+            noch in der Testphase sind, tragen den Vermerk „Beta“, die noch im Aufbau befindlichen „Alpha“.`,
         ])}`, "menus")}
       ${slide("Die Website", "Mein Verein", html`
         <p>${P("#/monclub", "Mein Verein")}, unter deinem Namen, versammelt deinen Verein: In Frankreich bist du über deine Lizenz automatisch Mitglied,
@@ -1089,7 +1089,7 @@ export function build(X) {
       carte: () => html`
         ${slide("Carto", "Eine Karte im Browser", html`
           <p>${P("#/carto", "Carto")} zeichnet und aktualisiert OL-Karten im Browser, wie OCAD oder OpenOrienteering Mapper: nichts zu installieren.
-            Ein Konto genügt, ohne Orga zu aktivieren, am Computer wie am Handy. Es ist noch eine Beta-Version: Behalte eine Kopie deiner Dateien.</p>
+            Ein Konto genügt, ohne Orga zu aktivieren, am Computer wie am Handy. Es ist noch eine Alpha-Version, im Aufbau: Behalte eine Kopie deiner Dateien.</p>
           <p>Der Kartenbildschirm öffnet sich sofort, leer, und darüber drei Möglichkeiten:</p>
           ${list([
             html`<b>Neue Karte</b>: Sprint oder Wald, mit dem passenden Symbolsatz der IOF (ISSprOM 2019-2 oder ISOM 2017-2), an der gewählten Stelle

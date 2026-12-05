@@ -55,6 +55,7 @@ const ALLOW_FILES = [
   [/^content\/privacy\./, "the rules: the services' free tiers Ozimut runs on; the paragraph on paid features comes from offers.js"],
   [/^content\/(vma|methods|orgdirect|chronoapp)\./, "documentation: free third-party applications, the method's texts"],
   [/^i18n\/(entries|accounts|club|orgmaps|manage)\./, "race entries, clubs and their accounts"],
+  [/^i18n\/annonce\./, "a race announcement (Orga › « Annonce »): the race's own entry fees, paid to the organising club, like race entries"],
   [/^i18n\/clubsite\./, "a club's website (docs/sites/design.md): the club's own membership fees, kit and race fees, paid to the club"],
   [/^(i18n\/clubshop\.|pages\/clubshop\.js$|sitekit\/(blocks|i18n)\/shop)/, "a club's own shop (docs/sites/design.md « Shop »): the club's goods sold to its members and friends, a real-world sale between people and the club, like race entries; nothing of Ozimut's is sold and no payment goes through Ozimut"],
   [/^pages\/(entry|entriesorg|clubaccounts|adminclubs|admin\w*|ask|consumption)\.js$/, "entries, clubs, administrators, « IA »"],

@@ -5,7 +5,7 @@
 // en.js, de.js, es.js in step.
 export default {
   "chr.adminOnly": "Chronoz est en cours de mise au point : seuls les administrateurs y ont accès pour l'instant.",
-  "chr.beta": "Chronoz est en test : essayez-le sur un entraînement ou à côté de votre logiciel habituel, pas encore seul sur une compétition.",
+  "chr.beta": "Chronoz est en version alpha, encore en construction : essayez-le sur un entraînement ou à côté de votre logiciel habituel, jamais seul sur une compétition.",
   "chr.ok": "Valider",
   "chr.cancel": "Annuler",
   "chr.close": "Fermer",

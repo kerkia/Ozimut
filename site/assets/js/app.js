@@ -142,12 +142,15 @@ const ownerOnly = auth.owner;
 // « Virtually » (2026-11-11) likewise, the administrators' only for now (api/virtual refuses the others)
 const NUTRITION_ROUTES = { nutrition: auth.nutritionReads, nutritionWrite: auth.nutritionWrites };   // Pixel (virtually): every account since 2026-11-12
 // the map analyses out of beta on 2026-11-05; « Résultats » and « Horaires » marked beta on 2026-11-07 (owner)
-const BETA_ROUTES = new Set(["orgDirect", "orgTracer", "orgMapper", "orgResults", "orgStarts", "orgManage"]);
-const betaMark = (k) => (BETA_ROUTES.has(k) ? raw(`<sup class="nav-beta" title="${t("beta.mark.tip")}">${t("beta.mark")}</sup>`) : "");
+// Cartographier (Carto) and Chronoz are alpha, not beta (owner, 2026-12-05): earlier still, « alpha » in their place
+const BETA_ROUTES = new Set(["orgDirect", "orgTracer", "orgResults", "orgStarts", "orgManage"]);
+const ALPHA_ROUTES = new Set(["orgMapper"]);
+const betaMark = (k) => (ALPHA_ROUTES.has(k) ? alphaSup() : BETA_ROUTES.has(k) ? raw(`<sup class="nav-beta" title="${t("beta.mark.tip")}">${t("beta.mark")}</sup>`) : "");
 // the modules still in beta (owner, 2026-11-12): « bêta » after their name in the bar, on the modules page and its tabs
-const BETA_MODULES = new Set(["carto", "pixel"]);
+const BETA_MODULES = new Set(["pixel"]), ALPHA_MODULES = new Set(["carto"]);
 export const betaSup = () => raw(`<sup class="nav-beta" title="${t("beta.mark.tip")}">${t("beta.mark")}</sup>`);
-export const modBeta = (m) => (BETA_MODULES.has(m) ? betaSup() : "");
+export const alphaSup = () => raw(`<sup class="nav-beta nav-alpha" title="${t("alpha.mark.tip")}">${t("alpha.mark")}</sup>`);
+export const modBeta = (m) => (ALPHA_MODULES.has(m) ? alphaSup() : BETA_MODULES.has(m) ? betaSup() : "");
 const isLean = (r) => ["ranking", "categories", "relayHistory", "courses", "compare", "clubs", "club", "clubcompare", "relays", "network", "agenda", "analysis", "analysisPerso", "analysisOrga", "games", "virtually", ...PIXEL_ROUTES, "vma", "learn"].includes(r.route)
   || (r.route === "provisional" && !r.query.course) || (r.route === "splits" && !r.query.course) || (r.route === "live" && !r.arg) || ((r.route === "analysisClub" || r.route === "analysisRace") && !r.query.id)
   || (r.route === "orgAnalyses" && !r.query.id) || r.route === "orgResults" || (r.route === "orgStarts" && !r.query.course);

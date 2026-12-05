@@ -24,6 +24,8 @@
 //   POST   /api/events/<id>/join           anyone but members: { message? } a request to join the team
 //   POST   /api/events/<id>/requests/<rid> members: { accept } — the request's author: { withdraw: true }
 //   DELETE /api/events/<id>/members/<uid>  members: a member removed, or oneself (never the last one: delete the event instead)
+//   GET    /api/events/<id>/annonce        members: the race announcement being written (« Annonce », 2026-12-05) { annonce|null }
+//   PUT    /api/events/<id>/annonce        members: { annonce } kept (R2 events-annonce/<id>.json, its logos inside, 4 MB at most)
 
 import { allow, isAdmin, json, nowIso, parisToday, readBody, withUser } from "../../_lib/api.js";
 import { DECLARED, agendaRace, clubLabel, clubOf, findRace, orgCode, raceOf } from "../../_lib/club.js";
@@ -43,6 +45,7 @@ const TERRAINS = ["Forêt", "Sprint", "VTT", "Ski"];
 const FORMATS = ["Sprint", "MD", "LD", "Nuit", "Autre"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/, ID = /^[a-z0-9]{6,20}$/, KEY = /^[a-z][a-z0-9-]{1,40}$/;
 const PAST_DAYS = 60, AHEAD_DAYS = 400;
+const ANNONCE_MAX = 4 * 1024 * 1024;           // an announcement with its logos (« Annonce »)
 const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 const addDays = (iso, n) => new Date(Date.parse(`${iso}T12:00:00Z`) + n * 86400e3).toISOString().slice(0, 10);
 
@@ -322,6 +325,28 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
         club: await club(r.licence), message: r.message, at: r.created_at }))) });
   }
 
+  // « Annonce » (owner, 2026-12-05): the announcement the organisers write in the tab's assistant and download as Word or PDF —
+  // made in their browser; the server keeps what they typed, the team's alone
+  if (sub === "annonce") {
+    if (!may) return json({ error: "forbidden" }, 403);
+    const at = `events-annonce/${id}.json`;
+    if (method === "GET") {
+      const o = await env.BUCKET.get(at);
+      return json({ annonce: o ? await o.json().catch(() => null) : null });
+    }
+    if (method === "PUT") {
+      const raw = await request.text();
+      if (raw.length > ANNONCE_MAX) return json({ error: "too large" }, 413);
+      let b;
+      try { b = JSON.parse(raw); } catch (e) { return json({ error: "bad json" }, 400); }
+      if (!b?.annonce || typeof b.annonce !== "object") return json({ error: "annonce" }, 400);
+      const annonce = { ...b.annonce, updated: now, by: user.id };
+      await env.BUCKET.put(at, JSON.stringify(annonce), { httpMetadata: { contentType: "application/json" } });
+      return json({ ok: true, updated: now });
+    }
+    return json({ error: "method" }, 405);
+  }
+
   if (sub === "join" && method === "POST") {
     if (member) return json({ ok: true, member: true });
     if (user.demo_until) return json({ error: "demo" }, 403);
@@ -464,6 +489,7 @@ export const onRequest = withUser(async ({ request, env, params, waitUntil }, us
     // its map analysis goes with it (owner, 2026-11-22: it stayed in Coach › Analyse, nowhere to manage it)
     const analyses = await dropAnalyses(env, ev);
     await dropReg(env, ev.id);                 // a training's sign-up list (api/trainings)
+    await env.BUCKET.delete(`events-annonce/${ev.id}.json`).catch(() => {});      // its announcement (« Annonce »)
     return json({ ok: true, analyses, soon: ev.race_key === `d${id}` ? await startRun(env) : false });
   }
   return json({ error: "method" }, 405);

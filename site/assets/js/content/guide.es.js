@@ -50,7 +50,7 @@ export function build(X) {
             Para Francia, el nombre y el número de licencia se comprueban con la lista de federados: es lo que abre ${fr ? "las clasificaciones y tu página de corredor" : "las clasificaciones francesas"}.
             La cuenta solo guarda lo necesario; ${P("#/compte/confidentialite", "Normas del sitio y privacidad")} explica qué, dónde y durante cuánto tiempo.`,
           html`Bajo tu nombre: la página de módulos, esta documentación, los ${P("#/reglages", "Ajustes")}, «Contacto» y cerrar sesión. Las páginas
-            todavía en pruebas llevan la mención «beta».`,
+            todavía en pruebas llevan la mención «beta», las que aún están en construcción «alfa».`,
         ])}`, "menus")}
       ${slide("El sitio", "Mi club", html`
         <p>${P("#/monclub", "Mi club")}, bajo tu nombre, reúne tu club: en Francia eres miembro de él por tu licencia; en otros países, pides unirte.
@@ -1072,7 +1072,7 @@ export function build(X) {
       carte: () => html`
         ${slide("Carto", "Un mapa en el navegador", html`
           <p>${P("#/carto", "Carto")} dibuja y actualiza mapas de orientación en el navegador, como OCAD u OpenOrienteering Mapper: nada que instalar.
-            Basta con una cuenta, sin activar Orga, en ordenador y en móvil. Todavía es una versión beta: guarda una copia de tus archivos.</p>
+            Basta con una cuenta, sin activar Orga, en ordenador y en móvil. Todavía es una versión alfa, en construcción: guarda una copia de tus archivos.</p>
           <p>La pantalla del mapa se abre enseguida, vacía, y encima tres opciones:</p>
           ${list([
             html`<b>Mapa nuevo</b>: sprint o bosque, con el juego de símbolos de la IOF adecuado (ISSprOM 2019-2 o ISOM 2017-2), colocado en el lugar

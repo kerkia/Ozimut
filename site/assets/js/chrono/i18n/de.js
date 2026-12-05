@@ -5,7 +5,7 @@
 // the keys of chrono.fr.js.
 export default {
   "chr.adminOnly": "Chronoz wird noch entwickelt: Vorerst haben nur Administratoren Zugang.",
-  "chr.beta": "Chronoz ist in der Testphase: Probiere es bei einem Training oder neben deiner gewohnten Software aus, noch nicht allein bei einem Wettkampf.",
+  "chr.beta": "Chronoz ist eine Alpha-Version, noch im Aufbau: Probiere es bei einem Training oder neben deiner gewohnten Software aus, nie allein bei einem Wettkampf.",
   "chr.ok": "OK",
   "chr.cancel": "Abbrechen",
   "chr.close": "Schließen",

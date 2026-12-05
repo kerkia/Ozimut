@@ -11,7 +11,8 @@ const NOTICES = {
   tracer: { id: "tracer", key: "ocn.tr.beta", v: "1", guide: "#/documentation?module=orga&onglet=tracer", try: "beta.try.m" },
   multi: { id: "multi", key: "ocn.beta.multi", v: "1", try: "beta.try.f" },
   direct: { id: "direct", key: "ocn.beta.direct", v: "1", try: "beta.try.m" },
-  mapper: { id: "mapper", key: "ocn.beta.mapper", v: "1", try: "beta.try.m" },
+  // an alpha since 2026-12-05 (owner): its notice shown again, as « v » changed
+  mapper: { id: "mapper", key: "ocn.beta.mapper", v: "2", try: "beta.try.m" },
   // Orga › « Résultats » and « Horaires »: a label and a note, no notice to acknowledge (owner, 2026-11-07)
   results: { id: "results" },
   starts: { id: "starts" },

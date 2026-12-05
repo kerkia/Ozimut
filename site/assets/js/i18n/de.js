@@ -6303,10 +6303,10 @@ export default {
   "nav.orgMapper": "Kartieren",
   "nav.orgMapper.hint": "Karten zeichnen und aktualisieren, wie mit OCAD oder OpenOrienteering Mapper",
   "mt.orgMapper": "Karten zeichnen und aktualisieren, vom LiDAR bis ins Gelände",
-  "beta.mapper.title": "Kartieren, in der Beta-Version",
+  "beta.mapper.title": "Kartieren, als Alpha-Version",
   "beta.mapper.subject": "Kartieren: ",
-  "beta.mapper.body": "<p>Kartieren wurde gerade entwickelt und ist noch wenig getestet. Es ist eine <b>Beta-Version</b>: {try}</p><p>Behalte eine Kopie deiner OCAD-Dateien: Eine als OCAD gespeicherte Datei behält alles Unveränderte, wurde aber noch nicht in OCAD selbst geprüft.</p>",
-  "beta.mapper.note": "Beta-Version, noch wenig getestet: Behalte eine Kopie deiner OCAD-Dateien.",
+  "beta.mapper.body": "<p>Kartieren ist noch im Aufbau: Es ist eine <b>Alpha-Version</b>, noch jünger als eine Beta. Funktionen fehlen oder werden sich ändern, und Fehler sind wahrscheinlich: {try}</p><p>Behalte immer eine Kopie deiner OCAD-Dateien: Eine erneut als OCAD gespeicherte Datei behält alles, was du nicht geändert hast, wurde aber noch nicht in OCAD selbst geprüft.</p>",
+  "beta.mapper.note": "Alpha-Version, noch im Aufbau: Behalte immer eine Kopie deiner OCAD-Dateien.",
   "beta.pixel.subject": "Virtuoz: ",
   "beta.pixel.note": "Beta-Version, noch wenig getestet: Karten, Bahnen und der virtuelle Index können sich noch ändern.",
   // « Apprendre » and its test (2026-11-10)
@@ -6501,4 +6501,7 @@ export default {
   "sh.st.schedule.ok": "Planen",
   "sh.st.unschedule": "Planung aufheben",
   "sh.st.schedule.confirm": "Die Analyse wird sofort zurückgezogen und öffnet sich erst am {when} wieder. Fortfahren?",
+  "alpha.mark": "Alpha",
+  "alpha.mark.tip": "Alpha-Version: noch im Aufbau, zum Ausprobieren, nicht zum Verlassen darauf",
+  "alpha.tag": "Alpha",
 };

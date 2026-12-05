@@ -44,6 +44,7 @@ export default {
   "mg.format.Autre": "Autre",
   "mg.tab.departs": "Inscriptions et départs",
   "mg.tab.direct": "Direct",
+  "mg.tab.annonce": "Annonce",
   "mg.tab.resultats": "Résultats",
   "mg.tab.analyse": "Analyse",
   "mg.tab.chrono": "Chrono",

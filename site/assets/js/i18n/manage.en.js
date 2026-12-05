@@ -44,6 +44,7 @@ export default {
   "mg.format.Autre": "Other",
   "mg.tab.departs": "Entries and starts",
   "mg.tab.direct": "Live",
+  "mg.tab.annonce": "Announcement",
   "mg.tab.resultats": "Results",
   "mg.tab.analyse": "Analysis",
   "mg.tab.chrono": "Chrono",

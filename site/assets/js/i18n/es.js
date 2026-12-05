@@ -6303,10 +6303,10 @@ export default {
   "nav.orgMapper": "Cartografiar",
   "nav.orgMapper.hint": "Dibujar y actualizar mapas, como con OCAD u OpenOrienteering Mapper",
   "mt.orgMapper": "Dibujar y actualizar tus mapas, del LiDAR al terreno",
-  "beta.mapper.title": "Cartografiar, en versión beta",
+  "beta.mapper.title": "Cartografiar, en versión alfa",
   "beta.mapper.subject": "Cartografiar: ",
-  "beta.mapper.body": "<p>Cartografiar acaba de crearse y aún se ha probado poco. Es una <b>versión beta</b>: {try}</p><p>Guarda una copia de tus archivos de OCAD: un archivo guardado de nuevo como OCAD conserva todo lo que no hayas modificado, pero todavía no se ha comprobado en el propio OCAD.</p>",
-  "beta.mapper.note": "Versión beta, aún poco probada: guarda una copia de tus archivos de OCAD.",
+  "beta.mapper.body": "<p>Cartografiar todavía está en construcción: es una <b>versión alfa</b>, más joven aún que una beta. Faltan funciones o cambiarán, y es probable que haya errores: {try}</p><p>Guarda siempre una copia de tus archivos OCAD: un archivo guardado de nuevo en OCAD conserva todo lo que no has cambiado, pero aún no se ha comprobado en el propio OCAD.</p>",
+  "beta.mapper.note": "Versión alfa, todavía en construcción: guarda siempre una copia de tus archivos OCAD.",
   "beta.pixel.subject": "Virtuoz: ",
   "beta.pixel.note": "Versión beta, aún poco probada: los mapas, los recorridos y el índice virtual aún pueden cambiar.",
   // « Apprendre » and its test (2026-11-10)
@@ -6501,4 +6501,7 @@ export default {
   "sh.st.schedule.ok": "Programar",
   "sh.st.unschedule": "Anular la programación",
   "sh.st.schedule.confirm": "El análisis se retirará ahora y no volverá a abrirse hasta el {when}. ¿Continuar?",
+  "alpha.mark": "alfa",
+  "alpha.mark.tip": "Versión alfa: todavía en construcción, para probarla sin depender de ella",
+  "alpha.tag": "Alfa",
 };

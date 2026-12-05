@@ -49,7 +49,7 @@ export function build(X) {
             For France, your name and licence number are checked against the list of licensees: this is what opens ${fr ? "the rankings and your runner page" : "the French rankings"}.
             The account keeps only what it needs; ${P("#/compte/confidentialite", "Site rules and privacy")} says what, where and for how long.`,
           html`Under your name: the modules page, this documentation, the ${P("#/reglages", "Settings")}, “Write to us” and signing out. The pages still
-            in trial carry a “beta” mark.`,
+            in trial carry a “beta” mark, those still being built an “alpha” one.`,
         ])}`, "menus")}
       ${slide("The site", "My club", html`
         <p>${P("#/monclub", "My club")}, under your name, gathers your club: in France you are a member of it through your licence; elsewhere, you
@@ -1023,7 +1023,7 @@ export function build(X) {
       carte: () => html`
         ${slide("Carto", "A map in the browser", html`
           <p>${P("#/carto", "Carto")} draws and updates orienteering maps in the browser, as OCAD or OpenOrienteering Mapper do: nothing to install.
-            An account is all it takes, without turning Orga on, on a computer and on a phone alike. It is still a beta version: keep a copy of your
+            An account is all it takes, without turning Orga on, on a computer and on a phone alike. It is still an alpha version, being built: keep a copy of your
             files.</p>
           <p>The map screen opens straight away, empty, and over it three choices:</p>
           ${list([
