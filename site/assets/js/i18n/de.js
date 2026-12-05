@@ -5317,7 +5317,6 @@ export default {
   "tour.cap.multi-gaps.b": "Die Abstände:",
   "tour.cap.multi-gaps": "der Rückstand jedes Läufers auf den Besten, Posten für Posten; ein Klick auf einen Punkt setzt die Wiedergabe an diesen Durchgang.",
   "hub.orga.register": "Konto erstellen, um es zu öffnen",
-  "arena.back": "Wettkämpfe",
   "auth.menu.visitor": "Menü",
   "nav.mapkey": "Kartensymbole",
   "ms.title": "Kartensymbole",

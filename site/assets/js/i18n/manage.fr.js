@@ -208,8 +208,6 @@ export default {
   "mg.tr.fromAnalysis.other": "L'analyse de cet événement a {n} circuits, mais elle n'en garde que les images (la carte avec le parcours imprimé), leurs postes et leur géoréférencement, pas les fichiers OCAD ou Purple Pen d'où ils viennent. Pour les reprendre dans le tracé, importez ces mêmes fichiers avec leur carte.",
   "mg.chip.entered.one": "{n} inscrit",
   "mg.chip.entered.other": "{n} inscrits",
-  "mg.side.next": "À venir",
-  "mg.side.past": "Passés",
   "mg.f.access": "Qui voit l'heure, le lieu et les inscrits, s'inscrit et ouvre l'analyse",
   "mg.acc.clubcode": "Les membres du club (sans code), et tout compte Ozimut qui a le code de l'entraînement",
   "mg.acc.club": "Les membres du club seulement (connectés à Ozimut)",

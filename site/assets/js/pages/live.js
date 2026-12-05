@@ -174,7 +174,8 @@ async function race(main, id, wanted, arg) {
   else if (wanted === CLUB_VIEW) { st.view = "club"; st.club = arg || "mine"; }
   else st.cls = wanted;
   // the way to the split-time analysis beside the race's name, as « Analyse de course » has its way back (owner, 2026-10-24)
-  main.innerHTML = html`<div class="lv-head"><div class="lv-hl"><div class="lv-tl"><h1 id="lv-title">…</h1>
+  // the race's name and line in the bar on a computer (owner, 2026-12-05; app.placeBarTabs)
+  main.innerHTML = html`<div class="lv-head"><div class="lv-hl bar-race" data-bar-title><div class="lv-tl"><h1 id="lv-title">…</h1>
         <a class="btn btn-sm" id="lv-an" hidden title="${t("lv.analyse.tip")}">${t("lv.analyse")} →</a></div><div class="lv-sub" id="lv-sub"></div></div>
       <div class="lv-hr"><span class="lv-status" id="lv-status">${t("lv.connecting")}</span><span id="lv-trk"></span></div></div>
     <div class="lv-layout">

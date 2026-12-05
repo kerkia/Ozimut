@@ -5099,7 +5099,6 @@ export default {
   "tour.cap.multi.b": "The replay:", "tour.cap.multi": "every runner on the same map, in a mass start, their pace under the map.",
   "tour.cap.multi-gaps.b": "The gaps:", "tour.cap.multi-gaps": "everyone's time behind the best, control after control; a click on a point takes the replay to that pass.",
   "hub.orga.register": "Create an account to open it",
-  "arena.back": "Competitions",
   "auth.menu.visitor": "Menu",
   // « Symboles de carte » (2026-10-31): ISOM 2017-2's symbols, names as the specification gives them
   "nav.mapkey": "Map symbols",

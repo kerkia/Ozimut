@@ -589,28 +589,26 @@ async function eventPage(main, id, q) {
   // « Tous les événements » by an administrator outside its team was missing, and the chooser showed the first one in its place)
   const others = [...mine.events.filter((e) => e.me && e.id !== ev.id), ev].sort((a, b) => b.date.localeCompare(a.date));
   const pending = ev.linkState === "pending";
-  // a club training's « Inscriptions » and « Analyse »: the account's trainings listed on the left, the latest first, a click
-  // showing that one's (owner, 2026-11-30)
-  const side = kindOf(ev.type) === "training" && (tab === "inscrits" || tab === "analyse") ? others.filter((e) => kindOf(e.type) === "training") : [];
-  // no title of its own (owner, 2026-11-12: the event chooser says it): the way back, the chooser, the actions; the tabs go to the
-  // bar, empty in Orga (app.placeBarTabs)
+  // the event in the bar (owner, 2026-12-05): its chooser — the other events too, so no list of them beside the page any more —,
+  // a short line (the club by its number), « Modifier »; the tabs under it in the page; no « ‹ Mes événements »: Orga's name in
+  // the bar is the way back (app.placeBarTabs)
+  const opt = (e, note) => `${fmtDate(e.date, "short")} · ${e.name}${note ? ` — ${note}` : ""}`;
   main.innerHTML = html`
-    <div class="row mg-top"><a class="back-link" href="${BASE}" style="margin:0">‹ ${t("mg.back")}</a>
-      ${others.length > 1 ? html`<select id="mg-switch" class="mg-switch" aria-label="${t("mg.switch")}">${others.map((e) => html`<option value="${e.id}" ${raw(e.id === ev.id ? "selected" : "")}>${fmtDate(e.date, "short")} · ${e.name}</option>`)}</select>`
-        : html`<b class="mg-one">${fmtDate(ev.date, "short")} · ${ev.name}</b>`}
-      <span class="mg-meta muted">${[typeLabel(ev.type), ev.terrain ? terrainLabel(ev.terrain) : "", ev.epreuve && ev.epreuve !== ev.terrain ? formatLabel(ev.epreuve) : "", ev.club, ev.place].filter(Boolean).join(" · ")}</span>
+    <div class="mg-bar" data-bar-title>
+      ${others.length > 1 ? html`<select id="mg-switch" class="mg-switch" aria-label="${t("mg.switch")}">${others.map((e) => html`<option value="${e.id}" ${raw(e.id === ev.id ? "selected" : "")}>${opt(e)}</option>`)}</select>`
+        : html`<b class="mg-one">${opt(ev)}</b>`}
+      <span class="mg-meta muted">${[typeLabel(ev.type), ev.epreuve && ev.epreuve !== ev.terrain ? formatLabel(ev.epreuve) : ev.terrain ? terrainLabel(ev.terrain) : "", clubShort(ev.club)].filter(Boolean).join(" · ")}</span>
       <span class="mg-acts">${linkTag(ev)}${!D.member ? html`<span class="tag">${t("mg.notMember")}</span>` : ""}<button type="button" class="btn btn-sm" id="mg-edit">✎ ${t("mg.edit")}</button></span></div>
     ${pending ? html`<div class="notice">${t(ev.linkWait === "club" ? "mg.link.pendingClub" : "mg.link.pending", { name: D.competition?.name || "" })}</div>` : ""}
-    <div data-bar-tabs><nav class="page-tabs mg-tabs" role="tablist">${tabs.map((k) => html`<a role="tab" aria-selected="${k === tab}" href="${href({ ev: ev.id, onglet: k })}">${tabLabel(k)}${tabBeta(k)}${k === "equipe" && D.requests.length ? html` <span class="mg-badge">${D.requests.length}</span>` : ""}</a>`)}</nav></div>
-    ${side.length > 1 ? html`<div class="ct-split mg-split"><nav class="ct-list" aria-label="${t("mg.switch")}">${[["next", side.filter((e) => e.date >= today()).reverse()], ["past", side.filter((e) => e.date < today())]].map(([k, L]) => (L.length ? html`
-        <h3 class="ct-h-${k}">${t(`mg.side.${k}`)}</h3>${L.map((e) => html`<a class="ct-item ${e.id === ev.id ? "on" : ""} ${k === "past" ? "ct-old" : ""}" href="${href({ ev: e.id, onglet: tab })}">
-        <span class="ct-i-day">${fmtDate(e.date, "short")}</span><b>${e.name}</b><span class="muted" data-side="${e.id}"></span></a>`)}` : ""))}</nav><div id="mg-panel" class="mg-panel"></div></div>`
-      : html`<div id="mg-panel" class="mg-panel"></div>`}`;
-  // each one's state in that list: how many signed up (« Inscriptions »), its analysis (« Analyse »)
-  if (side.length > 1) states().then((S) => {
-    for (const el of main.querySelectorAll("[data-side]")) {
-      const e = side.find((x) => x.id === el.dataset.side);
-      if (e) el.textContent = stateOf(e, tab, S).note;
+    <nav class="page-tabs mg-tabs" role="tablist">${tabs.map((k) => html`<a role="tab" aria-selected="${k === tab}" href="${href({ ev: ev.id, onglet: k })}">${tabLabel(k)}${tabBeta(k)}${k === "equipe" && D.requests.length ? html` <span class="mg-badge">${D.requests.length}</span>` : ""}</a>`)}</nav>
+    <div id="mg-panel" class="mg-panel"></div>`;
+  // each event's state on the tab shown, in the chooser (it replaced the list of trainings, which said it: owner, 2026-12-05)
+  if (others.length > 1) states().then((S) => {
+    const sel = $("#mg-switch");
+    if (!sel) return;
+    for (const o of sel.options) {
+      const e = others.find((x) => x.id === o.value);
+      if (e && tabsOf(e).includes(tab)) o.textContent = opt(e, stateOf(e, tab, S).note);
     }
   }).catch(() => {});
   $("#mg-switch")?.addEventListener("change", (e) => { const o = others.find((x) => x.id === e.target.value); location.hash = href({ ev: o.id, onglet: tabsOf(o).includes(tab) ? tab : defaultTab(o) }); });
@@ -636,6 +634,8 @@ async function eventPage(main, id, q) {
       organiser: { key: ev.race, name: ev.name, date_iso: ev.date, place: ev.place, org: ev.club, country: ev.country } });
   }
 }
+/** A club as the bar's line says it: France's club by its number (« 7707 - OPA Montigny » → « 7707 »), any other whole. */
+const clubShort = (c) => { const m = /^\s*(\d{3,4}[A-Z]{0,3})\b/.exec(c || ""); return m ? m[1] : c || ""; };
 /** The competition as the organisers' tools take it ({ key, e: the agenda's shape, p: Résultats' race }). */
 async function raceOf(ev) {
   const [A, idx] = await Promise.all([/^a\d+$/.test(ev.race || "") ? frAgenda() : null, getProv("index.json").catch(() => null)]);

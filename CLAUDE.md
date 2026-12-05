@@ -271,9 +271,10 @@ no second upload): the analysis's OCAD import has « Les rendre disponibles pour
 replaces the set); the Tracé tab then offers « Commencer le tracé avec les fichiers de l'analyse » (`#/orga-tracer?ev=&depuis=analyse`:
 `tracer.js` `analysisFiles` hands them to the Tracer's import, preset to the event). Without them (an image map, the box unticked, an
 import of before) the circuits are pictures only and the tab offers « Importer les fichiers des circuits » (`importer=1`). The
-analysis tab drops its own title and day (`managePage`'s `embed`). **The event's page has no title** (owner, 2026-11-12): « ‹ Mes événements », the events'
-chooser, the type, club and place, « ✎ Modifier » on one line; its tabs in the bar (`data-bar-tabs`, `app.placeBarTabs`: Orga's bar
-holds `#nav` as Arena's). An administrator sees every event by default (« Tous les événements » ticked unless unticked on that device, `localStorage ocn.mg.all2`; owner, 2026-11-22). **Deleting an event deletes its map analysis** (owner, 2026-11-22: it stayed in Coach › Analyse with nowhere to manage it; `_lib/events.js dropAnalyses`: `events.analysis` and a competition's analysis tied to its key, traces included); under « Tous les événements » an administrator also gets « Analyses sans événement », the analyses no active event holds, each with « Gérer » (`#/orga-analyses?id=`, where it is deleted). **Ozimut Carto** (`#/carto`, route
+analysis tab drops its own title and day (`managePage`'s `embed`). **The event's page has no title** (owner, 2026-11-12): **since 2026-12-05 (owner) the event is in
+the bar** — its chooser (each event's state on the tab shown after its name: it replaced the list of trainings beside the page), a
+short line (type, format, the club by its number) and « ✎ Modifier » (`[data-bar-title]`, moved into `#nav` by `app.placeBarTabs`
+on a computer) —, its tabs under it in the page; no « ‹ Mes événements » (Orga's name in the bar leads back). An administrator sees every event by default (« Tous les événements » ticked unless unticked on that device, `localStorage ocn.mg.all2`; owner, 2026-11-22). **Deleting an event deletes its map analysis** (owner, 2026-11-22: it stayed in Coach › Analyse with nowhere to manage it; `_lib/events.js dropAnalyses`: `events.analysis` and a competition's analysis tied to its key, traces included); under « Tous les événements » an administrator also gets « Analyses sans événement », the analyses no active event holds, each with « Gérer » (`#/orga-analyses?id=`, where it is deleted). **Ozimut Carto** (`#/carto`, route
 `orgMapper`; `#/orga-carto` still opens it): « Cartographier » as a module of its own — a map outlives its events, mappers are not
 organisers, and it works on a phone — every signed-in account, no Orga needed, in the map's contour brown (`--carto`); its editor's top line (the map's name, undo, redo, search, ⤢) sits in the site's bar on a computer out of full window, over the
 ribbon in full window and under 900 px (`mapper/editor.js` `placeTop`; owner, 2026-11-12); a home-page
@@ -371,7 +372,7 @@ the list opens on today with the last past competition above it, placed again on
 drop-down (`country.hint`'s `.cty-cur`, « Choisir un autre pays » hidden there) share the next (`.agenda-bar`), and the list scrolls
 in its own box under them so that they stay in sight; the space under the bar's line is the space its buttons have above it.
 A phone's bar has back and forward buttons on every page (`.hist-nav`, greyed where the Navigation API says there is nowhere to
-go), in place of the race pages' « ‹ Compétitions » (`.arena-back`, hidden there). **Coach and Orga open on tiles, Stats too on a phone** (owner,
+go). **Coach and Orga open on tiles, Stats too on a phone** (owner,
 2026-10-31: every choice in sight at once; a computer's Stats stays on « Classement »): `moduleHome` leads to `#/coach`, `#/orga`,
 `#/stats` (route `modtiles`, `pages/modtiles.js`, `app.tilesModule`; Orga's gated as its pages), one tile a menu entry with a line
 of its own (`mt.<key>`); « Jeux » likewise opens on one tile a game, on every screen (`games.js`, `?onglet=` opens it). The results page has no circuit title over
@@ -388,9 +389,11 @@ competitions as dots, today's and the past ones only while the mouse is over the
 `ghost`; a past race's place from the results index's `pos`, `prov/run.race_pos`: its place within its organiser's département
 by the offline place tables, else that unit's centre). Arena offers no choice of ranking (owner, 2026-10-30: Stats' alone; « En direct »'s race page lost its button): its
 tables show **Arena's own ranking method**, chosen in Réglages (owner, 2026-10-31: « Classement utilisé dans Arena », for an account that sees France; `store.arenaMethod` / `setArenaMethod`, kept in `cnx.state` beside Stats' `method` and taken from it the first time; `store.pageMethod` fills the `{cn}` words with Arena's in Arena — the results page, « En
-direct », the runner's window: `provisional.js`, `live.js`, `runnerpop.js`). Arena has no menu: a race's
-page puts its own tabs in the bar (`app.placeBarTabs` moves the page's `[data-bar-tabs]` — the results page's `raceTabs`,
-`splits.js`'s `#sp-tabs` — into `#nav`; folded behind the menu button when they do not fit). **On a phone** (≤ 760 px; owner,
+direct », the runner's window: `provisional.js`, `live.js`, `runnerpop.js`). Arena has no menu: **since 2026-12-05 (owner) a race's
+name and line are in the bar** (the results page, the analysis, « En direct »'s race page: their `[data-bar-title]` moved into
+`#nav` by `app.placeBarTabs` on a computer, cut short to fit) and its tabs under it in the page (`[data-bar-tabs]` — the results
+page's `raceTabs`, `splits.js`'s `#sp-tabs` — before, in the bar); no « ‹ Compétitions » (Arena's name leads back, the list
+remembering where it was). **On a phone** (≤ 760 px; owner,
 2026-10-30: the bar's folded menu stayed open, came twice, would not close on a tap beside it) a race's tabs and Stats' pages are a
 menu in the page instead (`app.pageMenu`): its button before the race's name, or before a Stats page's tabs, the current tab or
 page written on it; a choice, a tap elsewhere or Escape closes it; the bar's menu button goes on those pages (`.pm-on`). A race's

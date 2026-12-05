@@ -600,15 +600,14 @@ function fitNav() {
   const inner = $(".topbar-inner"), nav = $("#nav");
   if (!inner || !nav) return;
   inner.classList.remove("nav-fold");
-  // a page's own tabs (a race's results and analysis) sit in the bar while they fit, else back in the page under its name:
-  // folded behind the menu button, the split times' analysis was nowhere in sight (owner, 2026-11-15, Quiberon at 1 200 px)
+  // what a page is about (Orga's event, Arena's race) sits in the bar, cut short to fit; back in the page if it still cannot
   if (barTabs?.home.isConnected) {
     if (!nav.contains(barTabs.el)) nav.append(barTabs.el);
     if (nav.scrollWidth > nav.clientWidth + 2) barTabs.home.after(barTabs.el);
   }
   if (nav.scrollWidth > nav.clientWidth + 2) inner.classList.add("nav-fold");
 }
-// the page's [data-bar-tabs] lent to the bar, and the mark where it came from in the page (placeBarTabs)
+// the page's [data-bar-title] lent to the bar, and the mark where it came from in the page (placeBarTabs)
 let barTabs = null;
 function renderHeader(r) {
   const { route } = r;
@@ -830,21 +829,23 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("change", (e) => { if (e.target.id === "method-pick") pickMethod(e.target.value); });
 
-/** A page whose tabs are its module's menu (Arena's race page: its results and the analysis's views; owner, 2026-10-30): its
- *  [data-bar-tabs] element moves into the bar, where it keeps its own id and handlers — on a computer; on a phone, into the
- *  page's own menu (pageMenu). */
+/** The thing a page is about in the bar (owner, 2026-12-05: Orga's event — its chooser, a short line, « Modifier » —, Arena's
+ *  race — its name and line): the page's [data-bar-title] moves into the bar, where it keeps its own ids and handlers, and the
+ *  page's tabs stay in the page under it, as a page's tabs. On a computer; on a phone the title stays in the page and a race's
+ *  tabs ([data-bar-tabs]) are the page's own menu (pageMenu). The way back to the list is the module's name in the bar. */
 function placeBarTabs(main, r) {
   // (the page before's, lent again when the bar was drawn for this page while it still showed)
   if (barTabs?.el.closest("#nav")) barTabs.el.remove();
   barTabs = null;
+  $(".topbar-inner")?.classList.remove("bar-titled");
   if (r.route !== "modtiles" && pageMenu(main, r)) return;
-  const el = $("[data-bar-tabs]", main), nav = $("#nav");
-  if (!el || !nav) return;
-  const home = document.createComment("bar-tabs");
+  const el = $("[data-bar-title]", main), nav = $("#nav");
+  if (!el || !nav || narrow()) return;
+  const home = document.createComment("bar-title");
   el.before(home);
   barTabs = { el, home };
   nav.append(el);
-  $("#menu-btn")?.removeAttribute("hidden");
+  $(".topbar-inner")?.classList.add("bar-titled");
   fitNav();
 }
 

@@ -3891,7 +3891,6 @@ button.cd-letter:hover { background: var(--grp, var(--ink)); color: var(--surfac
   .topbar-inner .brand { gap: 6px; }
   .topbar-inner .topbar-tools { gap: 5px; }
   .hist-nav .icon-btn { width: 28px; }
-  .back-link.arena-back { display: none; }
 }
 /* A module's pages as tiles, its landing (pages/modtiles.js, the games' page; owner, 2026-10-31) */
 .mod-tiles-page { --m: var(--course); --m-wash: var(--course-wash); }
@@ -5099,11 +5098,25 @@ html.vt-fs-on, html.vt-fs-on body { overflow: hidden; }
 .mg-chip.live span { color: var(--bad); }
 .mg-chip.ask { background: var(--flag-wash); color: var(--ink); border-color: var(--flag); }
 .tag.mg-wait { background: var(--flag-wash); }
-.mg-top { gap: 12px; align-items: center; margin: 0 0 6px; flex-wrap: wrap; }
-.mg-switch { max-width: min(420px, 100%); }
+/* the event in the bar (owner, 2026-12-05; app.placeBarTabs), in the page on a narrow screen */
+.mg-bar { display: flex; gap: 6px 12px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; min-width: 0; }
+.mg-switch { max-width: min(420px, 100%); font-weight: 600; }
 .mg-one { font-size: 15px; }
 .mg-meta { font-size: 13px; }
 .mg-acts { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; }
+#nav .mg-bar { flex-wrap: nowrap; margin: 0; flex: 1; }
+#nav .mg-bar .mg-switch { min-width: 0; flex: 0 1 auto; max-width: 460px; text-overflow: ellipsis; }
+#nav .mg-bar .mg-meta, #nav .mg-bar .mg-one { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nav .mg-bar .mg-acts { flex: none; margin-left: 4px; }
+/* any page's title lent to the bar: its own line kept short */
+#nav [data-bar-title] { min-width: 0; overflow: hidden; }
+.topbar-inner.bar-titled #nav { flex: 1; min-width: 0; }
+/* a race's name and line in the bar (Arena's results, analysis, live page) */
+#nav .bar-race { display: flex; flex-direction: column; justify-content: center; line-height: 1.2; }
+#nav .bar-race h1, #nav .bar-race .sp-title, #nav .bar-race .lv-tl { margin: 0; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; min-width: 0; }
+#nav .bar-race h1 { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset; }
+#nav .bar-race .lede, #nav .bar-race .lv-sub { margin: 0; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#nav .bar-race .btn { flex: none; }
 .page-tabs.mg-tabs a { font-size: 15px; font-weight: 600; color: var(--ink-2); padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px;
   white-space: nowrap; text-decoration: none; }
 .page-tabs.mg-tabs a:hover { color: var(--ink); }

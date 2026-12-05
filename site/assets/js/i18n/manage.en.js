@@ -208,8 +208,6 @@ export default {
   "mg.tr.fromAnalysis.other": "This event's analysis has {n} circuits, but it keeps only their pictures (the map with the course printed), their controls and their georeference, not the OCAD or Purple Pen files they came from. To take them into the course setting, import those same files with their map.",
   "mg.chip.entered.one": "{n} entrant",
   "mg.chip.entered.other": "{n} entrants",
-  "mg.side.next": "Coming",
-  "mg.side.past": "Past",
   "mg.f.access": "Who sees the time, the place and who signed up, signs up and opens the analysis",
   "mg.acc.clubcode": "The club's members (no code needed), and any Ozimut account that has the training's code",
   "mg.acc.club": "The club's members only (signed in to Ozimut)",

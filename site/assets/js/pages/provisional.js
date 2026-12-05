@@ -200,10 +200,10 @@ async function detail(main, idx, query) {
   // the splits page lists only the documents with split times: its own indexes
   const withSplits = race.docs.filter((d) => d.classes?.some((k) => k.runners.some((r) => r.splits)));
 
-  // the way back to Arena's list of competitions (owner, 2026-10-30), which comes back where it was (agenda.js memo)
+  // the race's name and line in the bar, its tabs under it (owner, 2026-12-05; app.placeBarTabs); the way back to Arena's list —
+  // which comes back where it was (agenda.js memo) — is Arena's name in the bar
   main.innerHTML = html`
-    <a class="back-link arena-back" href="#/agenda">‹ ${t("arena.back")}</a>
-    <div class="page-head race-head"><div><h1>${race.name}</h1>
+    <div class="page-head race-head"><div data-bar-title class="bar-race"><h1>${race.name}</h1>
       <p class="lede">${fmtDate(race.date_iso)} · ${parts(race.place, race.org, fmtFormat(race.epreuve), fmtFormat(race.terrain))}</p></div>
       <div class="row" style="gap:8px">${tracking.button(track)}
         ${race.site ? html`<a class="btn btn-sm" href="${race.site}" target="_blank" rel="noopener">${t("prov.site")} ↗</a>` : ""}

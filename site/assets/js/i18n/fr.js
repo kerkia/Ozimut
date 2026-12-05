@@ -4267,7 +4267,6 @@ export default {
   "tour.cap.multi.b": "La relecture :", "tour.cap.multi": "chaque coureur sur la même carte, en départ groupé, son allure sous la carte.",
   "tour.cap.multi-gaps.b": "Les écarts :", "tour.cap.multi-gaps": "le retard de chacun sur le meilleur, poste après poste ; un clic sur un point remet la relecture à ce passage.",
   "hub.orga.register": "Créer un compte pour l'ouvrir",
-  "arena.back": "Compétitions",
   "auth.menu.visitor": "Menu",
   // « Symboles de carte » (2026-10-31): ISOM 2017-2's symbols, names as the specification gives them
   "nav.mapkey": "Symboles de carte",

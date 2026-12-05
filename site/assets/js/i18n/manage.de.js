@@ -208,8 +208,6 @@ export default {
   "mg.tr.fromAnalysis.other": "Die Analyse dieser Veranstaltung hat {n} Bahnen, bewahrt aber nur ihre Bilder (die Karte mit aufgedruckter Bahn), ihre Posten und ihre Georeferenzierung auf, nicht die OCAD- oder Purple-Pen-Dateien, aus denen sie stammen. Um sie in die Bahnlegung zu übernehmen, importiere dieselben Dateien mit ihrer Karte.",
   "mg.chip.entered.one": "{n} Gemeldeter",
   "mg.chip.entered.other": "{n} Gemeldete",
-  "mg.side.next": "Demnächst",
-  "mg.side.past": "Vergangen",
   "mg.f.access": "Wer Uhrzeit, Ort und Angemeldete sieht, sich anmeldet und die Analyse öffnet",
   "mg.acc.clubcode": "Die Vereinsmitglieder (ohne Code) und jedes Ozimut-Konto, das den Code des Trainings hat",
   "mg.acc.club": "Nur die Vereinsmitglieder (bei Ozimut angemeldet)",

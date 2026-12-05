@@ -5317,7 +5317,6 @@ export default {
   "tour.cap.multi-gaps.b": "Las diferencias:",
   "tour.cap.multi-gaps": "el retraso de cada uno respecto al mejor, control tras control; un clic en un punto lleva la reproducción a ese paso.",
   "hub.orga.register": "Crea una cuenta para abrirlo",
-  "arena.back": "Competiciones",
   "auth.menu.visitor": "Menú",
   "nav.mapkey": "Símbolos del mapa",
   "ms.title": "Símbolos del mapa",

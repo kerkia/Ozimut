@@ -113,8 +113,8 @@ export async function render(main, { query = {}, embed = null } = {}) {
     side.right.innerHTML = html`<div class="filters sp-views sp-views-side" id="sp-views"></div>`;
   }
   main.innerHTML = html`
-    <div id="sp-back">${embed || live || mine || query.course === local.LOCAL ? "" : html`<a class="back-link arena-back" href="#/agenda">‹ ${t("arena.back")}</a>`}</div>
-    <div class="page-head sp-head race-head" ${raw(embed ? "hidden" : "")}><div><div class="sp-title"><h1 id="sp-title">${t("spl.title")}</h1><span id="sp-acts"></span></div>
+    <div id="sp-back"></div>
+    <div class="page-head sp-head race-head" ${raw(embed ? "hidden" : "")}><div ${raw(embed ? "" : 'data-bar-title class="bar-race"')}><div class="sp-title"><h1 id="sp-title">${t("spl.title")}</h1><span id="sp-acts"></span></div>
       <p class="lede" id="sp-lede">${live ? "" : t("spl.lede")}</p></div></div>
     <div id="sp-tabs" ${raw(embed ? "" : "data-bar-tabs")}></div>
     <div id="sp-live"></div>
