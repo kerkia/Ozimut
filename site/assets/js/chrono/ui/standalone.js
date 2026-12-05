@@ -14,6 +14,7 @@ import { newId } from "../log.js";
 import { listEvents } from "../store.js";
 import { formDialog, field, values } from "./kit.js";
 import { mountChrono } from "./app.js";
+import { watchFull } from "./fullexit.js";
 
 /** The page's themes, ozimut.com's five (css/base.css); the one in use was set by the page before anything was drawn. */
 const THEMES = ["light", "clearing", "forest", "undergrowth", "dark"];
@@ -21,6 +22,7 @@ const theme = () => document.documentElement.dataset.theme || "light";
 
 export async function standalone(root) {
   document.title = "Chronoz";
+  watchFull();
   const q = new URLSearchParams(location.search), k = q.get("k") || "", role = q.get("role") || "all";
   const hubUrl = location.protocol.startsWith("http") ? `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/hub${k ? `?k=${encodeURIComponent(k)}` : ""}` : "";
   const open = (ev, seed = null, cloud = null) => {

@@ -521,6 +521,8 @@ export default {
   "chr.fol.controls.other": "{n} controls",
   "chr.spk.full": "Full screen",
   "chr.spk.fullTip": "Show this station on the whole screen",
+  "chr.full.leave": "Exit full screen",
+  "chr.full.leaveTip": "Back to a normal window (Esc)",
   "chr.spk.last": "Latest finishers",
   "chr.spk.lead": "Leading",
   "chr.spk.radio": "Radio punches",

@@ -16,6 +16,7 @@ import { takeRead, nowS } from "../model.js";
 import { clock } from "../times.js";
 import { makeDevices } from "./devices.js";
 import { makeNet, okCloud } from "./net.js";
+import { watchFull } from "./fullexit.js";
 
 const POSTS = [
   { id: "prepare", icon: "wand", load: () => import("./prepare.js") },
@@ -214,6 +215,7 @@ export async function mountChrono(root, opt) {
   }, 1000);
   const onKey = (e) => { if (e.altKey && /^[1-9]$/.test(e.key) && posts[Number(e.key) - 1] && root.isConnected) { e.preventDefault(); show(posts[Number(e.key) - 1].id); } };
   document.addEventListener("keydown", onKey);
+  watchFull();
   const onLeave = (e) => { if (store.failed) { e.preventDefault(); e.returnValue = ""; } };
   window.addEventListener("beforeunload", onLeave);
 

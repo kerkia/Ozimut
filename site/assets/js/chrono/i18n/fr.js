@@ -521,6 +521,8 @@ export default {
   "chr.fol.controls.other": "{n} postes",
   "chr.spk.full": "Plein écran",
   "chr.spk.fullTip": "Afficher ce poste sur tout l'écran",
+  "chr.full.leave": "Quitter le plein écran",
+  "chr.full.leaveTip": "Revenir à une fenêtre normale (Échap)",
   "chr.spk.last": "Derniers arrivés",
   "chr.spk.lead": "En tête",
   "chr.spk.radio": "Passages radio",

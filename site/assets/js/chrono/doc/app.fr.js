@@ -242,7 +242,7 @@ export default {
       <ul>
         <li>Les <b>« Derniers arrivés »</b>, ceux qui sont <b>« En tête »</b>, et les <b>« Passages radio »</b> quand des postes radio
           envoient leurs poinçons (voir « Le matériel »).</li>
-        <li><b>« Plein écran »</b> pour un écran d'affichage.</li>
+        <li><b>« Plein écran »</b> pour un écran d'affichage ; Échap ou « Quitter le plein écran », en haut à droite, pour revenir.</li>
       </ul>
       <p>Un téléphone ou une tablette du speaker ouvre l'adresse d'un ordinateur de l'arène avec <code>&amp;role=speaker</code>.</p>` },
     { id: "referee", part: "posts", title: "Arbitre", html: `

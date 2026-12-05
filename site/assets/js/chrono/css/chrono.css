@@ -64,6 +64,7 @@
 /* body */
 .chr-body { flex: 1; min-height: 0; overflow: auto; padding: 10px; background: var(--plane, var(--surface-2)); }
 .chr-body:fullscreen { background: var(--surface); padding: 24px; font-size: 20px; }
+.chr-fullexit { position: fixed; top: 10px; right: 10px; z-index: 2147483000; font-size: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
 .chr-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 10px; }
 .chr-card > h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 14.5px; }
 .chr-card > h3 small { font-weight: 400; color: var(--ink-3); font-size: 13px; }

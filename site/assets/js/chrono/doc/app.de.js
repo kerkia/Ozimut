@@ -245,7 +245,7 @@ export default {
       <ul>
         <li><b>„Zuletzt im Ziel“</b>, <b>„In Führung“</b> und die <b>„Funk-Durchgänge“</b>, wenn Funkposten ihre Stempel senden (siehe „Die
           Geräte“).</li>
-        <li><b>„Vollbild“</b> für eine Anzeige.</li>
+        <li><b>„Vollbild“</b> für eine Anzeige; Esc oder „Vollbild beenden“ oben rechts führt zurück.</li>
       </ul>
       <p>Das Telefon oder Tablet des Sprechers öffnet die Adresse eines Computers im Wettkampfzentrum mit <code>&amp;role=speaker</code>.</p>` },
     { id: "referee", part: "posts", title: "Schiedsrichter", html: `

@@ -219,7 +219,7 @@ export default {
       <ul>
         <li>The <b>“Latest finishers”</b>, those <b>“Leading”</b>, and the <b>“Radio punches”</b> when radio controls send their punches (see
           “The equipment”).</li>
-        <li><b>“Full screen”</b> for a display.</li>
+        <li><b>“Full screen”</b> for a display; Esc or “Exit full screen”, top right, to come back.</li>
       </ul>
       <p>The speaker's phone or tablet opens the address of an arena computer with <code>&amp;role=speaker</code>.</p>` },
     { id: "referee", part: "posts", title: "Referee", html: `

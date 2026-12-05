@@ -521,6 +521,8 @@ export default {
   "chr.fol.controls.other": "{n} controles",
   "chr.spk.full": "Pantalla completa",
   "chr.spk.fullTip": "Mostrar este puesto en toda la pantalla",
+  "chr.full.leave": "Salir de pantalla completa",
+  "chr.full.leaveTip": "Volver a una ventana normal (Esc)",
   "chr.spk.last": "Últimos en llegar",
   "chr.spk.lead": "En cabeza",
   "chr.spk.radio": "Pasos por radio",

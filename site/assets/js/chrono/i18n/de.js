@@ -521,6 +521,8 @@ export default {
   "chr.fol.controls.other": "{n} Posten",
   "chr.spk.full": "Vollbild",
   "chr.spk.fullTip": "Diese Station im Vollbild anzeigen",
+  "chr.full.leave": "Vollbild beenden",
+  "chr.full.leaveTip": "Zurück zum normalen Fenster (Esc)",
   "chr.spk.last": "Zuletzt im Ziel",
   "chr.spk.lead": "In Führung",
   "chr.spk.radio": "Funk-Durchgänge",

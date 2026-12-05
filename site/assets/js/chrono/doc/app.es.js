@@ -234,7 +234,7 @@ export default {
       <ul>
         <li>Los <b>«Últimos en llegar»</b>, los que van <b>«En cabeza»</b>, y los <b>«Pasos por radio»</b> cuando hay controles de radio que
           envían sus picadas (ver «El material»).</li>
-        <li><b>«Pantalla completa»</b> para una pantalla de anuncios.</li>
+        <li><b>«Pantalla completa»</b> para una pantalla de anuncios; Esc o «Salir de pantalla completa», arriba a la derecha, para volver.</li>
       </ul>
       <p>El teléfono o la tableta del speaker abre la dirección de un ordenador de la arena con <code>&amp;role=speaker</code>.</p>` },
     { id: "referee", part: "posts", title: "Juez", html: `
