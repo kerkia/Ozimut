@@ -32,7 +32,7 @@ export default {
         <a href="https://github.com/kerkia/Chronoz" target="_blank" rel="noopener">github.com/kerkia/Chronoz</a>. Funciona sin ozimut.com:
         sus enlaces con Ozimut — la lista de tus eventos, la copia de la carrera, la publicación de los resultados, el directo — son opcionales.
         «Ozimut» y «Chronoz» siguen siendo los nombres de su autor: una versión modificada que se distribuya a otros debe llevar otro nombre.</p>
-      <p><b>En pruebas.</b> Chronoz nunca se ha usado todavía con estaciones SPORTident o Emit reales, ni con una impresora de tiques, ni con un
+      <p><b>Versión alfa, todavía en construcción.</b> Chronoz nunca se ha usado todavía con estaciones SPORTident o Emit reales, ni con una impresora de tiques, ni con un
         MeOS real, ni en una competición real, y sus enlaces aún no se han probado entre ordenadores reales en la red de una arena. Pruébalo en
         un entrenamiento o junto a tu programa habitual; todavía no le confíes solo una competición.</p>` },
     { id: "install", part: "start", title: "Descargar, instalar, desinstalar", html: `

@@ -35,7 +35,7 @@ export default {
         ozimut.com: Seine Verbindungen mit Ozimut — die Liste deiner Veranstaltungen, die Kopie des Laufs, das Veröffentlichen der Ergebnisse,
         die Live-Ergebnisse — sind freiwillig. „Ozimut“ und „Chronoz“ bleiben die Namen ihres Autors: Eine veränderte Version, die an andere
         weitergegeben wird, muss einen anderen Namen tragen.</p>
-      <p><b>Im Test.</b> Chronoz wurde noch nie mit echten SPORTident- oder Emit-Stationen, einem Belegdrucker, einem echten MeOS oder bei einem
+      <p><b>Eine Alpha-Version, noch im Aufbau.</b> Chronoz wurde noch nie mit echten SPORTident- oder Emit-Stationen, einem Belegdrucker, einem echten MeOS oder bei einem
         echten Wettkampf eingesetzt, und seine Verbindungen wurden noch nicht zwischen echten Computern im Netz eines Wettkampfzentrums
         ausprobiert. Probiere es bei einem Training oder neben deiner gewohnten Software aus; vertraue ihm noch keinen Wettkampf allein an.</p>` },
     { id: "install", part: "start", title: "Herunterladen, installieren, deinstallieren", html: `

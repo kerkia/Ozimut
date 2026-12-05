@@ -32,7 +32,7 @@ export default {
         <a href="https://github.com/kerkia/Chronoz" target="_blank" rel="noopener">github.com/kerkia/Chronoz</a>. It works without
         ozimut.com: its links with Ozimut — the list of your events, the copy of the race, publishing the results, the live results — are
         optional. “Ozimut” and “Chronoz” remain their author's names: a modified version distributed to others must bear another name.</p>
-      <p><b>Being tested.</b> Chronoz has never yet been used with real SPORTident or Emit stations, a receipt printer, a real MeOS or at a
+      <p><b>An alpha, still being built.</b> Chronoz has never yet been used with real SPORTident or Emit stations, a receipt printer, a real MeOS or at a
         real competition, and its links have not yet been tried between real computers on an arena's network. Try it at a training, or beside
         your usual software; do not yet trust it alone with a competition.</p>` },
     { id: "install", part: "start", title: "Downloading, installing, uninstalling", html: `

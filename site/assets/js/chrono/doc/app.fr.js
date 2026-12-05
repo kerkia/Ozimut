@@ -40,7 +40,7 @@ export default {
         ozimut.com : ses liens avec Ozimut — la liste de vos événements, la copie de la course, la publication des résultats, le direct — sont
         facultatifs. « Ozimut » et « Chronoz » restent les noms de leur auteur : une version modifiée distribuée à d'autres doit porter un
         autre nom.</p>
-      <p><b>En test.</b> Chronoz n'a encore jamais servi avec de vraies stations SPORTident ou Emit, ni avec une imprimante à tickets, ni avec
+      <p><b>Version alpha, encore en construction.</b> Chronoz n'a encore jamais servi avec de vraies stations SPORTident ou Emit, ni avec une imprimante à tickets, ni avec
         un vrai MeOS, ni sur une vraie compétition, et ses liaisons n'ont pas encore été essayées entre de vrais ordinateurs sur le réseau d'une
         arène. Essayez-le sur un entraînement, ou à côté de votre logiciel habituel ; ne lui confiez pas encore seul une compétition.</p>` },
     { id: "install", part: "start", title: "Télécharger, installer, désinstaller", html: `
