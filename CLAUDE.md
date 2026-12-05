@@ -1164,7 +1164,7 @@ and Word page by page beside the template's. Kept with the event: `GET|PUT /api/
 competition (proposal of 2026-12-05); FFCO's backgrounds for the other levels.
 **Its defaults and editing** (owner, the same evening): a new announcement starts with the template's rules (`annonce.js
 defaultRules`, keys `ann.r.*`: the course-choice restrictions, the non-members' conditions with FFCO's three forms, nature,
-ONF, Natura 2000, ticks, the « Forêt d'exception » logo right-aligned before « Merci… » — « Remettre le texte du modèle » puts them
+ONF, ticks — the GRIFCO note and the Natura 2000 paragraph of the example left out as local, owner —, the « Forêt d'exception » logo right-aligned before « Merci… » — « Remettre le texte du modèle » puts them
 back) and the partners' band with the ANS and ONF logos (`defaults()`, the logos in `site/assets/annonce/logo-*`); the rich fields
 take pictures (a paragraph `{ al, img: { data, w, h, ht } }`, 🖼 in the toolbar, a click chooses it, − / + its height); the partners
 have a step of their own (drop or choose many, 40 at most, 500 px, reordered by ‹ ›). Reopened, the assistant lets any step be

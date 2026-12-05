@@ -47,7 +47,7 @@ async function logoFrom(url) {
   const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = data; });
   return { data, w: im.naturalWidth, h: im.naturalHeight };
 }
-/** The rules of the template (FFCO's rules on the choice of courses and the non-members' conditions, nature, ticks), the
+/** The rules of the template (FFCO's rules on the choice of courses and the non-members' conditions, nature, ticks — nothing local), the
  *  label's logo before the last line, in the site's language. */
 export function defaultRules(label) {
   const bi12 = { b: true, i: true, s: 12 }, bi9 = { b: true, i: true, s: 9 };
@@ -57,8 +57,6 @@ export function defaultRules(label) {
     P([{ t: T("choice"), b: true, c: "2E75B6" }, { t: " :" }]),
     P([{ t: T("compet") }]),
     ...["hd16", "hd14", "hd12", "hd10"].map((k) => P([{ t: T(k) }], { ind: 126 })),
-    P([]),
-    P([{ t: T("nb") }]),
     P([]),
     P([{ t: T("decouverte") }]), P([{ t: T("loisir") }]),
     P([]),
@@ -75,8 +73,6 @@ export function defaultRules(label) {
     P([{ t: T("respect"), ...bi12 }]),
     P([]),
     P([{ t: `${T("onf")} `, ...bi12 }, { t: "https://www.onf.fr/vivre-la-foret/+/19c::charte-du-promeneur-jagis-pour-la-foret.html", i: true, s: 12 }], { ind: 36 }),   // i18n-ignore (an address)
-    P([]),
-    P([{ t: T("natura"), ...bi12 }], { ind: 36, box: true }),
     P([]),
     P([{ t: T("ticks"), ...bi12 }], { ind: 36 }),
     ...(label ? [{ al: "right", img: { ...label, ht: 54 }, r: [] }] : [P([])]),
