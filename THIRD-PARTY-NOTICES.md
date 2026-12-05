@@ -95,6 +95,7 @@ third-party.
 | Noto Sans JP 5.0.19 | `site/assets/vendor/fontsource/noto-sans-jp@5.0.19/` | « (c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. » | OFL-1.1 | https://fontsource.org/fonts/noto-sans-jp | `.../noto-sans-jp@5.0.19/LICENSE` |
 | Noto Sans TC 5.0.19 | `site/assets/vendor/fontsource/noto-sans-tc@5.0.19/` | same as above | OFL-1.1 | https://fontsource.org/fonts/noto-sans-tc | `.../noto-sans-tc@5.0.19/LICENSE` |
 | Noto Sans HK 5.0.19 | `site/assets/vendor/fontsource/noto-sans-hk@5.0.19/` | same as above | OFL-1.1 | https://fontsource.org/fonts/noto-sans-hk | `.../noto-sans-hk@5.0.19/LICENSE` |
+| Carlito 5.3.0 (@fontsource/carlito; Calibri's metrics, for the race announcement's PDF and editors) | `site/assets/vendor/fontsource/carlito@5.3.0/` | « Copyright 2013 The Carlito Project Authors » | OFL-1.1 | https://fontsource.org/fonts/carlito | `.../carlito@5.3.0/LICENSE` |
 
 The PDFs of the white paper (`site/assets/ozimut-methode*.pdf`, `ocn-methode-top*.pdf`) are built with LaTeX (MiKTeX)
 and embed its fonts; their licences are not recorded in the repository: to check.
@@ -104,6 +105,14 @@ and embed its fonts; their licences are not recorded in the repository: to check
 | Component | Where | Copyright | Licence | Upstream | Licence text |
 |---|---|---|---|---|---|
 | flag-icons 7.5.0 (the countries' 4:3 flags, 271 SVG files) | `site/assets/vendor/flag-icons@7.5.0/flags/4x3/` | « Copyright (c) 2013 Panayiotis Lipiridis » | MIT | https://github.com/lipis/flag-icons | `site/assets/vendor/flag-icons@7.5.0/LICENSE` |
+
+### FFCO's race-announcement template (`site/assets/annonce/`)
+
+The page, the band « ANNONCE DE COURSE * RÉGIONALE », the « CO à pied » and FFCO logos and the ten section icons of the
+announcement template the Fédération française de course d'orientation gives organisers (« ANNONCE 15 NOV PP.docx », a
+club's copy supplied by the owner on 2026-12-05), taken out of the Word file unchanged (the page also with its band and
+logos cleared, `fond-vide.jpg`): FFCO's property, used for what the template is for — a French organiser's race
+announcement (Orga › « Annonce », owner's decision). Not under the repository's licence.
 
 ### Textures (`site/assets/textures/virtually/`)
 

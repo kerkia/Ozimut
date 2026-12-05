@@ -82,6 +82,8 @@ export default {
   "mg.chip.anLive": "published",
   "mg.chip.anDraft": "draft",
   "mg.chip.anLater": "{when}",
+  "mg.next.annonce": "Announcement",
+  "mg.next.annonce.hint": "Write the race announcement with the assistant, then download it as a Word or PDF file.",
   "mg.next.trace": "Course setting",
   "mg.next.trace.hint": "Set the courses on the map, the control descriptions and the maps to print.",
   "mg.next.departs": "Starts",

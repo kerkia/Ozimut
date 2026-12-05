@@ -82,6 +82,8 @@ export default {
   "mg.chip.anLive": "publicado",
   "mg.chip.anDraft": "borrador",
   "mg.chip.anLater": "el {when}",
+  "mg.next.annonce": "Anuncio",
+  "mg.next.annonce.hint": "Redactar el anuncio de la carrera con el asistente y descargarlo en Word o PDF.",
   "mg.next.trace": "Trazado",
   "mg.next.trace.hint": "Preparar los recorridos en el mapa, las descripciones de controles y los mapas para imprimir.",
   "mg.next.departs": "Salidas",

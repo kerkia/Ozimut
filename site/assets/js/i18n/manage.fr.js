@@ -82,6 +82,8 @@ export default {
   "mg.chip.anLive": "publiée",
   "mg.chip.anDraft": "brouillon",
   "mg.chip.anLater": "le {when}",
+  "mg.next.annonce": "Annonce",
+  "mg.next.annonce.hint": "Rédiger l'annonce de course avec l'assistant, puis la télécharger en Word ou en PDF.",
   "mg.next.trace": "Tracé",
   "mg.next.trace.hint": "Préparer les circuits sur la carte, les définitions de postes et les cartes à imprimer.",
   "mg.next.departs": "Départs",

@@ -31,6 +31,7 @@ PACKAGES = {
     # fonts: the CSS of each face the Tracer reads and the .woff files it names (fontkit reads WOFF)
     "@fontsource/roboto": ("5.0.8", "fontsource/roboto", ["400", "700", "400-italic", "700-italic"]),
     "@fontsource/roboto-condensed": ("5.0.8", "fontsource/roboto-condensed", ["400", "700", "400-italic", "700-italic"]),
+    "@fontsource/carlito": ("5.3.0", "fontsource/carlito", ["400", "700", "400-italic", "700-italic"]),
     "@fontsource/noto-sans-jp": ("5.0.19", "fontsource/noto-sans-jp", ["400", "700"]),
     "@fontsource/noto-sans-tc": ("5.0.19", "fontsource/noto-sans-tc", ["400", "700"]),
     "@fontsource/noto-sans-hk": ("5.0.19", "fontsource/noto-sans-hk", ["400", "700"]),

@@ -5893,35 +5893,40 @@ table.bl-inv td { vertical-align: top; }
 
 /* Orga › « Annonce » (owner, 2026-12-05): the race announcement — its preview as a sheet of paper, the assistant's fields */
 .ann-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.ann-paper { background: #fff; color: #222; border-radius: 8px; box-shadow: 0 2px 14px rgba(0,0,0,.25); padding: 28px 34px; margin: 14px 0; max-width: 820px; }
-.ann-doc { font-size: 14px; line-height: 1.45; }
-.ann-doc a { color: #1f5fad; }
-.ann-head { display: grid; grid-template-columns: 120px 1fr; gap: 14px; align-items: center; text-align: center; margin-bottom: 10px; }
-.ann-head .ann-logo { max-width: 120px; max-height: 100px; }
-.ann-head h2 { margin: 4px 0 2px; font-size: 19px; color: #222; }
-.ann-band { color: #e8641b; font-weight: 800; font-size: 21px; letter-spacing: .02em; }
-.ann-sec h3 { display: inline-block; background: #e8641b; color: #fff; font-size: 13.5px; letter-spacing: .03em; text-transform: uppercase; padding: 3px 10px; margin: 16px 0 6px; }
-.ann-sec p { margin: 2px 0; }
-.ann-val { color: #1f5fad; }
-.ann-box { color: #e8641b; font-weight: 700; margin: 2px 0 6px; }
-.ann-gap { height: 8px; }
-.ann-table { border-collapse: collapse; width: 100%; margin-top: 6px; }
-.ann-table th, .ann-table td { border: 1px solid #999; padding: 3px 8px; text-align: center; }
-.ann-table th { background: #f3d3bf; }
-.ann-partners { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; margin-top: 22px; }
-.ann-partners img { max-height: 48px; max-width: 150px; }
+.ann-paper { margin: 14px 0; max-width: 860px; display: grid; gap: 14px; }
+.ann-paper .ann-page { width: 100%; height: auto; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.25); border-radius: 2px; }
 .ann-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px 14px; margin: 8px 0; }
 .wz-body .ann-wide { display: flex; flex-direction: column; margin: 8px 0; }
-.wz-body .ann-wide textarea { width: 100%; }
+.ann-h { margin: 18px 0 4px; font-size: 14px; color: #ee7723; text-transform: uppercase; letter-spacing: .03em; }
+.ann-in { display: flex; align-items: center; gap: 4px; }
+.ann-in input { flex: 1; min-width: 0; }
+.ann-in > i { font-style: normal; color: var(--ink-2); font-size: 13px; white-space: nowrap; }
+.ann-out { display: block; min-height: 1.1em; font-size: 12px; color: var(--ink-2); margin-top: 2px; }
+.ann-out.bad { color: #c62828; }
+.ann-out.warn { color: #b26a00; }
+input.ann-bad { border-color: #c62828 !important; outline-color: #c62828; }
+.ann-park { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; align-items: start; margin: 4px 0; }
+.ann-fedlogos { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+.ann-fedlogo { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.ann-fedlogo img { height: 46px; background: #fff; border-radius: 4px; padding: 2px; }
 .ann-logobox { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .ann-logobox img, .ann-plogo img { max-height: 60px; max-width: 160px; background: #fff; border-radius: 4px; padding: 2px; }
 .ann-rows { display: grid; gap: 6px; margin: 10px 0; }
 .ann-row, .ann-rowhead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .ann-rowhead { font-size: 12.5px; color: var(--ink-2); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; }
-.ann-ctable input { width: 100%; min-width: 70px; }
+.ann-ctable input { width: 100%; min-width: 60px; }
 .ann-partners-edit { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 6px; }
 .ann-plogo { display: inline-flex; gap: 4px; align-items: center; }
-@media (max-width: 640px) { .ann-paper { padding: 16px; } .ann-head { grid-template-columns: 1fr; } }
+.rt { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+.rt-bar { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 5px 6px; background: var(--bg-2, rgba(127,127,127,.08)); border-bottom: 1px solid var(--line); }
+.rt-bar .btn-sm { min-width: 30px; padding: 2px 7px; }
+.rt-sws { display: inline-flex; gap: 3px; margin: 0 4px; }
+.rt-sw { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(0,0,0,.35); padding: 0; cursor: pointer; }
+.rt-size { padding: 2px 4px; }
+.rt-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 3px; }
+.rt-box { background: #fff; color: #000; font: 10pt/1.25 Carlito, Calibri, sans-serif; padding: 10px 12px; max-height: 420px; overflow: auto; outline: none; white-space: pre-wrap; }
+.rt-box [data-box] { border: 1px solid #000; padding: 2px 4px; }
+.rt-box a { color: #0563c1; }
 
 /* alpha, earlier than beta (owner, 2026-12-05: Carto and Chronoz): the same mark in another colour */
 .nav-alpha, .beta-tag.alpha-tag { color: #b0306a; }

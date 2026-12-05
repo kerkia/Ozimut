@@ -82,6 +82,8 @@ export default {
   "mg.chip.anLive": "veröffentlicht",
   "mg.chip.anDraft": "Entwurf",
   "mg.chip.anLater": "am {when}",
+  "mg.next.annonce": "Ausschreibung",
+  "mg.next.annonce.hint": "Die Ausschreibung mit dem Assistenten schreiben und als Word- oder PDF-Datei herunterladen.",
   "mg.next.trace": "Bahnlegung",
   "mg.next.trace.hint": "Die Bahnen auf der Karte, die Postenbeschreibungen und die Karten zum Drucken vorbereiten.",
   "mg.next.departs": "Starts",

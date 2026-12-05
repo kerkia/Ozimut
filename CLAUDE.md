@@ -1140,18 +1140,31 @@ GPS link — no « 1. La course », no « 3. Après la course », no overview; t
 « Publier maintenant » (`orgdirect.resultsLine`, before the deposit).
 
 **Annonce** (owner, 2026-12-05): a competition's (and a public training's, a relay's) first tab, the race announcement French
-organisers publish (FFCO's « annonce de course »: the owner's example was Balise 77's Dame Jouanne of 15 November 2026), written in
-an assistant of nine steps — the race (level, title, day, place, CN, the organiser's logo), the organisation (the organiser and the
-officials, roles editable), the map, access and times, the courses (a table), prices and entries, results / services / contact,
-rules / further information / the partners' logos, a check — and downloaded as Word or PDF, both made in the browser from one layout
-(`site/assets/js/annonce.js`: `prefill`, `layout`, `previewHtml`, `docxBlob` — its own OOXML on fflate —, `pdfBlob` — pdf-lib,
-WinAnsi fonts, links as annotations); the tab `pages/annonceorg.js` (the assistant on its first visit while nothing is kept, then the
-preview and the downloads). Prefilled from the event and France's calendar row (`raceOf`, the asked link too while it waits): level
-from the race's name then FFCO's group, the referee/delegate and controller, signposting, contact, the site, the online entries and
-their circuits (else the map analysis's circuits). Kept with the event: `GET|PUT /api/events/<id>/annonce`, R2
-`events-annonce/<id>.json` (4 MB with the logos, resized to 800 px in the browser), deleted with the event. **No federation's logo is
-shipped**: the organisers add theirs and their partners'. Texts: area `i18n/annonce.*.js`. The document's words follow the site's
-language. Not done: a mini-site of the competition (proposal of 2026-12-05).
+organisers publish (FFCO's « annonce de course »), **on FFCO's template, unchanged** (owner, the same day's second review: « that
+layout is strict », « you must not change that template »; the template, a club's copy of FFCO's Word file, was
+`C:\Users\yannl\Downloads\ANNONCE 15 NOV PP.docx`): its page, band, « CO à pied » and FFCO logos and ten section icons taken out of
+the file as they are into `site/assets/annonce/` (THIRD-PARTY-NOTICES), its places measured on it — general information with the
+« counts for the national ranking » box, the map in two columns, access beside times, courses beside results, services, prices,
+entries, contact, the courses' table, the rules, the partners in a grey band. The page is the template's own picture for a
+« Régionale » with both logos; another level or a logo left out (each logo the organisers' choice, both on by default) takes the
+page with its band and logos cleared and draws the band's start, its star, the level word (Carlito, not the template's display
+font) and the logos kept at their places. Written in an assistant of nine steps; **every short value has its kind**
+(`annonce.js FIELDS`/`KINDS`: the unit beside the field, « 1/ » before the scale, « Sur l'annonce : … » under it as it will print,
+the value checked as typed — numbers and ranges, times, dates, addresses, e-mail, phone, GPS —; between fields `crossChecks`:
+times in order, entries closing before the race, the courses counted); **the long ones are rich paragraphs** (`richtext.js`: bold,
+italic, underline, eight colours, sizes, alignment, indent, a framed paragraph; kept as `[{ al, ind, box, r: [{ t, b, i, u, c, s }] }]`).
+One description (`doc`) drawn three ways: the PDF (pdf-lib + fontkit, Carlito — Calibri's metrics, the template's font —, latin and
+latin-ext subsets), the Word file (its own OOXML on fflate: the page in a header behind the text, the first page's header with the
+race's lines and the organiser's logo, sections as borderless tables, Calibri) and the preview (the PDF's pages drawn by pdf.js:
+what is shown is what is downloaded). An announcement kept before (version 1, one text a field) is read by `upgrade`. Checked
+against the template by reproducing its Balise 77 example (test data `site/data/_trtest/annonce-balise.json`, git-ignored): PDF
+and Word page by page beside the template's. Kept with the event: `GET|PUT /api/events/<id>/annonce`, R2
+`events-annonce/<id>.json` (4 MB with the logos, resized to 800 px in the browser), deleted with the event. Texts: area
+`i18n/annonce.*.js` (also the rich field's `rt.*`). The document's words follow the site's language. Not done: a mini-site of the
+competition (proposal of 2026-12-05); FFCO's backgrounds for the other levels.
+**The demo websites from the admin page** (owner, 2026-12-05): Administration › « Démo » lists `site/assets/sites/demo/`'s sites
+with a button for each state and language (`?etat=avant|pendant|apres`, `?lang=`) and, for a club with a members' area, the
+member's view and the area (`?vue=membre`).
 **Alpha, not beta** (owner, 2026-12-05): Carto (Cartographier) and Chronoz are marked « alpha » — `app.js` `ALPHA_MODULES`,
 `ALPHA_ROUTES`, `alphaSup` (`.nav-alpha`, keys `alpha.*`), the editor's tag, its notice (`beta.mapper.*` reworded, `v` 2: shown
 again), Orga's « Chrono » tab, the guides, and Chronoz's own `chr.beta` line (changed in kerkia/Chronoz, ebb3774).

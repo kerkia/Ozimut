@@ -117,7 +117,9 @@ export async function render(main, { query = {} } = {}) {
           </form>
           <div id="dm-made" style="margin-top:12px"></div>
         </div></section>
-      <section class="card"><div class="card-head"><h2>${t("ad.dm.list")}</h2></div><div class="table-wrap" id="dm-list"></div></section>
+      <section class="card" style="margin-bottom:16px"><div class="card-head"><h2>${t("ad.dm.list")}</h2></div><div class="table-wrap" id="dm-list"></div></section>
+      <section class="card"><div class="card-head"><h2>${t("ad.dm.sites")}</h2></div>
+        <div class="card-body"><p class="muted" style="margin:0 0 10px">${t("ad.dm.sites.lede")}</p><div class="table-wrap" id="dm-sites"></div></div></section>
     </div>
     <div data-panel="mymaps" hidden>
       <p class="muted" style="margin:0 2px 12px">${t("ad.mm.lede")} <a href="#/mes-cartes?vue=toutes">${t("ad.mm.open")}</a></p>
@@ -377,7 +379,30 @@ export async function render(main, { query = {} } = {}) {
         <span class="muted" style="font-size:12.5px">${t("ad.dm.once")}</span></div>`;
     $("#dm-copy").addEventListener("click", (e) => navigator.clipboard?.writeText(text).then(() => { e.target.textContent = t("ad.dm.copied"); }));
   }
+  // the demo websites (Mon club › Site web, site/assets/sites/demo/): each one opened in its states and languages, in a new tab
+  async function drawDemoSites() {
+    const box = $("#dm-sites");
+    try {
+      const idx = await fetch("assets/sites/demo/index.json", { cache: "no-store" }).then((r) => r.json());
+      const rows = await Promise.all(idx.sites.map(async (x) => ({ x, s: await fetch(`assets/sites/demo/${x.slug}/site.json`, { cache: "no-store" }).then((r) => r.json()) })));
+      const link = (path, q, label) => html`<a class="btn btn-sm" href="${path}${q ? `?${new URLSearchParams(q)}` : ""}" target="_blank" rel="noopener">${label}</a>`;
+      box.innerHTML = html`<table class="data compact"><thead><tr><th>${t("ad.dm.site")}</th><th>${t("ad.dm.address")}</th><th>${t("ad.dm.open")}</th></tr></thead><tbody>
+        ${rows.map(({ x, s }) => {
+          const path = `/${x.parent ? `${x.parent}/` : ""}${x.slug}`, langs = s.langs?.length ? s.langs : [s.lang || "fr"];
+          const states = s.event ? ["avant", "pendant", "apres"] : [null];
+          const links = [];
+          for (const st of states) for (const l of langs) {
+            const q = { ...(st ? { etat: st } : {}), ...(l !== (s.lang || "fr") ? { lang: l } : {}) };
+            links.push(link(path, q, [st ? t(`ad.dm.state.${st}`) : t("ad.dm.visitor"), langs.length > 1 ? l.toUpperCase() : ""].filter(Boolean).join(" · ")));
+          }
+          if (s.demoData?.members) { links.push(link(path, { vue: "membre" }, t("ad.dm.member"))); links.push(link(`${path}/membres`, { vue: "membre" }, t("ad.dm.memberArea"))); }
+          return html`<tr><td>${s.name}<br><span class="muted">${t(`ad.dm.kind.${s.event ? "event" : s.kind === "committee" || /^cdco/.test(x.slug) ? "committee" : "club"}`)}</span></td>
+            <td><code>${path}</code></td><td><div class="row" style="gap:6px;flex-wrap:wrap">${links}</div></td></tr>`;
+        })}</tbody></table>`;
+    } catch (e) { box.innerHTML = html`<div class="empty">${String(e.message || e)}</div>`; }
+  }
   async function drawDemo() {
+    drawDemoSites();
     if (!demoBound) {
       demoBound = true;
       $("#dm-form").addEventListener("submit", async (e) => {
