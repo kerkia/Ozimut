@@ -8,12 +8,18 @@
 //   POST …/live   { name, date, club, race, live } → { id }: the lists in liveresultat's compact form, passed on to the
 //                 event's broadcast on « En direct » (opened at the first call, as « Orga › Direct » would)
 //   GET  …        → { have, ops (count), updated }
-// Who: an administrator's session, or the event's token in `X-Chrono-Token` (CORS open for it: the app's page is served
+// The desktop app linked to an account (owner, 2026-12-05; _lib/chronokeys.js): POST /api/chrono/link → { code, poll, url }
+// (public, a few an hour an address); POST /api/chrono/link/<code> by the signed-in page #/chronoz (pages/chronolink.js) says
+// yes; GET /api/chrono/link/<code>?p=<poll> gives the app its device key once; GET /api/chrono/events (that key) the events it
+// may time; DELETE /api/chrono/key forgets the key. A device key opens what the account's session opens here.
+// Who: an administrator's session (or the app's device key, `Authorization: Bearer`), or the event's token in `X-Chrono-Token` (CORS open for it: the app's page is served
 // from the hub's own address). The operations hold the entries of a race — names, clubs, licence and card numbers, start
 // times, punches: nothing here is public. An Orga event's log (« e<event id> ») also opens to the event's team (docs/clubs/
 // design.md §5), whose entries the server station `ozimut` writes to it and reads the desk back from (_lib/entrychrono.js).
 
-import { currentUser, isAdmin, json, readBody, allow } from "../../_lib/api.js";
+import { isAdmin, json, readBody, allow, clientIp, siteUrl, nowIso } from "../../_lib/api.js";
+import { startLink, approve, poll, linkState, userOf, revoke, nameOf, CODE } from "../../_lib/chronokeys.js";
+import { kindOf, formOf } from "../../_lib/events.js";
 import { broadcasts, liveDir, newMopKey } from "../../_lib/live.js";
 import { readMeta, writeMeta, sync } from "../../_lib/chronolog.js";
 import { loadEvent, teamMay } from "../../_lib/entries.js";
@@ -21,7 +27,7 @@ import { fromChrono } from "../../_lib/entrychrono.js";
 
 const EV = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY = 4 * 1024 * 1024;
-const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, X-Chrono-Token", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Max-Age": "86400" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Content-Type, X-Chrono-Token, Authorization", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Access-Control-Max-Age": "86400" };
 const out = (body, status = 200) => json(body, status, CORS);
 
 async function tokenOf(env, ev) {
@@ -39,7 +45,7 @@ async function who(request, env, ev) {
   const tok = request.headers.get("X-Chrono-Token");
   if (tok) return env.SESSION_SECRET && same(tok, await tokenOf(env, ev)) ? { token: true } : null;
   if (!env.DB) return null;
-  const user = await currentUser(request, env);
+  const user = await userOf(request, env);
   if (!user) return null;
   if (isAdmin(env, user)) return { user };
   // the event's team (docs/clubs/design.md §5): its members, or the organisers of the competition it holds
@@ -75,10 +81,55 @@ async function live(env, ev, body, asker, waitUntil) {
   return out({ ok: r.ok, id: Number(id) }, r.ok ? 200 : 502);
 }
 
+/** Timing an event is the administrators' for now (pages/chrono.js): the app lists events to them alone. */
+const timer = (env, user) => !!user && isAdmin(env, user);
+
+/** The app's link to an account and the events it lists (_lib/chronokeys.js). */
+async function account(request, env, what, code) {
+  if (what === "link" && !code) {
+    if (request.method !== "POST") return out({ error: "method" }, 405);
+    if (env.DB && !(await allow(env, `chrono-link:${clientIp(request)}`, 20, 3600))) return out({ error: "too many requests" }, 429);
+    const l = await startLink(env);
+    return out({ ...l, url: `${siteUrl(env) || new URL(request.url).origin}/#/chronoz?lien=${l.code}` });
+  }
+  if (what === "link") {
+    if (!CODE.test(code || "")) return out({ error: "bad code" }, 400);
+    if (request.method === "GET") {
+      const p = new URL(request.url).searchParams.get("p");
+      if (p) return out(await poll(env, code, p));
+      return out({ state: await linkState(env, code) });       // the signed-in page: is it still waiting?
+    }
+    if (request.method !== "POST") return out({ error: "method" }, 405);
+    const user = await userOf(request, env);
+    if (!user) return out({ error: "login required" }, 401);
+    if (!timer(env, user)) return out({ error: "admin" }, 403);
+    const body = await readBody(request);
+    return out({ result: await approve(env, code, user, body?.label || "") });
+  }
+  const user = await userOf(request, env);
+  if (!user) return out({ error: "login required" }, 401);
+  if (what === "key") {
+    if (request.method !== "DELETE") return out({ error: "method" }, 405);
+    await revoke(request, env);
+    return out({ ok: true });
+  }
+  // the events the account may time: from a fortnight ago to a year ahead, the nearest first
+  if (request.method !== "GET") return out({ error: "method" }, 405);
+  if (!timer(env, user)) return out({ error: "admin" }, 403);
+  if (!env.DB) return out({ error: "not ready" }, 503);
+  const from = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10), to = new Date(Date.now() + 366 * 864e5).toISOString().slice(0, 10);
+  const { results } = await env.DB.prepare(`SELECT e.*, EXISTS (SELECT 1 FROM event_members x WHERE x.event_id = e.id AND x.user_id = ?) AS me
+    FROM events e WHERE e.status = 'active' AND e.date >= ? AND e.date <= ? ORDER BY e.date, e.name LIMIT 300`).bind(user.id, from, to).all();
+  return out({ name: nameOf(user), now: nowIso(),
+    events: (results || []).map((e) => ({ ev: `e${e.id}`, id: e.id, name: e.name, date: e.date, country: e.country, type: e.type, kind: kindOf(e.type), form: formOf(e.type),
+      club: e.club, place: e.place, race: e.race_key || null, mine: !!e.me })) });
+}
+
 export async function onRequest({ request, env, params, waitUntil }) {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (!env.BUCKET) return out({ error: "server not configured" }, 500);
   const [ev, act] = Array.isArray(params.path) ? params.path : [params.path];
+  if (ev === "link" || ev === "events" || ev === "key") return account(request, env, ev, act);
   if (!EV.test(ev || "")) return out({ error: "bad event" }, 400);
   const asker = await who(request, env, ev);
   if (!asker) return out({ error: "login required" }, 401);

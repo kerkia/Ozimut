@@ -50,6 +50,7 @@ const PAGES = {
   myMaps: () => import("./pages/mymaps.js"),
   clubTrainings: () => import("./pages/clubtrain.js"),     // « Entraînements » (Coach, 2026-11-30): a club's training sessions and who is coming
   track: () => import("./pages/track.js"),             // « Suivi GPS » (2026-11-21): live tracking, « Mes traces », family and devices (docs/track/design.md)           // « Mes cartes » (2026-11-01): one's maps and the routes run on them, kept and shared
+  chronoLink: () => import("./pages/chronolink.js"),   // #/chronoz?lien= (2026-12-05): the desktop app Chronoz linked to the account
   phoneSend: () => import("./pages/phonesend.js"),     // « Depuis mon téléphone » (2026-11-03): the phone's side of the QR code (phonelink.js)
   analysisClub: () => import("./pages/shared.js"),      // « Analyse club » (Entrainement): an organiser's circuits, the runners' traces compared
   analysisRace: () => import("./pages/shared.js"),      // « Analyse multi » (Courses): the same for a race of « Résultats »
@@ -211,6 +212,7 @@ function parseHash(hash = location.hash) {
     : head === "entrainements" ? "clubTrainings"
     : head === "suivi" || head === "mes-traces" || head === "famille" ? "track"
     : head === "envoi" ? "phoneSend"
+    : head === "chronoz" ? "chronoLink"
     : head === "analyses" || head === "analyse-carte" ? "mapAnalysis" : head === "analyse-orga" ? "analysisOrga"     // #/analyse-carte: the address until 2026-11-07
     : head === "orga-analyses" || head === "orga-competitions" || head === "orga-entrainements" ? "orgAnalyses"     // one list since 2026-11-04 (old addresses)
     : head === "orga" || head === "gerer" || head === "orga-gerer" ? "orgManage"     // Orga is its events (2026-11-12; « Gérer » the day before)
@@ -527,7 +529,7 @@ export function moduleMenus() {
 }
 // the routes outside the menus, by module (a view of a page in the menu, an address of before)
 const ROUTE_MODULE = { club: "stats", clubcompare: "stats", relays: "stats", ask: "stats", deposit: "orga",
-  orgManage: "orga", orgTracer: "orga", orgAnalyses: "orga", orgResults: "orga", orgStarts: "orga", orgDirect: "orga",
+  orgManage: "orga", chronoLink: "orga", orgTracer: "orga", orgAnalyses: "orga", orgResults: "orga", orgStarts: "orga", orgDirect: "orga",
   orgMapper: "carto", virtually: "pixel", ...Object.fromEntries(PIXEL_ROUTES.map((k) => [k, "pixel"])),
   agenda: "arena", provisional: "arena", splits: "arena", live: "arena", entry: "arena", myEntries: "arena", myMaps: "coach", clubTrainings: "coach", track: "coach" };
 /** Where a module opens: its first page (Arena: the competitions). */

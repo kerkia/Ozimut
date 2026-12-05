@@ -795,7 +795,18 @@ Ozimut's mark unchanged in a stopwatch's case — a crown on top, a pusher at 45
   optional « Ozimut connector » (`src/ui/net.js`, `close.js`): the app works without them.
 - `tools/chrono/t_mop_live.mjs` — the one test left here: what Chrono's MOP writer sends, read by the live relay
   (`live/src/mop.js`).
-- Orga's guide chapters « Chrono » (`content/guide.*.js`, administrators only) and the privacy page's « Chronométrage ».
+- Orga's guide chapters « Chronoz » and « L'application Chronoz » (`content/guide.*.js`, administrators only): since 2026-12-05
+  both are Chronoz's own manual, `chrono/doc/app.<lang>.js`, organised by station (`appDoc(kicker, parts)`: « Chronoz » an intro
+  slide then the parts posts and more, the other the parts start and app) — describe a station there, in Chronoz; and the
+  privacy page's « Chronométrage ».
+- **The app and Ozimut** (owner, 2026-12-05): `functions/_lib/chronokeys.js` links the desktop app to an account as a device link
+  (`POST /api/chrono/link` → a code; the signed-in page `#/chronoz?lien=<code>`, route `chronoLink`, `pages/chronolink.js`, its
+  texts Chronoz's own `chr.link.*`, says yes; the app's poll gets a device key once), R2 `chrono-link/<code>.json` (10 min) and
+  `chrono-keys/<uid>/<sha>.json` (dropped by account deletion); `GET /api/chrono/events` lists the events the key's account may
+  time (administrators only, as the tab), and the key opens `/api/chrono/<ev>/token|sync|live` as the session would. The gate
+  compares paths in lower case: its pattern for `/api/chrono/link/<code>` is lower case. The Chrono tab's « Lancer Chronoz »
+  (`pages/chrono.js launch`) opens `chronoz://open?ev=&base=&token=&seed=` (the event's key from `…/token`), which the installed
+  app (0.4+) takes; Chronoz's docs/design.md « The app and Ozimut » is the contract.
 
 Gone from here (2026-11-21): `chrono-app/`, `tools/chrono/t_*.mjs`, `docs/chrono/`, `i18n/chrono.*.js`,
 `content/chronoapp.*.js`, `site/assets/chrono.css`, the workflow `chrono-app.yml` and its rolling release (the download

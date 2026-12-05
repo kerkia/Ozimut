@@ -14,6 +14,7 @@ import { forgetSiteUser } from "../../_lib/sites.js";
 import { forgetUser as forgetAlbums } from "../../_lib/clubalbums.js";
 import { forgetShopUser } from "../../_lib/clubshop.js";
 import { forgetUser as forgetClubMaps } from "../../_lib/clubdoma.js";
+import { dropUser as dropChronoKeys } from "../../_lib/chronokeys.js";
 
 export const onRequestPost = withUser(async ({ request, env }, user) => {
   const b = await readBody(request);
@@ -191,6 +192,8 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
       await forgetUser(env, user.id);
     }
   } catch (e) { /* the account goes all the same */ }
+  // the Chronoz apps linked to the account (_lib/chronokeys.js)
+  try { if (env.BUCKET) await dropChronoKeys(env, user.id); } catch (e) { /* the account goes all the same */ }
   // the games' palmarès (api/games/scores.js): its own runs of every game, and its runs among everyone's best
   try {
     if (env.BUCKET) {

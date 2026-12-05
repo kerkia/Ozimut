@@ -27,12 +27,14 @@ export async function renderDoc(root) {
   const doc = await load();
   if (!doc) { root.textContent = "Chronoz"; return null; }
   document.title = doc.title;
-  // the name's O in the control flag's orange, as everywhere it is written
-  const title = esc(doc.title).replace("Ozimut", '<span class="brand-o">O</span>zimut');
+  const title = esc(doc.title);
+  // the sections grouped by their part (getting started, the stations, further, the application), in the parts' order
+  const parts = (doc.parts?.length ? doc.parts : [{ id: "", title: "" }]).map((pt) => ({ ...pt, sections: doc.sections.filter((s) => (s.part || "") === pt.id || !doc.parts?.length) }))
+    .filter((pt) => pt.sections.length);
   root.innerHTML = `<article class="chr-doc">
     <header class="chr-doc-head"><h1>${title}</h1><p class="lede">${esc(doc.lede)}</p></header>
-    <nav class="chr-doc-toc" aria-label="${esc(doc.title)}"><ol>${doc.sections.map((s) => `<li><a href="#${esc(s.id)}">${esc(s.title)}</a></li>`).join("")}</ol></nav>
-    ${doc.sections.map((s) => `<section class="chr-doc-sec" id="${esc(s.id)}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join("")}
+    <nav class="chr-doc-toc" aria-label="${esc(doc.title)}">${parts.map((pt) => `<div class="chr-doc-part"><h3>${esc(pt.title)}</h3><ol>${pt.sections.map((s) => `<li><a href="#${esc(s.id)}">${esc(s.title)}</a></li>`).join("")}</ol></div>`).join("")}</nav>
+    ${parts.map((pt) => `${pt.title ? `<h2 class="chr-doc-parth" id="part-${esc(pt.id)}">${esc(pt.title)}</h2>` : ""}${pt.sections.map((s) => `<section class="chr-doc-sec" id="${esc(s.id)}"><h2>${esc(s.title)}</h2>${s.html}</section>`).join("")}`).join("")}
   </article>`;
   // a wide table scrolls within the page on a phone
   root.querySelectorAll(".chr-doc-sec table").forEach((t) => {

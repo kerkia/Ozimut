@@ -15,7 +15,7 @@ import { rulesOf } from "../rules/index.js";
 import { takeRead, nowS } from "../model.js";
 import { clock } from "../times.js";
 import { makeDevices } from "./devices.js";
-import { makeNet } from "./net.js";
+import { makeNet, okCloud } from "./net.js";
 
 const POSTS = [
   { id: "prepare", icon: "wand", load: () => import("./prepare.js") },
@@ -41,7 +41,8 @@ function beep(kind) {
 
 /**
  * `opt`: `{ ev (the event's id), seed ({ name, date, country, type, club, race, place }: an Orga event's own description),
- * session (signed in on Ozimut), base, hubUrl, role, user (the operator's name) }`. Resolves to `{ ctx, stop() }`.
+ * session (signed in on Ozimut), base, hubUrl, role, user (the operator's name), cloud ({ url, token }: the event's copy on
+ * Ozimut, from the app's list of Ozimut's events or ozimut.com's « Lancer Chronoz ») }`. Resolves to `{ ctx, stop() }`.
  */
 export async function mountChrono(root, opt) {
   const store = await openEvent(opt.ev, { name: opt.seed?.name || "", date: opt.seed?.date || "" });
@@ -107,12 +108,18 @@ export async function mountChrono(root, opt) {
 
   // a new event takes the Orga event's description; the rules follow its country
   if (opt.session) await ctx.net.sync();
+  // the copy on Ozimut that a launch link or the app's list of Ozimut's events brings (standalone.js): taken when the event has
+  // none and from Ozimut's own addresses only, then caught up before anything else is written
+  if (opt.cloud?.token && !real.state.event.cloud?.token && okCloud(opt.cloud.url)) {
+    real.add("ev", { p: { cloud: { url: new URL(opt.cloud.url).origin, token: String(opt.cloud.token) } } }, ctx.by);
+    await ctx.net.sync();
+  }
   if (opt.seed && !real.state.event.name) {
     const s = opt.seed;
     real.add("ev", { p: { id: opt.ev, name: s.name || "", date: s.date || "", country: s.country || "FR", rules: String(s.country || "fr").toLowerCase(), type: s.form || (/score$/.test(s.type || "") ? "score" : s.type === "relay" ? "relay" : "individual"),
       club: s.club || "", place: s.place || "", race: s.race || null, timing: "si", startMode: "list", zero: 36000 } }, ctx.by);
   }
-  if (opt.session && real.state.event.name && !real.state.event.lan) real.add("ev", { p: { lan: newCode() } }, ctx.by);
+  if ((opt.session || opt.cloud) && real.state.event.name && !real.state.event.lan) real.add("ev", { p: { lan: newCode() } }, ctx.by);
   ctx.archive = (await kvGet(`archive:${ctx.rules().id}`)) || [];
 
   root.classList.add("chr");

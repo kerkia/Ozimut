@@ -10,6 +10,12 @@ import { toLive } from "../view.js";
 
 export const APP_PORT = 8377;
 
+/** The addresses whose copy of an event a station takes from a link (app/ozimut.mjs keeps the same list): Ozimut's own, and a
+ *  server of this computer (a test). Never another: an event's operations would go there. */
+export function okCloud(url) {
+  try { const u = new URL(url); return ["https://ozimut.com", "https://www.ozimut.com", "https://ocn.kerkia.com"].includes(u.origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(u.origin); } catch (e) { return false; }
+}
+
 /**
  * `ctx`: `{ ev, log (the log in use), view(), rules(), change() }`; `opt`: `{ base (the site's address, "" for this one),
  * session (true: the page is signed in on Ozimut), hubUrl (the hub that served the page) }`.

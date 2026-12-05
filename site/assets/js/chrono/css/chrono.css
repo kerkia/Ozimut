@@ -210,6 +210,10 @@
 /* the app's own page */
 .chr-home { max-width: 720px; margin: 40px auto; padding: 0 16px; } .chr-home h1 { margin: 0 0 4px; } .chr-home .brand-o { color: var(--flag); }
 .chr-home .chr-pick { grid-template-columns: 1fr auto; }
+.chr-home-title { display: flex; align-items: center; gap: 10px; }
+#chr-oz .chr-grid { grid-template-columns: 1fr auto; align-items: end; } #chr-oz select { width: 100%; }
+.chr-oz-code { font: 600 28px/1.2 ui-monospace, monospace; letter-spacing: 4px; margin: 8px 0; }
+.chr-oz-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
 @media (max-width: 900px) {
   .chr { height: auto; min-height: 80vh; }
@@ -304,6 +308,10 @@
 .chr-doc-toc { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 12px 16px; margin: 0 0 8px; }
 .chr-doc-toc ol { margin: 0; padding-left: 22px; columns: 2 260px; column-gap: 32px; }
 .chr-doc-toc li { margin: 3px 0; break-inside: avoid; }
+.chr-doc-toc { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 24px; } .chr-doc-toc ol { columns: auto; }
+.chr-doc-part h3 { margin: 0 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted, var(--ink)); }
+.chr-doc-parth { margin: 40px 0 0; padding: 6px 0; border-bottom: 3px solid var(--flag); font-size: 22px; }
+.chr-doc-parth + .chr-doc-sec { border-top: 0; margin-top: 10px; }
 .chr-doc-sec { border-top: 1px solid var(--border); margin-top: 26px; padding-top: 20px; scroll-margin-top: 12px; }
 .chr-doc-sec > h2 { margin: 0 0 10px; font-size: 21px; line-height: 1.25; }
 .chr-doc-sec h3 { margin: 20px 0 6px; font-size: 16px; }
