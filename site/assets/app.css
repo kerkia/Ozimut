@@ -5844,6 +5844,9 @@ table.bl-inv td { vertical-align: top; }
 .pub-state.later .pub-dot { background: var(--water); }
 .pub-state.none { border-left-color: var(--flag); }
 .pub-state.none .pub-dot { background: transparent; border: 2px solid var(--flag); }
+.pub-state .pub-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.pub-state .pub-plan-err { color: var(--danger, #b42318); flex-basis: 100%; }
+.pub-state .pub-plan-err:empty { display: none; }
 @media (max-width: 640px) { .pub-state { flex-wrap: wrap; } .pub-state > .btn { width: 100%; } }
 .wz-sum { display: grid; gap: 0; margin: 8px 0 0; }
 .wz-sum > div { display: grid; grid-template-columns: minmax(120px, 220px) 1fr auto; gap: 12px; align-items: start; padding: 8px 0; border-bottom: 1px solid var(--border); }

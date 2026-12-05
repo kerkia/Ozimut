@@ -5453,4 +5453,8 @@ export default {
   "od.res.none": "Diffusion en direct : rien reçu pour l'instant",
   "od.res.got": "Diffusion en direct : dernier envoi le {t}",
   "od.res.hint": "Les résultats reçus en direct sont publiés ici d'eux-mêmes, quelques minutes après chaque envoi ; « Publier maintenant » le fait tout de suite.",
+  "sh.st.schedule": "Programmer…",
+  "sh.st.schedule.ok": "Programmer",
+  "sh.st.unschedule": "Annuler la programmation",
+  "sh.st.schedule.confirm": "L'analyse sera retirée tout de suite et ne s'ouvrira à nouveau que le {when}. Continuer ?",
 };

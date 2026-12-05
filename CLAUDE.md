@@ -1108,7 +1108,7 @@ access step in the sign-up's or the analysis's assistant; the sign-up page only 
 (« code de l'entraînement », below); **the state on top of the page** (`.pub-state`): the sign-up's « Inscriptions ouvertes /
 fermées / pas encore ouvertes » with « Fermer » / « Rouvrir les inscriptions » (`trainreg.js #ct-toggle`; the page's « open »
 checkbox gone, the phone panel keeps its own), the analysis's « Analyse publiée / non publiée / Publication programmée le … » with
-« Publier maintenant » / « Dépublier » (`shared.js stateLine`; the publication card no longer says it); the analysis assistant's
+each state with the two ways to the others (owner, 2026-12-05): not published « Publier maintenant » / « Programmer… », scheduled « Publier maintenant » / « Annuler la programmation », published « Dépublier » / « Programmer… » (confirmed: taken off until then) — « Programmer… » opens a day and a time in the line itself (`shared.js stateLine`; the publication card no longer says it); the analysis assistant's
 last step chooses « Maintenant » or « Plus tard, le [date] à [heure] » (an `<input type="time">`, the page's too) and one
 « Publier »; the organisers' « Inviter une personne » on an analysis is gone (the event's code does it; the runners' own sharing
 stays); the events list's « Équipe n » chip shows only while someone asks to join; a new event's « Analyse » tab draws the analysis

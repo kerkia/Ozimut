@@ -6498,4 +6498,8 @@ export default {
   "od.res.none": "Liveübertragung: noch nichts empfangen",
   "od.res.got": "Liveübertragung: zuletzt gesendet am {t}",
   "od.res.hint": "Die live empfangenen Ergebnisse werden hier von selbst veröffentlicht, einige Minuten nach jeder Sendung; „Jetzt veröffentlichen“ tut es sofort.",
+  "sh.st.schedule": "Planen…",
+  "sh.st.schedule.ok": "Planen",
+  "sh.st.unschedule": "Planung aufheben",
+  "sh.st.schedule.confirm": "Die Analyse wird sofort zurückgezogen und öffnet sich erst am {when} wieder. Fortfahren?",
 };

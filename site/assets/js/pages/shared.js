@@ -1130,24 +1130,36 @@ async function managePage(main, id, data, race, embed = false) {
     stateLine();
   }
   // ---- the line under the head: published or not, said plainly, with the button that changes it (owner, 2026-12-04)
-  function stateLine() {
+  // three states, each with the two ways to the others (owner, 2026-12-05): not published → publish now | schedule; scheduled →
+  // publish now | cancel the schedule; published → unpublish | schedule (taken off until then). « Programmer… » opens the day and
+  // the time in the line itself.
+  function stateLine(plan = false) {
     const box = $("#sh-m-pubstate"), ready = A.courses.length > 0 || pendingCount() > 0;
-    const when = A.draft && A.openAt ? fmtWhen(A.openAt) : "";
+    const when = A.draft && A.openAt ? fmtWhen(A.openAt) : "", at = atValue(A);
     box.className = `pub-state ${A.draft ? (when ? "later" : "off") : "on"}`;
     box.hidden = !!wiz;
+    const dis = raw(ready ? "" : "disabled");
     box.innerHTML = html`<span class="pub-dot" aria-hidden="true"></span>
       <div class="pub-text"><b>${A.draft ? (when ? t("sh.st.later", { when }) : t("sh.st.draft")) : t("sh.st.live")}</b>
         <span class="muted">${A.draft ? (when ? t("sh.st.later.hint", { where: t("sh.m.where") }) : t(ready ? "sh.st.draft.hint" : "sh.m.draft.empty"))
-          : t(`sh.m.live.${A.vis === "club" && A.code ? "clubCode" : A.vis}`, { where: t("sh.m.where") })}</span></div>
-      ${A.draft ? html`<button type="button" class="btn btn-primary" id="sh-st-pub" ${raw(ready ? "" : "disabled")}>${t("sh.wz.pubNow")}</button>`
-        : html`<button type="button" class="btn" id="sh-st-unpub">${t("sh.st.unpublish")}</button>`}`;
+          : t(`sh.m.live.${A.vis === "club" && A.code ? "clubCode" : A.vis}`, { where: t("sh.m.where") })}</span>
+        ${plan ? html`<span class="pub-plan"><input type="date" id="sh-st-day" value="${at.day}" aria-label="${t("sh.m.atDay")}" title="${t("sh.m.atDay")}">
+          <span>${t("sh.m.atJoin")}</span><input type="time" id="sh-st-time" class="sh-s-time" value="${at.time}" step="300" aria-label="${t("sh.m.atTime")}" title="${t("sh.m.atTime")}">
+          <button type="button" class="btn btn-primary" id="sh-st-planok">${t("sh.st.schedule.ok")}</button>
+          <button type="button" class="btn" id="sh-st-plancancel">${t("sh.cancel")}</button>
+          <span class="pub-plan-err" id="sh-st-planerr" role="alert"></span></span>` : ""}</div>
+      ${plan ? "" : A.draft ? html`<button type="button" class="btn btn-primary" id="sh-st-pub" ${dis}>${t("sh.wz.pubNow")}</button>
+        ${when ? html`<button type="button" class="btn" id="sh-st-unplan">${t("sh.st.unschedule")}</button>`
+          : html`<button type="button" class="btn" id="sh-st-plan" ${dis}>${t("sh.st.schedule")}</button>`}`
+        : html`<button type="button" class="btn" id="sh-st-unpub">${t("sh.st.unpublish")}</button>
+        <button type="button" class="btn" id="sh-st-plan">${t("sh.st.schedule")}</button>`}`;
     const set = async (b, body) => {
       b.disabled = true;
       try {
-        if (body.draft === false && pendingCount()) {
+        if ((body.draft === false || body.openAt) && pendingCount()) {
           if (!(await addImport())) throw Object.assign(new Error(imp.note || t("sh.ocad.none")), { shown: true });
         }
-        if (body.draft === false && !A.courses.length) throw Object.assign(new Error(t("sh.m.draft.empty")), { shown: true });
+        if ((body.draft === false || body.openAt) && !A.courses.length) throw Object.assign(new Error(t("sh.m.draft.empty")), { shown: true });
         const r = await api(`/${id}`, { method: "PUT", body, key: keyOf(id) });
         Object.assign(A, r.analysis);
         if (imported) { imported = false; await reload(); } else { head(); pubCard(); optsCard(); statsCard(); }
@@ -1157,6 +1169,16 @@ async function managePage(main, id, data, race, embed = false) {
     $("#sh-st-unpub", box)?.addEventListener("click", async (e) => {
       const b = e.currentTarget;
       if (await confirmBox(t("sh.m.unpublish.confirm"), { ok: t("sh.st.unpublish") })) set(b, { draft: true, openAt: null });
+    });
+    $("#sh-st-unplan", box)?.addEventListener("click", (e) => set(e.currentTarget, { draft: true, openAt: null }));
+    $("#sh-st-plan", box)?.addEventListener("click", () => { stateLine(true); $("#sh-st-day", box)?.focus(); });
+    $("#sh-st-plancancel", box)?.addEventListener("click", () => stateLine());
+    $("#sh-st-planok", box)?.addEventListener("click", async (e) => {
+      const b = e.currentTarget, day = $("#sh-st-day", box).value, time = parseTime($("#sh-st-time", box).value);
+      const d = day && time ? new Date(`${day}T${time}`) : null;
+      if (!d || !(d.getTime() > Date.now())) { $("#sh-st-planerr", box).textContent = t("sh.m.atFuture"); $(day ? "#sh-st-time" : "#sh-st-day", box).focus(); return; }
+      if (!A.draft && !(await confirmBox(t("sh.st.schedule.confirm", { when: fmtWhen(d.toISOString()) }), { ok: t("sh.st.schedule.ok") }))) return;
+      set(b, { draft: true, openAt: d.toISOString() });
     });
   }
 

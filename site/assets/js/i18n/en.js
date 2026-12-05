@@ -6283,4 +6283,8 @@ export default {
   "od.res.none": "Live broadcast: nothing received yet",
   "od.res.got": "Live broadcast: last sent on {t}",
   "od.res.hint": "The results received live are published here by themselves, a few minutes after each sending; “Publish now” does it at once.",
+  "sh.st.schedule": "Schedule…",
+  "sh.st.schedule.ok": "Schedule",
+  "sh.st.unschedule": "Cancel the schedule",
+  "sh.st.schedule.confirm": "The analysis will be taken offline now and will open again only on {when}. Continue?",
 };

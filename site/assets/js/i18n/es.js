@@ -6498,4 +6498,8 @@ export default {
   "od.res.none": "Emisión en directo: aún no se ha recibido nada",
   "od.res.got": "Emisión en directo: último envío el {t}",
   "od.res.hint": "Los resultados recibidos en directo se publican aquí solos, unos minutos después de cada envío; «Publicar ahora» lo hace en el acto.",
+  "sh.st.schedule": "Programar…",
+  "sh.st.schedule.ok": "Programar",
+  "sh.st.unschedule": "Anular la programación",
+  "sh.st.schedule.confirm": "El análisis se retirará ahora y no volverá a abrirse hasta el {when}. ¿Continuar?",
 };
