@@ -122,6 +122,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
     <div class="filters sp-views" id="sp-views"></div>`}
     <div id="sp-check"></div>
     <div id="sp-body"></div>`;
+  document.dispatchEvent(new Event("ocn:bar-title"));
   if (!withSplits.some((r) => r.key === query.course)) {
     $("#sp-body").innerHTML = html`<div class="card"><div class="empty">${query.course === local.LOCAL
       ? html`${t("dep.gone")} <a href="${depositLink()}">${t("dep.title")}</a>` : html`${t("ra.gone")} <a href="${LANDING}">${t("nav.raceAnalysis")}</a>`}</div></div>`;

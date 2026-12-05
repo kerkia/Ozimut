@@ -602,6 +602,7 @@ async function eventPage(main, id, q) {
     ${pending ? html`<div class="notice">${t(ev.linkWait === "club" ? "mg.link.pendingClub" : "mg.link.pending", { name: D.competition?.name || "" })}</div>` : ""}
     <nav class="page-tabs mg-tabs" role="tablist">${tabs.map((k) => html`<a role="tab" aria-selected="${k === tab}" href="${href({ ev: ev.id, onglet: k })}">${tabLabel(k)}${tabBeta(k)}${k === "equipe" && D.requests.length ? html` <span class="mg-badge">${D.requests.length}</span>` : ""}</a>`)}</nav>
     <div id="mg-panel" class="mg-panel"></div>`;
+  document.dispatchEvent(new Event("ocn:bar-title"));
   // each event's state on the tab shown, in the chooser (it replaced the list of trainings, which said it: owner, 2026-12-05)
   if (others.length > 1) states().then((S) => {
     const sel = $("#mg-switch");
@@ -611,7 +612,14 @@ async function eventPage(main, id, q) {
       if (e && tabsOf(e).includes(tab)) o.textContent = opt(e, stateOf(e, tab, S).note);
     }
   }).catch(() => {});
-  $("#mg-switch")?.addEventListener("change", (e) => { const o = others.find((x) => x.id === e.target.value); location.hash = href({ ev: o.id, onglet: tabsOf(o).includes(tab) ? tab : defaultTab(o) }); });
+  // another event chosen: the page cleared at once (owner, 2026-12-05: the event before stayed in sight while the next one
+  // loaded, under the new name, and looked like nothing had changed)
+  $("#mg-switch")?.addEventListener("change", (e) => {
+    const o = others.find((x) => x.id === e.target.value);
+    const p = $("#mg-panel");
+    if (p) p.innerHTML = html`<div class="boot"><div class="spinner"></div></div>`;
+    location.hash = href({ ev: o.id, onglet: tabsOf(o).includes(tab) ? tab : defaultTab(o) });
+  });
   $("#mg-edit").addEventListener("click", () => editDialog(D));
   const panel = $("#mg-panel");
   if (tab === "equipe") return teamTab(panel, D);

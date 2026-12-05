@@ -190,6 +190,7 @@ async function race(main, id, wanted, arg) {
         <section class="card lv-card"><div class="table-wrap" id="lv-rows"><div class="empty">${t("lv.loading")}</div></div></section>
       </div>
     </div>`;
+  document.dispatchEvent(new Event("ocn:bar-title"));
 
   // runners of this site by name, to recognise them: [runner…] per name key
   await data.bootPrivate({ fr: sees("FR") });

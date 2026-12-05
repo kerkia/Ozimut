@@ -5117,6 +5117,10 @@ html.vt-fs-on, html.vt-fs-on body { overflow: hidden; }
 #nav .bar-race h1 { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset; }
 #nav .bar-race .lede, #nav .bar-race .lv-sub { margin: 0; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #nav .bar-race .btn { flex: none; }
+/* the results page: its title and line, the organiser's site beside them (owner, 2026-12-05) */
+.race-head .bar-race:has(> .bar-race-t) { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; min-width: 0; }
+#nav .bar-race:has(> .bar-race-t) { flex-direction: row; flex-wrap: nowrap; }
+#nav .bar-race-t { display: flex; flex-direction: column; min-width: 0; }
 .page-tabs.mg-tabs a { font-size: 15px; font-weight: 600; color: var(--ink-2); padding: 10px 14px; border-bottom: 2px solid transparent; margin-bottom: -1px;
   white-space: nowrap; text-decoration: none; }
 .page-tabs.mg-tabs a:hover { color: var(--ink); }
@@ -5735,6 +5739,8 @@ table.bl-inv td { vertical-align: top; }
 .ct-people + h3 { margin-top: 14px; }
 .ct-manage { padding: 4px 14px 14px; }
 .ct-manage .ct-wrap { max-width: none; }
+/* in an Orga event, the sign-up takes the tabs' whole width, as the other tabs do (owner, 2026-12-05) */
+.mg-panel .ct-wrap { max-width: none; }
 @media (max-width: 760px) { .ct-grid { grid-template-columns: 1fr; } .ct-manage { padding: 4px 8px 10px; } .ct-link .mg-share input { flex-basis: 100%; } }
 .ct-m h3 { margin: 12px 0 6px; font-size: 14px; }
 .ct-m-link { gap: 8px; }

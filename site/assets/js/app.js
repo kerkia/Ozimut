@@ -835,12 +835,19 @@ document.addEventListener("change", (e) => { if (e.target.id === "method-pick") 
  *  tabs ([data-bar-tabs]) are the page's own menu (pageMenu). The way back to the list is the module's name in the bar. */
 function placeBarTabs(main, r) {
   // (the page before's, lent again when the bar was drawn for this page while it still showed)
-  if (barTabs?.el.closest("#nav")) barTabs.el.remove();
-  barTabs = null;
-  $(".topbar-inner")?.classList.remove("bar-titled");
+  if (barTabs && !barTabs.home.isConnected) {
+    if (barTabs.el.closest("#nav")) barTabs.el.remove();
+    barTabs = null;
+    $(".topbar-inner")?.classList.remove("bar-titled");
+  }
+  if (barTabs) return;                                   // placed as soon as the page drew it (« ocn:bar-title »)
   if (r.route !== "modtiles" && pageMenu(main, r)) return;
+  placeTitle(main);
+}
+function placeTitle(main) {
   const el = $("[data-bar-title]", main), nav = $("#nav");
-  if (!el || !nav || narrow()) return;
+  if (!el || !nav || narrow() || nav.contains(el)) return;
+  if (barTabs?.el.closest("#nav")) barTabs.el.remove();
   const home = document.createComment("bar-title");
   el.before(home);
   barTabs = { el, home };
@@ -848,6 +855,9 @@ function placeBarTabs(main, r) {
   $(".topbar-inner")?.classList.add("bar-titled");
   fitNav();
 }
+// a page that goes on loading once drawn (Orga's event: its tab's content) sends its title to the bar at once, not when it is
+// done (owner, 2026-12-05: the event's name showed under the bar, then jumped into it a second or two later)
+document.addEventListener("ocn:bar-title", () => placeTitle($("#main")));
 
 /** On a phone (owner, 2026-10-30: the bar's folded menu stayed open, came twice, would not close on a tap beside it) a race's
  *  tabs and Stats' pages are a menu in the page: its button before the race's name, or before the page's tabs, the current

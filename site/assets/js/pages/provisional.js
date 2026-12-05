@@ -203,10 +203,10 @@ async function detail(main, idx, query) {
   // the race's name and line in the bar, its tabs under it (owner, 2026-12-05; app.placeBarTabs); the way back to Arena's list —
   // which comes back where it was (agenda.js memo) — is Arena's name in the bar
   main.innerHTML = html`
-    <div class="page-head race-head"><div data-bar-title class="bar-race"><h1>${race.name}</h1>
+    <div class="page-head race-head"><div data-bar-title class="bar-race"><div class="bar-race-t"><h1>${race.name}</h1>
       <p class="lede">${fmtDate(race.date_iso)} · ${parts(race.place, race.org, fmtFormat(race.epreuve), fmtFormat(race.terrain))}</p></div>
+      ${race.site ? html`<a class="btn btn-sm bar-race-act" href="${race.site}" target="_blank" rel="noopener">${t("prov.site")} ↗</a>` : ""}</div>
       <div class="row" style="gap:8px">${tracking.button(track)}
-        ${race.site ? html`<a class="btn btn-sm" href="${race.site}" target="_blank" rel="noopener">${t("prov.site")} ↗</a>` : ""}
         ${race.ffco_id ? html`<a class="btn btn-sm" href="https://cn.ffcorientation.fr/course/${race.ffco_id}/" target="_blank" rel="noopener">${t("prov.officialPage")}</a>` : ""}</div></div>
     ${withSplits.length ? html`<div data-bar-tabs>${raceTabs(race.key, true, {}, isScoreRace(race, withSplits))}</div>` : ""}
     ${race.ongoing ? html`<p class="beta-note">${tn("prov.ongoingNote", race.ongoing)}</p>` : ""}
@@ -228,6 +228,7 @@ async function detail(main, idx, query) {
         <td class="r num">${d.classes ? fmt(d.classes.length) : "—"}</td>
         <td class="num" style="font-size:12px">${when(d.found)}</td><td class="num" style="font-size:12px">${when(d.changed)}</td></tr>`)}</tbody></table></div>
       ${race.docs.length ? "" : html`<div class="empty">${t("prov.noDoc")}</div>`}</details>` : ""}`;
+  document.dispatchEvent(new Event("ocn:bar-title"));
   if (!docs.length) return { title: race.name };
   // a runner's name opens their window (runnerpop.js): Arena's pages never lead to Stats' runner page (owner, 2026-10-30)
   const raceTerrain = TERRAIN_CODE[race.terrain] || "For";
