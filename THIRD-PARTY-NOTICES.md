@@ -114,6 +114,10 @@ club's copy supplied by the owner on 2026-12-05), taken out of the Word file unc
 logos cleared, `fond-vide.jpg`): FFCO's property, used for what the template is for — a French organiser's race
 announcement (Orga › « Annonce », owner's decision). Not under the repository's licence.
 
+From the same file, the logos an announcement starts with (owner, 2026-12-05; each removable by the organisers): the Agence
+nationale du Sport (`logo-ans.jpg`) and the Office national des forêts (`logo-onf.jpg`) in the partners' band, the « Forêt
+d'exception » label (`logo-foret-exception.png`) beside the rules — their owners' marks, not under the repository's licence.
+
 ### Textures (`site/assets/textures/virtually/`)
 
 All from CC0 1.0 sources (public domain dedication), made into WebP by `tools/virtually/textures.py`,

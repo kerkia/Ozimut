@@ -18,6 +18,7 @@ const pt = (css) => { const m = /^([\d.]+)(pt|px)$/.exec(css || ""); return m ? 
 function toHtml(paras) {
   const P = paras?.length ? paras : [{ r: [] }];
   return P.map((p) => {
+    if (p.img?.data) return `<div data-img="1" style="text-align:${{ center: "center", right: "right" }[p.al] || "left"}${p.ind ? `;margin-left:${p.ind}pt` : ""}"><img src="${X(p.img.data)}" data-w="${p.img.w || 0}" data-h="${p.img.h || 0}" style="height:${p.img.ht || 54}pt" alt=""></div>`;
     const st = `${p.al && p.al !== "left" ? `text-align:${p.al === "both" ? "justify" : p.al};` : ""}${p.ind ? `margin-left:${p.ind}pt;` : ""}`;
     const inner = (p.r || []).map((r) => {
       const s = `${r.b ? "font-weight:700;" : ""}${r.i ? "font-style:italic;" : ""}${r.u ? "text-decoration:underline;" : ""}${r.c && r.c !== "000000" ? `color:#${r.c};` : ""}${r.s ? `font-size:${r.s}pt;` : ""}`;
@@ -50,7 +51,18 @@ function read(box) {
       if (n.nodeType === 3) { if (n.nodeValue) add(n.nodeValue.replace(/[\r\n]+/g, " "), st); continue; }
       if (n.nodeType !== 1) continue;
       const tag = n.tagName;
-      if (tag === "BR") { start(blockEl); continue; }
+      if (tag === "BR") { if (n.nextSibling) start(blockEl); continue; }   // a block's last <br> only keeps an empty line open
+      if (tag === "IMG") {
+        const src = n.getAttribute("src") || "";
+        if (/^data:image\//.test(src)) {
+          const s = blockEl?.style || {};
+          if (cur && !cur.r.length && out[out.length - 1] === cur) out.pop();   // the block opened for the picture
+          out.push({ al: { center: "center", right: "right" }[s.textAlign] || "left", ind: pt(s.marginLeft) || 0, r: [],
+            img: { data: src, w: +n.dataset.w || n.naturalWidth || 1, h: +n.dataset.h || n.naturalHeight || 1, ht: pt(n.style.height) || 54 } });
+          cur = null;
+        }
+        continue;
+      }
       const block = /^(DIV|P|LI|H\d|BLOCKQUOTE|UL|OL|TABLE|TR)$/.test(tag);
       const s = n.style, c = { ...st };
       if (/^(B|STRONG)$/.test(tag) || +s.fontWeight >= 600 || s.fontWeight === "bold") c.b = true;
@@ -67,12 +79,12 @@ function read(box) {
   };
   walk(box, { b: false, i: false, u: false, c: "", s: 0 }, null);
   // the empty paragraph a box always keeps
-  while (out.length && !out[out.length - 1].r.some((r) => r.t.trim())) out.pop();
+  while (out.length && !out[out.length - 1].img && !out[out.length - 1].r.some((r) => r.t.trim())) out.pop();
   return out.map((p) => ({ ...p, r: p.r.filter((r) => r.t) }));
 }
 
 /** A rich field in `host`: { get() → paragraphs }. */
-export function richField(host, paras, { colors, sizes, rows = 5 }) {
+export function richField(host, paras, { colors, sizes, rows = 5, onImage }) {
   const sw = (c) => html`<button type="button" class="rt-sw" data-color="${c}" style="background:#${c}" title="#${c}"></button>`;
   host.innerHTML = html`<div class="rt">
     <div class="rt-bar" role="toolbar">
@@ -89,6 +101,8 @@ export function richField(host, paras, { colors, sizes, rows = 5 }) {
       <button type="button" class="btn btn-sm" data-ind="1" title="${t("rt.indent")}">⇥</button>
       <button type="button" class="btn btn-sm" data-boxp title="${t("rt.box")}">▭</button>
       <button type="button" class="btn btn-sm" data-clear title="${t("rt.clear")}">✕</button>
+      ${onImage ? html`<span class="rt-sep"></span><label class="btn btn-sm" title="${t("rt.image")}">🖼<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-imgfile hidden></label>
+        <button type="button" class="btn btn-sm" data-imgsz="-1" title="${t("rt.smaller")}" hidden>−</button><button type="button" class="btn btn-sm" data-imgsz="1" title="${t("rt.bigger")}" hidden>+</button>` : ""}
     </div>
     <div class="rt-box" contenteditable="true" spellcheck="true" style="min-height:${rows * 1.4}em">${raw(toHtml(paras))}</div></div>`;
   const box = $(".rt-box", host);
@@ -131,6 +145,36 @@ export function richField(host, paras, { colors, sizes, rows = 5 }) {
   $$("[data-ind]", host).forEach((b) => b.addEventListener("mousedown", (e) => { e.preventDefault(); back(); for (const d of blocks()) { const v = Math.max(0, Math.min(240, (pt(d.style.marginLeft) || 0) + 18 * +b.dataset.ind)); d.style.marginLeft = v ? `${v}pt` : ""; } }));
   $("[data-boxp]", host).addEventListener("mousedown", (e) => { e.preventDefault(); back(); const B = blocks(), on = !B.every((d) => d.dataset.box === "1"); for (const d of B) { if (on) d.dataset.box = "1"; else delete d.dataset.box; } });
   $("[data-clear]", host).addEventListener("mousedown", (e) => { e.preventDefault(); cmd("removeFormat"); });
+  // a picture: inserted in a paragraph of its own (right-aligned, as a label's logo), chosen by a click, made larger or smaller
+  let selImg = null;
+  const pick = (im) => {
+    for (const x of $$("img.sel", box)) x.classList.toggle("sel", false);
+    selImg = im;
+    if (im) { im.classList.add("sel"); const r = document.createRange(); r.selectNodeContents(im.parentElement); const s = getSelection(); s.removeAllRanges(); s.addRange(r); saved = r.cloneRange(); }
+    for (const b of $$("[data-imgsz]", host)) b.hidden = !im;
+  };
+  box.addEventListener("click", (e) => pick(e.target.tagName === "IMG" ? e.target : null));
+  $$("[data-imgsz]", host).forEach((b) => b.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    if (!selImg?.isConnected) return pick(null);
+    selImg.style.height = `${Math.max(16, Math.min(200, (pt(selImg.style.height) || 54) + 10 * +b.dataset.imgsz))}pt`;
+  }));
+  $("[data-imgfile]", host)?.addEventListener("change", async (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    const l = await onImage(f).catch(() => null);
+    if (!l) return;
+    back();
+    const d = document.createElement("div");
+    d.dataset.img = "1"; d.style.textAlign = "right";
+    const im = document.createElement("img");
+    im.src = l.data; im.dataset.w = l.w; im.dataset.h = l.h; im.style.height = "54pt"; im.alt = "";
+    d.appendChild(im);
+    const at = blocks()[0];
+    if (at) at.after(d); else box.appendChild(d);
+    pick(im);
+  });
   // what is pasted: its text and simple marks only
   box.addEventListener("paste", (e) => {
     const h = e.clipboardData?.getData("text/html"), txt = e.clipboardData?.getData("text/plain");

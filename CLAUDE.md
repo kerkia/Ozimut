@@ -1162,6 +1162,13 @@ and Word page by page beside the template's. Kept with the event: `GET|PUT /api/
 `events-annonce/<id>.json` (4 MB with the logos, resized to 800 px in the browser), deleted with the event. Texts: area
 `i18n/annonce.*.js` (also the rich field's `rt.*`). The document's words follow the site's language. Not done: a mini-site of the
 competition (proposal of 2026-12-05); FFCO's backgrounds for the other levels.
+**Its defaults and editing** (owner, the same evening): a new announcement starts with the template's rules (`annonce.js
+defaultRules`, keys `ann.r.*`: the course-choice restrictions, the non-members' conditions with FFCO's three forms, nature,
+ONF, Natura 2000, ticks, the « Forêt d'exception » logo right-aligned before « Merci… » — « Remettre le texte du modèle » puts them
+back) and the partners' band with the ANS and ONF logos (`defaults()`, the logos in `site/assets/annonce/logo-*`); the rich fields
+take pictures (a paragraph `{ al, img: { data, w, h, ht } }`, 🖼 in the toolbar, a click chooses it, − / + its height); the partners
+have a step of their own (drop or choose many, 40 at most, 500 px, reordered by ‹ ›). Reopened, the assistant lets any step be
+opened in any order (`wizard`'s `open`).
 **The demo websites from the admin page** (owner, 2026-12-05): Administration › « Démo » lists `site/assets/sites/demo/`'s sites
 with a button for each state and language (`?etat=avant|pendant|apres`, `?lang=`) and, for a club with a members' area, the
 member's view and the area (`?vue=membre`).

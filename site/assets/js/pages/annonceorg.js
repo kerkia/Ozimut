@@ -6,11 +6,11 @@
 // typed is kept with the event (GET|PUT /api/events/<id>/annonce), its logos inside, resized here.
 import { html, raw, $, $$ } from "../util.js";
 import { t, loadArea } from "../i18n.js";
-import { alertBox } from "../askbox.js";
+import { alertBox, confirmBox } from "../askbox.js";
 import { wizard, seen, markSeen } from "../wizard.js";
 import { richField } from "../richtext.js";
 import { FONTSOURCE } from "../vendor.js";
-import { upgrade, prefill, previewInto, docxBlob, pdfBlob, save, FIELDS, KINDS, LEVELS, COLORS, SIZES, shown, check, crossChecks, LOGO_FFCO, LOGO_COPIED } from "../annonce.js";
+import { upgrade, prefill, defaults, previewInto, docxBlob, pdfBlob, save, FIELDS, KINDS, LEVELS, COLORS, SIZES, shown, check, crossChecks, LOGO_FFCO, LOGO_COPIED } from "../annonce.js";
 
 const api = async (id, body) => {
   const r = await fetch(`api/events/${encodeURIComponent(id)}/annonce`, { method: body ? "PUT" : "GET", credentials: "same-origin", cache: "no-store",
@@ -22,11 +22,11 @@ const api = async (id, body) => {
 const errText = (e) => (e.code === "too large" ? t("ann.err.large") : t("ann.err.save", { e: e.message || "" }));
 
 /** A logo chosen on the device, as a PNG (or a JPEG for a photograph) of 800 px at most: { data, w, h }. */
-async function logoOf(file) {
+async function logoOf(file, max = 800) {
   const url = URL.createObjectURL(file);
   try {
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.max(1, Math.round(img.naturalWidth * k)), h = Math.max(1, Math.round(img.naturalHeight * k));
     const c = document.createElement("canvas");
     c.width = w; c.height = h;
     c.getContext("2d").drawImage(img, 0, 0, w, h);
@@ -60,6 +60,9 @@ export async function render(panel, D, race) {
       courses = (r?.analysis?.courses || r?.courses || []).map((c) => ({ name: c.name }));
     }
     a = prefill(ev, race?.e || null, courses);
+    // the template's rules and logos to start from
+    const d = await defaults().catch(() => null);
+    if (d) { a.rules = d.rules; a.logos.partners = d.partners; }
   }
   a = upgrade(a);
   const keep = async () => { const r = await api(ev.id, a); a.updated = r.updated; stored = true; };
@@ -121,7 +124,7 @@ export async function render(panel, D, race) {
   const rich = {};
   /** A long field: the rich editor. */
   const R = (k, label, hint) => html`<div class="field ann-wide"><span>${label}</span>${hint ? html`<small class="muted">${hint}</small>` : ""}<div data-rich="${k}"></div></div>`;
-  const mountRich = (body) => { for (const el of $$("[data-rich]", body)) rich[el.dataset.rich] = richField(el, get(el.dataset.rich), { colors: COLORS, sizes: SIZES }); };
+  const mountRich = (body) => { for (const el of $$("[data-rich]", body)) rich[el.dataset.rich] = richField(el, get(el.dataset.rich), { colors: COLORS, sizes: SIZES, onImage: (f) => logoOf(f, 500) }); };
   const readRich = (body) => { for (const el of $$("[data-rich]", body)) set(el.dataset.rich, rich[el.dataset.rich].get()); };
   const leaveAll = async () => { const b = $(".wz-body", panel); readFields(b); readRich(b); await keep(); };
   const checkAll = (step) => () => { const b = $(".wz-body", panel), e = badField(b); if (e) return e; readFields(b); const x = crossChecks(a).find((c) => c.step === step && c.err); return x ? x.text : null; };
@@ -245,20 +248,44 @@ export async function render(panel, D, race) {
       }, check: checkAll("more"), leave: leaveAll },
       { key: "rules", label: t("ann.st.rules"), draw(body) {
         const draw = () => {
-          body.innerHTML = html`<p class="muted">${t("ann.st.rules.lede")}</p>${R("rules", t("ann.s.rules"))}${R("extra", t("ann.s.extra"))}
-            <div class="field"><span>${t("ann.f.partners")}</span><small class="muted">${t("ann.f.partners.hint")}</small>
-              <div class="ann-partners-edit">${a.logos.partners.map((l, i) => html`<span class="ann-plogo"><img src="${l.data}" alt=""><button type="button" class="btn btn-sm" data-pdel="${i}" title="${t("ann.logo.remove")}">✕</button></span>`)}
-              <label class="btn btn-sm">+ ${t("ann.logo.add")}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="ann-pfile" multiple hidden></label></div></div>`;
+          body.innerHTML = html`<p class="muted">${t("ann.st.rules.lede")}</p>${R("rules", t("ann.s.rules"), t("ann.f.rules.hint"))}
+            <button type="button" class="btn btn-sm" id="ann-rreset">${t("ann.f.rules.reset")}</button>
+            ${R("extra", t("ann.s.extra"))}`;
           mountRich(body);
-          $("#ann-pfile", body).addEventListener("change", async (e) => {
+          $("#ann-rreset", body).addEventListener("click", async () => {
+            if (!await confirmBox(t("ann.f.rules.resetAsk"), { ok: t("ann.f.rules.reset") })) return;
             readRich(body);
-            for (const f of [...e.target.files].slice(0, 16 - a.logos.partners.length)) { const l = await logoOf(f).catch(() => null); if (l) a.logos.partners.push(l); }
+            a.rules = (await defaults()).rules;
             draw();
           });
-          $$("[data-pdel]", body).forEach((b) => b.addEventListener("click", () => { readRich(body); a.logos.partners.splice(Number(b.dataset.pdel), 1); draw(); }));
         };
         draw();
       }, leave: leaveAll },
+      { key: "partners", label: t("ann.st.partners"), draw(body) {
+        const draw = () => {
+          const P = a.logos.partners;
+          body.innerHTML = html`<p class="muted">${t("ann.f.partners.hint")}</p>
+            <div class="ann-drop" id="ann-pdrop">${t("ann.f.partners.drop")}
+              <label class="btn btn-sm btn-primary">+ ${t("ann.logo.add")}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="ann-pfile" multiple hidden></label></div>
+            <p class="muted">${t("ann.f.partners.count", { n: String(P.length) })}</p>
+            <div class="ann-band">${P.map((l, i) => html`<span class="ann-plogo"><img src="${l.data}" alt="">
+              <span class="row"><button type="button" class="btn btn-sm" data-pmove="${i}:-1" title="${t("ann.logo.left")}" ${raw(i ? "" : "disabled")}>‹</button>
+              <button type="button" class="btn btn-sm" data-pdel="${i}" title="${t("ann.logo.remove")}">✕</button>
+              <button type="button" class="btn btn-sm" data-pmove="${i}:1" title="${t("ann.logo.right")}" ${raw(i < P.length - 1 ? "" : "disabled")}>›</button></span></span>`)}</div>`;
+          const add = async (files) => {
+            for (const f of [...files].filter((x) => /^image\//.test(x.type)).slice(0, 40 - P.length)) { const l = await logoOf(f, 500).catch(() => null); if (l) P.push(l); }
+            draw();
+          };
+          $("#ann-pfile", body).addEventListener("change", (e) => add(e.target.files));
+          const drop = $("#ann-pdrop", body);
+          drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+          drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+          drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); add(e.dataTransfer.files); });
+          $$("[data-pdel]", body).forEach((b) => b.addEventListener("click", () => { P.splice(Number(b.dataset.pdel), 1); draw(); }));
+          $$("[data-pmove]", body).forEach((b) => b.addEventListener("click", () => { const [i, d] = b.dataset.pmove.split(":").map(Number); [P[i], P[i + d]] = [P[i + d], P[i]]; draw(); }));
+        };
+        draw();
+      }, leave: async () => { await keep(); } },
       { key: "check", label: t("ann.st.check"), draw(body) {
         const x = crossChecks(a);
         body.innerHTML = html`${x.map((c) => html`<p class="ann-out ${c.err ? "bad" : "warn"}">⚠ ${c.text}</p>`)}<div class="ann-paper" id="ann-cpv"><div class="boot"><div class="spinner"></div></div></div>`;
@@ -269,7 +296,7 @@ export async function render(panel, D, race) {
         { label: t("ann.done"), primary: true, run: async () => { await keep(); W.close(); page(); return null; } }] },
     ];
     panel.innerHTML = html`<div id="ann-wzhost"></div>`;
-    W = wizard($("#ann-wzhost", panel), { title: t("ann.wz.title"), steps, start, onCancel: () => page() });
+    W = wizard($("#ann-wzhost", panel), { title: t("ann.wz.title"), steps, start, open: stored, onCancel: () => page() });
   }
   function readRoles(body) {
     a.roles = $$(".ann-row", body).map((r) => ({ label: $(".ann-rl", r).value.trim(), name: $(".ann-rn", r).value.trim() }));

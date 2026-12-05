@@ -18,8 +18,9 @@ export function markSeen(key) { try { localStorage.setItem(`ocn.wz.${key}`, "1")
  * current step was kept. title: the frame's heading. A step's `skip?()` true leaves it out (not in the rail, passed over), read
  * at every move: a step that applies only to some answers of the steps before. -> { go(i), close(), say(msg), busy(on) }.
  */
-export function wizard(host, { title, steps, onCancel, start = 0 }) {
-  let i = Math.max(0, Math.min(start, steps.length - 1)), reached = i, closed = false;
+// `open`: every step may be clicked from the start (something already written, gone back to: owner, 2026-12-05)
+export function wizard(host, { title, steps, onCancel, start = 0, open = false }) {
+  let i = Math.max(0, Math.min(start, steps.length - 1)), reached = open ? steps.length - 1 : i, closed = false;
   host.innerHTML = html`<section class="card wz" aria-label="${title}">
     <div class="wz-head"><h2>${title}</h2><span class="muted wz-count" id="wz-count"></span></div>
     <ol class="wz-steps" id="wz-steps"></ol>

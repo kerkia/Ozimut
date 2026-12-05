@@ -34,6 +34,61 @@ const ART = {
   contact: new URL("../annonce/i-contact.png", import.meta.url),
 };
 export const LOGO_FFCO = String(ART.ffco), LOGO_COPIED = String(ART.copied);
+// the logos an announcement starts with, as in the template: its partners' band and the label at the end of its rules
+const DEFAULT_LOGOS = {
+  ans: new URL("../annonce/logo-ans.jpg", import.meta.url),
+  onf: new URL("../annonce/logo-onf.jpg", import.meta.url),
+  foret: new URL("../annonce/logo-foret-exception.png", import.meta.url),
+};
+/** A picture of the site as a logo: { data, w, h }. */
+async function logoFrom(url) {
+  const bytes = await bytesOf(url), type = /\.png$/.test(String(url)) ? "image/png" : "image/jpeg";
+  const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(new Blob([bytes], { type })); });
+  const im = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = data; });
+  return { data, w: im.naturalWidth, h: im.naturalHeight };
+}
+/** The rules of the template (FFCO's rules on the choice of courses and the non-members' conditions, nature, ticks), the
+ *  label's logo before the last line, in the site's language. */
+export function defaultRules(label) {
+  const bi12 = { b: true, i: true, s: 12 }, bi9 = { b: true, i: true, s: 9 };
+  const P = (r, o = {}) => ({ ...o, r });
+  const T = (k) => t(`ann.r.${k}`);
+  return [
+    P([{ t: T("choice"), b: true, c: "2E75B6" }, { t: " :" }]),
+    P([{ t: T("compet") }]),
+    ...["hd16", "hd14", "hd12", "hd10"].map((k) => P([{ t: T(k) }], { ind: 126 })),
+    P([]),
+    P([{ t: T("nb") }]),
+    P([]),
+    P([{ t: T("decouverte") }]), P([{ t: T("loisir") }]),
+    P([]),
+    P([{ t: T("nonlic") }]),
+    P([{ t: T("access1"), i: true }, { t: ` ${T("access2")}`, b: true, i: true }], { ind: 36, al: "both" }),
+    P([]),
+    P([{ t: `${T("m1")} https://www.ffcorientation.fr/document/1785514121_6a6cc889ba1be/`, ...bi9 }]),
+    P([]),
+    P([{ t: `${T("m2")} https://www.ffcorientation.fr/document/1785514121_6a6cc889529a5/`, ...bi9 }]),
+    P([{ t: "https://www.ffcorientation.fr/document/1785514121_6a6cc8891b5e4/", ...bi9 }], { ind: 90 }),
+    P([]),
+    P([{ t: T("m3"), ...bi9 }]),
+    P([]),
+    P([{ t: T("respect"), ...bi12 }]),
+    P([]),
+    P([{ t: `${T("onf")} `, ...bi12 }, { t: "https://www.onf.fr/vivre-la-foret/+/19c::charte-du-promeneur-jagis-pour-la-foret.html", i: true, s: 12 }], { ind: 36 }),   // i18n-ignore (an address)
+    P([]),
+    P([{ t: T("natura"), ...bi12 }], { ind: 36, box: true }),
+    P([]),
+    P([{ t: T("ticks"), ...bi12 }], { ind: 36 }),
+    ...(label ? [{ al: "right", img: { ...label, ht: 54 }, r: [] }] : [P([])]),
+    P([{ t: T("thanks"), ...bi12 }], { ind: 36 }),
+  ];
+}
+/** What a new announcement starts with beyond what Ozimut knows of the race: the template's rules and logos. */
+export async function defaults() {
+  const get = (k) => logoFrom(DEFAULT_LOGOS[k]).catch(() => null);
+  const [ans, onf, foret] = await Promise.all([get("ans"), get("onf"), get("foret")]);
+  return { rules: defaultRules(foret), partners: [ans, onf].filter(Boolean) };
+}
 const cache = new Map();
 const bytesOf = (url) => {
   const k = String(url);
@@ -72,8 +127,8 @@ export function empty() {
 /** Plain text (one paragraph a line) as rich paragraphs. */
 export const fromText = (s) => String(s || "").split(/\r?\n/).map((l) => ({ r: l ? [{ t: l.replace(/\s+$/, "") }] : [] }));
 const richOf = (v) => (Array.isArray(v) ? v : fromText(v));
-const richEmpty = (v) => !richOf(v).some((p) => p.r?.some((r) => String(r.t || "").trim()));
-const trimRich = (v) => { const P = richOf(v).slice(); const blank = (p) => !p.r?.some((r) => String(r.t || "").trim()); while (P.length && blank(P[0])) P.shift(); while (P.length && blank(P[P.length - 1])) P.pop(); return P; };
+const richEmpty = (v) => !richOf(v).some((p) => p.img || p.r?.some((r) => String(r.t || "").trim()));
+const trimRich = (v) => { const P = richOf(v).slice(); const blank = (p) => !p.img && !p.r?.some((r) => String(r.t || "").trim()); while (P.length && blank(P[0])) P.shift(); while (P.length && blank(P[P.length - 1])) P.pop(); return P; };
 
 // ---- values: how each is typed, checked and printed ------------------------------------------------------------------------
 const NB = /[   ]/g;
@@ -335,6 +390,9 @@ export async function pdfBlob(a) {
   const art = {};
   for (const k of Object.keys(ART)) if (k !== (whole ? "vide" : "fond")) art[k] = await img(await artBytes(k).catch(() => null), !["fond", "vide"].includes(k));
   const userImg = async (l) => (l?.data ? img(b64(l.data), extOf(l.data) === "png") : null);
+  // the pictures inside the rich paragraphs (a label's logo in the rules), embedded once each
+  const inPara = new Map();
+  for (const b of D.blocks) for (const p of [...(b.cols || []).flat(), ...(b.secs || []).flatMap((x) => x.cols.flat()), ...(b.paras || [])]) if (p?.img?.data && !inPara.has(p.img.data)) inPara.set(p.img.data, await userImg(p.img));
   const orgLogo = await userImg(a.logos?.org);
   const orange = rgb(...ORANGE), ink = rgb(0, 0, 0), white = rgb(1, 1, 1);
 
@@ -399,8 +457,14 @@ export async function pdfBlob(a) {
     for (const l of L) l.h = Math.max(G.size, ...l.words.map((w) => w.size)) * 1.22;
     return L;
   };
-  const paraH = (p, wid) => lay(p, wid - (p.ind || 0)).reduce((s, l) => s + l.h, 0) + (p.box ? 6 : 0);
+  const imgH = (p) => Math.min(200, Math.max(12, p.img.ht || 54));
+  const paraH = (p, wid) => (p.img ? imgH(p) + 4 : lay(p, wid - (p.ind || 0)).reduce((s, l) => s + l.h, 0) + (p.box ? 6 : 0));
   const drawPara = (p, x, wid, top) => {
+    if (p.img) {
+      const im = inPara.get(p.img.data), h = imgH(p);
+      if (im) { const w = Math.min(wid, im.width * h / im.height), ind = p.ind || 0; const px = p.al === "right" ? x + wid - w : p.al === "center" ? x + ind + (wid - ind - w) / 2 : x + ind; page.drawImage(im, { x: px, y: Y(top + 2 + h), width: w, height: w * im.height / im.width }); }
+      return top + h + 4;
+    }
     const ind = p.ind || 0, L = lay(p, wid - ind - (p.box ? 8 : 0));
     let ty = top + (p.box ? 3 : 0);
     const bx = x + ind;
@@ -487,8 +551,8 @@ export async function pdfBlob(a) {
   const partners = [];
   for (const l of a.logos?.partners || []) { const im = await userImg(l); if (im) partners.push(im); }
   if (partners.length) {
-    const h = 54, gap = 16, x0 = 34, W = G.right + 6 - x0;
-    const sized = partners.map((im) => { const k = Math.min(110 / im.width, h / im.height); return { im, w: im.width * k, ih: im.height * k }; });
+    const h = 42, gap = 12, x0 = 34, W = G.right + 6 - x0;
+    const sized = partners.map((im) => { const k = Math.min(96 / im.width, h / im.height); return { im, w: im.width * k, ih: im.height * k }; });
     const rows = [[]];
     let rw = 0;
     for (const s of sized) { if (rw + s.w > W - 24 && rows[rows.length - 1].length) { rows.push([]); rw = 0; } rows[rows.length - 1].push(s); rw += s.w + gap; }
@@ -553,7 +617,7 @@ export async function docxBlob(a) {
   }).join("");
   const BOX = `<w:pBdr>${["top", "left", "bottom", "right"].map((s) => `<w:${s} w:val="single" w:sz="6" w:space="2" w:color="000000"/>`).join("")}</w:pBdr>`;
   const para = (body, { al, ind, box, before = 0, after = 0, keep } = {}) => `<w:p><w:pPr>${keep ? "<w:keepNext/>" : ""}${box ? BOX : ""}<w:spacing w:before="${before}" w:after="${after}" w:line="240" w:lineRule="auto"/>${ind ? `<w:ind w:left="${TW(ind)}"/>` : ""}${al && al !== "left" ? `<w:jc w:val="${al}"/>` : ""}</w:pPr>${body}</w:p>`;
-  const item = (p) => para(runs(p), p);
+  const item = (p) => (p.img?.data ? para(inline("doc", addMedia(b64(p.img.data), extOf(p.img.data)), (p.img.w || 1) * (p.img.ht || 54) / (p.img.h || 1), p.img.ht || 54), p) : para(runs(p), p));
   const noB = `<w:tblBorders>${["top", "left", "bottom", "right", "insideH", "insideV"].map((s) => `<w:${s} w:val="nil"/>`).join("")}</w:tblBorders>`;
   const cell = (w, body, { fill, span, vAlign } = {}) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span ? `<w:gridSpan w:val="${span}"/>` : ""}${fill ? `<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>` : ""}${vAlign ? `<w:vAlign w:val="${vAlign}"/>` : ""}</w:tcPr>${body || "<w:p/>"}</w:tc>`;
   const table = (cols, rows, borders) => `<w:tbl><w:tblPr><w:tblW w:w="${cols.reduce((s, c) => s + c, 0)}" w:type="dxa"/>${borders || noB}<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="30" w:type="dxa"/><w:right w:w="30" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map((c) => `<w:gridCol w:w="${c}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl>`;
@@ -598,7 +662,7 @@ export async function docxBlob(a) {
   // the partners' logos in a grey band
   const partners = (a.logos?.partners || []).filter((l) => l?.data);
   if (partners.length) {
-    const logos = partners.map((l) => { const name = addMedia(b64(l.data), extOf(l.data)), k = Math.min(110 / (l.w || 1), 44 / (l.h || 1)); return inline("doc", name, (l.w || 1) * k, (l.h || 1) * k) + run("    "); }).join("");
+    const logos = partners.map((l) => { const name = addMedia(b64(l.data), extOf(l.data)), k = Math.min(90 / (l.w || 1), 38 / (l.h || 1)); return inline("doc", name, (l.w || 1) * k, (l.h || 1) * k) + run("    "); }).join("");
     body += gap(240) + table([W], [`<w:tr>${cell(W, para(logos, { al: "center", before: 160, after: 160 }), { fill: "D9D9D9" })}</w:tr>`]);
   }
   // the headers: the template's page, its band and logos (cleared and redrawn when the level or the logos differ); the first
