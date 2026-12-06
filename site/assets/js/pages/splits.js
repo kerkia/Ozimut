@@ -47,6 +47,7 @@ import { liveId, toDoc, watch } from "../livesplits.js";
 import { bindRunnerPop } from "../runnerpop.js";
 import { SPLIT_VIEWS, resultsTab, splitViews, isScoreClass, scoreControl, scoreRanking } from "../arenatabs.js";
 import * as auth from "../auth.js";
+import { clubShown } from "../data.js";
 
 // a file under deposit (#/temps-inter?course=fichier) leads back to its race's deposit, under « Organisation ›
 // Résultats » — the organisers' alone (2026-10-15)
@@ -70,6 +71,8 @@ const finishAt = (r) => ((r.status === "ok" || r.status === "mp") && r.time_s !=
 // references of the gap chart; « Sel »: computed over the runners compared only (comparing runners far from the
 // lead against the overall best squeezes their lines together)
 const REFS = ["legs", "legsSel", "cum", "cumSel", "legs5", "legs25", "legs50", "legs100", "winner", "runner"];
+// a runner's club by name: a federation number (« 7707IF ») becomes the club's name, the number in the tooltip (data.clubShown)
+const clubCell = (club) => { const c = clubShown(club); return c.code ? html`<span title="${c.code}">${c.name}</span>` : c.name; };
 const signed = (s) => (s == null ? "" : `${s >= 0 ? "+" : "−"}${clock(Math.abs(s))}`);
 const median = (xs) => { const v = xs.filter((x) => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
 const behind = (ratio) => (ratio == null ? null : (ratio - 1) * 100);           // % behind the best
@@ -168,7 +171,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
       ${docs.length > 1 && auth.session()?.admin ? html`<select id="sp-doc" aria-label="${t("prov.doc")}" title="${t("prov.doc")}">${docs.map((d, i) => html`<option value="${i}" ${raw(i === di ? "selected" : "")}>${d.source} · ${d.title || decodeURIComponent(d.url.split("/").pop())}</option>`)}</select>` : ""}
       <select id="sp-c" aria-label="${t("prov.circuit")}" title="${t("prov.circuit")}">${docs[di].classes.map((k, i) => html`<option value="${i}" ${raw(i === ci ? "selected" : "")} ${raw(k.runners.some((r) => r.splits) ? "" : "disabled")}>${kName(k.name)} (${k.runners.length})</option>`)}</select>
       ${side && !clubs.length ? "" : html`<select id="sp-club" aria-label="${t("spl.club")}" title="${t("spl.club")}"><option value="">${t("ag.allClubs")}</option>
-        ${clubs.map((c) => html`<option value="${c}" ${raw(c === club ? "selected" : "")}>${c}</option>`)}</select>`}`;
+        ${clubs.map((c) => html`<option value="${c}" ${raw(c === club ? "selected" : "")}>${clubShown(c).name}</option>`)}</select>`}`;
     // a race's page in Arena (owner, 2026-10-30): its results as the first tab, then the analysis's views (not for a live race,
     // a file under deposit or a relay, which have no results page)
     const resultsToo = !embed && !live && key !== local.LOCAL && !withSplits.find((x) => x.key === key)?.relay;
@@ -438,7 +441,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
             <th>${t("sh.score.col.order")}</th></tr></thead>
           <tbody>${rows.map(({ x, v, pts }) => html`<tr>
             <td class="r num">${x.place ?? ""}</td>
-            <td style="white-space:nowrap">${name(x)}<div class="muted" style="font-size:11.5px">${x.r.club || ""}</div></td>
+            <td style="white-space:nowrap">${name(x)}<div class="muted" style="font-size:11.5px">${clubCell(x.r.club)}</div></td>
             <td class="r num">${x.r.status !== "ok" ? stLabel(x.r.status) : clock(x.r.time_s)}</td>
             <td class="r num">${fmt(v.length)} <span class="muted" style="font-size:11px">/ ${fmt(n)}</span></td>
             ${withPts ? html`<td class="r num">${fmt(pts)}</td>` : ""}
@@ -455,7 +458,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
             ${legLabels.map((l) => html`<th class="r">${l}</th>`)}</tr></thead>
           <tbody>${byPlace(shown).map((x) => html`<tr${raw(selName && x.r.name === selName ? ' class="selected"' : "")}>
             <td class="r num">${x.place ?? ""}${asIdeal && x.r.place ? html`<div class="muted" style="font-size:11px" title="${t("spl.real")}">${x.r.place}</div>` : ""}</td>
-            <td style="white-space:nowrap">${name(x)}<div class="muted" style="font-size:11.5px">${x.r.club || ""}</div></td>
+            <td style="white-space:nowrap">${name(x)}<div class="muted" style="font-size:11.5px">${clubCell(x.r.club)}</div></td>
             <td class="r num">${x.r.status !== "ok" ? stLabel(x.r.status) : asIdeal
               ? html`${clock(x.vCum[n])}<div class="muted" style="font-size:11px" title="${t("spl.real")}">${clock(x.r.time_s)}</div>` : clock(x.r.time_s)}</td>
             <td class="r num">${x.lostTotal ? clock(x.lostTotal) : "—"}</td>
@@ -685,7 +688,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
           columns: [
             { key: "place", label: t("prov.place"), align: "r num", sort: (r) => r.place, defaultDir: 1, render: (r) => r.place ?? "" },
             { key: "name", label: t("prov.name"), sort: (r) => r.x.r.name, defaultDir: 1,
-              render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${r.x.r.club || ""}</div>` },
+              render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${clubCell(r.x.r.club)}</div>` },
             { key: "n", label: t("spl.grp.legs"), align: "r num", sort: (r) => r.n, render: (r) => html`${fmt(r.n)} <span class="muted" style="font-size:11.5px">/ ${fmt(r.of)}</span>` },
             { key: "pack", label: t("spl.grp.pack"), align: "r num", sort: (r) => r.pack, render: (r) => (r.pack == null ? "—" : pctN(r.pack, 0)) },
             { key: "front", label: t("spl.grp.front"), align: "r num", sort: (r) => r.front, render: (r) => fmt(r.front) },
@@ -761,7 +764,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
           columns: [
             { key: "place", label: t("prov.place"), align: "r num", sort: (r) => r.place, defaultDir: 1, render: (r) => r.place ?? "" },
             { key: "name", label: t("prov.name"), sort: (r) => r.x.r.name, defaultDir: 1,
-              render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${r.x.r.club || ""}</div>` },
+              render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${clubCell(r.x.r.club)}</div>` },
             { key: "index", label: t("spl.fol.index"), align: "r num", sort: (r) => r.index,
               render: (r) => html`<span style="${raw(r.index >= 10 ? "color:var(--s3);font-weight:650" : "")}" title="${t("spl.fol.index.hint")}">${pct(r.index)}</span>` },
             { key: "followT", label: t("spl.fol.behindT"), align: "r num", sort: (r) => r.followT, render: (r) => html`${r.followT >= 1 ? clock(r.followT) : "—"}${r.followT >= 1 ? share(r.followT, r) : ""}` },
@@ -807,7 +810,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
           columns: [
             { key: "place", label: t("prov.place"), align: "r num", sort: (r) => r.place, defaultDir: 1, render: (r) => r.place ?? "" },
             { key: "name", label: t("prov.name"), sort: (r) => r.x.r.name, defaultDir: 1,
-              render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${r.x.r.club || ""}</div>` },
+              render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${clubCell(r.x.r.club)}</div>` },
             { key: "time", label: t("prov.time"), align: "r num", sort: (r) => r.time, defaultDir: 1, render: (r) => clock(r.time) },
             { key: "mean", label: t("spl.reg.mean"), align: "r num", sort: (r) => r.mean, render: (r) => pctN(r.mean * 100, 0) },
             { key: "sd", label: t("spl.reg.sd"), align: "r num", sort: (r) => r.sd, defaultDir: 1, render: (r) => pctN(r.sd * 100, 1) },
@@ -842,7 +845,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
         columns: [
           { key: "place", label: t("prov.place"), align: "r num", sort: (r) => r.place, defaultDir: 1, render: (r) => r.place ?? "" },
           { key: "name", label: t("prov.name"), sort: (r) => r.x.r.name, defaultDir: 1,
-            render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${r.x.r.club || ""}</div>` },
+            render: (r) => html`<span style="white-space:nowrap">${name(r.x)}</span><div class="muted" style="font-size:11.5px">${clubCell(r.x.r.club)}</div>` },
           { key: "time", label: t("prov.time"), align: "r num", sort: (r) => r.time, defaultDir: 1,
             render: (r) => (r.time == null ? stLabel(r.x.r.status) : clock(r.time)) },
           ...(km ? [{ key: "perKm", label: t("spl.kmPace"), align: "r num", sort: (r) => r.perKm, defaultDir: 1, render: (r) => (r.perKm == null ? "—" : clock(r.perKm)) }] : []),

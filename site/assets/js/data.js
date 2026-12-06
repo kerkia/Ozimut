@@ -202,6 +202,15 @@ export function clubName(club) {
   const { code } = clubParts(club);
   return (code && META.names.clubs[code]) || club || "";
 }
+/** A club as a source writes it, shown by name: a federation number (« 7707IF »), or a number then the name
+ *  (« 7707IF OPA MONTIGNY »), becomes the club's name, the number kept for the tooltip; any other text stays as it is
+ *  (owner, 2026-12-06: names and numbers mixed in one table read as two kinds of club). */
+export function clubShown(text) {
+  const s = String(text ?? "").trim();
+  const m = /^(\d{4})[A-Z]{0,4}(?:\s*[-–:]?\s+(.+))?$/.exec(s);
+  if (!m) return { name: s, code: null };
+  return { name: (m[2] || "").trim() || META?.names?.clubs?.[m[1]] || s, code: m[1] };
+}
 export const ligueName = (code) => META.names.ligues[code] || code || "";
 export const deptName = (code) => META.names.depts[code] || code || "";
 

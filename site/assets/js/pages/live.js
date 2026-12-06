@@ -218,6 +218,10 @@ const PASS_VIEW = "~passages", CLUB_VIEW = "~club";
 // a class named as a category (« H21 », « D16 », « M45 »): its runners' category says nothing more
 const CAT_CLASS = /^\s*[HDMW]\s?\d{2}/i;
 const clubKey = (s) => normalise(String(s || "")).replace(/[^a-z0-9]+/g, " ").trim();
+// a runner's club as shown, and its key: the source's text, a federation number turned into the club's name (data.clubShown)
+const clubTxt = (s) => data.clubShown(s).name;
+const rowClub = (s) => clubKey(clubTxt(s));
+const clubHtml = (s) => { const c = data.clubShown(s); return c.code ? html`<span title="${c.code}">${c.name}</span>` : c.name; };
 // a time of day (hundredths since midnight) as 10:34, with its seconds when it has some
 const tod = (h) => {
   if (h == null || h < 0) return "";
@@ -274,7 +278,7 @@ async function race(main, id, wanted, arg) {
   const mates = mine ? new Set(data.runners().list.filter((r) => data.clubParts(r.club).code === mine).map((r) => nameKey(r.nom))) : new Set();
   const myKeys = new Set((session()?.countries || []).map((c) => clubKey(c.club)).filter(Boolean));
   const hasClub = () => !!mine || myKeys.size > 0;
-  const isMine = (x) => (mine && x.me && data.clubParts(x.me.club).code === mine) || myKeys.has(clubKey(x.r[2]));
+  const isMine = (x) => (mine && x.me && data.clubParts(x.me.club).code === mine) || myKeys.has(rowClub(x.r[2]));
   // the CNs shown and used: the official one 15 days before the race (as FFCO uses it; the monthly snapshot before
   // that day), today's Top, and the strength (Fit) one at J-15 that values the circuit for the Top score
   // without France (owner, 2026-10-20): the race as liveresultat gives it, no CN, score or expected place
@@ -339,7 +343,7 @@ async function race(main, id, wanted, arg) {
       for (const x of fin) x.score = score(x);
       rows.filter((x) => x.cn != null).sort((a, b) => b.cn - a.cn).forEach((x, i) => { x.expected = i + 1; });
     }
-    for (const x of rows) if (mine && x.me && data.clubParts(x.me.club).code === mine && x.r[2]) myKeys.add(clubKey(x.r[2]));
+    for (const x of rows) if (mine && x.me && data.clubParts(x.me.club).code === mine && x.r[2]) myKeys.add(rowClub(x.r[2]));
     enriched.set(d, { m, rows });
     return rows;
   }
@@ -442,9 +446,9 @@ async function race(main, id, wanted, arg) {
   function clubs() {
     const by = new Map();
     for (const d of st.all.values()) for (const r of d.rows) {
-      const k = clubKey(r[2]);
+      const k = rowClub(r[2]);
       if (!k) continue;
-      const e = by.get(k) || by.set(k, [k, r[2], 0]).get(k);
+      const e = by.get(k) || by.set(k, [k, clubTxt(r[2]), 0]).get(k);
       e[2]++;
     }
     return [...by.values()].sort((a, b) => a[1].localeCompare(b[1], lang()));
@@ -627,7 +631,7 @@ async function race(main, id, wanted, arg) {
         title="${t("lv.pop.tip")}">${name}</button>`}</div></td>
       ${o.course ? html`<td class="lv-c">${fmtCat(x.cls)}${
         x.r[10] ? html` <span class="muted">· ${t("lv.leg.n", { l: x.r[10][1] })}</span>` : ""}</td>` : ""}
-      ${o.club ? html`<td class="lv-c"><div class="lv-clamp">${club}</div></td>` : ""}
+      ${o.club ? html`<td class="lv-c"><div class="lv-clamp">${clubHtml(club)}</div></td>` : ""}
       ${o.cat ? html`<td class="lv-cat${ONE ? "" : " lv-d"}">${x.me?.cat ? fmtCat(x.me.cat) : ""}</td>` : ""}
       <td class="r num lv-st">${tod(start)}</td>
       ${pair("r num lv-t", time, sub)}
@@ -772,7 +776,7 @@ async function race(main, id, wanted, arg) {
   }
   async function clubTable() {
     const all = await everyone(), now = nowAt(st.info), order = new Map(st.classes.map((c, i) => [c, i]));
-    const pick = st.club === "run" ? (x) => kindOf(x, now) === "run" : st.club === "mine" ? isMine : (x) => clubKey(x.r[2]) === st.club;
+    const pick = st.club === "run" ? (x) => kindOf(x, now) === "run" : st.club === "mine" ? isMine : (x) => rowClub(x.r[2]) === st.club;
     const rows = all.filter(pick);
     if (!rows.length) return st.all.size < st.classes.length ? html`<div class="empty">${t("lv.loading")}</div>`
       : html`<div class="empty">${t(st.club === "run" ? "lv.run.none" : "lv.club.none")}</div>`;
@@ -833,7 +837,7 @@ async function race(main, id, wanted, arg) {
         return html`<tr class="lv-prow ${recent(e.at, now)}" data-go="${e.cls}" data-name="${name}">
           <td class="num muted">${tod(e.at)}</td>
           <td><span class="lv-ev ${fin ? "lv-ev-fin" : "lv-ev-radio"}">${raw(fin ? FINISH_ICON : RADIO_ICON)} ${evLabel(e.ctl, e.ctlName, e.cls, name)}</span></td>
-          ${pair("lv-n", html`<div class="lv-clamp"><b>${name}</b></div>`, e.r?.[2] || "", "lv-c")}
+          ${pair("lv-n", html`<div class="lv-clamp"><b>${name}</b></div>`, e.r?.[2] ? clubHtml(e.r[2]) : "", "lv-c")}
           ${pair("lv-c", fmtCat(e.cls), e.x?.me?.cat && !CAT_CLASS.test(e.cls) ? fmtCat(e.x.me.cat) : "", "lv-c")}
           ${pair("r num", html`<b>${e.time}</b>`, gap)}
           <td class="r num">${e.place ?? ""}</td><td class="r num">${e.r ? tod(e.r[7]) : ""}</td></tr>`;
@@ -890,7 +894,7 @@ async function race(main, id, wanted, arg) {
     el.innerHTML = html`${cs.length ? html`<div class="lv-find-head">${t("lv.find.clubs")}</div>${cs.map(([k, n, c]) => html`<button type="button" class="lv-find-item" data-club="${k}">
         <b>${n}</b> <span class="muted">${c}</span></button>`)}` : ""}
       ${rs.length ? html`<div class="lv-find-head">${t("lv.find.runners")}</div>${rs.map(([c, r]) => html`<button type="button" class="lv-find-item" data-go="${c}" data-name="${r[1]}">
-        <b>${r[1]}</b> <span class="muted">${r[2]} · ${fmtCat(c)}</span></button>`)}` : ""}
+        <b>${r[1]}</b> <span class="muted">${clubTxt(r[2])} · ${fmtCat(c)}</span></button>`)}` : ""}
       ${!cs.length && !rs.length ? html`<div class="lv-find-empty muted">${t("lv.find.none")}</div>` : ""}
       ${held < st.classes.length ? html`<div class="lv-find-empty muted">${t("lv.loadingAll", { n: held, total: st.classes.length })}</div>` : ""}`;
     el.hidden = false;

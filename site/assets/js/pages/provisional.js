@@ -44,9 +44,11 @@ const srcCounts = (all) => {
  *  CN data; its number when known (shown in the tooltip). Always the name (owner, 2026-12-06: names for some runners and
  *  numbers for others, in one table, read as two kinds of club). */
 const clubOf = (r) => {
-  const own = r.lic ? data.runner(r.lic)?.club : null;
+  const own = r.lic ? data.runner(r.lic)?.club : null, file = data.clubShown(r.club);
+  // the number that goes with the name shown: the file's own, else the runner's from the CN data
+  if (file.name) return { code: file.code || r.club_code || null, name: file.name };
   const code = r.club_code || (own ? data.clubParts(own).code : null);
-  return { code, name: r.club || (code ? data.clubName(r.club_code || own) : "") };
+  return { code, name: code ? data.clubName(r.club_code || own) : "" };
 };
 const clubCell = (r) => { const c = clubOf(r);
   return c.code ? html`<span style="font-size:12.5px" title="${c.code}">${c.name}</span>` : html`<span style="font-size:12.5px">${c.name}</span>`; };
