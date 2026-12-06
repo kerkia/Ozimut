@@ -3163,7 +3163,7 @@ export default {
   "agd.startList": "Liste de départ publiée",
   "agd.startTimes": "Horaires de départ →",
   "agd.live": "Résultats en direct", "agd.live.now": "En direct en ce moment", "agd.live.go": "Suivre en direct →", "agd.live.wait": "Recherche du direct…",
-  "agd.liveTip": "Les résultats arrivent en direct : ouvrir la course dans « En direct »",
+  "agd.liveTip": "Les résultats arrivent en direct : ouvrir la course dans « En direct »", "agd.liveTag": "résultats en direct", "agd.liveTag.tip": "Résultats en direct, sans poste ni arrivée lus depuis plus de {m} min : ouvrir la course dans « En direct »",
   "agd.startHint": "avec le CN de chacun et sa place attendue",
   "agd.reg": "Inscriptions",
   "agd.reg.none": "Pas d'inscription en ligne sur le site de la fédération.",

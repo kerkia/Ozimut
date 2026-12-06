@@ -2437,6 +2437,9 @@ table.data tr.lv-mark td:first-child { box-shadow: inset 3px 0 0 var(--flag); }
 .lv-now-item:hover { background: var(--surface-3); }
 .lv-now-item .muted { grid-column: 1; font-size: 12.5px; }
 /* the Agenda's first read of the live list, while it is slow */
+/* the Agenda: a competition with live results but no punch lately (« direct » is the red badge) */
+.agd-livetag { text-decoration: none; color: var(--muted); }
+.agd-livetag:hover { color: var(--ink); }
 .agd-lwait { font-size: 12px; color: var(--muted); animation: agd-lwait 1.4s ease-in-out infinite; }
 @keyframes agd-lwait { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .agd-lwait { animation: none; } }

@@ -3996,7 +3996,7 @@ export default {
   "agd.startList": "Start list published",
   "agd.startTimes": "Start times →",
   "agd.live": "Live results", "agd.live.now": "Live now", "agd.live.go": "Follow live →", "agd.live.wait": "Looking for live results…",
-  "agd.liveTip": "Results are coming in live: open the race in “Live”",
+  "agd.liveTip": "Results are coming in live: open the race in “Live”", "agd.liveTag": "live results", "agd.liveTag.tip": "Live results, with no punch read for over {m} min: open the race in “Live”",
   "agd.startHint": "with each runner's CN and expected place",
   "agd.reg": "Entries",
   "agd.reg.none": "No online entry on the federation's website.",

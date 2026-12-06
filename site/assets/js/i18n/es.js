@@ -4156,7 +4156,7 @@ export default {
   "agd.live": "Resultados en directo",
   "agd.live.now": "En directo ahora",
   "agd.live.go": "Seguir en directo →", "agd.live.wait": "Buscando resultados en directo…",
-  "agd.liveTip": "Los resultados llegan en directo: abrir la carrera en «En directo»",
+  "agd.liveTip": "Los resultados llegan en directo: abrir la carrera en «En directo»", "agd.liveTag": "resultados en directo", "agd.liveTag.tip": "Resultados en directo, sin ningún control ni llegada leídos desde hace más de {m} min: abrir la carrera en «En directo»",
   "agd.startHint": "con el CN de cada uno y su puesto esperado",
   "agd.reg": "Inscripciones",
   "agd.reg.none": "Sin inscripción en línea en la web de la federación.",

@@ -4156,7 +4156,7 @@ export default {
   "agd.live": "Live-Ergebnisse",
   "agd.live.now": "Gerade live",
   "agd.live.go": "Live verfolgen →", "agd.live.wait": "Suche nach Live-Ergebnissen…",
-  "agd.liveTip": "Die Ergebnisse kommen live herein: den Lauf in „Live“ öffnen",
+  "agd.liveTip": "Die Ergebnisse kommen live herein: den Lauf in „Live“ öffnen", "agd.liveTag": "Live-Ergebnisse", "agd.liveTag.tip": "Live-Ergebnisse, seit über {m} Min. kein Posten und kein Zieleinlauf gelesen: den Lauf in „Live“ öffnen",
   "agd.startHint": "mit dem CN jedes Läufers und seinem erwarteten Rang",
   "agd.reg": "Anmeldungen",
   "agd.reg.none": "Keine Online-Anmeldung auf der Website des Verbands.",

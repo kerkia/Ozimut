@@ -425,7 +425,7 @@ export async function render(main, { query }) {
     const rows = shown.map((e) => html`<tr data-key="${e.key}" data-period="${periodOf(e)}" tabindex="0" class="${e.key === st.selected ? "selected" : ""} ${e.cancelled ? "cancelled" : ""} ${e.past ? "past" : ""}">
         <td class="num nowrap d">${fmtDate(e.date, "short")}${e.end ? html`<span class="dim d-end"> → ${fmtDate(e.end, "short")}</span>` : ""}${(e.natcal?.alt || []).map((d) => html`<span class="dim d-end"> ${t("agd.nat.or")} ${fmtDate(d, "short")}</span>`)}</td>
         ${sees("FR") && fr ? html`<td class="c">${e.natcal ? html`<span class="dim" title="${t("agd.nat.cnTip")}">—</span>` : e.cn ? html`<span class="tag tag-in"><span class="m-only">CN</span><span class="d-only">${t("agd.yes")}</span></span>` : html`<span class="dim"><span class="m-only">${t("agd.notCn")}</span><span class="d-only">${t("agd.no")}</span></span>`}</td>` : ""}
-        <td class="n">${nameOf(e)}${wreTags(e)}${natTag(e)}${e.cancelled ? html` <span class="tag">${t("agd.cancelled")}</span>` : ""}${starts.has(String(e.id)) ? html` <span class="tag" style="color:var(--accent)" title="${t("agd.startsTip")}">${t("agd.starts")}</span>` : ""}${bookings.get(/^d/.test(String(e.id)) ? String(e.id) : `a${e.id}`)?.state === "open" ? html` <span class="tag tag-in" title="${t("agd.entriesTip")}">${t("agd.entriesTag")}</span>` : ""}${lives.get(String(e.id))?.now ? html` <a class="lv-badge" href="#/direct/${lives.get(String(e.id)).id}" title="${t("agd.liveTip")}">${t("lv.badge")}</a>` : todayLive(e) ? html` <span class="agd-lwait" title="${t("agd.live.wait")}" aria-label="${t("agd.live.wait")}">⌛</span>` : ""}${trackOf(e) ? html` <span class="tag" title="${t("trk.tagTip")}">${t("trk.tag")}</span>` : ""}${e.past ? pastTags(e) : ""}</td>
+        <td class="n">${nameOf(e)}${wreTags(e)}${natTag(e)}${e.cancelled ? html` <span class="tag">${t("agd.cancelled")}</span>` : ""}${starts.has(String(e.id)) ? html` <span class="tag" style="color:var(--accent)" title="${t("agd.startsTip")}">${t("agd.starts")}</span>` : ""}${bookings.get(/^d/.test(String(e.id)) ? String(e.id) : `a${e.id}`)?.state === "open" ? html` <span class="tag tag-in" title="${t("agd.entriesTip")}">${t("agd.entriesTag")}</span>` : ""}${lives.get(String(e.id))?.now ? html` <a class="lv-badge" href="#/direct/${lives.get(String(e.id)).id}" title="${t("agd.liveTip")}">${t("lv.badge")}</a>` : lives.has(String(e.id)) ? html` <a class="tag agd-livetag" href="#/direct/${lives.get(String(e.id)).id}" title="${t("agd.liveTag.tip", { m: Math.round(liveS / 60) })}">${t("agd.liveTag")}</a>` : todayLive(e) ? html` <span class="agd-lwait" title="${t("agd.live.wait")}" aria-label="${t("agd.live.wait")}">⌛</span>` : ""}${trackOf(e) ? html` <span class="tag" title="${t("trk.tagTip")}">${t("trk.tag")}</span>` : ""}${e.past ? pastTags(e) : ""}</td>
         <td class="p">${several && hostOf(e) ? html`<span class="nowrap">${country.flagImg(hostOf(e))} ${country.name(hostOf(e))}</span>${e.place ? html` <span class="dim">· ${e.place}</span>` : ""}`
           : html`${e.place || ""}${deptTag(e) ? html` <span class="dim">${deptTag(e)}</span>` : ""}`}</td>
         ${regionCol ? html`<td class="r">${fmtRegion(e.region)}</td>` : ""}
@@ -631,15 +631,26 @@ export async function render(main, { query }) {
   // Read once the list is drawn, then every LIVE_EVERY while the page is open (a race goes live, or stops being live);
   // nothing when none is today. The page is drawn again only when what it says changes.
   const lives = new Map();
-  const LIVE_EVERY = 90000;
+  const LIVE_EVERY = 60000;
+  let liveS = 1800;
   let liveTimer = 0, liveSig = "", liveGone = false;
   // the first read only, when it takes over half a second (a quiet period: the relay builds the list): today's rows and
   // details show an hourglass where « direct » would go, until the answer comes (or fails)
   let liveWait = false, liveFirst = true;
   const todayLive = (e) => liveWait && e.date <= today && (e.end || e.date) >= today && !e.cancelled && !lives.has(String(e.id));
   // a live race of today the agenda's ids do not tie takes the event of today whose name fits
-  const words = (s) => normalise(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(19|20)\d\d$/.test(w));
-  const fits = (a, b) => { const x = words(a), y = words(b); const n = x.filter((w) => y.includes(w)).length; return n >= Math.min(2, x.length, y.length) && n > 0; };
+  // (2026-12-06: « Départementale Moyenne Distance » at Forêt de Buzet is « Départementale Buzet 2026 AbsoluO » there, the
+  // « Sprint de la St NiCOlas n°1-3 » one « 3 sprints St Nicolas »: the event's place and level count, words as their
+  // singular, two words in common one of which says more than a level or a format; one live race may be several events)
+  const words = (s) => [...new Set(normalise(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(19|20)\d\d$/.test(w))
+    .map((w) => w.replace(/(?<=..)[sx]$/, "")))];
+  const GENERIC = new Set(["departementale", "regionale", "nationale", "internationale", "sprint", "moyenne", "longue", "distance",
+    "course", "orientation", "relai", "challenge", "championnat", "ligue", "manche", "finale", "open", "nuit", "foret", "carte",
+    "etape", "jour", "the", "les", "des", "and", "cup", "coupe", "trophee"]);
+  const fits = (a, b) => {
+    const x = words(a), y = words(b), common = x.filter((w) => y.includes(w));
+    return common.length >= Math.min(2, x.length, y.length) && common.some((w) => !GENERIC.has(w));
+  };
   async function findLive() {
     const on = events.filter((e) => e.date <= today && (e.end || e.date) >= today && !e.cancelled);
     if (!on.length || liveGone) return;
@@ -657,7 +668,7 @@ export async function render(main, { query }) {
     clearTimeout(waitT);
     const waited = liveWait;
     liveWait = false;
-    const liveS = list.liveS || 1800;
+    liveS = list.liveS || liveS;
     // the relay numbers an OrientLive race from 400 000 000, an OResults event from 500 000 000, a SPORTident Center event
     // from 600 000 000, an O'Live race from 700 000 000 and a MeOSDjango site's from 800 000 000 (the site's address last in
     // the row): « orientlive.fr/28 »
@@ -675,8 +686,8 @@ export async function render(main, { query }) {
     const cc = country.current();
     for (const c of list.comps || []) {
       if (tied.has(String(c[0])) || c[3] !== today || (!inAll && (c[5] || cc) !== cc)) continue;
-      const ev = on.find((e) => fits(e.name || "", c[1]));
-      if (ev) set(String(ev.id), c[0], c[6] != null && c[6] <= liveS);
+      for (const ev of on.filter((e) => fits(`${e.name || ""} ${e.place || ""} ${e.manif || ""}`, c[1])))
+        set(String(ev.id), c[0], c[6] != null && c[6] <= liveS);
     }
     if (liveGone) return;
     const sig = JSON.stringify([...found].sort());

@@ -959,9 +959,17 @@ const LIST_MS = 240000;                 // liveresultat's list read at most this
 const TZ_VERSION = 2;
 const MAX_INFO = 14;                    // races looked up per call (subrequest limit: 50, MD_LIST, OL_LIST, SI_LIST, OR_LIST and OV_LIST too); the rest next call
 // which races are live now (owner, 2026-10-22: « identify clearly which competitions are truly live »): each race of its own
-// today has its last passings read (with liveresultat's hash: an unchanged list costs a few bytes), at most every PROBE_MS
-// and MAX_PROBE a call, only when the list is asked for; a race is live while its last punch is under LIVE_S old
-const PROBE_MS = 180000, MAX_PROBE = 15, LIVE_S = 1800;
+// today has its last passings read (with liveresultat's hash: an unchanged list costs a few bytes), at most every LR_PROBE_MS
+// and MAX_PROBE a call, only when the list is asked for; a race is live while its last punch is under LIVE_S old. The
+// platforms whose probe is one light request (SPORTident's HEAD, OResults' changes, OrientLive's version) every LIGHT_MS,
+// those reading result pages (MeOSDjango, O'Live) every PROBE_MS. (2026-12-06, owner: every 3 min and a list kept 4 min
+// made a race take minutes to show « direct »)
+const PROBE_MS = 180000, LR_PROBE_MS = 60000, LIGHT_MS = 60000, MAX_PROBE = 15, LIVE_S = 1800;
+// the list is built from every source at once (2026-12-06: one after the other took ~36 s after a quiet period);
+// liveresultat, the main one, is awaited up to LR_WAIT, the others up to SRC_WAIT — past it, what a source read last is
+// served and its reading goes on for the next call
+const LR_WAIT = 12000, SRC_WAIT = 6000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // the MeOSDjango sites' races (meosdjango.js): each site's list at most every LIST_MS, today's races probed for their last
 // punch (the competition's page now and then, then a few courses a call in turn), MD_LIST requests a call at most
 const MD_LIST = 8, MD_PROBE_COURSES = 3, MD_HASHES_MS = 1800000;
@@ -1006,111 +1014,143 @@ export class Directory extends DurableObject {
     const url = new URL(request.url);
     if (url.pathname === "/broadcasts") return this.broadcasts(request);
     if (url.pathname === "/si") return this.siEvent(url.searchParams.get("id"));
-    // liveresultat's list, read at most every LIST_MS; an answer without it (overloaded: « Connect failed: Too many
-    // connections », sent with a 200) changes nothing — the last good list is served meanwhile, never an empty one
+    // concurrent asks share one build
+    if (!this.building) this.building = this.buildList().finally(() => { this.building = null; });
+    const { body, maxAge } = await this.building;
+    return new Response(body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${maxAge}` } });
+  }
+
+  /** A source read with a deadline: past it, what it read last (`offline`: no request) while its reading goes on — once
+   *  at a time per source, a source still reading from an earlier call answered from what it holds at once. */
+  async timed(key, wait, run) {
+    this.inflight ||= {};
+    if (this.inflight[key]) return run({ offline: true });
+    const work = run({}).catch((e) => { console.error(`directory: ${key}: ${e.message || e}`); return run({ offline: true }); })
+      .finally(() => { if (this.inflight[key] === work) this.inflight[key] = null; });
+    this.inflight[key] = work;
+    return Promise.race([work, sleep(wait).then(() => run({ offline: true }))]);
+  }
+
+  async buildList() {
     const now = Date.now();
-    let last = await this.ctx.storage.get("last");
-    let pending = false;
-    if (!last || now - last.at >= LIST_MS) {
-      let s = "";
+    const safe = (p) => p.catch((e) => { console.error(`directory: ${e.message || e}`); return []; });
+    const [lr, ...others] = await Promise.all([
+      this.timed("lr", LR_WAIT, (o) => this.lrComps(now, o)).catch((e) => { console.error(`directory: liveresultat: ${e.message || e}`); return { comps: [], pending: true }; }),
+      safe(this.timed("md", SRC_WAIT, (o) => this.mdComps(now, o))),
+      safe(this.timed("ol", SRC_WAIT, (o) => this.olComps(now, o))),
+      safe(this.timed("si", SRC_WAIT, (o) => this.siComps(now, o))),
+      safe(this.timed("or", SRC_WAIT, (o) => this.orComps(now, o))),
+      safe(this.timed("ov", SRC_WAIT, (o) => this.ovComps(now, o)))]);
+    const mdComps = others.flat();
+    // a race on both (2026-10-23: OE 42 opened « Pélussin City Race » on liveresultat, never fed it, and ran its live on its
+    // MeOSDjango site — listed twice, one empty): one entry, liveresultat's, the main source (owner, 2026-12-06), unless only
+    // the other one has punches
+    const twin = (c) => mdComps.find((m) => m[3] === c[3] && sameName(m[1], c[1]));
+    const lrc = lr.comps || [];
+    const drop = new Set();
+    const lrKept = lrc.filter((c) => {
+      const m = twin(c);
+      if (!m) return true;
+      if (c[6] == null && m[6] != null) return false;
+      drop.add(m);
+      return true;
+    });
+    const md2 = mdComps.filter((m) => !drop.has(m) && !lrKept.some((c) => c[3] === m[3] && sameName(m[1], c[1])));
+    const comps = [...lrKept, ...md2].sort((a, b) => b[3].localeCompare(a[3]) || a[1].localeCompare(b[1]));
+    // `built`: the time the ages (c[6]) are counted from, so that a copy served later can be aged (functions/api/live/list.js)
+    return { body: JSON.stringify({ at: lr.at || now, built: now, comps, liveS: LIVE_S }), maxAge: lr.pending ? 30 : 60 };
+  }
+
+  /** liveresultat's races of the last 3 and next 7 days with their country: its whole list (~1 MB, read with a regular
+   *  expression: some names hold unescaped quotes that break it as JSON) at most every LIST_MS — an answer without it
+   *  (overloaded: « Connect failed: Too many connections », sent with a 200) changes nothing, the last good list is served,
+   *  never an empty one —, each new race's time zone read once and kept (today's races first), today's races' last passings
+   *  every LR_PROBE_MS, all at once; the ages counted at the answer. */
+  async lrComps(now, opts = {}) {
+    let s = await this.ctx.storage.get("lr");
+    if (!s) {
+      // (the record of before 2026-12-06, « last », its rows without their ages)
+      const old = await this.ctx.storage.get("last");
+      s = { at: old?.at || 0, comps: (old?.comps || []).map((c) => c.slice(0, 5)) };
+    }
+    let known = (await this.ctx.storage.get("tz")) || {};
+    if ((await this.ctx.storage.get("tzv")) !== TZ_VERSION) {
+      known = {};
+      if (!opts.offline) await this.ctx.storage.put("tzv", TZ_VERSION);
+    }
+    const probes = (await this.ctx.storage.get("probes")) || {};
+    const dayOf = (c) => localSeconds(known[c[0]], c[4]).day;
+    if (!opts.offline && now - s.at >= LIST_MS) {
+      let txt = "";
       try {
         const r = await fetch(`${api(this.env)}?method=getcompetitions`, { headers: { "User-Agent": UA } });
-        s = r.ok ? await r.text() : "";
+        txt = r.ok ? await r.text() : "";
       } catch (e) { /* liveresultat unreachable */ }
-      if (s.includes('"competitions"')) {
+      if (txt.includes('"competitions"')) {
         const day = (d) => new Date(Date.now() + d * 86400e3).toISOString().slice(0, 10);
         const lo = day(-3), hi = day(7), out = [];
-        for (const x of s.matchAll(/"id": *(\d+), *"name": *"(.*?)", *"organizer": *"(.*?)", *"date": *"(\d{4}-\d\d-\d\d)", *"timediff": *(-?\d+)/g)) {
+        for (const x of txt.matchAll(/"id": *(\d+), *"name": *"(.*?)", *"organizer": *"(.*?)", *"date": *"(\d{4}-\d\d-\d\d)", *"timediff": *(-?\d+)/g)) {
           if (x[4] >= lo && x[4] <= hi) out.push([Number(x[1]), x[2], x[3], x[4], Number(x[5])]);
         }
-        // each race's time zone, asked once — kept only from a real answer (an error text is no time zone: it would
-        // make a French race Swedish); TZ_VERSION 2 (2026-10-11) forgets those recorded during an overload
-        let known = (await this.ctx.storage.get("tz")) || {};
-        if ((await this.ctx.storage.get("tzv")) !== TZ_VERSION) {
-          known = {};
-          await this.ctx.storage.put("tzv", TZ_VERSION);
-        }
-        let asked = 0, added = false;
-        for (const c of out) {
-          if (!(c[0] in known) && asked < MAX_INFO) {
-            asked++;
-            try {
-              const i = await (await fetch(`${api(this.env)}?method=getcompetitioninfo&comp=${c[0]}`, { headers: { "User-Agent": UA } })).text();
-              if (/"id"\s*:/.test(i)) {
-                known[c[0]] = i.match(/"timezone"\s*:\s*"([^"]*)"/)?.[1] ?? "";
-                added = true;
-              }
-            } catch (e) { /* next time */ }
-          }
-          c.push(c[0] in known ? countryOf(known[c[0]]) : "?");
-        }
-        pending = out.some((c) => !(c[0] in known));
-        // the races of their own today: their last punch, read now for the oldest checked (each at most every PROBE_MS)
-        const probes = (await this.ctx.storage.get("probes")) || {};
-        const today = out.filter((c) => c[3] === localSeconds(known[c[0]], c[4]).day);
-        const due = today.filter((c) => now - (probes[c[0]]?.checked || 0) >= PROBE_MS)
-          .sort((a, b) => (probes[a[0]]?.checked || 0) - (probes[b[0]]?.checked || 0)).slice(0, MAX_PROBE);
-        for (const c of due) {
-          const p = probes[c[0]] || {};
-          try {
-            const r = await (await fetch(`${api(this.env)}?method=getlastpassings&comp=${c[0]}&last_hash=${encodeURIComponent(p.hash || "")}`,
-              { headers: { "User-Agent": UA } })).json();
-            if (r.status === "OK") { p.hash = r.hash; p.last = r.passings?.[0]?.passtime || null; }
-            if (r.status === "OK" || r.status === "NOT MODIFIED") p.checked = now;
-          } catch (e) { /* next time */ }
-          probes[c[0]] = p;
-        }
-        // the age of each race's last punch, in seconds (null: none known, or another day)
-        for (const c of out) {
-          const p = probes[c[0]], m = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(p?.last || "");
-          let age = null;
-          if (m && today.includes(c)) {
-            age = localSeconds(known[c[0]], c[4]).s - (Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]));
-            if (age < -300) age = null;                 // (a clock off, or yesterday's punches)
-          }
-          c.push(age);
-        }
-        // the record keeps today's races only
-        await this.ctx.storage.put("probes", Object.fromEntries(today.filter((c) => probes[c[0]]).map((c) => [c[0], probes[c[0]]])));
-        if (added) {
-          // only the window's races are kept, so the record stays small
-          await this.ctx.storage.put("tz", Object.fromEntries(out.filter((c) => c[0] in known).map((c) => [c[0], known[c[0]]])));
-        }
-        out.sort((a, b) => b[3].localeCompare(a[3]) || a[1].localeCompare(b[1]));
-        // (races still without a country: read again soon)
-        // (races still without a country: read again soon; while some race is live, every PROBE_MS)
-        const anyLive = out.some((c) => c[6] != null && c[6] <= LIVE_S);
-        last = { at: pending ? now - LIST_MS + 30000 : anyLive ? now - LIST_MS + PROBE_MS : now, comps: out, liveS: LIVE_S };
-        await this.ctx.storage.put("last", last);
-      } else {
-        console.error(`directory: no list from liveresultat (${s.slice(0, 60)})`);
-        pending = true;
-      }
+        s = { at: now, comps: out };
+        await this.ctx.storage.put("lr", s);
+      } else console.error(`directory: no list from liveresultat (${txt.slice(0, 60)})`);
     }
-    let mdComps = [];
-    try { mdComps = await this.mdComps(now); } catch (e) { console.error(`directory: MeOSDjango: ${e.message || e}`); }
-    try { mdComps.push(...await this.olComps(now)); } catch (e) { console.error(`directory: O'Live: ${e.message || e}`); }
-    try { mdComps.push(...await this.siComps(now)); } catch (e) { console.error(`directory: SPORTident: ${e.message || e}`); }
-    try { mdComps.push(...await this.orComps(now)); } catch (e) { console.error(`directory: OResults: ${e.message || e}`); }
-    try { mdComps.push(...await this.ovComps(now)); } catch (e) { console.error(`directory: OrientLive: ${e.message || e}`); }
-    // a race on both (2026-10-23: OE 42 opened « Pélussin City Race » on liveresultat, never fed it, and ran its live on its
-    // MeOSDjango site — listed twice, one empty): one entry, the MeOSDjango (or O'Live) one unless only liveresultat's has punches
-    const twin = (c) => mdComps.find((m) => m[3] === c[3] && sameName(m[1], c[1]));
-    const lr = (last?.comps || []).filter((c) => { const m = twin(c); return !m || (c[6] != null && m[6] == null); });
-    const md2 = mdComps.filter((m) => !lr.some((c) => c[3] === m[3] && sameName(m[1], c[1])));
-    const comps = [...lr, ...md2].sort((a, b) => b[3].localeCompare(a[3]) || a[1].localeCompare(b[1]));
-    return new Response(JSON.stringify({ at: last?.at || now, comps, liveS: LIVE_S }), {
-      headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": `public, max-age=${pending || !last ? 30 : 120}` },
+    // each race's time zone, asked once — kept only from a real answer (an error text is no time zone: it would make a
+    // French race Swedish); today's races (by liveresultat's own date, in Paris) first, then the nearest days
+    const paris = localSeconds("Europe/Paris", 0).day;
+    const ask = s.comps.filter((c) => !(c[0] in known))
+      .sort((a, b) => Math.abs(Date.parse(a[3]) - Date.parse(paris)) - Math.abs(Date.parse(b[3]) - Date.parse(paris))).slice(0, MAX_INFO);
+    if (!opts.offline && ask.length) {
+      const got = await Promise.all(ask.map(async (c) => {
+        try {
+          const i = await (await fetch(`${api(this.env)}?method=getcompetitioninfo&comp=${c[0]}`, { headers: { "User-Agent": UA } })).text();
+          return /"id"\s*:/.test(i) ? [c[0], i.match(/"timezone"\s*:\s*"([^"]*)"/)?.[1] ?? ""] : null;
+        } catch (e) { return null; }
+      }));
+      let added = false;
+      for (const g of got) if (g) { known[g[0]] = g[1]; added = true; }
+      // only the window's races are kept, so the record stays small
+      if (added) await this.ctx.storage.put("tz", Object.fromEntries(s.comps.filter((c) => c[0] in known).map((c) => [c[0], known[c[0]]])));
+    }
+    // the races of their own today: their last punch, read for the oldest checked (each at most every LR_PROBE_MS)
+    const today = s.comps.filter((c) => c[3] === dayOf(c));
+    if (!opts.offline) {
+      const due = today.filter((c) => now - (probes[c[0]]?.checked || 0) >= LR_PROBE_MS)
+        .sort((a, b) => (probes[a[0]]?.checked || 0) - (probes[b[0]]?.checked || 0)).slice(0, MAX_PROBE);
+      await Promise.all(due.map(async (c) => {
+        const p = probes[c[0]] || {};
+        try {
+          const r = await (await fetch(`${api(this.env)}?method=getlastpassings&comp=${c[0]}&last_hash=${encodeURIComponent(p.hash || "")}`,
+            { headers: { "User-Agent": UA } })).json();
+          if (r.status === "OK") { p.hash = r.hash; p.last = r.passings?.[0]?.passtime || null; }
+          if (r.status === "OK" || r.status === "NOT MODIFIED") p.checked = now;
+        } catch (e) { /* next time */ }
+        probes[c[0]] = p;
+      }));
+      // the record keeps today's races only
+      if (due.length) await this.ctx.storage.put("probes", Object.fromEntries(today.filter((c) => probes[c[0]]).map((c) => [c[0], probes[c[0]]])));
+    }
+    // the age of each race's last punch now, in seconds (null: none known, or another day)
+    const comps = s.comps.map((c) => {
+      const p = probes[c[0]], m = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(p?.last || "");
+      let age = null;
+      if (m && c[3] === dayOf(c)) {
+        age = localSeconds(known[c[0]], c[4]).s - (Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]));
+        if (age < -300) age = null;                 // (a clock off, or yesterday's punches)
+      }
+      return [...c, c[0] in known ? countryOf(known[c[0]]) : "?", age];
     });
+    return { at: s.at, comps, pending: s.comps.some((c) => !(c[0] in known)) };
   }
 
   /** The MeOSDjango sites' races of the last 3 and next 7 days, in the list's form [id, name, organiser, date, 0, "FR", age, host]:
    *  each site's cards at most every LIST_MS (kept when a site does not answer), today's races' last punch (seconds) read a
    *  few courses a call in turn, at most every PROBE_MS a race. */
-  async mdComps(now) {
+  async mdComps(now, opts = {}) {
     const s = (await this.ctx.storage.get("md")) || { at: 0, comps: [], probes: {} };
     let budget = MD_LIST, changed = false;
-    if (now - s.at >= LIST_MS) {
+    if (!opts.offline && now - s.at >= LIST_MS) {
       const day = (d) => new Date(now + d * 86400e3).toISOString().slice(0, 10);
       const lo = day(-3), hi = day(7), out = [];
       for (const [i, host] of md.HOSTS.entries()) {
@@ -1126,7 +1166,7 @@ export class Directory extends DurableObject {
     s.probes = Object.fromEntries(races.filter((c) => s.probes[c[0]]).map((c) => [c[0], s.probes[c[0]]]));
     for (const c of races.sort((a, b) => (s.probes[a[0]]?.checked || 0) - (s.probes[b[0]]?.checked || 0))) {
       const p = s.probes[c[0]] ||= { hashes: [], hashesAt: 0, next: 0, ages: {}, checked: 0 };
-      if (budget <= 0 || now - p.checked < PROBE_MS) continue;
+      if (opts.offline || budget <= 0 || now - p.checked < PROBE_MS) continue;
       const { host, cid } = md.site(c[0]), base = `https://${host}`;
       try {
         if (!p.hashes.length || now - p.hashesAt >= MD_HASHES_MS) {
@@ -1157,10 +1197,10 @@ export class Directory extends DurableObject {
    *  "", date, 0, "FR", age, host]: each site's list at most every LIST_MS (kept when a site does not answer), today's
    *  races probed a few circuits a call in turn, at most every PROBE_MS a race; the age is the time since someone was seen
    *  out on the race. */
-  async olComps(now) {
+  async olComps(now, opts = {}) {
     const s = (await this.ctx.storage.get("ol")) || { at: 0, comps: [], probes: {} };
     let budget = OL_LIST, changed = false;
-    if (now - s.at >= LIST_MS) {
+    if (!opts.offline && now - s.at >= LIST_MS) {
       const day = (d) => new Date(now + d * 86400e3).toISOString().slice(0, 10);
       const lo = day(-3), hi = day(7), out = [];
       for (const [i, host] of ol.HOSTS.entries()) {
@@ -1179,7 +1219,7 @@ export class Directory extends DurableObject {
       // (a probe of before 2026-10-25, which counted a frozen « Run. » or a finished mass start « Ant » as out: afresh)
       if (s.probes[c[0]]?.v !== 2) s.probes[c[0]] = { v: 2, circuits: [], circuitsAt: 0, next: 0, out: 0, checked: 0, sig: {} };
       const p = s.probes[c[0]];
-      if (budget <= 0 || now - p.checked < PROBE_MS) continue;
+      if (opts.offline || budget <= 0 || now - p.checked < PROBE_MS) continue;
       const { host, id } = ol.site(c[0]), page = (q) => `${ol.base(host)}/resultats.php?${q}&IdCourse=${id}`;
       try {
         // (a relay: its categories, each read as a page of teams)
@@ -1213,10 +1253,10 @@ export class Directory extends DurableObject {
    *  organiser, date, 0, country, age, host]: the list at most every LIST_MS (kept when the Center does not answer), each
    *  event's file and time zone kept for its race's object (/si), today's events (in their own time zone) probed in turn, at
    *  most every PROBE_MS an event; the age is the time since the results file last changed. */
-  async siComps(now) {
+  async siComps(now, opts = {}) {
     const s = (await this.ctx.storage.get("si")) || { at: 0, events: [], probes: {} };
     let budget = SI_LIST, changed = false;
-    if (now - s.at >= LIST_MS) {
+    if (!opts.offline && now - s.at >= LIST_MS) {
       const day = (d) => new Date(now + d * 86400e3).toISOString().slice(0, 10);
       budget--;
       try { s.events = await si.events(day(-3), day(7)); } catch (e) { /* the last list kept */ }
@@ -1226,7 +1266,7 @@ export class Directory extends DurableObject {
     s.probes = Object.fromEntries(s.events.filter((e) => today(e) && s.probes[e.id]).map((e) => [e.id, s.probes[e.id]]));
     for (const e of s.events.filter(today).sort((a, b) => (s.probes[a.id]?.checked || 0) - (s.probes[b.id]?.checked || 0))) {
       const p = s.probes[e.id] ||= { checked: 0, modified: null };
-      if (budget <= 0 || now - p.checked < PROBE_MS) continue;
+      if (opts.offline || budget <= 0 || now - p.checked < LIGHT_MS) continue;
       budget--;
       try { p.modified = await si.lastChange(e.guid); p.checked = now; } catch (e2) { /* next time */ }
       changed = true;
@@ -1243,10 +1283,10 @@ export class Directory extends DurableObject {
    *  date, 0, country, age, host]: the list at most every OR_LIST_MS (kept when OResults does not answer), today's events
    *  (in their own time zone) probed in turn, at most every PROBE_MS an event — the whole event the first time, then its
    *  changes since —; the age is the time since its latest finish or punch. */
-  async orComps(now) {
+  async orComps(now, opts = {}) {
     const s = (await this.ctx.storage.get("or")) || { at: 0, events: [], probes: {} };
     let budget = OR_LIST, changed = false;
-    if (now - s.at >= OR_LIST_MS) {
+    if (!opts.offline && now - s.at >= OR_LIST_MS) {
       const day = (d) => new Date(now + d * 86400e3).toISOString().slice(0, 10);
       budget--;
       try { s.events = await orr.events(day(-3), day(7)); } catch (e) { /* the last list kept */ }
@@ -1256,7 +1296,7 @@ export class Directory extends DurableObject {
     s.probes = Object.fromEntries(s.events.filter((e) => today(e) && s.probes[e.id]).map((e) => [e.id, s.probes[e.id]]));
     for (const e of s.events.filter(today).sort((a, b) => (s.probes[a.id]?.checked || 0) - (s.probes[b.id]?.checked || 0))) {
       const p = s.probes[e.id] ||= { checked: 0, last: 0, act: null };
-      if (budget <= 0 || now - p.checked < PROBE_MS) continue;
+      if (opts.offline || budget <= 0 || now - p.checked < LIGHT_MS) continue;
       budget--;
       try {
         const d = await orr.changes(e.id, p.last || 0);
@@ -1280,10 +1320,10 @@ export class Directory extends DurableObject {
   /** OrientLive's races of the last 3 and next 7 days, in the list's form [id, name, organiser, date, 0, "FR", age, host]
    *  (French races: OrientLive gives no country): its list at most every LIST_MS (kept when it does not answer), today's
    *  races probed in turn, at most every PROBE_MS a race; the age is the time since the race last changed. */
-  async ovComps(now) {
+  async ovComps(now, opts = {}) {
     const s = (await this.ctx.storage.get("ov")) || { at: 0, events: [], probes: {} };
     let budget = OV_LIST, changed = false;
-    if (now - s.at >= LIST_MS) {
+    if (!opts.offline && now - s.at >= LIST_MS) {
       const day = (d) => new Date(now + d * 86400e3).toISOString().slice(0, 10);
       budget--;
       try { s.events = await ov.events(day(-3), day(7)); } catch (e) { /* the last list kept */ }
@@ -1293,7 +1333,7 @@ export class Directory extends DurableObject {
     s.probes = Object.fromEntries(s.events.filter((e) => e.date === today && s.probes[e.id]).map((e) => [e.id, s.probes[e.id]]));
     for (const e of s.events.filter((x) => x.date === today).sort((a, b) => (s.probes[a.id]?.checked || 0) - (s.probes[b.id]?.checked || 0))) {
       const p = s.probes[e.id] ||= { checked: 0, ver: null };
-      if (budget <= 0 || now - p.checked < PROBE_MS) continue;
+      if (opts.offline || budget <= 0 || now - p.checked < LIGHT_MS) continue;
       budget--;
       try { p.ver = await ov.version(e.id); p.checked = now; } catch (e2) { /* next time */ }
       changed = true;
