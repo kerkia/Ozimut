@@ -628,15 +628,22 @@ export async function render(main, { query }) {
   // ---- live results -------------------------------------------------------------------------------------------
   // The events under way today with a live competition the relay lists (liveresultat, a MeOSDjango site) or an organiser's
   // broadcast tied to them: event id -> { id: the « En direct » number, now: a punch within the relay's « live » time }.
-  // Read once the list is drawn; nothing when none is today.
+  // Read once the list is drawn, then every LIVE_EVERY while the page is open (a race goes live, or stops being live);
+  // nothing when none is today. The page is drawn again only when what it says changes.
   const lives = new Map();
+  const LIVE_EVERY = 90000;
+  let liveTimer = 0, liveSig = "", liveGone = false;
   // a live race of today the agenda's ids do not tie takes the event of today whose name fits
   const words = (s) => normalise(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(19|20)\d\d$/.test(w));
   const fits = (a, b) => { const x = words(a), y = words(b); const n = x.filter((w) => y.includes(w)).length; return n >= Math.min(2, x.length, y.length) && n > 0; };
   async function findLive() {
     const on = events.filter((e) => e.date <= today && (e.end || e.date) >= today && !e.cancelled);
+    if (!on.length || liveGone) return;
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(() => { if (!document.hidden) findLive(); else liveTimer = 0; }, LIVE_EVERY);
     const ids = new Set(on.map((e) => String(e.id)));
-    const set = (ev, id, now) => { const o = lives.get(ev); if (ids.has(ev) && (!o || (now && !o.now))) lives.set(ev, { id, now }); };
+    const found = new Map();
+    const set = (ev, id, now) => { const o = found.get(ev); if (ids.has(ev) && (!o || (now && !o.now))) found.set(ev, { id, now }); };
     const [list, bc] = await Promise.all([
       fetch(`${LIVE}/api/live/list`, { cache: "no-cache" }).then((r) => r.json()).catch(() => ({})),
       fetch("/api/live/broadcasts", { credentials: "same-origin" }).then((r) => r.json()).catch(() => ({}))]);
@@ -654,17 +661,25 @@ export async function render(main, { query }) {
       const ev = b.race && (eventOf.get(b.race) || b.race.replace(/^a/, ""));
       if (ev && b.last) set(ev, b.id, Date.now() - b.last <= liveS * 1000);
     }
-    const tied = new Set([...lives.values()].map((l) => String(l.id)));
+    const tied = new Set([...found.values()].map((l) => String(l.id)));
     const cc = country.current();
     for (const c of list.comps || []) {
       if (tied.has(String(c[0])) || c[3] !== today || (!inAll && (c[5] || cc) !== cc)) continue;
       const ev = on.find((e) => fits(e.name || "", c[1]));
       if (ev) set(String(ev.id), c[0], c[6] != null && c[6] <= liveS);
     }
-    if (!lives.size) return;
+    if (liveGone) return;
+    const sig = JSON.stringify([...found].sort());
+    if (sig === liveSig) return;
+    liveSig = sig;
+    lives.clear();
+    for (const [k, v] of found) lives.set(k, v);
     drawTable();
     if (st.selected) drawDetail();
   }
+  // a tab brought back into view asks at once when its timer ran out while hidden
+  const onVisible = () => { if (!document.hidden && !liveTimer && !liveGone) findLive(); };
+  document.addEventListener("visibilitychange", onVisible);
   // the live GPS tracking an organiser linked to their competition (« Organisation › Direct », tracking.js): event id -> link;
   // France's competitions by their agenda id (a race of « Résultats » by the event it is), declared ones by their key
   const tracks = new Map();
@@ -854,6 +869,6 @@ export async function render(main, { query }) {
     showDetail(st.selected, true);
   } else drawDetail();
   return { title: t("nav.agenda"), onQuery, cleanup: () => { document.removeEventListener("click", closeMulti); phone.removeEventListener("change", syncFold);
-    window.removeEventListener("ocn:country", onCountry);
+    window.removeEventListener("ocn:country", onCountry); liveGone = true; clearTimeout(liveTimer); document.removeEventListener("visibilitychange", onVisible);
     phone.removeEventListener("change", mountMap); phone.removeEventListener("change", mountCal); map?.destroy(); cal?.destroy(); } };
 }
