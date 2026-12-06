@@ -793,6 +793,25 @@ def _name_key(name: str) -> str:
     return " ".join(sorted(plain(name).replace(",", " ").split()))
 
 
+def drop_copies(docs: list[dict]) -> list[dict]:
+    """The documents in their order (best first) less the lists of results another one above already holds: every runner
+    with the same time and status, and no split times it lacks (2026-12-06: COLE posted MeOS's simple results beside the
+    detailed ones, the same runners, and « Site de l'organisateur » showed twice)."""
+    def rows(e):
+        return {(_name_key(r.get("name") or ""), r.get("time_s"), r.get("status")) for k in e["classes"] for r in k["runners"]}
+
+    kept, seen = [], []                      # seen: (rows, has splits) of the lists of results kept
+    for e in docs:
+        if e.get("classes") and e.get("kind") not in START_KINDS + ("registration", "announcement", "coursedata"):
+            mine = rows(e)
+            splits = any(r.get("splits") for k in e["classes"] for r in k["runners"])
+            if mine and any(mine <= other and (has or not splits) for other, has in seen):
+                continue
+            seen.append((mine, splits))
+        kept.append(e)
+    return kept
+
+
 def category_circuits(parsed_docs: list[dict]) -> dict[str, str]:
     """{category: circuit} from the race's lists by circuit that give each runner's category (results, start lists):
     a category goes to the circuit most of its runners ran, when they mostly agree. Several categories share a circuit
@@ -1370,6 +1389,7 @@ def build(con, out: Path, today: date) -> int:
         for e in out_docs:
             e["prio"] = doc_priority(e, most)
         out_docs.sort(key=lambda e: -e["prio"])
+        out_docs = drop_copies(out_docs)
         body = {k: race[k] for k in ("key", "date_iso", "name", "place", "org", "org_code", "terrain", "epreuve", "cn", "site",
                                       "agenda_id", "ffco_id", "first_seen", "last_check", "next_check", "done", "country")}
         on = ongoing(lives, final, now_s)

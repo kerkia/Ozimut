@@ -40,12 +40,16 @@ const srcCounts = (all) => {
     && !["registration", "announcement", "coursedata"].includes(d.kind)).length;
   return { res, start, none: all.length - res - start };
 };
-/** A runner's club: the file's, else — a file without clubs — that of the runner recognised, from the CN data. */
+/** A runner's club: its name as the file writes it, else — a file without clubs — that of the runner recognised, from the
+ *  CN data; its number when known (shown in the tooltip). Always the name (owner, 2026-12-06: names for some runners and
+ *  numbers for others, in one table, read as two kinds of club). */
 const clubOf = (r) => {
-  if (r.club_code) return { code: r.club_code, name: r.club || data.clubName(r.club_code) };
-  const own = r.lic ? data.runner(r.lic)?.club : null, code = own ? data.clubParts(own).code : null;
-  return code ? { code, name: data.clubName(own) } : { code: null, name: r.club || "" };
+  const own = r.lic ? data.runner(r.lic)?.club : null;
+  const code = r.club_code || (own ? data.clubParts(own).code : null);
+  return { code, name: r.club || (code ? data.clubName(r.club_code || own) : "") };
 };
+const clubCell = (r) => { const c = clubOf(r);
+  return c.code ? html`<span style="font-size:12.5px" title="${c.code}">${c.name}</span>` : html`<span style="font-size:12.5px">${c.name}</span>`; };
 const TERRAIN_CODE = { "Forêt": "For", Sprint: "Spr", VTT: "VTT", Ski: "Ski" };     // the data's names (i18n-ignore)
 /** A start time (seconds after midnight) as 10:42 or 10:42:30. */
 const startClock = (s) => (s == null ? "" : `${String(Math.floor(s / 3600)).padStart(2, "0")}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}${
@@ -332,9 +336,7 @@ async function detail(main, idx, query) {
             : html`${popName(r, rowIdx.get(r))} <span class="muted" style="font-size:11px" title="${t("prov.unmatched")}">?</span>`) },
         { key: "cat", label: t("rk.col.cat"), defaultDir: 1, sort: (r) => r.category || r.catCn,
           render: (r) => fmtCat(r.category) || (r.catCn ? html`<span class="muted" title="${t("prov.catCn")}">${fmtCat(r.catCn)}</span>` : "") },
-        { key: "club", label: t("rk.col.club"), cls: "num", defaultDir: 1, sort: (r) => clubOf(r).code || r.club,
-          render: (r) => { const c = clubOf(r);
-            return c.code ? html`<span title="${c.name}">${c.code}</span>` : html`<span style="font-size:12.5px">${r.club || ""}</span>`; } },
+        { key: "club", label: t("rk.col.club"), defaultDir: 1, sort: (r) => clubOf(r).name, render: clubCell },
         { key: "time", label: t("col.time"), align: "r", cls: "num", defaultDir: 1, sort: (r) => (ok(r) ? r.time_s : null),
           render: (r) => (ok(r) ? clock(r.time_s) : "") },
         ...(sc ? [{ key: "n", label: t("sh.score.col.n"), align: "r", cls: "num", sort: (r) => r.n, render: (r) => fmt(r.n) },
@@ -379,7 +381,7 @@ async function detail(main, idx, query) {
       <tbody>${rows.map((r) => html`<tr${raw(who && r.lic === who ? ' style="background:color-mix(in srgb, var(--accent) 14%, transparent)"' : "")}>
         <td class="r num">${startClock(r.start_s)}${r.status !== "start" && r.status !== "ok" ? html` <span class="muted">${STATUS[r.status]}</span>` : ""}</td>
         <td>${r.lic ? popName(r) : CN ? html`<span title="${t("prov.unmatched")}">${r.name}</span> <span class="muted" style="font-size:11px">?</span>` : r.name}</td>
-        <td style="font-size:12.5px">${clubOf(r).code ? html`<span title="${clubOf(r).name}">${clubOf(r).code}</span>` : r.club || ""}</td>
+        <td>${clubCell(r)}</td>
         <td>${fmtCat(r.category) || (r.catCn ? html`<span class="muted" title="${t("prov.catCn")}">${fmtCat(r.catCn)}</span>` : "")}</td>
         ${FR ? html`<td class="r num">${cn(r) ? fmt(cn(r)) : html`<span class="muted">—</span>`}</td>
         <td class="r num">${expected.get(r) ?? ""}</td>` : ""}</tr>`)}</tbody></table></div>`;
