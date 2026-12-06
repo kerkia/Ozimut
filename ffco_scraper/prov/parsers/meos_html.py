@@ -3,6 +3,7 @@
 MeOS writes its lists in two HTML flavours, neither with column titles for the runner rows:
   * a table: a bold row per class (td.header, <b>name</b>), then one row per runner (place "1.", name, [class],
     club, time; the place cell of unranked runners is merged into the spacer by a colspan);
+  * the same table with, under each runner, rows of split cells « 1:45 (1:45) » (no control codes);
   * absolutely positioned <div>s ("print layout"): one line per `top`, columns by `left`; the class line is bold
     and also carries the column titles ("Temps", "Retard") at the columns' positions.
 Both are turned into lines of (column position, text, bold) and read the same way; the columns are recognised
@@ -19,6 +20,7 @@ from collections import Counter
 from .. import model
 from .html_generic import (by_of, cells_of, check_splits, clean_class_name, find_date, finish_classes, parse_html,
                            place_of, split_time, text_of, time_status)
+from .pdf import _meos_finish_splits
 
 KIND = "meos_html"
 
@@ -96,26 +98,46 @@ def _div_lines(root) -> list[list[tuple]]:
 
 # --- reading the lines ------------------------------------------------------------------------------------------
 
+# MeOS's « Résultats avec temps intermédiaires » (2026-12-06: COLE's Régionale LIFCO): under each runner's row, rows of
+# « 1:45 (1:45) » cells — the leg, then the time from the start; « - » for a control not punched; the last is the finish.
+# No control codes: the controls are « #1 », « #2 »… as in MeOS's PDF lists without codes.
+_LEG_T = r"(?:\d+:\d\d(?::\d\d)?|-+)"
+_LEG_CELL = re.compile(rf"^{_LEG_T}\s*\(\s*({_LEG_T})\s*\)$")
+
+
 def _read_lines(lines: list[list[tuple]]) -> list[dict]:
     """Classes from the lines: a bold line opens a class (its other cells are column titles), the next lines are
-    its runners."""
-    groups = []                                         # [klass, {x: title}, [line…]]
+    its runners, each perhaps followed by lines of split times."""
+    groups = []                                         # [klass, {x: title}, [line…], [splits of each line…]]
     for line in lines:
         if all(b for _, _, b in line):
             k = model.klass(clean_class_name(line[0][1]))
             titles = {x: model.plain(t) for x, t, _ in line[1:]}
-            groups.append([k, titles, []])
+            groups.append([k, titles, [], []])
         elif groups:
+            legs = [_LEG_CELL.match(t) for _, t, _ in line]
+            if all(legs):
+                if groups[-1][3]:
+                    groups[-1][3][-1].extend(
+                        None if set(m.group(1)) <= {"-"} else model.parse_time(m.group(1)) for m in legs)
+                continue
             groups[-1][2].append({x: t for x, t, _ in line})
+            groups[-1][3].append([])
     classes = []
-    for k, titles, rows in groups:
+    for k, titles, rows, raws in groups:
         cols = _columns(titles, rows)
         if cols is None:
             continue
-        for row in rows:
+        for row, raw in zip(rows, raws):
             r = _runner(row, cols)
             if r:
+                if raw:
+                    r["_raw"] = raw
                 k["runners"].append(r)
+        if any(r.get("_raw") for r in k["runners"]):
+            _meos_finish_splits(k)
+        for r in k["runners"]:
+            r.pop("_raw", None)
         if k["runners"]:
             classes.append(k)
     return classes
