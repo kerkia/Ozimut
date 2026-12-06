@@ -1138,7 +1138,11 @@ exists only as an event's tab since 2026-11-11 — `#/orga-direct` leads there �
 broadcast is made by itself the first time the tab opens (`orgdirect.js ensureBroadcast`, tied to the event's competition), its
 state on top (`#od-state`: nothing received / the last sending, where spectators follow it), then « L'envoi des résultats » and the
 GPS link — no « 1. La course », no « 3. Après la course », no overview; the « Résultats » tab starts with the broadcast's line and
-« Publier maintenant » (`orgdirect.resultsLine`, before the deposit).
+« Publier maintenant » (`orgdirect.resultsLine`, before the deposit). **The runners' QR code** (owner, 2026-12-06): under the state, « QR code pour les coureurs »
+(`liveposter.js`): the code of the broadcast's live page (`#/direct/<id>`, which a phone without an account opens as a visitor:
+`app.route_`), its address, « Copier le lien », and a poster to print made in the browser — PDF (pdf-lib, Carlito, the code in
+vector squares) or Word (fflate, the code a PNG): « Résultats en direct » on the flag's orange band, the competition's name, day and
+organiser, the code as large as the page allows, « Scannez… » and the address.
 
 **Annonce** (owner, 2026-12-05): a competition's (and a public training's, a relay's) first tab, the race announcement French
 organisers publish (FFCO's « annonce de course »), **on FFCO's template, unchanged** (owner, the same day's second review: « that

@@ -1034,7 +1034,8 @@ async function route_() {
   // (and an event's entry form, #/inscription?ev=… — #/horaire?course=… before: its link goes round the clubs; its list of
   // entrants is public, and a visitor enters through the registration blended with the entry)
   // (and a club's training sessions by the club's link, #/entrainements?club=…&code=…)
-  if (!me && !auth.guest() && ((r.route === "myMaps" && r.query.partage) || (r.route === "clubTrainings" && (r.query.e || r.query.c || r.query.club)) || (r.route === "entry" && (r.query.ev || r.query.course)))) {
+  // (and a competition's live results, #/direct/<id>: the QR code its organisers print for the runners, orgdirect.js)
+  if (!me && !auth.guest() && ((r.route === "live" && r.arg) || (r.route === "myMaps" && r.query.partage) || (r.route === "clubTrainings" && (r.query.e || r.query.c || r.query.club)) || (r.route === "entry" && (r.query.ev || r.query.course)))) {
     try { await ensurePass({ force: true }); auth.setGuest(true); await data.reloadCountry(); } catch (e) { /* the login page then */ }
   }
   const guest = !me && auth.guest();

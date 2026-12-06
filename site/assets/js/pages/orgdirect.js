@@ -172,6 +172,8 @@ export async function render(main, { event = null } = {}) {
     ${raw(betaNote("direct"))}
     ${event ? "" : raw(text.overview)}
     <section class="pub-state none" id="od-state" role="status" ${raw(event ? "" : "hidden")}></section>
+    <section class="card" id="od-qrcard" hidden><div class="card-head"><div><h2>${t("od.qr.title")}</h2><div class="hint">${t("od.qr.hint")}</div></div></div>
+      <div class="card-body" id="od-qr"></div></section>
     <section class="card" ${raw(event ? "hidden" : "")}><div class="card-head"><div><h2>${t("od.race")}</h2><div class="hint">${t("od.race.hint")}</div></div></div>
       <div class="card-body" id="od-race"><div class="empty">${t("misc.loading")}</div></div></section>
     <section class="card"><div class="card-head"><div><h2>${event ? t("od.send").replace(/^\d+\.\s*/, "") : t("od.send")}</h2><div class="hint">${t("od.send.hint")}</div></div></div>
@@ -208,6 +210,10 @@ export async function render(main, { event = null } = {}) {
       .od-grid > div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px }
       .od-grid b { display: block; font-size: 18px }
       .od-log { font-size: 12.5px; margin-top: 10px }
+      .od-qr { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap }
+      .od-qr-code { width: 180px; flex: none; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff }
+      .od-qr-code svg { display: block; width: 100%; height: auto }
+      .od-qr-side { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere }
     </style>`;
   betaNotice("direct");                                  // beta.js (owner, 2026-10-16): little tested yet
 
@@ -284,7 +290,21 @@ export async function render(main, { event = null } = {}) {
       <div class="pub-text"><b>${!b ? (stateErr ? t("od.st.failed") : t("od.st.making")) : last ? t("od.st.got", { t: new Date(last).toLocaleString(locale()) }) : t("od.st.none")}</b>
         <span class="muted">${!b ? stateErr : html`${t("od.watch")} <b>${t("od.liveLink", { name: b.name })}</b>. ${t("od.st.results")}`}</span></div>`;
   }
+  // ---- the QR code that takes the runners to the live page, and its poster (owner, 2026-12-06)
+  let qrFor = null;
+  async function drawQr() {
+    const card = $("#od-qrcard"), b = current();
+    if (!card) return;
+    card.hidden = !b;
+    const key = b ? `${b.id}|${b.name}|${b.date}|${b.organizer}` : null;
+    if (!b || key === qrFor) return;
+    qrFor = key;
+    const P = await import("../liveposter.js");
+    const el = $("#od-qr");
+    try { el.innerHTML = await P.cardHtml(b); P.bindCard(el, b); } catch (e) { el.textContent = t("od.qr.failed"); qrFor = null; }
+  }
   function drawRace() {
+    drawQr();
     if (event) { drawState(); drawMeos(); drawFile(); drawAfter(); showVia(); return; }
     const b = current();
     $("#od-race").innerHTML = html`
