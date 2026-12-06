@@ -290,13 +290,14 @@ export async function render(main, { event = null } = {}) {
       <div class="pub-text"><b>${!b ? (stateErr ? t("od.st.failed") : t("od.st.making")) : last ? t("od.st.got", { t: new Date(last).toLocaleString(locale()) }) : t("od.st.none")}</b>
         <span class="muted">${!b ? stateErr : html`${t("od.watch")} <b>${t("od.liveLink", { name: b.name })}</b>. ${t("od.st.results")}`}</span></div>`;
   }
-  // ---- the QR code that takes the runners to the live page, and its poster (owner, 2026-12-06)
+  // ---- the QR code that takes the runners to the live results, and its poster (owner, 2026-12-06)
   let qrFor = null;
   async function drawQr() {
-    const card = $("#od-qrcard"), b = current();
+    // an event's code leads to its live results wherever they are sent (pages/live.js byEvent); the old page's, its broadcast's
+    const card = $("#od-qrcard"), b = event?.id ? { ev: event.id, name: event.name, date: event.date, organizer: event.org } : current();
     if (!card) return;
     card.hidden = !b;
-    const key = b ? `${b.id}|${b.name}|${b.date}|${b.organizer}` : null;
+    const key = b ? `${b.ev || b.id}|${b.name}|${b.date}|${b.organizer}` : null;
     if (!b || key === qrFor) return;
     qrFor = key;
     const P = await import("../liveposter.js");

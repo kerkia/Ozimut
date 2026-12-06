@@ -17,6 +17,7 @@ import { LIVE_KEY, hasSplits, toDoc } from "../livesplits.js";
 import { raceHtml, drawRace } from "../runnerpop.js";
 import { raceFilters, provFacts } from "../racefilters.js";
 import { getProv } from "./provisional.js";
+import { keyOfComp, fits } from "../livematch.js";
 import * as tracking from "../tracking.js";
 
 // the list (/api/live/list) and the live connections (/ws/<race>), on this site; a developer may point them at another
@@ -45,7 +46,68 @@ const lastAt = (r) => {
 export async function render(main, { path = "", query = {} } = {}) {
   const parts = path.split("/").filter(Boolean).slice(1);          // #/direct/<race>/<class> | ~club/<club> | ~passages/<all|mine>
   const dec = (s) => (s ? decodeURIComponent(s) : null);
+  if (parts[0] === "e" && parts[1]) return byEvent(main, parts[1]);
   return parts[0] && /^\d+$/.test(parts[0]) ? race(main, parts[0], dec(parts[1]), dec(parts[2])) : list(main, query);
+}
+
+// ---- a competition's live results by its event (#/direct/e/<event>): the address of the runners' QR code (owner, 2026-12-06:
+// « Orga › Direct »'s poster, liveposter.js), printed days before, wherever the organisers send their results. Looked for in
+// turn: Ozimut's own broadcast once it received something, the live race the results' index ties to the competition, a live
+// race of its day whose name fits (livematch.js, the Agenda's rule), then its results once published. Until then a page that
+// says so and looks again every 30 s on the race's day.
+const EV_EVERY = 30e3;
+async function byEvent(main, evId) {
+  const today = new Date().toLocaleDateString("sv-SE");
+  const go = (hash) => { location.replace(`${location.pathname}${location.search}${hash}`); return true; };
+  const load = () => fetch(`/api/live/event?ev=${encodeURIComponent(evId)}`, { credentials: "same-origin", cache: "no-cache" })
+    .then((r) => (r.ok ? r.json() : r.status === 404 ? { gone: true } : null)).catch(() => null);
+  async function find() {
+    const [ev, lst, idx] = await Promise.all([load(),
+      fetch(`${LIVE}/api/live/list`, { cache: "no-cache" }).then((r) => r.json()).catch(() => ({})),
+      getProv("index.json").catch(() => null)]);
+    if (!ev || ev.gone) return ev;
+    // 1. the organisers' own broadcast, once something came
+    const b = (ev.broadcasts || []).filter((x) => x.last).sort((x, y) => y.last - x.last)[0];
+    if (b) return go(`#/direct/${b.id}`);
+    // 2. the live race the results' index ties to the competition
+    const comps = lst.comps || [], byKey = new Map(comps.map((c) => [keyOfComp(c), c]));
+    const races = ev.key ? (idx?.races || []).filter((r) => r.key === ev.key || (r.agenda_id && `a${r.agenda_id}` === ev.key)) : [];
+    for (const r of races) for (const x of r.live || []) { const c = byKey.get(x); if (c) return go(`#/direct/${c[0]}`); }
+    // 3. a live race of its day whose name fits, the latest punch first
+    const named = `${ev.name || ""} ${ev.place || ""}`;
+    const fit = comps.filter((c) => c[3] === ev.date && (!c[5] || !ev.country || c[5] === ev.country) && fits(named, c[1]))
+      .sort((x, y) => (x[6] ?? 1e12) - (y[6] ?? 1e12))[0];
+    if (fit) return go(`#/direct/${fit[0]}`);
+    // 4. the day past: its results, once published
+    const res = races.find((r) => r.results && !r.soon);
+    if (res && ev.date < today) return go(`#/resultats?course=${encodeURIComponent(res.key)}`);
+    return ev;
+  }
+  main.innerHTML = html`<div class="empty">${t("lv.loading")}</div>`;
+  let ev = await find();
+  if (ev === true) return;
+  const draw = () => {
+    if (!ev || ev.gone) {
+      main.innerHTML = html`<section class="card"><div class="card-body"><p>${ev?.gone ? t("lv.ev.unknown") : t("lv.ev.failed")}</p>
+        <a class="btn btn-primary" href="#/direct">${t("lv.ev.all")}</a></div></section>`;
+      return;
+    }
+    const msg = ev.date > today ? t("lv.ev.before", { d: fmtDate(ev.date) }) : ev.date === today ? t("lv.ev.wait") : t("lv.ev.none");
+    main.innerHTML = html`<div class="page-head"><div><h1>${ev.name}</h1>
+        <p class="lede">${[fmtDate(ev.date), ev.place, ev.org].filter(Boolean).join(" · ")}</p></div></div>
+      <section class="card"><div class="card-body">
+        <p style="margin:0 0 12px;font-size:17px">${msg}</p>
+        <a class="btn" href="#/direct">${t("lv.ev.all")}</a></div></section>`;
+  };
+  draw();
+  // on the race's day, again every 30 s while the page is in view (a race whose live starts while one waits)
+  if (!ev || ev.gone || ev.date !== today) return;
+  const tick = async () => {
+    if (!main.isConnected || !location.hash.includes(`/e/${evId}`)) return;
+    if (!document.hidden) { const x = await find(); if (x === true) return; if (x && !x.gone) ev = x; }
+    setTimeout(tick, EV_EVERY);
+  };
+  setTimeout(tick, EV_EVERY);
 }
 
 // ---- the races ----------------------------------------------------------------------------------------------------

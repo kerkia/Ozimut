@@ -1139,8 +1139,12 @@ broadcast is made by itself the first time the tab opens (`orgdirect.js ensureBr
 state on top (`#od-state`: nothing received / the last sending, where spectators follow it), then « L'envoi des résultats » and the
 GPS link — no « 1. La course », no « 3. Après la course », no overview; the « Résultats » tab starts with the broadcast's line and
 « Publier maintenant » (`orgdirect.resultsLine`, before the deposit). **The runners' QR code** (owner, 2026-12-06): under the state, « QR code pour les coureurs »
-(`liveposter.js`): the code of the broadcast's live page (`#/direct/<id>`, which a phone without an account opens as a visitor:
-`app.route_`), its address, « Copier le lien », and a poster to print made in the browser — PDF (pdf-lib, Carlito, the code in
+(`liveposter.js`): the code of the event's own address, `#/direct/e/<event>` (a phone without an account opens it as a
+visitor: `app.route_`), which finds the live results wherever the organisers send them, so that the poster can be printed days
+before (`pages/live.js byEvent`, from `GET /api/live/event?ev=` — the event's public facts and its competition's broadcasts with
+their last sending, open to visitors —): Ozimut's own broadcast once it received something, else the live race the results'
+index ties to the competition, else a live race of its day whose name fits (`livematch.js`, the Agenda's own rule, moved there),
+else its results once the day is past; meanwhile a page saying when, looking again every 30 s on race day. Its address, « Copier le lien », and a poster to print made in the browser — PDF (pdf-lib, Carlito, the code in
 vector squares) or Word (fflate, the code a PNG): « Résultats en direct » on the flag's orange band, the competition's name, day and
 organiser, the code as large as the page allows, « Scannez… » and the address.
 

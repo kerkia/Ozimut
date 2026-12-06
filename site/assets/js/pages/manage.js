@@ -636,7 +636,7 @@ async function eventPage(main, id, q) {
   // « Inscriptions et départs » (2026-11-22, docs/clubs/design.md §3): the entries, their start times, the start list — readable
   // after the race day too (pages/entriesorg.js; the start-list deposit of before is its third step's)
   if (tab === "departs") return (await import("./entriesorg.js")).render(panel, ev, D, q, { base: href({ ev: ev.id, onglet: "departs" }), race });
-  if (tab === "direct") return (await import("./orgdirect.js")).render(panel, { event: { key: ev.race, name: ev.name, date: ev.date, org: ev.club } });
+  if (tab === "direct") return (await import("./orgdirect.js")).render(panel, { event: { id: ev.id, key: ev.race, name: ev.name, date: ev.date, org: ev.club } });
   if (tab === "resultats") {
     if (ev.date > today()) { panel.innerHTML = html`<div class="card"><div class="empty">${t("mg.results.later", { d: fmtDate(ev.date) })}</div></div>`; return; }
     // the event's live broadcast first (owner, 2026-12-04: Direct's « Après la course » moved here), then the deposit

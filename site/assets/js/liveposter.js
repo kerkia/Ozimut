@@ -18,8 +18,9 @@ const bytesOf = async (url) => { const r = await fetch(url); if (!r.ok) throw ne
 const CARLITO = `${FONTSOURCE}/carlito@5.3.0/files`;
 const ORANGE = [238 / 255, 119 / 255, 35 / 255];
 
-/** The address of the competition's live page (a visitor without an account may open it: app.js). */
-export const liveUrl = (id) => `${location.origin}/#/direct/${id}`;
+/** The address the code holds (a visitor without an account may open it: app.js): an event's — which finds its live results
+ * wherever they are sent, pages/live.js `byEvent` —, else a broadcast's own live page. */
+export const liveUrl = (x) => `${location.origin}/#/direct/${x.ev ? `e/${x.ev}` : x.id}`;
 
 /** The QR code's modules: { n, dark(r, c) }, with level M (a poster may be stained or creased). */
 async function modules(text) {
@@ -51,8 +52,8 @@ async function qrPng(text, px = 16) {
 }
 
 /** What the poster says: { title, sub (day · organiser), url }. */
-const lines = (b) => ({ title: b.name || "", sub: [b.date ? fmtDate(b.date) : "", b.organizer || ""].filter(Boolean).join(" · "), url: liveUrl(b.id) });
-const fileName = (b, ext) => `${t("od.qr.file")}-${String(b.name || b.id).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60)}.${ext}`;
+const lines = (b) => ({ title: b.name || "", sub: [b.date ? fmtDate(b.date) : "", b.organizer || ""].filter(Boolean).join(" · "), url: liveUrl(b) });
+const fileName = (b, ext) => `${t("od.qr.file")}-${String(b.name || b.ev || b.id).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60)}.${ext}`;
 
 // ---- PDF: A4 portrait, in points ------------------------------------------------------------------------------------------
 const PW = 595.28, PH = 841.89, M = 42;
@@ -162,9 +163,9 @@ function save(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-/** The card's body for broadcast `b` ({ id, name, date, organizer }): the code, its address, the two downloads. */
+/** The card's body for `b` ({ ev | id, name, date, organizer }): the code, its address, the two downloads. */
 export async function cardHtml(b) {
-  const url = liveUrl(b.id);
+  const url = liveUrl(b);
   return html`<div class="od-qr">
     <div class="od-qr-code">${raw(await qrSvg(url))}</div>
     <div class="od-qr-side">
@@ -179,12 +180,12 @@ export async function cardHtml(b) {
     </div></div>`;
 }
 
-/** The card's buttons, in `root`, for broadcast `b`. */
+/** The card's buttons, in `root`, for `b`. */
 export function bindCard(root, b) {
   root.querySelectorAll("[data-qr]").forEach((btn) => btn.addEventListener("click", async () => {
     const kind = btn.dataset.qr, msg = root.querySelector(".od-qr-msg");
     if (kind === "copy") {
-      try { await navigator.clipboard.writeText(liveUrl(b.id)); msg.textContent = t("od.qr.copied"); } catch (e) { msg.textContent = liveUrl(b.id); }
+      try { await navigator.clipboard.writeText(liveUrl(b)); msg.textContent = t("od.qr.copied"); } catch (e) { msg.textContent = liveUrl(b); }
       return;
     }
     btn.disabled = true; msg.textContent = t("od.qr.making");
