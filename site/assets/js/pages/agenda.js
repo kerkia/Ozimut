@@ -425,7 +425,7 @@ export async function render(main, { query }) {
     const rows = shown.map((e) => html`<tr data-key="${e.key}" data-period="${periodOf(e)}" tabindex="0" class="${e.key === st.selected ? "selected" : ""} ${e.cancelled ? "cancelled" : ""} ${e.past ? "past" : ""}">
         <td class="num nowrap d">${fmtDate(e.date, "short")}${e.end ? html`<span class="dim d-end"> → ${fmtDate(e.end, "short")}</span>` : ""}${(e.natcal?.alt || []).map((d) => html`<span class="dim d-end"> ${t("agd.nat.or")} ${fmtDate(d, "short")}</span>`)}</td>
         ${sees("FR") && fr ? html`<td class="c">${e.natcal ? html`<span class="dim" title="${t("agd.nat.cnTip")}">—</span>` : e.cn ? html`<span class="tag tag-in"><span class="m-only">CN</span><span class="d-only">${t("agd.yes")}</span></span>` : html`<span class="dim"><span class="m-only">${t("agd.notCn")}</span><span class="d-only">${t("agd.no")}</span></span>`}</td>` : ""}
-        <td class="n">${nameOf(e)}${wreTags(e)}${natTag(e)}${e.cancelled ? html` <span class="tag">${t("agd.cancelled")}</span>` : ""}${starts.has(String(e.id)) ? html` <span class="tag" style="color:var(--accent)" title="${t("agd.startsTip")}">${t("agd.starts")}</span>` : ""}${bookings.get(/^d/.test(String(e.id)) ? String(e.id) : `a${e.id}`)?.state === "open" ? html` <span class="tag tag-in" title="${t("agd.entriesTip")}">${t("agd.entriesTag")}</span>` : ""}${lives.get(String(e.id))?.now ? html` <a class="lv-badge" href="#/direct/${lives.get(String(e.id)).id}" title="${t("agd.liveTip")}">${t("lv.badge")}</a>` : ""}${trackOf(e) ? html` <span class="tag" title="${t("trk.tagTip")}">${t("trk.tag")}</span>` : ""}${e.past ? pastTags(e) : ""}</td>
+        <td class="n">${nameOf(e)}${wreTags(e)}${natTag(e)}${e.cancelled ? html` <span class="tag">${t("agd.cancelled")}</span>` : ""}${starts.has(String(e.id)) ? html` <span class="tag" style="color:var(--accent)" title="${t("agd.startsTip")}">${t("agd.starts")}</span>` : ""}${bookings.get(/^d/.test(String(e.id)) ? String(e.id) : `a${e.id}`)?.state === "open" ? html` <span class="tag tag-in" title="${t("agd.entriesTip")}">${t("agd.entriesTag")}</span>` : ""}${lives.get(String(e.id))?.now ? html` <a class="lv-badge" href="#/direct/${lives.get(String(e.id)).id}" title="${t("agd.liveTip")}">${t("lv.badge")}</a>` : todayLive(e) ? html` <span class="agd-lwait" title="${t("agd.live.wait")}" aria-label="${t("agd.live.wait")}">⌛</span>` : ""}${trackOf(e) ? html` <span class="tag" title="${t("trk.tagTip")}">${t("trk.tag")}</span>` : ""}${e.past ? pastTags(e) : ""}</td>
         <td class="p">${several && hostOf(e) ? html`<span class="nowrap">${country.flagImg(hostOf(e))} ${country.name(hostOf(e))}</span>${e.place ? html` <span class="dim">· ${e.place}</span>` : ""}`
           : html`${e.place || ""}${deptTag(e) ? html` <span class="dim">${deptTag(e)}</span>` : ""}`}</td>
         ${regionCol ? html`<td class="r">${fmtRegion(e.region)}</td>` : ""}
@@ -633,6 +633,10 @@ export async function render(main, { query }) {
   const lives = new Map();
   const LIVE_EVERY = 90000;
   let liveTimer = 0, liveSig = "", liveGone = false;
+  // the first read only, when it takes over half a second (a quiet period: the relay builds the list): today's rows and
+  // details show an hourglass where « direct » would go, until the answer comes (or fails)
+  let liveWait = false, liveFirst = true;
+  const todayLive = (e) => liveWait && e.date <= today && (e.end || e.date) >= today && !e.cancelled && !lives.has(String(e.id));
   // a live race of today the agenda's ids do not tie takes the event of today whose name fits
   const words = (s) => normalise(s).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !/^(19|20)\d\d$/.test(w));
   const fits = (a, b) => { const x = words(a), y = words(b); const n = x.filter((w) => y.includes(w)).length; return n >= Math.min(2, x.length, y.length) && n > 0; };
@@ -644,9 +648,15 @@ export async function render(main, { query }) {
     const ids = new Set(on.map((e) => String(e.id)));
     const found = new Map();
     const set = (ev, id, now) => { const o = found.get(ev); if (ids.has(ev) && (!o || (now && !o.now))) found.set(ev, { id, now }); };
+    const first = liveFirst;
+    liveFirst = false;
+    const waitT = first ? setTimeout(() => { if (liveGone) return; liveWait = true; drawTable(); if (st.selected) drawDetail(); }, 500) : 0;
     const [list, bc] = await Promise.all([
       fetch(`${LIVE}/api/live/list`, { cache: "no-cache" }).then((r) => r.json()).catch(() => ({})),
       fetch("/api/live/broadcasts", { credentials: "same-origin" }).then((r) => r.json()).catch(() => ({}))]);
+    clearTimeout(waitT);
+    const waited = liveWait;
+    liveWait = false;
     const liveS = list.liveS || 1800;
     // the relay numbers an OrientLive race from 400 000 000, an OResults event from 500 000 000, a SPORTident Center event
     // from 600 000 000, an O'Live race from 700 000 000 and a MeOSDjango site's from 800 000 000 (the site's address last in
@@ -670,7 +680,10 @@ export async function render(main, { query }) {
     }
     if (liveGone) return;
     const sig = JSON.stringify([...found].sort());
-    if (sig === liveSig) return;
+    if (sig === liveSig) {
+      if (waited) { drawTable(); if (st.selected) drawDetail(); }
+      return;
+    }
     liveSig = sig;
     lives.clear();
     for (const [k, v] of found) lives.set(k, v);
@@ -766,7 +779,7 @@ export async function render(main, { query }) {
       bk ? html`<a class="btn btn-sm ${bk.state === "open" ? "btn-primary" : ""}" href="#/inscription?ev=${encodeURIComponent(bk.event)}${bk.state === "open" ? "" : "&onglet=inscrits"}">${t(bk.state === "open" ? "agd.enter" : "agd.entrants")}</a>` : "",
       !bk && safeUrl(sl.book) ? html`<a class="btn btn-sm btn-primary" href="${sl.book}" target="_blank" rel="noopener" title="${t("agd.fromSite")}">${t("agd.bookSite")}</a>` : "",
       ann ? html`<a class="btn btn-sm" href="${ann}" target="_blank" rel="noopener"${ann !== e.invitation ? html` title="${t("agd.fromSite")}"` : ""}>${t(pdf || ann === e.invitation ? "agd.invitation" : "agd.invitationPage")}</a>` : "",
-      l ? html`<a class="btn btn-sm btn-primary" href="#/direct/${l.id}">${l.now ? html`<span class="lv-dot" aria-hidden="true"></span>` : ""}${t("agd.live.go")}</a>` : "",
+      l ? html`<a class="btn btn-sm btn-primary" href="#/direct/${l.id}">${l.now ? html`<span class="lv-dot" aria-hidden="true"></span>` : ""}${t("agd.live.go")}</a>` : todayLive(e) ? html`<span class="agd-lwait">⌛ ${t("agd.live.wait")}</span>` : "",
       key ? html`<a class="btn btn-sm" href="#/resultats?course=${encodeURIComponent(key)}">${t("agd.live.results")}</a>` : l ? html`<span data-lsplits="${l.id}"></span>` : "",
       tracking.button(trackOf(e)),
       sk && sk !== key ? html`<a class="btn btn-sm" href="#/resultats?course=${encodeURIComponent(sk)}">${t("agd.startTimes")}</a>` : "",

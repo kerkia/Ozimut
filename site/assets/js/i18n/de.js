@@ -4155,7 +4155,7 @@ export default {
   "agd.startTimes": "Startzeiten →",
   "agd.live": "Live-Ergebnisse",
   "agd.live.now": "Gerade live",
-  "agd.live.go": "Live verfolgen →",
+  "agd.live.go": "Live verfolgen →", "agd.live.wait": "Suche nach Live-Ergebnissen…",
   "agd.liveTip": "Die Ergebnisse kommen live herein: den Lauf in „Live“ öffnen",
   "agd.startHint": "mit dem CN jedes Läufers und seinem erwarteten Rang",
   "agd.reg": "Anmeldungen",

@@ -4155,7 +4155,7 @@ export default {
   "agd.startTimes": "Horarios de salida →",
   "agd.live": "Resultados en directo",
   "agd.live.now": "En directo ahora",
-  "agd.live.go": "Seguir en directo →",
+  "agd.live.go": "Seguir en directo →", "agd.live.wait": "Buscando resultados en directo…",
   "agd.liveTip": "Los resultados llegan en directo: abrir la carrera en «En directo»",
   "agd.startHint": "con el CN de cada uno y su puesto esperado",
   "agd.reg": "Inscripciones",

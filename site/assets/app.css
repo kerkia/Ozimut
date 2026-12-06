@@ -2436,6 +2436,10 @@ table.data tr.lv-mark td:first-child { box-shadow: inset 3px 0 0 var(--flag); }
 .lv-now-item { display: grid; gap: 0 12px; padding: 8px; border-radius: 8px; color: var(--ink); text-decoration: none; }
 .lv-now-item:hover { background: var(--surface-3); }
 .lv-now-item .muted { grid-column: 1; font-size: 12.5px; }
+/* the Agenda's first read of the live list, while it is slow */
+.agd-lwait { font-size: 12px; color: var(--muted); animation: agd-lwait 1.4s ease-in-out infinite; }
+@keyframes agd-lwait { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .agd-lwait { animation: none; } }
 .lv-badge { display: inline-block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: var(--bad);
   border-radius: 4px; padding: 1px 5px; vertical-align: 1px; }
 .lv-table .lv-m { display: none; }

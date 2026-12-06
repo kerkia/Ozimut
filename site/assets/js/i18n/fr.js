@@ -3162,7 +3162,7 @@ export default {
   "agd.daysAgo": "il y a {n} jours",
   "agd.startList": "Liste de départ publiée",
   "agd.startTimes": "Horaires de départ →",
-  "agd.live": "Résultats en direct", "agd.live.now": "En direct en ce moment", "agd.live.go": "Suivre en direct →",
+  "agd.live": "Résultats en direct", "agd.live.now": "En direct en ce moment", "agd.live.go": "Suivre en direct →", "agd.live.wait": "Recherche du direct…",
   "agd.liveTip": "Les résultats arrivent en direct : ouvrir la course dans « En direct »",
   "agd.startHint": "avec le CN de chacun et sa place attendue",
   "agd.reg": "Inscriptions",
