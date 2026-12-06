@@ -2,8 +2,10 @@
 
 No result file carries licence numbers, so a row is matched on the name (its words, in any order, accents and
 case ignored, hyphens as spaces) among the runners seen in the last three years, then on the club number when
-several share the name (any club they raced for in those years, since runners change clubs). A name that stays
-ambiguous, or is unknown, is left unmatched rather than guessed.
+several share the name (any club they raced for in those years, since runners change clubs). A file that names the club
+without its number (MeOS writes the federation's club names: « GUYANCOURT ORIENTATION 78 ») has it found by that name
+(2026-12-06: two Erwan Le Roux, COLE's file naming the club of one of them). A name that stays ambiguous, or is unknown,
+is left unmatched rather than guessed.
 """
 
 from __future__ import annotations
@@ -15,6 +17,11 @@ from datetime import date, timedelta
 from .model import plain
 
 RECENT_YEARS = 3
+
+
+def club_key(name: str) -> str:
+    """A club's name for comparing: accents, case and punctuation aside."""
+    return " ".join(re.findall(r"[a-z0-9]+", plain(name or "")))
 
 
 def name_key(name: str) -> tuple[str, ...]:
@@ -33,6 +40,23 @@ class Matcher:
             self.info[r["licence"]] = {"nom": r["nom"], "cat": r["last_categorie"], "sexe": r["sexe"]}
             if r["last_club"]:
                 self.clubs[r["licence"]].add(r["last_club"][:4])
+        # the federation's club names -> numbers: the organisers of the competitions (« 7807 - GUYANCOURT ORIENTATION 78 »),
+        # and the ranking's club list the site build keeps (build_site.reference_names)
+        self.club_codes: dict[str, set[str]] = defaultdict(set)
+        names: dict[str, str] = {}
+        for (org,) in con.execute("SELECT DISTINCT organizer FROM competitions"):
+            m = re.match(r"^(\d{4}) - (.+)$", org or "")
+            if m:
+                names.setdefault(m.group(1), m.group(2))
+        try:
+            import json
+            import paths
+            names.update(json.loads((paths.CACHE / "reference_names.json").read_text(encoding="utf-8")).get("clubs") or {})
+        except Exception:
+            pass
+        for code, name in names.items():
+            if club_key(name):
+                self.club_codes[club_key(name)].add(code)
         # the clubs each of them raced for recently (a transfer leaves the old club in last_club for a while)
         for lic, club in con.execute("""SELECT DISTINCT r.licence, r.club FROM results r JOIN circuits c ON c.circuit_id = r.circuit_id
                                         JOIN competitions k ON k.course_id = c.course_id WHERE k.date_iso >= ? AND r.club IS NOT NULL""", (since,)):
@@ -63,8 +87,9 @@ class Matcher:
             if row.get("category") and self.info[lic]["sexe"] and row["category"][0] != self.info[lic]["sexe"]:
                 return None
             return lic
-        if row.get("club_code"):
-            same = [l for l in cands if row["club_code"] in self.clubs.get(l, ())]
+        codes = {row["club_code"]} if row.get("club_code") else self.club_codes.get(club_key(row.get("club") or ""), set())
+        if codes:
+            same = [l for l in cands if codes & self.clubs.get(l, set())]
             if len(same) == 1:
                 return same[0]
         if row.get("category"):
