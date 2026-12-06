@@ -682,11 +682,21 @@ export async function render(main, { query }) {
       const ev = b.race && (eventOf.get(b.race) || b.race.replace(/^a/, ""));
       if (ev && b.last) set(ev, b.id, Date.now() - b.last <= liveS * 1000);
     }
-    const tied = new Set([...found.values()].map((l) => String(l.id)));
+    // a live race the results' index ties to one event (its live ids) also goes to that organiser's other events of the
+    // day whose names fit (2026-12-06: « 3 sprints St Nicolas », one liveresultat competition, tied to the first of the
+    // three « Sprint de la St NiCOlas »)
+    const tied = new Map();
+    for (const [ev, l] of found) {
+      const e = on.find((x) => String(x.id) === ev);
+      if (!tied.has(String(l.id))) tied.set(String(l.id), new Set());
+      if (e?.org) tied.get(String(l.id)).add(e.org);
+    }
     const cc = country.current();
+    const named = (e) => `${e.name || ""} ${e.place || ""} ${e.manif || ""}`;
     for (const c of list.comps || []) {
-      if (tied.has(String(c[0])) || c[3] !== today || (!inAll && (c[5] || cc) !== cc)) continue;
-      for (const ev of on.filter((e) => fits(`${e.name || ""} ${e.place || ""} ${e.manif || ""}`, c[1])))
+      if (c[3] !== today || (!inAll && (c[5] || cc) !== cc)) continue;
+      const orgs = tied.get(String(c[0]));
+      for (const ev of on.filter((e) => (!orgs || (e.org && orgs.has(e.org))) && fits(named(e), c[1])))
         set(String(ev.id), c[0], c[6] != null && c[6] <= liveS);
     }
     if (liveGone) return;
