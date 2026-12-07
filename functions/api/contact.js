@@ -1,5 +1,5 @@
 // POST /api/contact { category, subject, html, text, from, browser, attachments: [{ name, data }] } — logged-in only.
-// Sends the message to the administrator (ADMIN_EMAILS, never shown to the visitor); replies go to the sender.
+// Sends the message to CONTACT_EMAIL (else the first of ADMIN_EMAILS; never shown to the visitor); replies go to the sender.
 // Attachments arrive in base64 and go to Resend as they are: nothing is decoded here (the free plan allows about
 // 10 ms of CPU per request), hence the size cap. Pasted pictures come as attachments too (see pages/contact.js).
 import { adminEmails, allow, json, readBody, withUser } from "../_lib/api.js";
@@ -37,7 +37,7 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
     if (size > MAX_BASE64) return json({ error: "size" }, 413);
     attachments.push({ filename: String(f.name || "fichier").replace(/[\r\n"\\/]/g, "_").slice(0, 120), content: data });
   }
-  const to = adminEmails(env)[0];
+  const to = String(env.CONTACT_EMAIL || "").trim() || adminEmails(env)[0];
   if (!to) return json({ error: "unavailable" }, 503);
   const mail = contactMail(env, user, {
     category: CATEGORIES[category], subject, html: clean(b.html), text,
