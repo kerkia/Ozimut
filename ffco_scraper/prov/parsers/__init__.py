@@ -1,7 +1,7 @@
 """One module per format; each exposes parse(content: bytes, url: str) -> dict | None (see ..model)."""
 
 # Bump when a parser reads more or better: the next run reads every known document again (not just the changed ones).
-VERSION = 13         # 4 (2026-10-08): start times (WinSplits .spl files, liveresultat, IOF XML)
+VERSION = 14         # 4 (2026-10-08): start times (WinSplits .spl files, liveresultat, IOF XML)
                      # 5 (2026-10-10): WinSplits' empty rows are non-starters, not mispunches
                      # 6 (2026-10-10): MeOS's coded split list in PDF (CF LD 2026); no liveresultat radio splits
                      # 7 (2026-10-11): liveresultat / WinSplits lists by category when most classes are categories
@@ -11,3 +11,4 @@ VERSION = 13         # 4 (2026-10-08): start times (WinSplits .spl files, livere
                      # 11 (2026-11-03): a grid's circuit named in the blank column before its own (each name was the next circuit's)
                      # 12 (2026-11-11): MeOS's split list in HTML (Orienteering Ottawa's results files)
                      # 13 (2026-12-06): MeOS's results table with split rows « 1:45 (1:45) » under each runner (COLE)
+                     # 14 (2026-12-07): its missed controls « – (–) » (en dash): a mispunch keeps its splits and finish

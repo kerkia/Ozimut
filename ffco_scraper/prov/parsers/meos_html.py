@@ -99,9 +99,9 @@ def _div_lines(root) -> list[list[tuple]]:
 # --- reading the lines ------------------------------------------------------------------------------------------
 
 # MeOS's « Résultats avec temps intermédiaires » (2026-12-06: COLE's Régionale LIFCO): under each runner's row, rows of
-# « 1:45 (1:45) » cells — the leg, then the time from the start; « - » for a control not punched; the last is the finish.
+# « 1:45 (1:45) » cells — the leg, then the time from the start; « – (–) » for a control not punched; the last is the finish.
 # No control codes: the controls are « #1 », « #2 »… as in MeOS's PDF lists without codes.
-_LEG_T = r"(?:\d+:\d\d(?::\d\d)?|-+)"
+_LEG_T = r"(?:\d+:\d\d(?::\d\d)?|[-–—]+)"
 _LEG_CELL = re.compile(rf"^{_LEG_T}\s*\(\s*({_LEG_T})\s*\)$")
 
 
@@ -119,7 +119,7 @@ def _read_lines(lines: list[list[tuple]]) -> list[dict]:
             if all(legs):
                 if groups[-1][3]:
                     groups[-1][3][-1].extend(
-                        None if set(m.group(1)) <= {"-"} else model.parse_time(m.group(1)) for m in legs)
+                        None if set(m.group(1)) <= set("-–—") else model.parse_time(m.group(1)) for m in legs)
                 continue
             groups[-1][2].append({x: t for x, t, _ in line})
             groups[-1][3].append([])
@@ -134,6 +134,10 @@ def _read_lines(lines: list[list[tuple]]) -> list[dict]:
                 if raw:
                     r["_raw"] = raw
                 k["runners"].append(r)
+        for r in k["runners"]:
+            # a mispunch prints « PM » for its time: its split rows still end with its finish (the analyses' last leg)
+            if r.get("_raw") and r["status"] == "mp" and r["time_s"] is None and r["_raw"][-1] is not None:
+                r["time_s"] = r["_raw"][-1]
         if any(r.get("_raw") for r in k["runners"]):
             _meos_finish_splits(k)
         for r in k["runners"]:
