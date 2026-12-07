@@ -61,7 +61,9 @@ const hm = (s, sec = false) => { s = Math.round(s); const h = Math.floor(s / 360
 // a class as shown: O'Live's relay legs are read as « <category> · Relayeur <n> » (ffco_scraper/prov/sources/olive.py), the leg
 // worded in the reader's language (i18n-ignore-next 1)
 const kName = (n) => String(n ?? "").replace(/ · Relayeur (\d+)$/, (m, l) => ` · ${t("spl.relayLeg", { n: l })}`);
-const TOLS = [5, 10, 15, 20];               // seconds apart at both controls: "together"
+// « together » on a leg (owner, 2026-12-07): within X s at one end of the leg and within 2X at both — two runners together
+// punch 10-20 s apart in forest (one waits, they take turns at the box); X 10 in forest, 5 in sprint, or chosen
+const TOLS = [5, 10, 15, 20];
 const TIMED = ["table", "gaps"];          // the views « Sans temps perdu » applies to
 const GRAPHS = ["gap", "pos", "legpos"];
 const ERR_DEFAULT = { pct: 20, s: 10 };
@@ -135,7 +137,8 @@ export async function render(main, { query = {}, embed = null } = {}) {
   let race = null, docs = [], di = Number(query.doc) || 0, ci = Number(query.c) || 0, picked = null, ideal = query.v === "ideal", lastPick = null;
   let view = VIEWS.includes(query.vw) ? query.vw : "table", club = query.cl || "";
   let graph = GRAPHS.includes(query.g) ? query.g : "gap", ref = REFS.includes(query.ref) ? query.ref : "cum", refName = query.rr || "";
-  let tol = TOLS.includes(Number(query.tol)) ? Number(query.tol) : 10;
+  let tol = TOLS.includes(Number(query.tol)) ? Number(query.tol) : null;
+  const tolX = () => tol ?? (race?.terrain === "Sprint" || /sprint/i.test(race?.name || "") ? 5 : 10);
   // what counts as a mistake (red in Tableau, counted in Inter-postes, Profil and Bilan, taken off « Sans temps
   // perdu »): a time lost on the leg of N % of the leg's time and of N seconds, both
   let errPct = Number(query.ep) >= 0 && query.ep != null && query.ep !== "" ? Number(query.ep) : ERR_DEFAULT.pct;
@@ -186,7 +189,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
         <input type="number" id="sp-ep" min="0" max="500" step="1" value="${errPct}" style="width:64px" aria-label="${t("spl.err.pct")}"><span class="muted">${t("spl.err.pctUnit")}</span>
         <span class="muted">${t("spl.err.and")}</span>
         <input type="number" id="sp-es" min="0" max="3600" step="1" value="${errS}" style="width:64px" aria-label="${t("spl.err.s")}"><span class="muted">s</span></div></div>` : ""}
-      ${view === "groups" ? html`<label class="field"><span>${t("spl.grp.tol")}</span><select id="sp-tol">${TOLS.map((s) => html`<option value="${s}" ${raw(s === tol ? "selected" : "")}>${s} s</option>`)}</select></label>` : ""}
+      ${view === "groups" ? html`<label class="field"><span>${t("spl.grp.tol")}</span><select id="sp-tol">${TOLS.map((s) => html`<option value="${s}" ${raw(s === tolX() ? "selected" : "")}>${t("spl.grp.tolOpt", { x: s, y: 2 * s })}</option>`)}</select></label>` : ""}
       ${view === "follow" ? html`<div class="field"><span>${t("spl.fol.thr")}</span><div class="row" style="gap:6px;align-items:center">
         <input type="number" id="sp-f1" min="0" max="120" step="1" value="${ft1}" style="width:64px" aria-label="${t("spl.fol.t1")}"><span class="muted">${t("spl.fol.t1u")}</span>
         <input type="number" id="sp-f2" min="1" max="300" step="1" value="${ft2}" style="width:64px" aria-label="${t("spl.fol.t2")}"><span class="muted">${t("spl.fol.t2u")}</span></div></div>` : ""}
@@ -284,7 +287,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
     if (!embed) replaceQuery({ course: key, doc: di || null, c: ci || null, vw: view === "table" ? null : view,
       v: asIdeal ? "ideal" : null, cl: club || null, g: gapView && graph !== "gap" ? graph : null,
       ref: gapView && graph === "gap" && ref !== "cum" ? ref : null, rr: gapView && graph === "gap" && ref === "runner" ? refName : null,
-      tol: view === "groups" && tol !== 10 ? tol : null, ep: errPct === ERR_DEFAULT.pct ? null : errPct, es: errS === ERR_DEFAULT.s ? null : errS, em: null, ev: null,
+      tol: view === "groups" && tol != null ? tol : null, ep: errPct === ERR_DEFAULT.pct ? null : errPct, es: errS === ERR_DEFAULT.s ? null : errS, em: null, ev: null,
       f1: ft1 === FOLLOW_DEFAULT.t1 ? null : ft1, f2: ft2 === FOLLOW_DEFAULT.t2 ? null : ft2, pa: view === "clock" && !passAll ? "0" : null,
       sel: selName || null });
     const n = k.controls?.length || Math.max(...k.runners.map((r) => r.splits?.length || 0));
@@ -640,7 +643,10 @@ export async function render(main, { query = {}, embed = null } = {}) {
         for (let j = 1; j < n; j++) {
           if (x.cum[j - 1] == null || x.cum[j] == null) { legs.push(null); continue; }
           const dep = x.r.start_s + x.cum[j - 1], arr = x.r.start_s + x.cum[j];
-          const mates = (board.get(legKey(k, j)) || []).filter((o) => o.r !== x.r && Math.abs(o.dep - dep) <= tol && Math.abs(o.arr - arr) <= tol);
+          const X = tolX();
+          const mates = (board.get(legKey(k, j)) || []).filter((o) => { if (o.r === x.r) return false;
+            const a = Math.abs(o.dep - dep), b = Math.abs(o.arr - arr);
+            return Math.min(a, b) <= X && Math.max(a, b) <= 2 * X; });
           const front = mates.every((o) => o.arr >= arr);
           all += x.legs[j];
           if (mates.length) {
@@ -681,7 +687,7 @@ export async function render(main, { query = {}, embed = null } = {}) {
           <tbody>${[...rows].sort((a, b) => (a.place ?? 9999) - (b.place ?? 9999)).map((g) => html`<tr><td style="white-space:nowrap">${g.place ? `${g.place}. ` : ""}${g.x.r.name}</td>
             ${g.legs.map((c) => (!c ? html`<td class="c muted">·</td>` : !c.mates.length ? html`<td></td>`
               : html`<td class="c num" style="${raw(c.front ? GOOD : BAD)}" title="${c.mates.map((o) => o.r.name + (o.cls === k.name ? "" : ` (${kName(o.cls)})`)).join(", ")}">${c.mates.length}</td>`))}</tr>`)}</tbody></table></div></section>
-        ${foot(`${t("spl.grp.hint1")} ${tol} ${t("spl.grp.hint2")}`, t("spl.grp.map.hint"), t("spl.grp.def"))}`;
+        ${foot(t("spl.grp.hint", { x: tolX(), y: 2 * tolX() }), t("spl.grp.map.hint"), t("spl.grp.def"))}`;
       if (timed.length) {
         dataTable($("#sp-grp"), {
           compact: true, sortKey: "place", sortDir: 1, rows,
