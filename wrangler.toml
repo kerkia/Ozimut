@@ -67,7 +67,7 @@ ALERT_EMAIL = "contact@ozimut.com"
 # where the users' messages (« Nous écrire », functions/api/contact.js) go (owner, 2026-12-07: not an administrator's own
 # address); without it, the first of ADMIN_EMAILS
 CONTACT_EMAIL = "contact@ozimut.com"
-ADMIN_EMAILS = "ocn@kerkia.com, admin@ozimut.com"
+ADMIN_EMAILS = "admin@ozimut.com"
 # "1": the welcome e-mail, once an account's address is confirmed (_lib/templates.js welcomeMail; its text approved by the
 # owner on 2026-10-21); "0" stops it
 WELCOME_MAIL = "1"
