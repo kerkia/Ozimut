@@ -3919,6 +3919,22 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   surfaces… » (`townStage`, `map.data.town.*`); the LiDAR's wait likewise (`waitFor`: `an.gen.queued`, no `an.gen.waiting`). Measured on the PC, the same 500 × 500 m of Gif with its LiDAR there: 229 s → 90 s (sources
   2:14 → 47 s, the map 95 → 41 s), the same objects (2 524 against 2 508: the paving read on the 0.5 m photo).
   Run on GitHub since 2026-11-23 (townmap.yml, 10-13 min a request). Not done: other countries (their LiDAR, cadastre and photographs).
+  **« Nouvelle carte » shown step by step** (owner, 2026-12-08, after Clamart failed twice): a sprint map starts with OpenStreetMap
+  ticked and the LiDAR not (unless the mapper changes them); the size is checked in the dialog against the LiDAR's 12 tiles
+  (`trace/lidarmap.js areaAround`, counted round the place) and the town plan's 2 × 2 km, the message naming the largest size that
+  fits and « Créer la carte » held meanwhile (`pages/mapper.js sizeProblem`); the sources then run without their dialogs (the
+  LiDAR's choice kept in `ocn.map.lidar.<style>`) through `dataui.generate`: a panel in the middle of the map (`#mp-gen`, in the
+  place of « Carte vide ») with each step's state, bar and own stages — the town plan's preparation, each source downloaded, the
+  map's computation step, sending, reading; the LiDAR's preparation, point clouds, karttapullautin, OpenStreetMap, drawing, tiles
+  read —, what each brought or why it failed with « Réessayer », kept until « Fermer ». An error toast (`E.say(…, "bad")`) stays
+  until closed. A LiDAR tile that fails is said with the workflow's reason (`waitFor`'s `errors`), never as « 0 objets ajoutés ».
+  **Overpass** (that day: overpass-api.de « at capacity » answering 502 for minutes, kumi's 200 with an HTML error page,
+  private.coffee and OpenStreetMap France's refusing automated use): every fetcher checks the answer is JSON with `elements` and
+  no error `remark` before keeping it (town_fetch.py had written kumi's page as osm.json and the whole town map failed);
+  town_fetch.py and mapgen ask overpass-api.de (twice in each round) and kumi, never the servers that refuse robots, 8-9 tries
+  with a growing wait (12 s … 90 s); the browser keeps private.coffee (run by a person) and says each try. Clamart's area also
+  found two generator bugs (`areas.reach`: an intersection's lines beside its surfaces, « mixed-dimension »; `draw.py`: a lookup
+  before its test).
 - **Organisation › Tracer** (`#/orga-tracer`, route `orgTracer`, `pages/tracer.js` + `site/assets/js/tracer/`; owner, 2026-10-15,
   after the Purple Pen study, private artifact https://claude.ai/artifact/Vi5wAeHwMkpsDtvo6x7gFv): course setting as Purple Pen
   does it (phases 1-3 of the study; OCAD and Mapper maps since the third pass, below), in the browser. **No AGPL code**: Purple

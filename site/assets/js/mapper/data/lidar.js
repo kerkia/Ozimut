@@ -93,7 +93,7 @@ export async function ensureTiles(ids, style, say = () => {}, stop = () => false
   if (!w) return null;
   const tiles = w.tiles;
   const of = (s) => ids.filter((id) => tiles[id] === s);
-  return { ready: of("ready"), none: of("none"), failed: ids.filter((id) => !["ready", "none"].includes(tiles[id])) };
+  return { ready: of("ready"), none: of("none"), failed: ids.filter((id) => !["ready", "none"].includes(tiles[id])), errors: w.errors || {} };
 }
 
 async function getJson(url, f) {

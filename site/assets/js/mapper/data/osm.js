@@ -68,15 +68,20 @@ out geom;`;
 export async function fetchOverpass(box, opts = {}) {
   const f = opts.fetch || fetch, body = new URLSearchParams({ data: overpassQuery(box) }).toString();
   let err = null;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 6; attempt++) {
     if (opts.signal?.aborted) throw new Error("aborted");
+    opts.onAttempt?.(attempt + 1, 6, OVERPASS[attempt % OVERPASS.length].split("/")[2], err?.message || "");
     const ac = new AbortController(), stop = () => ac.abort(), tm = setTimeout(stop, opts.timeoutMs || 150000);
     opts.signal?.addEventListener("abort", stop);
     try {
       const r = await f(OVERPASS[attempt % OVERPASS.length], { method: "POST", body, signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer",
         headers: { "Content-Type": "application/x-www-form-urlencoded", ...(opts.headers || {}) } });
-      if (r.ok) return await r.json();
-      err = new Error(`Overpass ${r.status}`);
+      if (r.ok) {
+        // a broken server answers 200 with an HTML page, a query stopped half way a JSON whose « remark » says so: tried again
+        const j = await r.json().catch(() => null);
+        if (j && Array.isArray(j.elements) && !/error/i.test(j.remark || "")) return j;
+        err = new Error(j ? `Overpass: ${String(j.remark || "no elements").slice(0, 160)}` : "Overpass: not JSON");
+      } else err = new Error(`Overpass ${r.status}`);
     } catch (e) { if (opts.signal?.aborted) throw e; err = e; } finally { clearTimeout(tm); opts.signal?.removeEventListener("abort", stop); }
     await new Promise((ok) => setTimeout(ok, 3000 * (attempt + 1)));
   }

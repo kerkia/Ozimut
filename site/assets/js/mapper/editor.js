@@ -63,6 +63,7 @@ export async function openEditor(opts) {
         <div class="mp-toast" id="mp-toast" hidden></div>
         <div class="mp-starthint" id="mp-starthint" hidden><b>${esc(t("map.empty.title"))}</b><p>${esc(t("map.empty.hint"))}</p>
           <div><button type="button" class="btn btn-sm" data-act="tab:data">${esc(t("map.tab.data"))}</button><button type="button" class="btn btn-sm" data-act="tab:backgrounds">${esc(t("map.tab.backgrounds"))}</button></div></div>
+        <div class="mp-gen" id="mp-gen" hidden></div>
         <div class="mp-touchbar" id="mp-touchbar" hidden></div>
         <div class="mp-zoom"><button type="button" class="mp-locate" id="mp-locate" data-act="locate" title="${esc(t("map.rib.gps"))}" aria-label="${esc(t("map.rib.gps"))}" aria-pressed="false" hidden>${svg("target", 18)}</button><button type="button" data-act="zoom-in" title="${esc(t("map.view.zoomIn"))}">${svg("plus", 16)}</button><button type="button" data-act="zoom-out" title="${esc(t("map.view.zoomOut"))}">${svg("minus", 16)}</button><button type="button" data-act="zoom-fit" title="${esc(t("map.view.fit"))}">${svg("fit", 16)}</button></div>
       </div>
@@ -93,11 +94,20 @@ export async function openEditor(opts) {
 
   // ---- helpers the tools use ----------------------------------------------------------------------------------------------
   E.currentSymbol = () => (E.symbol != null ? E.live.symbol(E.symbol) : null);
+  // an error stays until closed (owner, 2026-12-08: « too large for the LiDAR » was gone before it could be read); the rest goes
+  // after a few seconds
   E.say = (msg, kind = "") => {
     const el = E.$("#mp-toast");
+    clearTimeout(E._toast);
     if (!msg) { el.hidden = true; return; }
-    el.textContent = msg; el.className = `mp-toast ${kind}`; el.hidden = false;
-    clearTimeout(E._toast); E._toast = setTimeout(() => { el.hidden = true; }, kind === "busy" ? 60000 : 4200);
+    el.className = `mp-toast ${kind}`; el.hidden = false;
+    if (kind === "bad") {
+      el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="mp-toast-x" title="${esc(t("map.toast.close"))}" aria-label="${esc(t("map.toast.close"))}">✕</button>`;
+      el.querySelector(".mp-toast-x").addEventListener("click", () => { el.hidden = true; });
+      return;
+    }
+    el.textContent = msg;
+    E._toast = setTimeout(() => { el.hidden = true; }, kind === "busy" ? 60000 : 4200);
   };
   E.lockedPart = (o) => !!E.doc.parts.find((p) => p.id === (o.part || "p1"))?.locked;
   E.selChanged = () => { E.view.overlay(); E.ribbon?.showContext(); P.drawRight(E); status(); };
@@ -619,7 +629,7 @@ export async function openEditor(opts) {
     if (lb && lb.dataset.sym !== key) { lb.dataset.sym = key; lb.innerHTML = cs ? `<img alt="" src="${P.swatch(E, cs)}" width="24" height="24">` : svg("palette", 18); lb.title = cs ? `${t("map.left.title")} — ${symLabel(cs.sym)}` : t("map.left.title"); }
     E.$("#mp-locate").hidden = E.blank || !(E.touch || E.field?.on);
     // a map with nothing on it yet: where to start (it goes with the first object, background or drawing in hand)
-    E.$("#mp-starthint").hidden = E.blank || E.readOnly || E.doc.objects.length > 0 || (E.doc.backgrounds || []).length > 0 || E.toolName !== "select";
+    E.$("#mp-starthint").hidden = E.blank || E.readOnly || !!E.gen || E.doc.objects.length > 0 || (E.doc.backgrounds || []).length > 0 || E.toolName !== "select";
     E.$("[data-act=undo]").disabled = !E.live.canUndo; E.$("[data-act=redo]").disabled = !E.live.canRedo;
   }
   E.status = status;

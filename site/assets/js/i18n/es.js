@@ -3610,7 +3610,7 @@ export default {
   "an.gen.stage.draw": "Dibujando las teselas: {done} de {total}{part}… {t}",
   "an.gen.tiles.other": "{n} teselas",
   "an.gen.tiles.one": "{n} tesela",
-  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) no ha respondido: intento {try} de 6, servidor {server}{part}… {t}",
+  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) no ha respondido: intento {try} de 8, servidor {server}{part}… {t}",
   "an.gen.stage.osmSlow": "OpenStreetMap (Overpass) tarda en responder: {st} por ahora; el mapa se termina en cuanto responda{part}… {t}",
   "an.gen.ahead.other": "{n} solicitudes antes de la tuya",
   "an.gen.ahead.one": "{n} solicitud antes de la tuya",

@@ -2725,7 +2725,7 @@ export default {
   "an.gen.stage.draw": "Dessin des dalles : {done} sur {total}{part}… {t}",
   "an.gen.tiles.other": "{n} dalles",
   "an.gen.tiles.one": "{n} dalle",
-  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) n’a pas répondu : essai {try} sur 6, serveur {server}{part}… {t}",
+  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) n’a pas répondu : essai {try} sur 8, serveur {server}{part}… {t}",
   "an.gen.stage.osmSlow": "OpenStreetMap (Overpass) répond lentement : {st} pour l’instant ; la carte se termine dès sa réponse{part}… {t}",
   "an.gen.ahead.other": "{n} demandes avant la vôtre",
   "an.gen.ahead.one": "{n} demande avant la vôtre",

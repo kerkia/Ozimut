@@ -3446,7 +3446,7 @@ export default {
   "an.gen.stage.draw": "Drawing the tiles: {done} of {total}{part}… {t}",
   "an.gen.tiles.other": "{n} tiles",
   "an.gen.tiles.one": "{n} tile",
-  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) did not answer: try {try} of 6, server {server}{part}… {t}",
+  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) did not answer: try {try} of 8, server {server}{part}… {t}",
   "an.gen.stage.osmSlow": "OpenStreetMap (Overpass) is slow to answer: {st} so far; the map is finished as soon as it does{part}… {t}",
   "an.gen.ahead.other": "{n} requests before yours",
   "an.gen.ahead.one": "{n} request before yours",

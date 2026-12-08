@@ -358,8 +358,13 @@ export async function waitFor(r, tiles, say, stop = () => false, share = 1) {
     }
     show();
   }
-  for (const [id, v] of Object.entries(p.result || {})) tiles[id] = v === "done" ? "ready" : v === "none" ? "none" : "failed";
-  return { tiles };
+  const errors = {};
+  for (const [id, v] of Object.entries(p.result || {})) {
+    tiles[id] = v === "done" ? "ready" : v === "none" ? "none" : "failed";
+    if (tiles[id] === "failed") errors[id] = String(v && v !== "failed" ? v : p.error || "").replace(/^error:?\s*/i, "").slice(0, 200);
+  }
+  if (p.status === "failed") for (const id of Object.keys(tiles)) if (tiles[id] === "queued") { tiles[id] = "failed"; errors[id] = String(p.error || "").slice(0, 200); }
+  return { tiles, errors };
 }
 
 /**

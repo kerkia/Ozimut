@@ -976,13 +976,15 @@ def reach(env, s, t, GEOM):
     why = {"parcel_school_private_rail": s.PRIVATE, "reach": union(olive)}
     if olive or build:
         # the pieces with the bars' own strips inside them, cut from the runnable classes exactly
-        U = shapely.set_precision(union([q.buffer(0.31) for q in olive + build]).intersection(run_), GRID)
-        UB = shapely.set_precision(union([q.buffer(0.31) for q in build]).intersection(run_), GRID) if build else shapely.Polygon()
+        # surfaces only: the intersection may leave lines and points beside them (Clamart, 2026-12-08: « Overlay input is
+        # mixed-dimension » in the unions below)
+        U = area_of(shapely.set_precision(area_of(union([q.buffer(0.31) for q in olive + build]).intersection(run_)), GRID))
+        UB = area_of(shapely.set_precision(area_of(union([q.buffer(0.31) for q in build]).intersection(run_)), GRID)) if build else shapely.Polygon()
         for k in [k for k in GEOM if k in RUNNABLE]:
             GEOM[k] = area_of(shapely.difference(GEOM[k], U, grid_size=GRID))
         if not UB.is_empty:
             GEOM["building"] = area_of(shapely.union(GEOM.get("building", shapely.Polygon()), UB, grid_size=GRID))
-        GEOM["private"] = area_of(shapely.union(GEOM.get("private", shapely.Polygon()), shapely.difference(U, UB, grid_size=GRID), grid_size=GRID))
+        GEOM["private"] = area_of(shapely.union(GEOM.get("private", shapely.Polygon()), area_of(shapely.difference(U, UB, grid_size=GRID)), grid_size=GRID))
     env.log("ground no way reaches: 520", len(olive), round(sum(q.area for q in olive)), "m², building", len(build), round(sum(q.area for q in build)), "m²")
     return {k: g for k, g in GEOM.items() if not g.is_empty}, why
 

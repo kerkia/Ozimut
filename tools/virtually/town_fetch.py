@@ -36,7 +36,12 @@ DATA = Path(os.environ.get("VIRTUAL_DATA") or Path(__import__("paths").DATA_DIR)
 UA = {"User-Agent": "Ozimut Virtually builder (https://ozimut.com; contact@ozimut.com)"}
 WFS = "https://data.geopf.fr/wfs/ows"
 WMS = "https://data.geopf.fr/wms-r/wms"
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+# the public servers tried in turn (mapgen/osm.py's and the browser's list); each answer checked before it is kept: a busy or
+# broken server may answer 200 with an HTML page or a JSON whose « remark » says the query failed (2026-12-08, Clamart: kumi
+# answered its own error page, written as osm.json, and the whole town map failed)
+# (private.coffee and OpenStreetMap France's refuse automated use: not asked from here; overpass-api.de, often at capacity for a
+# while, asks for retries with a growing wait)
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
 BDTOPO = ["batiment", "troncon_de_route", "construction_lineaire", "construction_ponctuelle", "construction_surfacique", "haie",
           "zone_de_vegetation", "troncon_hydrographique", "surface_hydrographique", "terrain_de_sport", "equipement_de_transport",
           "ligne_orographique", "troncon_de_voie_ferree", "zone_d_activite_ou_d_interet"]
@@ -268,16 +273,25 @@ def osm(src: Path, ll):
   way["waterway"]({b}); way["railway"]({b}); way["place"="square"]({b}); way["access"]({b}); way["garden:type"]({b});
 );
 out geom;"""
-        for attempt in range(6):
+        err = None
+        for attempt in range(9):
+            url = OVERPASS[attempt % len(OVERPASS)]
             try:
-                r = requests.post(OVERPASS[attempt % 2], data={"data": q}, headers=UA, timeout=200)
-                r.raise_for_status(); dest.write_bytes(r.content); break
-            except requests.RequestException as ex:
-                print("  Overpass retry", attempt + 1, ex, flush=True)
+                r = requests.post(url, data={"data": q}, headers=UA, timeout=200)
+                r.raise_for_status()
+                j = r.json()                                  # an HTML page (a broken server) raises here
+                if not isinstance(j, dict) or "elements" not in j:
+                    raise ValueError("no elements")
+                if "error" in str(j.get("remark", "")).lower():   # a query stopped half way: its data incomplete
+                    raise ValueError(j["remark"][:160])
+                dest.write_bytes(r.content); break
+            except (requests.RequestException, ValueError) as ex:
+                err = f"{url.split('/')[2]}: {str(ex)[:160]}"
+                print("  Overpass retry", attempt + 1, err, flush=True)
                 print(f"@@retry osm {attempt + 2}", flush=True)
-                time.sleep(10 * (attempt + 1))
+                time.sleep(min(90, 12 * (attempt + 1)))
         else:
-            raise RuntimeError("OpenStreetMap's Overpass did not answer")
+            raise RuntimeError(f"OpenStreetMap's Overpass servers did not answer ({err})")
         print("OSM", len(json.load(open(dest))["elements"]), "elements", flush=True)
     done("osm")
 

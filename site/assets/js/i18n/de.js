@@ -3610,7 +3610,7 @@ export default {
   "an.gen.stage.draw": "Kacheln werden gezeichnet: {done} von {total}{part}… {t}",
   "an.gen.tiles.other": "{n} Kacheln",
   "an.gen.tiles.one": "{n} Kachel",
-  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) hat nicht geantwortet: Versuch {try} von 6, Server {server}{part}… {t}",
+  "an.gen.stage.osmRetry": "OpenStreetMap (Overpass) hat nicht geantwortet: Versuch {try} von 8, Server {server}{part}… {t}",
   "an.gen.stage.osmSlow": "OpenStreetMap (Overpass) antwortet langsam: bisher {st}; die Karte wird fertig, sobald die Antwort kommt{part}… {t}",
   "an.gen.ahead.other": "{n} Anfragen vor deiner",
   "an.gen.ahead.one": "{n} Anfrage vor deiner",

@@ -225,7 +225,7 @@ def run(env, s, t, a, d):
     # paving (the owner, 2026-11-22: four parallel black lines along every street); none closer to another black line than 0.15 mm
     # (ISSprOM 3.3: two lines side by side would print as one) — there that line bounds the paving ---------------------------------
     near = [frame.boundary.buffer(0.6), CLIP.boundary.buffer(0.6)] + [g.buffer(0.6) for g, _, _ in s.walls] \
-        + [G["imp_veg"].buffer(0.3)] * ("imp_veg" in G) + [m.buffer(0.8) for m in mouths]     # (the hedges as drawn)
+        + ([G["imp_veg"].buffer(0.3)] if "imp_veg" in G else []) + [m.buffer(0.8) for m in mouths]     # (the hedges as drawn)
     near_b = [B04]                                           # (the buildings: apart, see below)
     k_ = SCALE / 1000
     for o in d.objects:

@@ -4543,6 +4543,35 @@ details[open] > .en-sum h2::before { content: "▾ "; }
   border-radius: 8px; box-shadow: var(--shadow-pop); padding: 7px 12px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
 .mp-toast.bad { border-color: var(--bad); }
 .mp-toast progress { width: 140px; }
+.mp-toast-x { border: 0; background: none; color: var(--ink-2); cursor: pointer; font: inherit; padding: 0 2px; margin-left: 4px; flex: none; }
+.mp-toast-x:hover { color: var(--ink); }
+/* a new map's making, step by step, in the middle of the map (owner, 2026-12-08): each source with its state and its bar */
+.mp-gen { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(560px, 92%); max-height: 86%; overflow: auto; z-index: 5;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; box-shadow: var(--shadow-pop); padding: 14px 18px; font-size: 13px; }
+.mp-gen h3 { margin: 0 0 10px; font-size: 15px; }
+.mp-gen ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.mp-gen li { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 8px; align-items: start; }
+.mp-gen .g-ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; margin-top: 1px;
+  border: 2px solid var(--border-strong); color: var(--ink-3); }
+.mp-gen [data-state="running"] > .g-ic { border-color: var(--flag); border-top-color: transparent; animation: mpgspin 1s linear infinite; }
+.mp-gen [data-state="done"] > .g-ic { border-color: var(--good); background: var(--good); color: #fff; }
+.mp-gen [data-state="failed"] > .g-ic { border-color: var(--bad); background: var(--bad); color: #fff; }
+.mp-gen [data-state="waiting"] > .g-name, .mp-gen [data-state="skipped"] > .g-name { color: var(--ink-3); }
+.mp-gen .g-name { font-weight: 600; }
+.mp-gen .g-state { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.mp-gen .g-body { grid-column: 2 / 4; color: var(--ink-2); }
+.mp-gen .g-body progress { width: 100%; display: block; margin: 4px 0 2px; }
+.mp-gen [data-state="failed"] .g-note { color: var(--bad); }
+.mp-gen ul { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.mp-gen ul li { display: flex; gap: 6px; align-items: center; }
+.mp-gen ul li::before { content: "○"; width: 14px; color: var(--ink-3); }
+.mp-gen ul li[data-s="run"]::before { content: "▸"; color: var(--flag); }
+.mp-gen ul li[data-s="done"]::before { content: "✓"; color: var(--good); }
+.mp-gen ul li[data-s="wait"] { color: var(--ink-3); }
+.mp-gen ul li[data-s="run"] { color: var(--ink); font-weight: 600; }
+.mp-gen .g-foot { margin: 12px 0 0; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.mp-gen .g-foot p { margin: 0; color: var(--ink-2); }
+@keyframes mpgspin { to { transform: rotate(360deg); } }
 .mp-status { display: flex; gap: 16px; padding: 3px 10px; border-top: 1px solid var(--border); background: var(--surface); font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; flex: none; }
 .mp-status span { overflow: hidden; text-overflow: ellipsis; }
 /* the position and the scale whole, the tool's help in the room left (its whole text under the mouse), a warning never squeezed out */

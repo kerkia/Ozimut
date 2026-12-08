@@ -189,6 +189,7 @@ async function newMap() {
       ${dataBox("osm", false, "map.new.osm", "map.new.osmTip")}
       ${dataBox("dem", true, "map.new.dem", "map.new.demTip")}
       ${dataBox("lidar", false, "map.new.lidar", "map.new.lidarTip")}</fieldset>
+    <p class="mp-sizewarn" data-sizewarn hidden style="color:var(--bad);font-weight:600;margin:6px 0"></p>
     <div data-support></div>`,
     onOpen: (form) => {
       // what Cartographier has at the place typed; where something is missing, the way to ask Ozimut for that country
@@ -208,10 +209,27 @@ async function newMap() {
       // (a forest map: a sprint map's contours follow the town plan's rules, and the LiDAR's stay out where they lie)
       const contoursBox = () => { const on = form.lidar.checked && form.kind.value === "forest"; if (on) form.dem.checked = false; form.dem.disabled = on; form.dem.closest("label").title = on ? t("map.new.demByLidar") : ""; };
       form.lidar.addEventListener("change", contoursBox);
-      form.querySelectorAll("[name=kind]").forEach((r) => r.addEventListener("change", contoursBox));
-      form.querySelector("[data-here]").addEventListener("click", () => navigator.geolocation?.getCurrentPosition((p) => { form.place.value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; support(); }, () => {}, { enableHighAccuracy: true, timeout: 15000 }));
+      // a sprint map: OpenStreetMap ticked and the LiDAR not, unless the mapper chose otherwise (owner, 2026-12-08)
+      const touched = new Set();
+      for (const k of ["osm", "lidar"]) form[k].addEventListener("change", () => touched.add(k));
+      form.querySelectorAll("[name=kind]").forEach((r) => r.addEventListener("change", () => {
+        if (form.kind.value === "sprint") { if (!touched.has("osm")) form.osm.checked = true; if (!touched.has("lidar")) form.lidar.checked = false; }
+        contoursBox(); sizeCheck();
+      }));
+      // the size against the sources' limits, said in the form and « Créer la carte » held until it fits (owner, 2026-12-08: the
+      // LiDAR's refusal came minutes later, gone before it could be read)
+      const ok = form.querySelector("button[type=submit]");
+      const sizeCheck = async () => {
+        const msg = await sizeProblem(form);
+        const box = form.querySelector("[data-sizewarn]");
+        box.textContent = msg || ""; box.hidden = !msg;
+        if (ok) ok.disabled = !!msg;
+      };
+      for (const k of ["size", "lidar", "bdtopo", "osm"]) form[k].addEventListener("change", sizeCheck);
+      form.place.addEventListener("input", sizeCheck);
+      form.querySelector("[data-here]").addEventListener("click", () => navigator.geolocation?.getCurrentPosition((p) => { form.place.value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; support(); sizeCheck(); }, () => {}, { enableHighAccuracy: true, timeout: 15000 }));
     },
-    validate: (x) => (!x.kind ? t("map.new.needKind") : x.place && !parsePlace(x.place) ? t("map.new.badPlace") : null) });
+    validate: async (x, form) => (!x.kind ? t("map.new.needKind") : x.place && !parsePlace(x.place) ? t("map.new.badPlace") : await sizeProblem(form)) });
   if (!v) { backToStart(); return; }
   const sprint = v.kind === "sprint", scale = sprint ? 4000 : Number(v.fscale) === 10000 ? 10000 : 15000, standard = sprint ? "ISSprOM2019-2" : "ISOM2017-2";
   const L = await import("../mapper/layout.js"), D = await import("../mapper/doc.js");
@@ -235,16 +253,43 @@ async function newMap() {
     // one set of contours (owner, 2026-11-12: three came in together): a forest map the LiDAR's when it is asked for, else the
     // terrain model's; a sprint map the town plan's or the terrain model's by the town plan's rules, the LiDAR's only where those
     // are not (dataui.js reliefCover)
+    const steps = [], step = (key, run) => steps.push({ key, label: t(`map.gen.step.${key}`), run });
     if (sprint && nat === "bdtopo" && (v.bdtopo || v.osm)) {
-      // a sprint map in France: the town map of the generator Pixel's races use (LiDAR, BD TOPO, BD ORTHO, cadastre,
+      // a sprint map in France: the town map of the generator Virtuoz's races use (LiDAR, BD TOPO, BD ORTHO, cadastre,
       // OpenStreetMap; the townmap workflow, several minutes), its contours with it — one engine, not the separate imports
-      await D.town(E, { contours: !!v.dem });
-      if (v.lidar) await E.act("data-lidar");
-    } else for (const [k, act] of [["dem", "data-contours"], ["bdtopo", "data-national"], ["osm", "data-osm"], ["lidar", "data-lidar"]]) {
-      if (k === "dem" && v.lidar && !sprint) continue;            // a forest map: the LiDAR's contours, not the terrain model's
-      if (v[k] && (k !== "bdtopo" || nat)) await E.act(act);
+      step("town", () => D.town(E, { contours: !!v.dem }));
+    } else {
+      if (v.dem && !(v.lidar && !sprint)) step("contours", () => D.contours(E, { quiet: true }));   // a forest map: the LiDAR's instead
+      if (v.bdtopo && nat) step("national", () => D.national(E));
+      if (v.osm) step("osm", () => D.osm(E));
+    }
+    if (v.lidar) step("lidar", () => D.lidar(E, { quiet: true }));
+    // each step in the middle of the map, with its stages and its bar, until the panel is closed (owner, 2026-12-08)
+    if (steps.length) await D.generate(E, steps);
+  }
+}
+/**
+ * What makes the size chosen in « Nouvelle carte » impossible, or null: the LiDAR's 12 tiles of 1 km (trace/lidarmap.js
+ * MAX_TILES, counted round the place as the tiles lie), the town plan's 2 × 2 km (a sprint map in France with national data or
+ * OpenStreetMap). The message names the largest size that fits.
+ */
+async function sizeProblem(form) {
+  const p = parsePlace(form.place.value), km = Number(form.size.value);
+  if (!p || !km) return null;
+  const fmt = (a) => t("map.new.sizeOpt", { a: new Intl.NumberFormat(locale()).format(a) }), SIZES = [3, 2, 1, 0.5];
+  if (form.lidar.checked) {
+    const L = await import("../trace/lidarmap.js");
+    const n = (a) => L.areaAround(p[0], p[1], a * 1000, a * 1000).ids.length;
+    if (n(km) > L.MAX_TILES) {
+      const max = SIZES.find((a) => a < km && n(a) <= L.MAX_TILES) || 0.5;
+      return t("map.new.tooLargeLidar", { size: fmt(km), n: n(km), max: fmt(max) });
     }
   }
+  if (form.kind.value === "sprint" && (form.bdtopo.checked || form.osm.checked) && km * 1000 > 2000) {
+    const { countryAt } = await import("../trace/terrain.js");
+    if (countryAt(p[0], p[1]) === "FR") return t("map.new.tooLargeTown");
+  }
+  return null;
 }
 /** A data checkbox with its ⓘ (outside the label, so that a tap on it does not tick the box). */
 const dataBox = (name, on, label, tip) => `<span style="flex-basis:100%"><label><input type="checkbox" name="${name}" ${on ? "checked" : ""}> ${t(label)}</label> <button type="button" class="muted" style="border:0;background:none;padding:0 2px;cursor:help;font:inherit" data-tip title="${t(tip).replace(/"/g, "&quot;")}" aria-label="${t(tip).replace(/"/g, "&quot;")}">ⓘ</button><span class="mp-tip muted" style="display:none;font-size:12.5px">${t(tip)}</span></span>`;

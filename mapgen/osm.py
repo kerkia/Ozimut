@@ -15,8 +15,12 @@ from PIL import Image, ImageDraw, ImageFilter
 from . import lambert93
 
 # public Overpass servers, tried in turn: any of them may answer 502/504 or time out when busy
-OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
-            "https://overpass.private.coffee/api/interpreter")
+# the public servers a robot may use, tried in turn (2026-12-08: overpass-api.de often « at capacity » for a while, answering 502 —
+# it asks for retries with a growing wait —; kumi's answered 200 with an HTML error page; private.coffee and OpenStreetMap
+# France's refuse automated use, so they are not asked from here — the browser's Cartographier, run by a person, still uses
+# private.coffee)
+OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
+TRIES = 8
 UA = "Ozimut map generator (https://ozimut.com; contact@ozimut.com)"
 
 # ISOM 2017-2's colours (site/assets/js/isom.js)
@@ -58,16 +62,21 @@ out geom;"""
     http = http or httpx.Client(timeout=120, headers={"User-Agent": UA})
     err = None
     try:
-        for attempt in range(6):
+        for attempt in range(TRIES):
             try:
                 if on_attempt:                           # the page waiting is told which try and which server (run.Progress)
                     on_attempt(attempt + 1, OVERPASS[attempt % len(OVERPASS)].split("/")[2])
                 r = http.post(OVERPASS[attempt % len(OVERPASS)], data={"data": q}, timeout=120)
                 r.raise_for_status()
-                return r.json()
+                j = r.json()                                 # an HTML page (a broken server answering 200) raises here
+                if not isinstance(j, dict) or "elements" not in j:
+                    raise ValueError("no elements")
+                if "error" in str(j.get("remark", "")).lower():   # a query stopped half way (its timeout): incomplete data
+                    raise ValueError(j["remark"][:160])
+                return j
             except (httpx.HTTPError, ValueError) as ex:
                 err = ex
-                time.sleep(5 * (attempt + 1))
+                time.sleep(min(90, 12 * (attempt + 1)))           # 12 s, 24 s… 90 s: about 7 min in all
         raise RuntimeError(f"Overpass: {err}")
     finally:
         if own:
