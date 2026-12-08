@@ -516,10 +516,11 @@ export default {
         el ordenador, sobre ti ni sobre tus eventos; sin Internet, no pasa nada. Lo que sigue depende de cómo se instaló la aplicación:</p>
       <ul>
         <li><b>Windows, instalada con <code>Chronoz-Setup.exe</code>, y Linux (AppImage)</b>: la versión nueva se descarga en segundo
-          plano y se instala <b>al cerrar la aplicación</b>. En la barra superior de un evento aparece entonces «Actualización x lista», y el
-          menú Ayuda ofrece «Reiniciar e instalar la versión x». Reiniciar enseguida nunca es obligatorio; no lo hagas mientras se leen
+          plano. En cuanto está descargada, una ventana ofrece <b>«Reiniciar ahora»</b> para instalarla enseguida, o «Más tarde»: entonces se
+          instala <b>al cerrar la aplicación</b>, y mientras tanto «Actualización x lista», en la barra superior de un evento, y Ayuda ›
+          «Reiniciar e instalar la versión x» la siguen ofreciendo. Reiniciar enseguida nunca es obligatorio; no lo hagas mientras se leen
           tarjetas, porque la aplicación se cierra un minuto.</li>
-        <li><b>macOS y la versión portátil de Windows</b>: la aplicación solo avisa de que existe una versión nueva — «Versión x disponible»,
+        <li><b>macOS y la versión portátil de Windows</b>: la aplicación solo avisa de que existe una versión nueva — una vez con una ventana que ofrece la página de descarga, luego con «Versión x disponible»,
           y Ayuda › «Descargar la versión x…», que abre la página de descarga. Descárgala e instálala a mano, como la primera vez (consulta
           «Descargar, instalar, desinstalar»).</li>
         <li>Ayuda › «Buscar actualizaciones…» comprueba enseguida y da la respuesta. Ayuda › «Mantener Chronoz al día» (marcado por

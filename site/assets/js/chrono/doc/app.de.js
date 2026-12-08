@@ -545,10 +545,11 @@ export default {
         Anwendung installiert wurde:</p>
       <ul>
         <li><b>Windows, mit <code>Chronoz-Setup.exe</code> installiert, und Linux (AppImage)</b>: Die neue Version wird im Hintergrund
-          heruntergeladen und <b>beim Schließen der Anwendung</b> installiert. In der Leiste oben einer Veranstaltung erscheint dann „Update x
-          bereit“, und das Menü Hilfe bietet „Neu starten und Version x installieren“ an. Ein sofortiger Neustart wird nie erzwungen; mach ihn
+          heruntergeladen. Sobald sie da ist, bietet ein Fenster <b>„Jetzt neu starten“</b> an, um sie sofort zu installieren, oder „Später“:
+          Dann wird sie <b>beim Schließen der Anwendung</b> installiert, und bis dahin bieten „Update x bereit“ in der Leiste oben einer
+          Veranstaltung und Hilfe › „Neu starten und Version x installieren“ sie weiter an. Ein sofortiger Neustart wird nie erzwungen; mach ihn
           nicht, während Chips ausgelesen werden, denn die Anwendung schließt sich für eine Minute.</li>
-        <li><b>macOS und die portable Windows-Version</b>: Die Anwendung meldet nur, dass es eine neue Version gibt — „Version x verfügbar“
+        <li><b>macOS und die portable Windows-Version</b>: Die Anwendung meldet nur, dass es eine neue Version gibt — einmal mit einem Fenster, das die Download-Seite anbietet, dann mit „Version x verfügbar“
           und Hilfe › „Version x herunterladen…“, das die Download-Seite öffnet. Lade sie herunter und installiere sie von Hand, wie beim
           ersten Mal (siehe „Herunterladen, installieren, deinstallieren“).</li>
         <li>Hilfe › „Nach Updates suchen…“ prüft sofort und gibt die Antwort. Hilfe › „Chronoz aktuell halten“ (standardmäßig

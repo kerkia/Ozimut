@@ -483,10 +483,11 @@ export default {
         events is sent; without the Internet nothing happens. What follows depends on how the application was installed:</p>
       <ul>
         <li><b>Windows, installed with <code>Chronoz-Setup.exe</code>, and Linux (AppImage)</b>: the new version is downloaded in the
-          background and installed <b>when the application is closed</b>. A chip “Update x ready” then appears in an event's top bar, and the
-          Help menu offers “Restart and install version x”. Restarting at once is never forced; do not do it while cards are being read, as
-          the application closes for a minute.</li>
-        <li><b>macOS and the Windows portable version</b>: the application only says that a new version exists — chip “Version x available”,
+          background. As soon as it is downloaded, a window offers <b>“Restart now”</b> to install it at once, or “Later”: it is then installed
+          <b>when the application is closed</b>, and meanwhile a chip “Update x ready” in an event's top bar and Help › “Restart and install
+          version x” offer it again. Restarting at once is never forced; do not do it while cards are being read, as the application closes
+          for a minute.</li>
+        <li><b>macOS and the Windows portable version</b>: the application only says that a new version exists — once a window offering the download page, then the chip “Version x available”,
           and Help › “Download version x…”, which opens the download page. Download it and install it by hand, as the first time (see
           “Downloading, installing, uninstalling”).</li>
         <li>Help › “Check for updates…” checks at once and gives the answer. Help › “Keep Chronoz up to date” (ticked by default) stops

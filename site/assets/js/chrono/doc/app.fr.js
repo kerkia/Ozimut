@@ -524,10 +524,11 @@ export default {
         installée :</p>
       <ul>
         <li><b>Windows, installée avec <code>Chronoz-Setup.exe</code>, et Linux (AppImage)</b> : la nouvelle version se télécharge en
-          arrière-plan et s'installe <b>à la fermeture de l'application</b>. Une pastille « Mise à jour x prête » paraît alors dans la barre du
-          haut d'un événement, et le menu Aide propose « Redémarrer et installer la version x ». Redémarrer tout de suite n'est jamais imposé ; ne
-          le faites pas pendant la lecture des puces, car l'application se ferme une minute.</li>
-        <li><b>macOS et la version portable de Windows</b> : l'application dit seulement qu'une nouvelle version existe — pastille « Version x
+          arrière-plan. Dès qu'elle est téléchargée, une fenêtre propose <b>« Redémarrer maintenant »</b> pour l'installer tout de suite, ou
+          « Plus tard » : elle s'installe alors <b>à la fermeture de l'application</b>, et d'ici là la pastille « Mise à jour x prête » de la barre
+          du haut d'un événement et Aide › « Redémarrer et installer la version x » la proposent encore. Redémarrer tout de suite n'est jamais
+          imposé ; ne le faites pas pendant la lecture des puces, car l'application se ferme une minute.</li>
+        <li><b>macOS et la version portable de Windows</b> : l'application dit seulement qu'une nouvelle version existe — une fois par une fenêtre qui propose la page de téléchargement, puis la pastille « Version x
           disponible », et Aide › « Télécharger la version x… », qui ouvre la page de téléchargement. Téléchargez-la et installez-la à la main,
           comme la première fois (voir « Télécharger, installer, désinstaller »).</li>
         <li>Aide › « Rechercher les mises à jour… » vérifie tout de suite et donne la réponse. Aide › « Garder Chronoz à jour » (coché par défaut)
