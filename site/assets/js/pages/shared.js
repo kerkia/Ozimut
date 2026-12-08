@@ -1394,7 +1394,7 @@ async function managePage(main, id, data, race, embed = false) {
         out.push({ n, name: d.name.slice(0, 60), circuit: imp.circ.get(i) || old?.circuit || "", r: c.r,
           map: { w: c.w, h: c.h, type: "image/png", v: mvv }, geo: c.geo, controls: c.controls, printed: true, ...(layers ? { layers } : {}),
           ...(old?.variants ? { variants: old.variants } : {}), ...(old?.exercises ? { exercises: old.exercises } : {}),
-          ...(read.E.ev.courses[d.id]?.kind === "score" ? { score: true } : {}), ...(clubOf(read) ? { orgMap: clubOf(read) } : {}) });
+          ...read.C.kindFlags(read.E.ev, d), ...(clubOf(read) ? { orgMap: clubOf(read) } : {}) });
       }
       const courses = [...A.courses.filter((c) => !out.some((o) => o.n === c.n)), ...out].sort((a, b) => a.n - b.n);
       const r = await api(`/${id}`, { method: "PUT", body: { courses }, key: keyOf(id) });
@@ -1430,6 +1430,7 @@ async function managePage(main, id, data, race, embed = false) {
     return html`<div class="sh-imp">
       <div class="sh-imp-h"><b>${tn("sh.imp.found", designs.length)}</b>
         <span class="muted">${t("sh.ocad.info", { f: info.courses, map: info.map, format: info.format === "oom" ? "OpenOrienteering Mapper" : info.format === "ozmt" ? "Ozimut (.ozmt)" : `OCAD ${info.version}`, scale: fmt(info.scale), n: designs.length, geo: info.geo || "—" })}</span></div>
+      ${impNotes(info.notes)}
       <div class="table-wrap"><table class="data compact sh-m-table sh-imp-table"><thead><tr><th></th><th>${t("sh.ocad.col.course")}</th><th class="r">${t("sh.m.col.ctrls")}</th>
           ${raceCircuits.length ? html`<th>${t("sh.course.circuit")}</th>` : ""}</tr></thead>
         <tbody>${designs.map((d, i) => html`<tr data-i="${i}" tabindex="0" class="${imp.prev === i ? "sel" : ""}">
@@ -1699,6 +1700,16 @@ async function managePage(main, id, data, race, embed = false) {
   return { title: A.title, cleanup: () => mv.destroy() };
 }
 
+/** What the OCAD import says of the courses (owner, 2026-12-08: nothing changed silently): courses of intervals (kept as drawn),
+ *  a finish assumed at a course's start, variations reduced to their first branch. */
+function impNotes(notes) {
+  if (!notes) return "";
+  const list = (a) => a.join(", "), out = [];
+  if (notes.intervals?.length) out.push(html`<li>${t("sh.ocad.note.intervals", { list: list(notes.intervals) })}</li>`);
+  if (notes.atStart?.length) out.push(html`<li>${t("sh.ocad.note.atStart", { list: list(notes.atStart) })}</li>`);
+  if (notes.forked?.length) out.push(html`<li class="warn">${t("sh.ocad.note.forked", { list: list(notes.forked) })}</li>`);
+  return out.length ? html`<ul class="sh-imp-notes">${out}</ul>` : "";
+}
 /** A circuit: its map, its georeference, its controls in order. */
 async function editor(box, ctx) {
   const { A, id, race, course, onChange } = ctx;
@@ -1735,11 +1746,15 @@ async function editor(box, ctx) {
     onClick: (x, y) => {
       if (!st.clicking) return;
       // a click snaps to a circle read on the map
-      const all = st.detect ? [...st.detect.controls, ...(st.detect.start ? [st.detect.start] : []), ...(st.detect.finish ? [st.detect.finish] : [])] : [];
-      const near = all.map((c) => [Math.hypot(c.x - x, c.y - y), c]).sort((a, b) => a[0] - b[0])[0];
-      const p = near && near[0] <= 1.3 * st.r ? { x: near[1].x, y: near[1].y } : { x, y };
-      st.controls.push({ kind: "control", code: "", ...p });
-      relabel(); labels(); side(); mv.draw();
+      const D = st.detect, S = D?.starts?.length ? D.starts : D?.start ? [D.start] : [], F = D?.finishes?.length ? D.finishes : D?.finish ? [D.finish] : [];
+      const all = D ? [...D.controls.map((c) => [c, "control"]), ...S.map((c) => [c, "start"]), ...F.map((c) => [c, "finish"])] : [];
+      const near = all.map(([c, k]) => [Math.hypot(c.x - x, c.y - y), c, k]).sort((a, b) => a[0] - b[0])[0];
+      const hit = near && near[0] <= 1.3 * st.r;
+      const p = hit ? { x: near[1].x, y: near[1].y } : { x, y };
+      // a score or intervals circuit (owner, 2026-12-08): a start or finish read on the map keeps its kind wherever it is clicked
+      st.controls.push({ kind: anyOrderNow() && hit ? near[2] : "control", code: "", ...p });
+      if (!anyOrderNow()) relabel();
+      labels(); side(); mv.draw();
     },
   });
   $("#sh-e-zin").addEventListener("click", () => mv.zoomBy(1.4));
@@ -1747,6 +1762,7 @@ async function editor(box, ctx) {
   $("#sh-e-fit").addEventListener("click", () => { mv.fitAll(); mv.draw(); });
   // the clicks in order: the first is the start, the last the finish (the read course keeps its own kinds: a control is
   // never made the start or the finish — the races ended at the last control found, owner 2026-10-14)
+  const anyOrderNow = () => !!$("#sh-e-score")?.checked;
   const relabel = () => st.controls.forEach((p, i) => { p.kind = i === 0 ? "start" : i === st.controls.length - 1 && st.controls.length > 1 ? "finish" : "control"; });
   function side() {
     const ok = validGeo(st.geo), nCtrl = st.controls.filter((p) => p.kind === "control").length;
@@ -1755,7 +1771,7 @@ async function editor(box, ctx) {
       <ul class="an-summary">
         <li>${st.image ? t("sh.e.map", { w: st.image.width, h: st.image.height }) : t("sh.e.noMap")}</li>
         <li>${ok ? t("sh.e.geo", { how: st.geoHow }) : t("sh.e.noGeo")}</li>
-        <li>${st.controls.length ? t("sh.e.ctrls", { n: nCtrl, s: st.controls[0]?.kind === "start" ? t("sh.e.ctrls.s") : t("sh.e.ctrls.noS"), f: st.controls[st.controls.length - 1]?.kind === "finish" ? t("sh.e.ctrls.f") : t("sh.e.ctrls.noF") }) : t("sh.e.noCtrls")}</li></ul>
+        <li>${st.controls.length ? t("sh.e.ctrls", { n: nCtrl, s: (anyOrderNow() ? st.controls.some((p) => p.kind === "start") : st.controls[0]?.kind === "start") ? t("sh.e.ctrls.s") : t("sh.e.ctrls.noS"), f: (anyOrderNow() ? st.controls.some((p) => p.kind === "finish") : st.controls[st.controls.length - 1]?.kind === "finish") ? t("sh.e.ctrls.f") : t("sh.e.ctrls.noF") }) : t("sh.e.noCtrls")}</li></ul>
       ${st.notes.map((n) => html`<div class="notice" style="margin-bottom:6px">${n}</div>`)}
       <p class="hint">${t(st.clicking ? "sh.e.clicking" : "sh.e.order.hint")}</p>
       <div class="row" style="gap:6px;flex-wrap:wrap">
@@ -1764,7 +1780,7 @@ async function editor(box, ctx) {
         <button type="button" class="btn btn-sm" id="sh-e-clear">${t("an.cal.clear")}</button></div>
       <ol class="sh-e-list">${st.controls.map((p) => html`<li>${p.kind === "start" ? t("an.start") : p.kind === "finish" ? t("an.finish") : p.label}${p.code ? html` <span class="muted">${p.code}</span>` : ""}</li>`)}</ol>`;
     $("#sh-e-click").addEventListener("click", async () => { st.clicking = !st.clicking; if (st.clicking && !(await confirmClear())) st.clicking = false; side(); });
-    $("#sh-e-undo").addEventListener("click", () => { st.controls.pop(); if (st.clicking) relabel(); labels(); side(); mv.draw(); });
+    $("#sh-e-undo").addEventListener("click", () => { st.controls.pop(); if (st.clicking && !anyOrderNow()) relabel(); labels(); side(); mv.draw(); });
     $("#sh-e-clear").addEventListener("click", () => { st.controls = []; side(); mv.draw(); });
   }
   const confirmClear = async () => { if (st.controls.length && !(await confirmBox(t("sh.e.clear.confirm")))) return false; st.controls = []; mv.draw(); return true; };
@@ -1812,7 +1828,8 @@ async function editor(box, ctx) {
     st.notes = [];
     $("#sh-e-note").textContent = t("an.st.reading");
     await new Promise((r) => setTimeout(r, 20));
-    try { st.detect = await detectCourse(st.image); } catch (e) { st.detect = null; }
+    // a score or intervals circuit is read in any order: no legs asked of its circles, every start and finish kept
+    try { st.detect = await detectCourse(st.image, { anyOrder: $("#sh-e-score").checked }); } catch (e) { st.detect = null; }
     if (st.detect?.r) st.r = st.detect.r;
     const W = st.image.width, H = st.image.height;
     // the georeference: a ground overlay, a world file, an IOF XML with coordinates, else the organiser's trace
@@ -1831,8 +1848,10 @@ async function editor(box, ctx) {
       } else st.notes.push(t("an.geo.noCrs"));
     }
     const circles = st.detect ? [...st.detect.controls] : [];
-    const pts = [...(st.detect?.start ? [{ x: st.detect.start.x, y: st.detect.start.y, kind: "start" }] : []), ...circles.map((c) => ({ x: c.x, y: c.y, kind: "control" })),
-      ...(st.detect?.finish ? [{ x: st.detect.finish.x, y: st.detect.finish.y, kind: "finish" }] : [])];
+    const starts = st.detect?.starts?.length ? st.detect.starts : st.detect?.start ? [st.detect.start] : [];
+    const finishes = st.detect?.finishes?.length ? st.detect.finishes : st.detect?.finish ? [st.detect.finish] : [];
+    const pts = [...starts.map((p) => ({ x: p.x, y: p.y, kind: "start" })), ...circles.map((c) => ({ x: c.x, y: c.y, kind: "control" })),
+      ...finishes.map((p) => ({ x: p.x, y: p.y, kind: "finish" }))];
     const iofCourse = st.iof ? (st.iof.courses.find((c) => norm(c.name) === norm($("#sh-e-name").value) || norm(c.name) === norm(st.circuit)) || st.iof.courses[0]) : null;
     if (!st.geo && iofCourse) {
       // the IOF controls with coordinates, matched to the circles read: the georeference by least squares
@@ -1910,6 +1929,8 @@ async function editor(box, ctx) {
   drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("over"));
   drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); take([...e.dataTransfer.files]); });
+  // ticked or unticked once the map is read: read again (in any order, or along its legs)
+  $("#sh-e-score").addEventListener("change", () => { if (st.image) auto(); });
   $("#sh-e-circuit")?.addEventListener("change", (e) => { st.circuit = e.target.value; if (!$("#sh-e-name").value) $("#sh-e-name").value = st.circuit; });
   $("#sh-e-cancel").addEventListener("click", () => { mv.destroy(); box.innerHTML = ""; ctx.done?.(); });
   $("#sh-e-save").addEventListener("click", async () => {

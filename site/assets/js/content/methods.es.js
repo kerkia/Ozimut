@@ -861,7 +861,7 @@ export function build(X) {
       georef: "Situar el mapa en la Tierra: puntos marcados con clic, un archivo de georreferencia, un KMZ.", team: "Los miembros del equipo y su función.",
       encryption: "Cifrar el evento con una frase de contraseña del equipo.",
       "course-new": "Un recorrido nuevo (también: el «+» al final de las pestañas).",
-      "course-props": "El nombre, el tipo (normal o score), las categorías, el desnivel, la longitud, la escala de impresión, las descripciones, la numeración, los participantes esperados.",
+      "course-props": "El nombre, el tipo (normal, score o por intervalos), las categorías, el desnivel, la longitud, la escala de impresión, las descripciones, la numeración, los participantes esperados.",
       "course-dup": "Una copia del recorrido, para derivar otro de él.", "course-delete": "Eliminar el recorrido; sus controles se quedan en «Todos los controles».",
       "course-order": "El orden de las pestañas y las listas.", "var-fork": "Una horquilla a partir del control elegido: ramas que se unen más adelante.",
       "var-loop": "Bucles a partir del control elegido (una «mariposa»).", "var-delete": "Eliminar la horquilla o los bucles que salen del control elegido.",
@@ -1199,7 +1199,7 @@ export function build(X) {
             la cabecera de las descripciones):</p>
           <ul class="mx-list">
             <li><b>Nombre</b> y <b>categorías</b>, que se imprimen en la cabecera de las descripciones;</li>
-            <li><b>tipo</b>: normal (los controles en orden) o <b>score</b> (los controles en cualquier orden, cada uno con sus puntos);</li>
+            <li><b>tipo</b>: normal (los controles en orden) o <b>score</b> (los controles en cualquier orden, cada uno con sus puntos) o <b>por intervalos</b> (varios subrecorridos, cada uno con su salida y su llegada: la herramienta Salida o Llegada tras el último control del subrecorrido, sin línea ni longitud contada entre una llegada y la salida siguiente);</li>
             <li><b>desnivel</b> y <b>longitud</b>: la longitud se calcula (a lo largo de los codos), el desnivel viene de ${W("rep-climb")} o se escribe;</li>
             <li><b>escala de impresión</b>: un mapa a 1:10 000 puede imprimirse a 1:7 500 para los más jóvenes; círculos y números toman entonces el tamaño que prevé la norma (Mapa › Símbolos); también se cambia en Recorridos › Impresión › Escala;</li>
             <li><b>descripciones</b> en símbolos, en texto o ambos, y la <b>etiqueta</b> de los controles: número de orden, código, o ambos;</li>

@@ -109,10 +109,11 @@ export function ocadSymbol(raw) {
 }
 
 /** An OCAD course-setting map's courses (vmap/ocad.js: map.courseSetting) in the import shape, positions in the file's mm. A course
- *  that ends at its start (« s S2 » again: a finish at the start) gets a finish there. Variations keep their first branch only:
- *  `forked` names those courses. */
+ *  that ends at its start (« s S2 » again: a finish at the start) gets a finish there, said: `atStart` names those courses.
+ *  Variations keep their first branch only: `forked` names those courses. A course of intervals (a start or finish in its
+ *  middle: owner, 2026-12-08) is kept as it is; importInto marks it. */
 export function fromOcad(cs) {
-  const out = { controls: [], courses: [], classes: [], teams: [], forked: [] };
+  const out = { controls: [], courses: [], classes: [], teams: [], forked: [], atStart: [] };
   if (!cs) return out;
   const KIND = { s: "start", c: "normal", f: "finish", k: "crossing", w: "crossing" };
   const at = new Map();
@@ -138,6 +139,7 @@ export function fromOcad(cs) {
       const code = `${last.code}→`;                      // the start's code and an arrow: no control's code
       if (!out.controls.some((c) => c.code === code)) { const s = at.get(last.code); out.controls.push({ code, kind: "finish", x: s?.x ?? null, y: s?.y ?? null }); }
       seq[seq.length - 1] = { kind: "finish", code, points: 0, exchange: false };
+      out.atStart.push(co.name);
     }
     if (forked) out.forked.push(co.name);
     out.courses.push({ name: co.name, family: null, length: null, climb: num(co.climb), scale: co.scale || null, score: false, seq });
@@ -194,7 +196,9 @@ export async function addLayoutImages(ev, map, opts) { return placeLayoutImages(
 export function summary(data, logos = 0) {
   const ok = data.controls.filter((c) => c.code).length;
   return [tn("trc.imp.nControls", ok), tn("trc.imp.nCourses", data.courses.length), data.classes.length ? tn("trc.imp.nClasses", data.classes.length) : "",
-    data.teams.length ? tn("trc.imp.nTeams", data.teams.length) : "", logos ? tn("trc.imp.nLogos", logos) : ""].filter(Boolean).join(" · ");
+    data.teams.length ? tn("trc.imp.nTeams", data.teams.length) : "", logos ? tn("trc.imp.nLogos", logos) : "",
+    data.atStart?.length ? t("trc.page.ocadAtStart", { list: data.atStart.join(", ") }) : "",
+    data.forked?.length ? t("trc.page.ocadForked", { list: data.forked.join(", ") }) : ""].filter(Boolean).join(" · ");
 }
 
 /**
@@ -203,7 +207,7 @@ export function summary(data, logos = 0) {
  * courses, skipped: [names], unplaced: [codes] }.
  */
 export function importInto(ev, data, { replace = false, place = "map", fileMm = true } = {}) {
-  const res = { added: 0, matched: 0, courses: 0, skipped: [], unplaced: [] };
+  const res = { added: 0, matched: 0, courses: 0, skipped: [], unplaced: [], intervals: [] };
   const [fx, fy] = fileMm ? M.fileOffset(ev) : [0, 0];
   if (replace) {
     for (const id of M.courseIds(ev)) M.deleteCourse(ev, id);
@@ -253,6 +257,7 @@ export function importInto(ev, data, { replace = false, place = "map", fileMm = 
       if (s.points) ev.courseControls[last].points = s.points;
       if (s.exchange) ev.courseControls[last].exchange = true;
     });
+    if (inner) { ev.courses[id].intervals = true; res.intervals.push(co.name); }
     res.courses++;
   }
   // the classes: by course name (or family), else left for the classes dialog
@@ -317,5 +322,6 @@ export async function importDialog(E, preset = null) {
   if (first) E.setCourse(first);
   E.fitCourse?.();
   E.toast([t("trc.imp.done", { courses: res.courses, added: res.added, matched: res.matched }),
-    res.unplaced.length ? t("trc.imp.unplaced", { list: res.unplaced.slice(0, 8).join(", ") }) : "", t("trc.imp.calageHint")].filter(Boolean).join(" "), 9000);
+    res.unplaced.length ? t("trc.imp.unplaced", { list: res.unplaced.slice(0, 8).join(", ") }) : "",
+    res.intervals.length ? t("trc.page.ocadIntervals", { list: res.intervals.join(", ") }) : "", t("trc.imp.calageHint")].filter(Boolean).join(" "), 9000);
 }

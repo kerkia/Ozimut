@@ -182,6 +182,10 @@ export function courseIds(ev, includeHidden = true) {
     .sort((a, b) => ev.courses[a].order - ev.courses[b].order);
 }
 export const isScore = (ev, courseId) => ev.courses[courseId]?.kind === "score";
+/** A course of intervals (owner, 2026-12-08): several sub-circuits in one course, each with its start (and finish) — S1 31 32 F1 S2
+ *  33 34 F2. A start or a finish may stand in the course's middle; no leg runs from a finish, nor into a start (but from a map
+ *  issue point), so neither is drawn nor counted in the length. A normal course with `intervals`; Purple Pen has no such course. */
+export const isIntervals = (ev, courseId) => !!ev.courses[courseId]?.intervals && ev.courses[courseId]?.kind !== "score";
 export const cdAll = () => ({ course: 0, part: -1, path: null });           // « Tous les postes »
 export const cdCourse = (course, part = -1, path = null, extra = {}) => ({ course, part, path, ...extra });
 
@@ -417,7 +421,7 @@ export function enumLegs(ev, cd) {
   const returns = phiReturns(ev, cd.course);
   enumCC(ev, cd).forEach(({ cc, frac }, i) => {
     const c = ev.courseControls[cc], next = c.next || returns.get(cc);
-    if (i === 0 || cd.part < 0 || !c.exchange) if (next) out.push({ cc1: cc, cc2: next, frac });
+    if (i === 0 || cd.part < 0 || !c.exchange) if (next && !gapBetween(ev, cc, next)) out.push({ cc1: cc, cc2: next, frac });   // between intervals: no leg
   });
   return out;
 }
@@ -468,13 +472,18 @@ function standardView(ev, cd) {
       control: cc.control, ccs: [id], legTo: null, join: -1 };
     if (id === last && cd.part >= 0 && ctrl.kind === "map-exchange") cv.hidden = true;
     if (cc.exchange && id !== last) cv.exchangeStart = true;
-    if (i < all.length - 1 && id !== last) cv.legTo = [all[i + 1]];
+    if (i < all.length - 1 && id !== last && !gapBetween(ev, id, all[i + 1])) cv.legTo = [all[i + 1]];
     v.controls.push(cv);
     if (id === last) break;
   }
   if (cd.part >= 0 && cd.part !== countParts(ev, cd) - 1 && partOptions(ev, cd).showFinish && hasFinish(ev, cd.course))
     v.extra.push(lastCC(ev, cd.course, false));
   return v;
+}
+/** No leg between two course controls of a course of intervals: from a finish, or into a start (not from a map issue point). */
+function gapBetween(ev, a, b) {
+  const ka = kindOfCC(ev, a), kb = kindOfCC(ev, b);
+  return ka === "finish" || (kb === "start" && ka !== "map-issue");
 }
 function allVariationsView(ev, cd) {
   const course = ev.courses[cd.course];
@@ -489,7 +498,7 @@ function allVariationsView(ev, cd) {
     if (cc.split) {
       if (cc.next) cv.legTo = cv.ccs.map((s) => ev.courseControls[s].next);
       cv.join = cc.loop ? id : cc.splitEnd;
-    } else if (cc.next) cv.legTo = [cc.next];
+    } else if (cc.next) { if (!gapBetween(ev, id, cc.next)) cv.legTo = [cc.next]; }
     else if (returns.has(id)) cv.legTo = [returns.get(id)];  // the way back's last leg, to the entry
     if (cc.exchange) cv.exchangeStart = true;
     v.controls.push(cv);
@@ -630,7 +639,8 @@ export function insertionPoint(ev, cd, cc1 = 0, cc2 = 0) {
       cc2 = a.next;
     }
   } else {
-    if (!cc1 || kindOfCC(ev, cc1) === "finish") cc1 = lastCC(ev, courseId, true);
+    if (isIntervals(ev, courseId)) { if (!cc1) cc1 = lastCC(ev, courseId, false); }   // a course of intervals: after its last, a finish too
+    else if (!cc1 || kindOfCC(ev, cc1) === "finish") cc1 = lastCC(ev, courseId, true);
     if (!cc1) { cc2 = ev.courses[courseId].first || 0; loc = "normal"; }
     else {
       const before = ev.courseControls[cc1];
@@ -1013,7 +1023,7 @@ export function removeCircleGap(ev, controlId, scale, p) {
 
 // ---- courses: create, delete, duplicate, variations --------------------------------------------------------------------
 export function createCourse(ev, { kind = "normal", name = "", printScale = ev.map.scale, climb = -1, length = null, descKind = "symbols",
-  labels = null, firstNumber = 1, secondary = null, hideFromReports = false, scoreColumn = null, addStartFinish = true } = {}) {
+  labels = null, firstNumber = 1, secondary = null, hideFromReports = false, scoreColumn = null, addStartFinish = true, intervals = false } = {}) {
   const order = Math.max(0, ...Object.values(ev.courses).map((c) => c.order)) + 1;
   const id = addObj(ev, "course", { kind, name, order, labels: labels || (kind === "score" ? "code" : "sequence"), secondary, printScale, climb,
     length, load: -1, firstNumber, scoreColumn: kind === "score" ? (scoreColumn ?? 0) : -1, hideFromReports, descKind,
@@ -1024,7 +1034,7 @@ export function createCourse(ev, { kind = "normal", name = "", printScale = ev.m
     const s = unique("start"), m = unique("map-issue"), f = unique("finish");
     if (s) addStartOrIssue(ev, s, id);
     if (m) addStartOrIssue(ev, m, id);
-    if (f) addFinish(ev, f, id);
+    if (f && !intervals) addFinish(ev, f, id);           // a course of intervals: its finishes placed with its sub-circuits
   }
   return id;
 }

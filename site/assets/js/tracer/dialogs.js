@@ -515,7 +515,7 @@ export async function courseProps(E, courseId, focus = null) {
   const more = !isNew || !!focus || loadMore();
   const v = await modal(E, { title: isNew ? t("trc.dlg.newCourse") : t("trc.dlg.courseProps", { name: c.name }), wide: true, ok: isNew ? t("trc.dlg.courseCreate") : "OK", body: `<div class="tr-grid2">
     ${field(t("trc.dlg.name"), `<input name="name" value="${esc(d.name)}" required>`)}
-    ${field(t("trc.dlg.type"), sel("kind", [["normal", t("trc.dlg.normalCourse")], ["score", t("trc.dlg.scoreCourse")]], d.kind))}
+    ${field(t("trc.dlg.type"), sel("kind", [["normal", t("trc.dlg.normalCourse")], ["score", t("trc.dlg.scoreCourse")], ["intervals", t("trc.dlg.intervalsCourse")]], d.intervals && d.kind !== "score" ? "intervals" : d.kind), t("trc.dlg.typeHint"))}
     ${field(t("trc.dlg.classes"), `<input name="secondary" value="${esc(d.secondary || "")}" placeholder="${esc(t("trc.dlg.classesPlaceholder"))}">`, t("trc.dlg.classesHint"))}
     ${field(t("trc.dlg.printScale"), `<input name="ps" value="${d.printScale}" inputmode="numeric" required>`)}</div>
     <details class="tr-details tr-course-more" ${more ? "open" : ""}><summary>${esc(t("trc.dlg.courseMore"))}</summary><div class="tr-grid2">
@@ -547,7 +547,10 @@ export async function courseProps(E, courseId, focus = null) {
   },
   validate: (o) => (!o.name.trim() ? t("trc.dlg.needName") : !(num(o.ps) > 100) ? t("trc.dlg.badPrintScale") : o.climb && !(num(o.climb) >= 0) ? t("trc.dlg.badClimb") : o.length && !(num(o.length) > 0) ? t("trc.dlg.badLength") : null) });
   if (!v) return;
-  const props = { name: v.name.trim(), kind: v.kind, secondary: v.secondary.trim() || null, climb: v.climb === "" ? -1 : num(v.climb), length: v.length === "" ? null : num(v.length),
+  // a course of intervals is a normal course with several starts and finishes (model.js isIntervals)
+  const intervals = v.kind === "intervals";
+  if (intervals) v.kind = "normal";
+  const props = { name: v.name.trim(), kind: v.kind, intervals: intervals || undefined, secondary: v.secondary.trim() || null, climb: v.climb === "" ? -1 : num(v.climb), length: v.length === "" ? null : num(v.length),
     printScale: num(v.ps), descKind: v.descKind, labels: v.kind === "score" ? v.labels : ["sequence", "code", "sequence-and-code"].includes(v.labels) ? v.labels : "sequence",
     firstNumber: Math.max(1, Math.round(num(v.first)) || 1), scoreColumn: v.kind === "score" ? Number(v.scoreCol) : -1, hideFromReports: v.hide, load: v.load === "" ? -1 : Math.round(num(v.load)) };
   // the advanced level's settings (absent: as before)

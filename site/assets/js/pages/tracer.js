@@ -318,7 +318,7 @@ async function ocadCourses(file) {
   const logos = self ? 0 : await iof.addLayoutImages(ev, map, { fileMm: false });
   const tpl = (map.templates || []).find((x) => /\.(ocd|omap|xmap)$/i.test(x.file));
   ev.map.file = self ? file.name : tpl ? tpl.file.split(/[\\/]/).pop() : "";
-  return { ev, self, forked: got.forked, logos };
+  return { ev, self, forked: got.forked, atStart: got.atStart, intervals: Object.values(ev.courses).filter((c) => c.intervals).map((c) => c.name), logos };
 }
 const fmtN = (v) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }).format(v);
 /** « 48.3912, -1.1734 » (or with decimal commas and « ; ») → [lat, lon], or null. */
@@ -467,6 +467,8 @@ async function importEvent(main, files = []) {
         const self = st.ocad.self && st.map === st.ppen;
         lines.push(`<li class="ok">${t("trc.page.ocadLine", { ...fileVars(st.ppen.name, self), map: self ? t("trc.page.mapInside") : expected ? t("trc.page.itsMap", { file: escA(expected), scale: ev.map.scale }) : "" })}</li>`);
         if (st.ocad.logos) lines.push(`<li class="ok">${tn("trc.page.ocadLogos", st.ocad.logos)}</li>`);
+        if (st.ocad.intervals.length) lines.push(`<li class="ok">${t("trc.page.ocadIntervals", { list: escA(st.ocad.intervals.join(", ")) })}</li>`);
+        if (st.ocad.atStart.length) lines.push(`<li class="ok">${t("trc.page.ocadAtStart", { list: escA(st.ocad.atStart.join(", ")) })}</li>`);
         if (st.ocad.forked.length) lines.push(`<li class="warn">${t("trc.page.ocadForked", { list: escA(st.ocad.forked.join(", ")) })}</li>`);
       }
       else if (st.ppen && ev) lines.push(`<li class="ok">${t("trc.page.ppenLine", fileVars(st.ppen.name, false))}</li>`);

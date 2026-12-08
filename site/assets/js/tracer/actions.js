@@ -73,6 +73,13 @@ function placeControl(E, tool, p, sx, sy, extra = {}) {
   let ccNew = 0;
   const ok = E.change((ev) => {
     if (M.isScore(ev, courseId) && kind === "normal" && existing && M.courseUses(ev, M.cdCourse(courseId), existing)) return false;
+    // a course of intervals (owner, 2026-12-08): a start or finish more goes where the course is being drawn — after the control
+    // chosen, else at the end —, never in the place of the course's own
+    if (M.isIntervals(ev, courseId) && ((kind === "start" && M.findKind(ev, courseId, "start")) || (kind === "finish" && M.hasFinish(ev, courseId)))) {
+      const ins = E.sel?.kind === "control" || E.sel?.kind === "leg" ? insertionFor(E, p) : M.insertionPoint(ev, E.cdDraw || E.cd, 0, 0), id = existing || M.addControl(ev, kind, p);
+      ccNew = M.addCourseControl(ev, id, courseId, ins.cc1, ins.cc2, ins.loc);
+      return true;
+    }
     if (kind === "start" || kind === "map-issue") {
       const id = existing || M.addControl(ev, kind, p);
       ccNew = M.addStartOrIssue(ev, id, courseId, !existing);

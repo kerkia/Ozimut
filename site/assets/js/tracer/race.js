@@ -562,7 +562,7 @@ export async function publish(E) {
   } catch (e) { /* none known */ }
   known.splice(1);                                     // one event, one analysis: a training's too
   const targetOf = () => known[0] || null;
-  const { designs, circuitOf, circuitLayers, vectorMap } = await import("./circuits.js");
+  const { designs, circuitOf, circuitLayers, vectorMap, kindFlags } = await import("./circuits.js");
   const des = designs(ev);
   const provRace = info.provKey ? await getData(`prov/${info.provKey}.json`) : null;
   const circuitNames = [...new Set((provRace?.docs || []).filter((d) => d.by !== "category").flatMap((d) => (d.classes || []).map((k) => k.name)))];
@@ -676,7 +676,7 @@ export async function publish(E) {
           if (blob) { await call(`/${aid}/layers/${j}`, { method: "PUT", body: blob, headers: { "Content-Type": "application/octet-stream" } }); layers = { map: mv, src: E.map.format }; }
         } catch (e) { console.warn(e); }                   // the routes then read the image's colours
       }
-      courses.push({ n: j, name: d.name.slice(0, 60), circuit: v[`k${d.i}`] || "", r: c.r, map: { w: c.w, h: c.h, type: "image/png", v: mv }, geo: c.geo, controls: c.controls, printed: true, ...(layers ? { layers } : {}) });
+      courses.push({ n: j, name: d.name.slice(0, 60), circuit: v[`k${d.i}`] || "", r: c.r, map: { w: c.w, h: c.h, type: "image/png", v: mv }, geo: c.geo, controls: c.controls, printed: true, ...(layers ? { layers } : {}), ...kindFlags(E.ev, d) });
     }
     // the circuits, then every setting of the dialog — published, or kept as a draft its organisers alone see
     step(t("trc.race.pubSaving"));

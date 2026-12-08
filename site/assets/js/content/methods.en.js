@@ -861,7 +861,7 @@ export function build(X) {
       georef: "Place the map on the Earth: clicked points, a world file, a KMZ.", team: "The team's members and their role.",
       encryption: "Encrypt the event with a team passphrase.",
       "course-new": "A new course (also: the “+” at the end of the tabs).",
-      "course-props": "The name, the type (normal or score), the classes, the climb, the length, the print scale, the descriptions, the numbering, the expected competitors.",
+      "course-props": "The name, the type (normal, score or intervals), the classes, the climb, the length, the print scale, the descriptions, the numbering, the expected competitors.",
       "course-dup": "A copy of the course, to make another one from it.", "course-delete": "Delete the course; its controls stay in “All controls”.",
       "course-order": "The order of the tabs and lists.", "var-fork": "A fork from the selected control: branches that join up again further on.",
       "var-loop": "Loops from the selected control (a “butterfly”).", "var-delete": "Delete the fork or the loops that start from the selected control.",
@@ -1198,7 +1198,7 @@ export function build(X) {
             the header of the descriptions):</p>
           <ul class="mx-list">
             <li><b>Name</b> and <b>classes</b>, printed at the top of the descriptions;</li>
-            <li><b>type</b>: normal (the controls in order) or <b>score</b> (the controls in any order, each with its points);</li>
+            <li><b>type</b>: normal (the controls in order) or <b>score</b> (the controls in any order, each with its points) or <b>intervals</b> (several sub-circuits, each with its start and finish: the Start or Finish tool after the sub-circuit's last control, with no line or length counted between a finish and the next start);</li>
             <li><b>climb</b> and <b>length</b>: the length is calculated (along the bends), the climb comes from ${W("rep-climb")} or is typed in;</li>
             <li><b>print scale</b>: a 1:10,000 map can be printed at 1:7,500 for juniors; circles and numbers then take the size the standard sets (Map › Symbols); it can also be changed in Courses › Printing › Scale;</li>
             <li><b>descriptions</b> in symbols, in text or both, and the controls' <b>label</b>: sequence number, code, or both;</li>

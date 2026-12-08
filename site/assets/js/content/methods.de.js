@@ -861,7 +861,7 @@ export function build(X) {
       georef: "Die Karte auf der Erde verorten: angeklickte Punkte, ein World-File, ein KMZ.", team: "Die Mitglieder des Teams und ihre Rolle.",
       encryption: "Die Veranstaltung mit einer Passphrase des Teams verschlüsseln.",
       "course-new": "Eine neue Bahn (auch: das „+“ am Ende der Registerkarten).",
-      "course-props": "Der Name, der Typ (normal oder Score), die Kategorien, die Steigung, die Länge, der Druckmaßstab, die Postenbeschreibungen, die Nummerierung, die erwarteten Teilnehmer.",
+      "course-props": "Der Name, der Typ (normal, Score oder Intervalle), die Kategorien, die Steigung, die Länge, der Druckmaßstab, die Postenbeschreibungen, die Nummerierung, die erwarteten Teilnehmer.",
       "course-dup": "Eine Kopie der Bahn, um daraus eine andere abzuleiten.", "course-delete": "Die Bahn löschen; ihre Posten bleiben in „Alle Posten“.",
       "course-order": "Die Reihenfolge der Registerkarten und Listen.", "var-fork": "Eine Gabelung ab dem gewählten Posten: Zweige, die weiter hinten wieder zusammenkommen.",
       "var-loop": "Schlaufen ab dem gewählten Posten (ein „Schmetterling“).", "var-delete": "Die Gabelung oder die Schlaufen löschen, die vom gewählten Posten ausgehen.",
@@ -1200,7 +1200,7 @@ export function build(X) {
             den Kopf der Postenbeschreibungen):</p>
           <ul class="mx-list">
             <li><b>Name</b> und <b>Kategorien</b>, die oben auf den Postenbeschreibungen gedruckt werden;</li>
-            <li><b>Typ</b>: normal (die Posten in der Reihenfolge) oder <b>Score</b> (die Posten in beliebiger Reihenfolge, jeder mit seinen Punkten);</li>
+            <li><b>Typ</b>: normal (die Posten in der Reihenfolge) oder <b>Score</b> (die Posten in beliebiger Reihenfolge, jeder mit seinen Punkten) oder <b>Intervalle</b> (mehrere Teilbahnen, jede mit Start und Ziel: das Werkzeug Start oder Ziel nach dem letzten Posten der Teilbahn, ohne Linie und ohne gezählte Länge zwischen einem Ziel und dem nächsten Start);</li>
             <li><b>Steigung</b> und <b>Länge</b>: Die Länge wird berechnet (entlang der Knicke), die Steigung kommt aus ${W("rep-climb")} oder wird eingetippt;</li>
             <li><b>Druckmaßstab</b>: Eine Karte im Maßstab 1:10 000 kann für die Jüngeren in 1:7 500 gedruckt werden; Kreise und Nummern nehmen dann die Größe an, die die Norm vorsieht (Karte › Symbole); er lässt sich auch unter Bahnen › Druck › Maßstab ändern;</li>
             <li><b>Postenbeschreibungen</b> in Symbolen, in Text oder beides, und die <b>Beschriftung</b> der Posten: Postennummer, Code oder beides;</li>

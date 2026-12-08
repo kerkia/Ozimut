@@ -72,6 +72,8 @@ function breathe() {
 export async function detectCourse(image, opts = {}) {
   const say = opts.progress || null;
   const a = await readCourse(image, { ...opts, progress: say && ((f) => say(0.5 * f, 1)) });
+  // a score or intervals course (opts.anyOrder; owner, 2026-12-08) prints no legs between its controls: the readings keep the
+  // circles no leg reaches and every start triangle and finish read (`starts`, `finishes`); the choice between them below
   // judged on the circles read before those no leg reaches were dropped (`read`): the drop would make any reading look joined
   const n = a.controls.length, n0 = a.read ?? n;
   if (n >= 3 && a.legged >= Math.max(3, 0.6 * n0)) { say?.(1, 1); return a; }
@@ -84,9 +86,12 @@ export async function detectCourse(image, opts = {}) {
   if (b.controls.length >= 5 && b.legged >= 0.8 * b.controls.length && b.legged >= a.legged) return b;
   if (n >= 3 && a.legged >= Math.max(3, b.legged)) return a;
   if (b.controls.length >= 5 && b.legged >= 0.8 * b.controls.length) return b;
+  // a score or intervals course: no legs to judge by — the colour reading's rings, the course's purple and empty, are taken; the
+  // colour-blind reading never without legs (a map without a course gave it twenty rings of its texture, the bench 2026-12-08)
+  if (opts.anyOrder && n >= 3) return a;
   return n >= 3 && !a.legged ? { ...a, controls: [], start: null, finish: null, sequence: null, order: () => null } : a;
 }
-async function readCourse(image, { maxSide = 1800, debug = false, dark = false, progress = null } = {}) {
+async function readCourse(image, { maxSide = 1800, debug = false, dark = false, progress = null, anyOrder = false } = {}) {
   // a step done: said, and the page given a moment to draw it (nothing waits when nobody listens)
   const step = progress ? (f) => { progress(f); return breathe(); } : () => null;
   const W = image.width, H = image.height;
@@ -134,6 +139,7 @@ async function readCourse(image, { maxSide = 1800, debug = false, dark = false, 
   const genuine = dark ? () => true : (c) => coloured(c) && inkInside(ink, w, h, c.x, c.y, c.r, tInk) <= IN;
   const { circles, rStar, found } = await findCircles(mask, dil, w, h, lw, genuine, dark, (f) => step(0.34 + 0.4 * f), grid);
   let controls = [], finish = null, start = null, startCands = null, added = null;
+  const extraFinishes = [], extraStarts = [];
   if (rStar) {
     controls = circles.filter((c) => c.r >= (dark ? 0.85 : 0.75) * rStar && c.r <= (dark ? 1.18 : 1.25) * rStar);
     // the finish: two concentric rings, the outer 1.25 to 1.6 times the inner — ISOM draws them 5 and 7 mm across
@@ -149,6 +155,21 @@ async function readCourse(image, { maxSide = 1800, debug = false, dark = false, 
       finish = { x: (pair.a.x + pair.b.x) / 2, y: (pair.a.y + pair.b.y) / 2, r1: pair.a.r, r2: pair.b.r, score: pair.sc };
       controls = controls.filter((c) => c !== pair.a && c !== pair.b);
     }
+    // a course of intervals: its other finishes, pairs of concentric rings as sure as a control's (0.7), none on another
+    if (anyOrder && finish) {
+      const pairs = [];
+      for (const a of circles) for (const b of circles) {
+        if (b.r <= a.r || b.r > 1.6 * a.r || b.r < (dark ? 1.15 : 1.25) * a.r || a.r < 0.6 * rStar || b.r > 1.9 * rStar || (dark && b.r < 0.95 * rStar) || Math.hypot(a.x - b.x, a.y - b.y) > 0.3 * a.r) continue;
+        const sc = Math.min(a.score, b.score);
+        if (sc >= 0.7) pairs.push({ a, b, sc });
+      }
+      for (const p of pairs.sort((x, y) => y.sc - x.sc)) {
+        const f = { x: (p.a.x + p.b.x) / 2, y: (p.a.y + p.b.y) / 2, r1: p.a.r, r2: p.b.r, score: p.sc };
+        if ([finish, ...extraFinishes].some((g) => Math.hypot(g.x - f.x, g.y - f.y) < 2 * rStar)) continue;
+        extraFinishes.push(f);
+        controls = controls.filter((c) => c !== p.a && c !== p.b);
+      }
+    }
     for (const o of finish ? [] : circles.filter((c) => c.r > 1.25 * rStar && c.r <= 1.8 * rStar).sort((a, b) => b.score - a.score)) {
       const inner = controls.find((c) => Math.hypot(c.x - o.x, c.y - o.y) < 0.35 * rStar);
       if (inner || (o.score >= 0.8 && o.raw >= 0.5)) {
@@ -163,7 +184,7 @@ async function readCourse(image, { maxSide = 1800, debug = false, dark = false, 
     const longLines = markLines(mask, dil, w, h, rStar, 2.9);              // a triangle's side (2.1 r*) must survive
     await step(0.88);
     // a control circle never overlaps the finish's circles or the start triangle: what is found there is their own
-    const nearSymbol = (c) => (finish && Math.hypot(c.x - finish.x, c.y - finish.y) < 1.2 * rStar);
+    const nearSymbol = (c) => [finish, ...extraFinishes].some((f) => f && Math.hypot(c.x - f.x, c.y - f.y) < 1.2 * rStar);
     controls = controls.filter((c) => !nearSymbol(c));
     // a control is where the leg lines go: a circle of the right size that no line reaches (the loop of a digit, a
     // logo) is dropped when enough circles are reached — the lines end at the circles' edges, in a thin ring around
@@ -171,12 +192,17 @@ async function readCourse(image, { maxSide = 1800, debug = false, dark = false, 
     const oneEnd = lw * (Math.max(6, 0.5 * rStar) - 2);                  // the line pixels one leg's end leaves in the ring
     // a perfect ring is a control whatever its lines look like (a photo breaks them); a lesser one needs a line
     const reached = controls.filter((c) => c.touch >= Math.max(3, 0.2 * oneEnd) || (!dark && c.score >= 0.75 && c.raw >= 0.5));
-    if (reached.length >= 3) controls = reached;
+    if (reached.length >= 3 && !anyOrder) controls = reached;           // a score course's controls: no legs to them
     // colour-blind, the start is not read: a town's lines join the triangle to everything, and where a leg ends many
     // triangles of dark lines score as well as the real one (the page takes the start from the trace, or by hand)
     start = dark ? null
-      : findStart(mask, dil, longLines, lines, circles, w, h, rStar, [...controls, ...(finish ? [finish] : [])], debug ? (startCands = []) : null, sharp, grid);
-    if (start) controls = controls.filter((c) => Math.hypot(c.x - start.x, c.y - start.y) >= 1.2 * rStar);
+      : findStart(mask, dil, longLines, lines, circles, w, h, rStar, [...controls, ...(finish ? [finish] : [])], debug || anyOrder ? (startCands = []) : null, sharp, grid);
+    // a course of intervals: its other start triangles, whole (0.8: no leg says which is the course's), one a place
+    if (anyOrder && start) for (const c of [...startCands].sort((a, b) => b.score - a.score)) {
+      if (c.score < 0.8 || [start, ...extraStarts].some((g) => Math.hypot(g.x - c.x, g.y - c.y) < 2 * rStar)) continue;
+      extraStarts.push(c);
+    }
+    for (const g of start ? [start, ...extraStarts] : []) controls = controls.filter((c) => Math.hypot(c.x - g.x, c.y - g.y) >= 1.2 * rStar);
     // the course's own ink, and empty inside: not a grey building on olive green, a brown knoll or a magenta hatching
     for (const c of controls) Object.assign(c, ringColour(ink, dens, w, h, c.x, c.y, c.r));
     if (!dark) controls = controls.filter((c) => coloured(c) && inkInside(ink, w, h, c.x, c.y, c.r, tInk) <= IN);
@@ -191,6 +217,10 @@ async function readCourse(image, { maxSide = 1800, debug = false, dark = false, 
     // the finish likewise — the start triangle may be drawn inside it, so a little more ink is allowed there
     if (finish && (!coloured({ x: finish.x, y: finish.y, r: finish.r2 })
       || (!dark && inkInside(ink, w, h, finish.x, finish.y, finish.r1 ?? finish.r2, tInk) > (finish.r1 ? 0.45 : IN)))) finish = null;
+    for (let i = extraFinishes.length - 1; i >= 0; i--) {
+      const f = extraFinishes[i];
+      if (!finish || !coloured({ x: f.x, y: f.y, r: f.r2 }) || (!dark && inkInside(ink, w, h, f.x, f.y, f.r1, tInk) > 0.45)) extraFinishes.splice(i, 1);
+    }
     // the rings the first pass missed — a side faded by a photo's blur, an arc cut by ISOM, over yellow or green —
     // read on the continuous ink field once three controls say what the course looks like: its radius and its ink
     if (controls.length >= 3 && !dark) {
@@ -853,6 +883,8 @@ async function readCourse(image, { maxSide = 1800, debug = false, dark = false, 
     sequence: sequence && { ...sequence, points: sequence.points.map(back) }, order,
     finish: finish && { ...back(finish), r1: finish.r1 == null ? null : finish.r1 / s, r2: finish.r2 / s },
     start: start && { ...back(start), R: start.R / s }, nCircles: circles.length, lw, dark, legged, read: nRead,
+    starts: start ? [start, ...extraStarts].map((g) => ({ ...back(g), R: g.R / s })) : [],
+    finishes: finish ? [finish, ...extraFinishes].map((f) => ({ ...back(f), r1: f.r1 == null ? null : f.r1 / s, r2: f.r2 / s })) : [],
     found: debug ? found.map(back) : undefined, added: debug && added ? added.map(back) : undefined, startCands: debug && startCands ? startCands.map(back) : undefined };
 }
 

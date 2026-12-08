@@ -2210,6 +2210,8 @@ input.date-field[aria-invalid="true"] { border-color: var(--bad); }
 .sh-imp-h .muted { font-size: 12px; }
 .sh-imp-table td:first-child { width: 28px; }
 .sh-imp-err { color: var(--bad, #c0392b); font-weight: 600; }
+.sh-imp-notes { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+.sh-imp-notes .warn { color: var(--warn, #b26a00); }
 .sh-imp-go { gap: 8px; align-items: center; flex-wrap: wrap; }
 #sh-imp-bar progress { width: 100%; }
 .sh-m-opts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

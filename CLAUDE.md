@@ -3473,9 +3473,20 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   « training-intervals »): several sub-circuits, each with its start (and finish), not run by every runner in the same order; the
   analysis reads them as score (`scoreEvent` returns the form, `withScore` adds `intervals` to each circuit and `eventIntervals`):
   the circuit chosen by the controls a track passes, the track drawn as it is, no start or finish timed (`scorePasses`' `ends`
-  false: the race is the whole track). The circuit editor keeps a score or intervals circuit's controls as read (no ordering by the
-  map's legs or the trace), and the OCAD import keeps a start or finish in a course's middle in place (`iofin.importInto`: a second
-  start had taken the first one's place, its controls put right after it, and a second finish replaced the first). Tabs (`manage.js` `tabsOf`): Tracé, Départs — the booking and the start list —, Direct — and
+  false: the race is the whole track). **A course the organisers bring is never changed silently** (owner, the same day): the OCAD
+  import keeps a start or finish in a course's middle in place (`iofin.importInto`: a second start had taken the first one's place,
+  its controls put right after it, and a second finish replaced the first) and marks the course `intervals`; what it does change is
+  said — a finish placed at a course's start (`fromOcad` `atStart`), variations reduced to their first branch (`forked`; OCAD's
+  course-string syntax for variations is not known here: its wiki refuses robots, no sample file yet) — in the analysis's import card
+  (`shared.js impNotes`, from `readCourseFiles`' `info.notes`) and the Tracer's import; a score or intervals course published or
+  imported into an analysis carries `score` / `intervals` (`circuits.kindFlags`). **The map reader in any order**
+  (`course.detectCourse(image, { anyOrder })`, asked by the circuit editor when « Score » is ticked, read again when it changes): no
+  printed legs asked of the circles, every start triangle (score 0.8) and every finish (rings 0.7) kept (`starts`, `finishes`), the
+  controls as read; in manual clicks a start or finish read on the map keeps its kind. The bench reads ordinary maps unchanged.
+  **The Tracer's intervals course** (« Circuit par intervalles » in the course's type; `course.intervals` on a normal course,
+  `M.isIntervals`): the start and finish tools add another start or finish after the control chosen (else at the end) instead of
+  replacing the course's own; no leg from a finish nor into a start (`gapBetween`: neither drawn, counted in the length, nor in
+  `enumLegs`); a new one takes the event's start only. Purple Pen keeps no such course (`ppenLosses` « intervals »). Tabs (`manage.js` `tabsOf`): Tracé, Départs — the booking and the start list —, Direct — and
   the GPS link —, Résultats, Analyse, Équipe; a relay Tracé, Direct, Analyse, Équipe — « Résultats » leaves relays out, see the plan's
   relay proposal —; a club training Tracé, Analyse, Équipe. No « Aperçu » tab
   and no « Réglages »: the list of events is the way in (Arena's look: periods, months, today's line, each row's tabs as chips with

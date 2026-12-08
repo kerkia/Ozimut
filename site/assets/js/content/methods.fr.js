@@ -861,7 +861,7 @@ export function build(X) {
       georef: "Situer la carte sur la Terre : des points cliqués, un fichier de calage, un KMZ.", team: "Les membres de l'équipe et leur rôle.",
       encryption: "Chiffrer l'événement avec une phrase de passe de l'équipe.",
       "course-new": "Un nouveau circuit (aussi : le « + » au bout des onglets).",
-      "course-props": "Le nom, le type (normal ou au score), les catégories, la dénivelée, la longueur, l'échelle d'impression, les définitions, la numérotation, les concurrents attendus.",
+      "course-props": "Le nom, le type (normal, au score ou par intervalles), les catégories, la dénivelée, la longueur, l'échelle d'impression, les définitions, la numérotation, les concurrents attendus.",
       "course-dup": "Une copie du circuit, pour en dériver un autre.", "course-delete": "Supprimer le circuit ; ses postes restent dans « Tous les postes ».",
       "course-order": "L'ordre des onglets et des listes.", "var-fork": "Une fourche à partir du poste choisi : des branches qui se rejoignent plus loin.",
       "var-loop": "Des boucles à partir du poste choisi (un « papillon »).", "var-delete": "Supprimer la fourche ou les boucles qui partent du poste choisi.",
@@ -1199,7 +1199,7 @@ export function build(X) {
             l'en-tête des définitions) :</p>
           <ul class="mx-list">
             <li><b>Nom</b> et <b>catégories</b>, qui s'impriment en tête des définitions ;</li>
-            <li><b>type</b> : normal (les postes dans l'ordre) ou <b>au score</b> (les postes dans n'importe quel ordre, chacun avec ses points) ;</li>
+            <li><b>type</b> : normal (les postes dans l'ordre) ou <b>au score</b> (les postes dans n'importe quel ordre, chacun avec ses points) ou <b>par intervalles</b> (plusieurs sous-circuits, chacun avec son départ et son arrivée : outil Départ ou Arrivée après le dernier poste du sous-circuit, sans ligne ni longueur comptée entre une arrivée et le départ suivant) ;</li>
             <li><b>dénivelée</b> et <b>longueur</b> : la longueur est calculée (le long des coudes), la dénivelée vient de ${W("rep-climb")} ou se tape ;</li>
             <li><b>échelle d'impression</b> : une carte au 1:10 000 peut s'imprimer au 1:7 500 pour les jeunes ; cercles et numéros y prennent la taille que la norme prévoit (Carte › Symboles) ; elle se change aussi dans Circuits › Impression › Échelle ;</li>
             <li><b>définitions</b> en symboles, en texte ou les deux, et l'<b>étiquette</b> des postes : numéro d'ordre, code, ou les deux ;</li>

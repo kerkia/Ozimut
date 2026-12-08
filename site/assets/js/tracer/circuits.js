@@ -17,6 +17,9 @@ export function designs(ev) {
   return des;
 }
 
+/** The circuit flags of a design's course in a map analysis: a score course's, a course of intervals' (read as score, its starts
+ *  and finishes not timed: pages/shared.js). */
+export const kindFlags = (ev, d) => (ev.courses[d.id]?.kind === "score" ? { score: true } : M.isIntervals(ev, d.id) ? { score: true, intervals: true } : {});
 /** A design's controls (the start and finish apart). */
 export const controlCount = (ev, d) => M.ccIds(ev, d.cd).filter((cc) => ev.controls[ev.courseControls[cc].control]?.kind === "normal").length;
 
@@ -111,7 +114,10 @@ export async function readCourseFiles(files) {
   const data = fromOcad(course.src.vmap.courseSetting);
   const src = map.src;
   const ev = M.newEvent({ title: course.f.name, map: { kind: "ocad", file: map.f.name, w: src.w, h: src.h, ox: src.ox, oy: src.oy, scale: src.scale } });
-  importInto(ev, data, { fileMm: true });                 // the courses' file mm, in the map's frame
+  const got = importInto(ev, data, { fileMm: true });     // the courses' file mm, in the map's frame
+  // what the import says of the courses (owner, 2026-12-08: a course is never changed silently): variations cut to their first
+  // branch, a finish assumed at a course's start, courses of intervals (several starts and finishes, kept as they are)
+  const notes = { forked: data.forked, atStart: data.atStart, intervals: got.intervals };
   const geoOf = async (s) => (await import("./vmap/georef.js")).geoFromVector(s.vmap, s).catch(() => null);
   let g = await geoOf(src);
   if (!g && map !== course) {                              // the courses file's own grid, the map's frame being the same coordinates
@@ -122,5 +128,5 @@ export async function readCourseFiles(files) {
   ev.geo = g.geo;
   await (await import("./fonts.js")).loadFonts().catch(() => {});   // the controls' numbers in the Tracer's own font
   const E = { ev, map: src };
-  return { E, designs: designs(ev), info: { format: src.format, version: src.version, scale: src.scale, geo: g.name, courses: course.f.name, map: map.f.name } };
+  return { E, designs: designs(ev), info: { format: src.format, version: src.version, scale: src.scale, geo: g.name, courses: course.f.name, map: map.f.name, notes } };
 }
