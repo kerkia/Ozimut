@@ -22,10 +22,10 @@ export const BASE = "#/orga";
 // an event's kind and form (owner, 2026-11-18): a competition (individual, score / rogaine, relay), a public training (open to
 // all, often paid and timed) or a club training, each of these individual or score — score only in that the controls are taken
 // in any order. The server keeps both in one stored type (functions/_lib/events.js: « individual », « score », « relay »,
-// « public », « public-score », « training », « training-score »).
-const KINDS = { competition: ["individual", "score", "relay"], public: ["individual", "score"], training: ["individual", "score"] };
+// « public », « public-score », « public-intervals », « training », « training-score », « training-intervals »).
+const KINDS = { competition: ["individual", "score", "relay"], public: ["individual", "score", "intervals"], training: ["individual", "score", "intervals"] };   // intervals: 2026-12-08
 const kindOf = (type) => (/^training/.test(type || "") ? "training" : /^public/.test(type || "") ? "public" : "competition");
-const formOf = (type) => (/score$/.test(type || "") ? "score" : type === "relay" ? "relay" : "individual");
+const formOf = (type) => (/score$/.test(type || "") ? "score" : /intervals$/.test(type || "") ? "intervals" : type === "relay" ? "relay" : "individual");
 // « Tracé » first (owner, 2026-11-12: course setting is the event's too — its own team and secrecy kept, the Tracer's)
 // « Annonce » (owner, 2026-12-05): the race announcement, first — it is written before anything else of a competition
 const ALL_TABS = ["annonce", "trace", "departs", "direct", "resultats", "analyse", "equipe"];
@@ -33,7 +33,7 @@ const ALL_TABS = ["annonce", "trace", "departs", "direct", "resultats", "analyse
 // page; a public training, often timed, has a competition's)
 const tabsOf = (ev) => (formOf(ev.type) === "relay" ? ["annonce", "trace", "direct", "analyse", "equipe"] : kindOf(ev.type) === "training" ? ["inscrits", "trace", "analyse", "equipe"] : ALL_TABS);     // « Inscriptions » (2026-11-30): a club training's sign-up list (pages/trainreg.js)
 // the steps offered once an event is created: its own tabs (owner, 2026-11-21: a competition's Départs, Direct and Résultats too)
-const nextOf = (kind, form) => tabsOf({ type: kind === "competition" ? form : kind === "public" ? (form === "score" ? "public-score" : "public") : "training" });
+const nextOf = (kind, form) => tabsOf({ type: kind === "competition" ? form : kind === "public" ? (form !== "individual" ? `public-${form}` : "public") : "training" });
 const TERRAINS = ["Forêt", "Sprint", "VTT", "Ski"];                    // the data's values (i18n-ignore)
 const FORMATS = ["MD", "LD", "Sprint", "Nuit", "Autre"];                // (i18n-ignore)
 const today = () => new Date().toLocaleDateString("sv-SE");

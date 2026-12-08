@@ -236,18 +236,23 @@ export function importInto(ev, data, { replace = false, place = "map", fileMm = 
       climb: co.climb > 0 ? co.climb : -1, scoreColumn: co.score ? 0 : null, ...(co.scale > 100 ? { printScale: co.scale } : {}) });
     courseByName.set(co.name, id);
     if (co.family && !courseByName.has(co.family)) courseByName.set(co.family, id);
-    let last = 0;
-    for (const s of co.seq) {
-      const cid = byCode.get(s.code);
-      if (!cid) continue;
-      const kind = ev.controls[cid].kind;
-      if (kind === "start") { last = M.addStartOrIssue(ev, cid, id); continue; }
-      if (kind === "finish") { M.addFinish(ev, cid, id); continue; }
-      const p = M.insertionPoint(ev, M.cdCourse(id), last || 0, 0);
+    // a course of intervals (owner, 2026-12-08): a start or a finish in the course's middle is kept where it stands — before,
+    // a second start took the first one's place and its controls went in right after it, a second finish replaced the first
+    let last = 0, started = false, inner = false;
+    const seq = co.seq.filter((s) => byCode.get(s.code));
+    seq.forEach((s, i) => {
+      const cid = byCode.get(s.code), kind = ev.controls[cid].kind;
+      const mid = (kind === "start" && started) || (kind === "finish" && i < seq.length - 1);
+      if (kind === "start" && !mid) { started = true; last = M.addStartOrIssue(ev, cid, id); return; }
+      if (kind === "finish" && !mid) { M.addFinish(ev, cid, id); return; }
+      if (kind === "start") started = true;
+      if (mid) inner = true;
+      // after an interval's finish, straight after the last one placed (insertionPoint would go back before a finish)
+      const p = inner && last ? { cc1: last, cc2: ev.courseControls[last].next || 0, loc: "normal" } : M.insertionPoint(ev, M.cdCourse(id), last || 0, 0);
       last = M.addCourseControl(ev, cid, id, p.cc1, p.cc2, p.loc);
       if (s.points) ev.courseControls[last].points = s.points;
       if (s.exchange) ev.courseControls[last].exchange = true;
-    }
+    });
     res.courses++;
   }
   // the classes: by course name (or family), else left for the classes dialog

@@ -853,7 +853,7 @@ const TRIM_COL = "#8d8d8d", TRIM_KEEP = 10, TRIM_MIN = 20;
 function trimOf(track, f) {
   const c = f.course, P = c.controls || [], [c0, c1] = f.crop;
   const si = P.findIndex((p) => p.kind === "start"), fi = P.findIndex((p) => p.kind === "finish");
-  const fit = fitFromGeo(c.geo, track), passes = c.score ? scorePasses(track, fit, P, 25) : coursePasses(track, fit, P, 25);
+  const fit = fitFromGeo(c.geo, track), passes = c.score ? scorePasses(track, fit, P, 25, { ends: !c.intervals }) : coursePasses(track, fit, P, 25);
   let a = c0, b = c1;
   if (si >= 0 && passes[si] != null) a = Math.max(c0, indexAt(track, passes[si] - TRIM_KEEP));
   if (fi >= 0 && passes[fi] != null) b = Math.min(c1, indexAt(track, passes[fi] + TRIM_KEEP));
@@ -1100,7 +1100,7 @@ async function managePage(main, id, data, race, embed = false) {
     $("#sh-m-nomap").textContent = t(A.courses.length ? "sh.m.noMap" : "sh.m.courses.none");
     if (!c) { $("#sh-m-cap").textContent = ""; mv.draw(); return; }
     const ctrl = c.controls.filter((p) => p.kind === "control").length;
-    $("#sh-m-cap").textContent = [c.name, c.circuit, tn("sh.m.ctrls", ctrl), courseLenText(c, race, "sh.m.len"), c.score ? t("sh.score") : ""].filter(Boolean).join(" · ");
+    $("#sh-m-cap").textContent = [c.name, c.circuit, tn("sh.m.ctrls", ctrl), courseLenText(c, race, "sh.m.len"), c.score ? t(c.intervals ? "sh.intervals" : "sh.score") : ""].filter(Boolean).join(" · ");
     const token = (preview = {});
     let img = images.get(`${c.n}:${c.map?.v}`);
     if (!img) {
@@ -1466,7 +1466,7 @@ async function managePage(main, id, data, race, embed = false) {
       ${A.courses.length ? html`<div class="table-wrap"><table class="data compact sh-m-table"><thead><tr><th>${t("sh.m.col.course")}</th><th class="r">${t("sh.m.col.ctrls")}</th><th class="r">${t("sh.m.col.len")}</th>
           <th class="r" title="${t("sh.m.col.traces.tip")}">${t("sh.m.col.traces")}</th><th></th></tr></thead>
         <tbody>${A.courses.map((c) => { const s = per.get(c.n), len = courseLength(c); return html`<tr data-n="${c.n}" tabindex="0" class="${c.n === sel && imp.prev == null ? "sel" : ""}">
-          <td><b>${c.name}</b>${c.circuit ? html` <span class="muted">· ${c.circuit}</span>` : ""}${c.score ? html` <span class="tag">${t("sh.score")}</span>` : ""}</td>
+          <td><b>${c.name}</b>${c.circuit ? html` <span class="muted">· ${c.circuit}</span>` : ""}${c.score ? html` <span class="tag">${t(c.intervals ? "sh.intervals" : "sh.score")}</span>` : ""}</td>
           <td class="r num">${c.controls.filter((p) => p.kind === "control").length}</td>
           <td class="r num">${len ? fmt(len / 1000, 1) : "—"}</td>
           <td class="r num">${s ? html`${s.traces}${s.coach ? html` <span class="muted" title="${t("sh.who.tag.tip")}">${tn("sh.m.plusCoach", s.coach)}</span>` : ""}${s.self ? html` <span class="muted" title="${t("sh.who.tagMe.tip")}">${tn("sh.m.plusSelf", s.self)}</span>` : ""}${s.tests ? html` <span class="muted">${tn("sh.m.plusTests", s.tests)}</span>` : ""}` : "…"}</td>
@@ -1711,7 +1711,7 @@ async function editor(box, ctx) {
     <div class="filters" style="align-items:flex-end">
       <label class="field"><span>${t("sh.course.name")}</span><input id="sh-e-name" value="${st.name}" style="width:200px" maxlength="60"></label>
       ${circuits.length ? html`<label class="field"><span>${t("sh.course.circuit")}</span><select id="sh-e-circuit"><option value="">—</option>${circuits.map((c) => html`<option ${raw(c === st.circuit ? "selected" : "")}>${c}</option>`)}</select></label>` : ""}
-      <label class="an-opt" title="${t(A.eventScore ? "sh.score.event" : "sh.score.hint")}"><input type="checkbox" id="sh-e-score" ${raw(course?.score || A.eventScore ? "checked" : "")} ${raw(A.eventScore ? "disabled" : "")}> ${t("sh.score")}</label></div>
+      <label class="an-opt" title="${t(A.eventIntervals ? "sh.intervals.event" : A.eventScore ? "sh.score.event" : "sh.score.hint")}"><input type="checkbox" id="sh-e-score" ${raw(course?.score || A.eventScore ? "checked" : "")} ${raw(A.eventScore ? "disabled" : "")}> ${t(A.eventIntervals ? "sh.intervals" : "sh.score")}</label></div>
     <label class="dropzone an-drop" id="sh-e-drop"><input type="file" id="sh-e-in" multiple hidden accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.kmz,.kml,.jgw,.pgw,.tfw,.gfw,.wld,.prj,.xml,.gpx,.tcx,.fit,.ocd,.omap,.xmap,image/*,application/pdf">
       <strong>${t("sh.e.drop")}</strong><span class="muted">${t("sh.e.drop.hint")}</span></label>
     ${phone.offered() ? html`<div class="an-cam-row">${phone.button("sh-e-phone")}<span class="muted">${t("ph.hint.any")}</span></div>` : ""}
@@ -1869,7 +1869,10 @@ async function editor(box, ctx) {
     // else the trace's visiting order, else as read (to be checked)
     st.controls = [];
     const fin = pts.find((p) => p.kind === "finish");
-    const seq = !iofCourse && st.detect?.order ? st.detect.order({ finish: fin ? [fin.x, fin.y] : null }) : null;
+    // a score or intervals circuit (owner, 2026-12-08): its controls as read, in no order — never chained by the map's legs nor
+    // by the trace, which put an interval's controls after another's and dropped its own start
+    const anyOrder = $("#sh-e-score").checked;
+    const seq = !anyOrder && !iofCourse && st.detect?.order ? st.detect.order({ finish: fin ? [fin.x, fin.y] : null }) : null;
     if (seq && seq.points.filter((q) => q.kind === "control").length >= 2) {
       let list = seq.points;
       if (seq.reversible && st.track && validGeo(st.geo)) {
@@ -1890,12 +1893,12 @@ async function editor(box, ctx) {
         if (near && near[0] < 1.3 * st.r) { x = near[1].x; y = near[1].y; }
         st.controls.push({ kind: "control", code: cc.type === "Control" ? cc.id : "", x, y });
       }
-    } else if (st.track && validGeo(st.geo) && pts.length) {
+    } else if (!anyOrder && st.track && validGeo(st.geo) && pts.length) {
       const vo = visitOrder(st.track, fitFromGeo(st.geo, st.track), pts, 20, { leg: st.detect?.leg });
       const start = pts.find((p) => p.kind === "start"), finish = pts.find((p) => p.kind === "finish");
       st.controls = [...(start ? [{ ...start }] : []), ...vo.order.filter((i) => pts[i].kind === "control").map((i) => ({ ...pts[i] })), ...(finish ? [{ ...finish }] : [])];
       if (!start || !finish) st.notes.push(t("sh.e.checkEnds"));
-    } else if (pts.length) { st.controls = pts.map((p) => ({ ...p })); st.notes.push(t("sh.e.checkOrder")); }
+    } else if (pts.length) { st.controls = pts.map((p) => ({ ...p })); if (!anyOrder) st.notes.push(t("sh.e.checkOrder")); }
     labels();
     $("#sh-e-note").textContent = "";
     side(); mv.draw();
@@ -2006,7 +2009,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   const legName = (j) => (j < 1 ? t("sh.leg.all") : `${ctrlLabel(j - 1)} → ${ctrlLabel(j)}`);
   const lens = new Map(), lenOf = (c) => { if (!lens.has(c.n)) lens.set(c.n, courseLenText(c, race)); return lens.get(c.n); };
   // the circuit at the map's top left, under the bar (owner, 2026-11-08): its name, length and controls
-  const courseInfo = [course.name, lenOf(course), score ? t("sh.score") : tn("sh.m.ctrls", ctrls.filter((p) => p.kind === "control").length)].filter(Boolean).join(" · ");
+  const courseInfo = [course.name, lenOf(course), score ? t(course.intervals ? "sh.intervals" : "sh.score") : tn("sh.m.ctrls", ctrls.filter((p) => p.kind === "control").length)].filter(Boolean).join(" · ");
   // with several circuits it is the circuit's menu (owner, 2026-12-02: the left panel's tab then holds the runners alone), each
   // circuit with its length and number of tracks
   const tracksOn = (n) => (allTraces || []).filter((x) => x.course === n).length;
@@ -2148,7 +2151,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     if (!tr) return null;
     const fit = fitFromGeo(course.geo, tr), pxs = new Float32Array(tr.n), pys = new Float32Array(tr.n);
     for (let i = 0; i < tr.n; i++) { const [x, y] = toPx(fit, tr.x[i], tr.y[i]); pxs[i] = x; pys[i] = y; }
-    const guess = score ? scorePasses(tr, fit, ctrls, TOL) : coursePasses(tr, fit, ctrls, TOL), off = official(rec);
+    const guess = score ? scorePasses(tr, fit, ctrls, TOL, { ends: !course.intervals }) : coursePasses(tr, fit, ctrls, TOL), off = official(rec);
     // a competition's published split times (trace/published.js): the passes from them rather than the trace's 25 m guesses
     let pub = null;
     if (off?.row?.splits?.length && !score) {

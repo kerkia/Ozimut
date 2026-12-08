@@ -2705,6 +2705,8 @@ export default {
   "sh.score": "Score: controls in any order",
   "sh.score.hint": "A score course: each runner chooses the order of their controls. No legs; each control is timed wherever the runner passes it, and a table shows everyone's order.",
   "sh.score.event": "The event is a score training or competition: all its circuits are score courses (Orga › My events › ✎ Edit to change it).",
+  "sh.intervals": "Intervals: several sub-circuits",
+  "sh.intervals.event": "The event is an intervals training: its circuits are read as score courses, each track shown as it is, with no start or finish timed (Orga › My events › ✎ Edit to change it).",
   "sh.score.n": "{n} controls of {m}",
   "sh.score.view.hint": "Score course: each runner's controls in the order they took them, with their time from the start. The most controls first, then the fastest.",
   "sh.score.col.n": "Controls",

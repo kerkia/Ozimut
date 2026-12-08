@@ -2108,6 +2108,8 @@ export default {
   "sh.score": "Score : postes dans n'importe quel ordre",
   "sh.score.hint": "Un circuit au score : chaque coureur choisit l'ordre de ses postes. Pas d'inter-postes ; chaque poste est daté là où le coureur y passe, et un tableau montre l'ordre de chacun.",
   "sh.score.event": "L'événement est un entraînement ou une compétition au score : tous ses circuits le sont (Orga › Mes événements › ✎ Modifier pour changer).",
+  "sh.intervals": "Intervalles : plusieurs sous-circuits",
+  "sh.intervals.event": "L'événement est un entraînement par intervalles : ses circuits sont lus comme au score, chaque trace montrée telle quelle, sans départ ni arrivée chronométrés (Orga › Mes événements › ✎ Modifier pour changer).",
   "sh.score.n": "{n} postes sur {m}",
   "sh.score.view.hint": "Circuit au score : les postes de chaque coureur dans l'ordre où il les a pris, avec leur temps depuis le départ. Les plus de postes d'abord, puis les plus rapides.",
   "sh.score.col.n": "Postes",

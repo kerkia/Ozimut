@@ -84,9 +84,10 @@ export const validGeo = (g) => !!g && ["a", "b", "c", "d", "e", "f"].every((k) =
 /**
  * A score course's passes (owner, 2026-11-02, after RouteGadget: the controls in any order): each control's first visit
  * (within tol, its closest point) wherever it comes; the start's departure before the first control visited; the finish's
- * arrival after the last one. Trace seconds by the course's controls, null where not visited.
+ * arrival after the last one. Trace seconds by the course's controls, null where not visited. A course of intervals (ends false;
+ * owner, 2026-12-08): its starts and finishes are not timed — several, each its sub-circuit's — and the race is the whole track.
  */
-export function scorePasses(track, fit, controls, tol = 25) {
+export function scorePasses(track, fit, controls, tol = 25, { ends = true } = {}) {
   const n = track.n, out = new Array(controls.length).fill(null);
   const dist = (c) => { const [mx, my] = toM(fit, c.x, c.y), d = new Float32Array(n); for (let k = 0; k < n; k++) d[k] = Math.hypot(track.x[k] - mx, track.y[k] - my); return d; };
   let lastK = -1, firstT = Infinity;
@@ -100,6 +101,7 @@ export function scorePasses(track, fit, controls, tol = 25) {
     while (k < n && d[k] <= 1.6 * tol) { if (d[k] < d[best]) best = k; k++; }
     out[j] = track.t[best]; lastK = Math.max(lastK, best); firstT = Math.min(firstT, track.t[best]);
   });
+  if (!ends) return out;
   const si = controls.findIndex((c) => c.kind === "start");
   if (si >= 0) {
     const d = dist(controls[si]);

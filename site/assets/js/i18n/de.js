@@ -2781,6 +2781,8 @@ export default {
   "sh.score": "Score: Posten in beliebiger Reihenfolge",
   "sh.score.hint": "Eine Score-Bahn: jeder Läufer wählt die Reihenfolge seiner Posten. Keine Teilstrecken; jeder Posten wird dort gestempelt, wo der Läufer ihn passiert, und eine Tabelle zeigt die Reihenfolge jedes Läufers.",
   "sh.score.event": "Die Veranstaltung ist ein Score-Training oder -Wettkampf: alle ihre Bahnen sind Score-Bahnen (Orga › Meine Veranstaltungen › ✎ Bearbeiten, um das zu ändern).",
+  "sh.intervals": "Intervalle: mehrere Teilbahnen",
+  "sh.intervals.event": "Die Veranstaltung ist ein Intervalltraining: ihre Bahnen werden wie Score-Bahnen gelesen, jede Spur so gezeigt, wie sie ist, ohne gemessenen Start oder gemessenes Ziel (Orga › Meine Veranstaltungen › ✎ Bearbeiten, um das zu ändern).",
   "sh.score.n": "{n} von {m} Posten",
   "sh.score.view.hint": "Score-Bahn: die Posten jedes Läufers in der gelaufenen Reihenfolge, mit ihrer Zeit ab dem Start. Die meisten Posten zuerst, dann die Schnellsten.",
   "sh.score.col.n": "Posten",

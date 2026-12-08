@@ -19,13 +19,15 @@ import { dropAnalysis as dropShares } from "./shares.js";
 // competition « individual » | « score » | « relay », a public training « public » | « public-score », a club training
 // « training » | « training-score ». A club training holds no competition (no race key); a public training has its own
 // « d<id> » as an unlinked competition (start list, live, results), never linked to the calendar.
-export const KINDS = { competition: ["individual", "score", "relay"], public: ["individual", "score"], training: ["individual", "score"] };
+// Intervals (owner, 2026-12-08), trainings only: several sub-circuits, each with its start (and finish), not run by every runner in
+// the same order: « public-intervals », « training-intervals »; the analysis reads them as score courses, timed on the whole track.
+export const KINDS = { competition: ["individual", "score", "relay"], public: ["individual", "score", "intervals"], training: ["individual", "score", "intervals"] };
 export const kindOf = (type) => (/^training/.test(type || "") ? "training" : /^public/.test(type || "") ? "public" : "competition");
-export const formOf = (type) => (/score$/.test(type || "") ? "score" : type === "relay" ? "relay" : "individual");
+export const formOf = (type) => (/score$/.test(type || "") ? "score" : /intervals$/.test(type || "") ? "intervals" : type === "relay" ? "relay" : "individual");
 /** The stored type of a kind and form (a form the kind has not: individual). */
 export const typeOf = (kind, form) => {
   const k = KINDS[kind] ? kind : "competition", f = KINDS[k].includes(form) ? form : "individual";
-  return k === "competition" ? f : f === "score" ? `${k}-score` : k;
+  return k === "competition" ? f : f !== "individual" ? `${k}-${f}` : k;
 };
 export const TYPES = Object.entries(KINDS).flatMap(([k, fs]) => fs.map((f) => typeOf(k, f)));
 /** Does an event of this type hold a competition of its own (start list, live, results)? */
@@ -114,20 +116,26 @@ export async function teamIndex(env, user) {
 }
 
 /**
- * Is the map analysis held by a score / rogaine event (owner, 2026-11-20: the event's variant decides; a track run in another
+ * The form of the score / rogaine or intervals event holding the map analysis (owner, 2026-11-20: the event's variant decides; a track run in another
  * order than the circuit's printed one lost its first controls in the analysis)? Its event: the one whose `analysis` it is,
  * else the one holding its competition. Read each time the analysis is read, so a change of the event's type follows.
  */
 export async function scoreEvent(env, meta) {
-  if (!meta?.id || !(await ready(env))) return false;
+  if (!meta?.id || !(await ready(env))) return "";
   try {
     let ev = await env.DB.prepare("SELECT type FROM events WHERE analysis = ? AND status = 'active'").bind(meta.id).first();
     if (!ev && meta.race) ev = await env.DB.prepare("SELECT type FROM events WHERE race_key = ? AND status = 'active'").bind(meta.race).first();
-    return !!ev && formOf(ev.type) === "score";
-  } catch (e) { return false; }
+    const f = ev ? formOf(ev.type) : "";
+    return f === "score" || f === "intervals" ? f : "";
+  } catch (e) { return ""; }
 }
-/** The analysis's circuits as read: every one a score course when its event is (scoreEvent). */
-export const withScore = (meta, score) => (score ? { ...meta, courses: (meta.courses || []).map((c) => ({ ...c, score: true })), eventScore: true } : meta);
+/** The analysis's circuits as read: every one a score course when its event is (scoreEvent: "score" | "intervals" | ""); an
+ *  intervals event's also `intervals` (no start or finish timed: the whole track is the race, the circuit drawn as it is). */
+export const withScore = (meta, form) => {
+  if (!form) return meta;
+  const iv = form === "intervals";
+  return { ...meta, courses: (meta.courses || []).map((c) => ({ ...c, score: true, ...(iv ? { intervals: true } : {}) })), eventScore: true, ...(iv ? { eventIntervals: true } : {}) };
+};
 
 /** Is an event's race key a calendar competition (not its own « d<id> »)? */
 export const linked = (key) => !!key && !/^d/.test(key);

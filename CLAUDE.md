@@ -3469,7 +3469,13 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   loop first lost its first controls, the analysis matching them in printed order): `_lib/events.js` `scoreEvent` (the event whose
   `analysis` it is, else the one holding its competition) and `withScore`, applied when `/api/analyses/<id>` (and `/v/<id>`) is
   read — every circuit `score`, the analysis `eventScore` (the circuit editor's « Score » box ticked and locked, `sh.score.event`) —, so
-  a later change of the event's type follows. Tabs (`manage.js` `tabsOf`): Tracé, Départs — the booking and the start list —, Direct — and
+  a later change of the event's type follows. **Intervals** (owner, 2026-12-08), trainings only (« public-intervals »,
+  « training-intervals »): several sub-circuits, each with its start (and finish), not run by every runner in the same order; the
+  analysis reads them as score (`scoreEvent` returns the form, `withScore` adds `intervals` to each circuit and `eventIntervals`):
+  the circuit chosen by the controls a track passes, the track drawn as it is, no start or finish timed (`scorePasses`' `ends`
+  false: the race is the whole track). The circuit editor keeps a score or intervals circuit's controls as read (no ordering by the
+  map's legs or the trace), and the OCAD import keeps a start or finish in a course's middle in place (`iofin.importInto`: a second
+  start had taken the first one's place, its controls put right after it, and a second finish replaced the first). Tabs (`manage.js` `tabsOf`): Tracé, Départs — the booking and the start list —, Direct — and
   the GPS link —, Résultats, Analyse, Équipe; a relay Tracé, Direct, Analyse, Équipe — « Résultats » leaves relays out, see the plan's
   relay proposal —; a club training Tracé, Analyse, Équipe. No « Aperçu » tab
   and no « Réglages »: the list of events is the way in (Arena's look: periods, months, today's line, each row's tabs as chips with

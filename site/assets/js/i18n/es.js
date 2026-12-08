@@ -2781,6 +2781,8 @@ export default {
   "sh.score": "Score: controles en cualquier orden",
   "sh.score.hint": "Un recorrido score: cada corredor elige el orden de sus controles. Sin tramos; cada control se cronometra allí donde pasa el corredor, y una tabla muestra el orden de cada uno.",
   "sh.score.event": "El evento es un entrenamiento o una competición score: todos sus recorridos lo son (Orga › Mis eventos › ✎ Modificar para cambiarlo).",
+  "sh.intervals": "Intervalos: varios subrecorridos",
+  "sh.intervals.event": "El evento es un entrenamiento por intervalos: sus recorridos se leen como score, cada traza se muestra tal cual, sin salida ni llegada cronometradas (Orga › Mis eventos › ✎ Modificar para cambiarlo).",
   "sh.score.n": "{n} controles de {m}",
   "sh.score.view.hint": "Recorrido score: los controles de cada corredor en el orden en que los tomó, con su tiempo desde la salida. Primero los de más controles, luego los más rápidos.",
   "sh.score.col.n": "Controles",
