@@ -117,6 +117,7 @@ export async function openEditor(ctx) {
     E.tool = t; E.pending = null;
     $$("[data-tool]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === t || (t.startsWith("special:") && b.dataset.tool === "special"))));
     canvas.dataset.tool = t.split(":")[0];
+    E.others = othersLayer();                    // the pale controls come with the control tools, so they can be clicked
     E.help(); draw();
     E.ribbon?.update();
   };
@@ -266,7 +267,8 @@ export async function openEditor(ctx) {
       items = rest;
     }
     if (E.otherCourseItems?.length) drawItems(g, E.otherCourseItems, T, v.k, { blend, purple: "#7b8fb3", alpha: 0.55 });
-    if (E.others?.length) drawItems(g, E.others, T, v.k, { blend, purple: "#d9a6d4", alpha: 0.9 });
+    // the event's other controls: a mid purple, readable over a busy map yet apart from the course's own
+    if (E.others?.length) drawItems(g, E.others, T, v.k, { blend, purple: "#b566b0", alpha: 0.85 });
     drawItems(g, items, T, v.k, { blend, purple, onInset: (it) => drawInset(it, T, v.k, { blend, purple }) });
     if (E.opts.printArea) drawPrintArea(T);
     drawRoutes(T);
