@@ -133,6 +133,8 @@ export function fromOcad(cs) {
       if (KIND[k]) seq.push({ kind: KIND[k], code: v.trim(), points: 0, exchange: false });
       else if (k === "g" && seq.length) seq[seq.length - 1].exchange = true;
     }
+    // the same point twice in a row (OCAD's fichierozimut.ocd, 2026-12-08: course A ends « s S1 », « s S1 »): one passage, no leg
+    for (let i = seq.length - 1; i > 0; i--) if (seq[i].kind === seq[i - 1].kind && seq[i].code === seq[i - 1].code) seq.splice(i, 1);
     // back to the start at the end: a finish drawn at the start's place (one for every course that does it)
     const last = seq[seq.length - 1];
     if (seq.length > 1 && last.kind === "start" && last.code === seq[0].code) {

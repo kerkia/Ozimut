@@ -3477,7 +3477,9 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   import keeps a start or finish in a course's middle in place (`iofin.importInto`: a second start had taken the first one's place,
   its controls put right after it, and a second finish replaced the first) and marks the course `intervals`; what it does change is
   said — a finish placed at a course's start (`fromOcad` `atStart`), variations reduced to their first branch (`forked`; OCAD's
-  course-string syntax for variations is not known here: its wiki refuses robots, no sample file yet) — in the analysis's import card
+  course-string syntax for variations is not known here: its wiki refuses robots, no sample file yet) —, and a point written twice in
+  a row is one passage. Checked on the owner's « fichierozimut.ocd » (2026-12-08: four courses A-D of three intervals each, starts
+  S1, S3, S2, no finish symbol, back to S1; its map « extrait Desquinemare.ocd »; copies in the git-ignored `site/data/_trtest/iv/`) — in the analysis's import card
   (`shared.js impNotes`, from `readCourseFiles`' `info.notes`) and the Tracer's import; a score or intervals course published or
   imported into an analysis carries `score` / `intervals` (`circuits.kindFlags`). **The map reader in any order**
   (`course.detectCourse(image, { anyOrder })`, asked by the circuit editor when « Score » is ticked, read again when it changes): no
