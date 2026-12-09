@@ -3,6 +3,7 @@
 // and returns the tabs' labels, the five panels (officiel, top, etude, calculs, tracerDoc), and the charts that carry
 // words (drawAgreement, drawEval). Written for orienteers who are not mathematicians (owner, 2026-10-14); the Fit is
 // never named (the circuits are measured on the runners' « niveau habituel »).
+import { SETTER_NAME } from "../i18n.js";
 export function build(X) {
   const { html, raw, $, $$, fmt, fmtSigned, mean, t, data, timeChart, scatterChart, methodColor, terrainColor, METHOD_SLOT, css,
     TERRAINS, available, chartCard, bindChartCard, legend, methodKey, methodLabel, methodShort, seg, cnLabel, replaceQuery, TR, TRD,
@@ -951,7 +952,7 @@ export function build(X) {
         <section class="mx-slide" id="tr-principe">
           <p class="mx-kicker">${K}</p>
           <h2>Setting courses in the browser</h2>
-          <p class="mx-lead">Course setting, opened from an event's “Course setting” tab in Orga, is for preparing the courses of a race or a training session, from the blank map to the printed maps:
+          <p class="mx-lead">Course setting, a module of its own, ${SETTER_NAME} (also opened from an event's “Course setting” tab in Orga), is for preparing the courses of a race or a training session, from the blank map to the printed maps:
             placing the controls, building the courses, filling in the descriptions, checking, printing, preparing the files for timing. Nothing to install:
             everything happens in the browser, and the course setting is saved on the site.</p>
           <p>It follows the course-setting rules and the file format of <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,

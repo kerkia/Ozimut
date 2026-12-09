@@ -129,7 +129,9 @@ export async function handoffLogin(token) {
 const fromUser = (u) => ({ uid: u.uid, lic: String(u.lic || ""), nom: u.nom, email: u.email, admin: !!u.admin, demo: u.demo || null,
   agendaAllowed: !!u.agendaAllowed, movedNotice: !!u.movedNotice, preview: Array.isArray(u.preview) ? u.preview : [], orga: !!u.orga,
   // the Carto module and the consumers' modules hidden (migration 0027; app.moduleShown); a server of before sends no carto: Orga's
-  carto: u.carto === undefined ? !!u.orga : !!u.carto, hiddenModules: Array.isArray(u.hiddenModules) ? u.hiddenModules : [],
+  carto: u.carto === undefined ? !!u.orga : !!u.carto,
+  // course setting, its own module since 2026-12-09 (migration 0035): a server of before sends none, Orga's then
+  tracer: u.tracer === undefined ? !!u.orga : !!u.tracer, hiddenModules: Array.isArray(u.hiddenModules) ? u.hiddenModules : [],
   nutrition: ["admin", "author", "reader"].includes(u.nutrition) ? u.nutrition : "",
   countries: Array.isArray(u.countries) ? u.countries : null,     // { cc, club, id, status }: `sees`
   // the tracking (migration 0029): a child account managed by its parents, an under-15's own account waiting for one, the flag

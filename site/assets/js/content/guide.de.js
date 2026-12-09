@@ -2,6 +2,7 @@
 // build(X) receives the page's helpers and returns « Die Website » (the documentation's home) and the guides of Arena, Coach and
 // Orga and Carto. A page is named as the German menu names it, with a link.
 import APP from "../chrono/doc/app.de.js";
+import { SETTER_NAME } from "../i18n.js";
 
 export function build(X) {
   const { html, raw, subTabs, fr = true, admin = false, owner = false, track = false } = X;
@@ -28,7 +29,8 @@ export function build(X) {
     arena: html`Die Wettkämpfe: der Kalender, die Ergebnisse der Veranstalter, die Live-Ergebnisse und die Analyse der Zwischenzeiten.`,
     coach: owner ? html`Trainieren: die Analysen von GPS-Tracks, die Postenbeschreibungen, die Kartensymbole, die Spiele und die MAG.`
       : html`Trainieren: die Analysen von GPS-Tracks, die Spiele und die MAG.`,
-    orga: html`Die Veranstaltungen des Ausrichters, jede ein Lauf oder ein Training: die Bahnlegung, die Starts, die Zeitmessung mit Chronoz, Live, die Ergebnisse, die Analyse und das Team.`,
+    orga: html`Die Veranstaltungen des Ausrichters, jede ein Lauf oder ein Training: die Starts, die Zeitmessung mit Chronoz, Live, die Ergebnisse, die Analyse und das Team.`,
+    tracer: html`Die Bahnlegung, in einem eigenen Modul, ${SETTER_NAME}: Sie beginnt oft vor der Veranstaltung, und ihre Bahnen bleiben vertraulich, ihrem Bahnlegungsteam vorbehalten.`,
     carto: html`OL-Karten im Browser zeichnen und aktualisieren: OCAD- und Mapper-Dateien, offene Daten und LiDAR, Aufnahme im Gelände mit dem Handy, Druck, Teamarbeit.`,
   };
 
@@ -621,8 +623,8 @@ export function build(X) {
           ])}`)}`,
       trace: () => html`
         ${slide("Orga", "Bahnlegung: die Bahnen der Veranstaltung", html`
-          <p>Der Reiter „Bahnlegung“ verbindet die Veranstaltung mit ihrer Bahnlegung. Alles, was dort geschieht, erklärt der Reiter
-            ${D("tracer", "Die Bahnlegung")} dieser Dokumentation.</p>
+          <p>Der Reiter „Bahnlegung“ verbindet die Veranstaltung mit ihrer Bahnlegung. Alles, was dort geschieht, erklärt die Dokumentation
+            von ${D("tracer", SETTER_NAME)}, dem Modul der Bahnlegung: Sie beginnt oft vor der Veranstaltung, und ihre Bahnen bleiben vertraulich.</p>
           ${list([
             html`<b>Bahnlegung beginnen</b> öffnet die Seite „Bahnlegung“ mit einer neuen Bahnlegung, für die Veranstaltung vorbereitet – ihr
               Wettkampf oder Name und Datum des Trainings – und mit ihr verbunden: Es fehlt nur noch die Karte. <b>Bahnlegung öffnen</b> nimmt sie

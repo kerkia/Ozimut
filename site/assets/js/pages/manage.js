@@ -461,7 +461,7 @@ async function createPage(main, q) {
           const next = st.next || "equipe";
           // straight to the next step chosen (owner, 2026-11-16), whose own assistant opens by itself (a new event); the course
           // setting in the Tracer; a link waiting for an administrator: the event's tab chosen all the same, which says the tools wait
-          if (next === "trace" && e.linkState !== "pending") location.hash = `#/orga-tracer?${new URLSearchParams({ ev: e.id, nouveau: "1" })}`;
+          if (next === "trace" && e.linkState !== "pending") location.hash = `#/tracer?${new URLSearchParams({ ev: e.id, nouveau: "1" })}`;
           else location.hash = href({ ev: e.id, onglet: tabsOf(e).includes(next) ? next : "equipe" });
           return null;
         } catch (e) { return e.code === "held" ? t("mg.err.held", { by: e.data?.holder?.by || "" }) : errText(e); }
@@ -716,10 +716,10 @@ async function traceTab(panel, D) {
   const circuits = (A?.analysis?.courses || []).length;
   // the files the analysis kept (its OCAD import's « rendre disponibles pour le tracé »)
   const kept = circuits ? ((await get(`api/analyses/${encodeURIComponent(ev.analysis)}/source`))?.files || []) : [];
-  const open = (x) => `#/orga-tracer?${new URLSearchParams({ id: x.id, ev: ev.id })}`;
-  const startHref = `#/orga-tracer?${new URLSearchParams({ ev: ev.id, nouveau: "1" })}`;
-  const importHref = `#/orga-tracer?${new URLSearchParams({ ev: ev.id, importer: "1" })}`;
-  const fromHref = `#/orga-tracer?${new URLSearchParams({ ev: ev.id, depuis: "analyse" })}`;
+  const open = (x) => `#/tracer?${new URLSearchParams({ id: x.id, ev: ev.id })}`;
+  const startHref = `#/tracer?${new URLSearchParams({ ev: ev.id, nouveau: "1" })}`;
+  const importHref = `#/tracer?${new URLSearchParams({ ev: ev.id, importer: "1" })}`;
+  const fromHref = `#/tracer?${new URLSearchParams({ ev: ev.id, depuis: "analyse" })}`;
   const pending = ev.linkState === "pending";
   panel.innerHTML = html`<section class="card"><div class="card-head"><div><h2>${t("mg.tr.title")} ${raw(betaTag())}</h2><div class="hint">${t("mg.tr.hint")}</div></div></div>
     <div class="card-body">

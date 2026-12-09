@@ -178,6 +178,10 @@ const pseudo = (s) => `⟦${s.split(/(\{\w+\}|<[^>]*>|&\w+;)/).map((p, i) => (i 
 // ({cnPl} « indices Ozimut », {cnTo} « à l'indice »…: ui.cnWords), registered by app.js (setDefaults).
 let DEFAULTS = null;
 export const setDefaults = (fn) => { DEFAULTS = fn; };
+// The course-setting module's name (owner, 2026-12-09: « Compoz » for now, « Tracoz » or another may follow): written here
+// only. Every text says {setter} for it (the catalogues' `mod.tracer` and the sentences naming it), filled in by t() itself;
+// the code, the routes (#/tracer) and the data keep the word « tracer ».
+export const SETTER_NAME = "Compoz";      // i18n-ignore
 
 /** The text of `key` in the interface's language; `vars` fills its {placeholders}. */
 export const t = (key, vars) => {
@@ -185,6 +189,7 @@ export const t = (key, vars) => {
   if (s == null) { absent(key); return key; }
   if (UI === "xx") s = pseudo(s);
   if (DEFAULTS && s.includes("{cn")) vars = { ...DEFAULTS(), ...vars };
+  if (s.includes("{setter}")) vars = { setter: SETTER_NAME, ...vars };
   if (!vars) return s;
   const out = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
   // an English (German, Spanish) text that opens on a placeholder (« {cn} history ») opens with a capital (« Official CN history »)

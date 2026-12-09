@@ -2,6 +2,7 @@
 // build(X) receives the page's helpers and returns « El sitio » (the documentation's home) and the guides of Arena, Coach and
 // Orga and Carto. A page is named as the Spanish menu names it, with a link.
 import APP from "../chrono/doc/app.es.js";
+import { SETTER_NAME } from "../i18n.js";
 
 export function build(X) {
   const { html, raw, subTabs, fr = true, admin = false, owner = false, track = false } = X;
@@ -28,7 +29,8 @@ export function build(X) {
     arena: html`Las competiciones: el calendario, los resultados de los organizadores, el directo y el análisis de los tiempos parciales.`,
     coach: owner ? html`Entrenar: los análisis de tracks GPS, las descripciones de control, los símbolos del mapa, los juegos y la VAM.`
       : html`Entrenar: los análisis de tracks GPS, los juegos y la VAM.`,
-    orga: html`Los eventos del organizador, una carrera o un entrenamiento cada uno: el trazado de recorridos, las salidas, el cronometraje con Chronoz, el directo, los resultados, el análisis y el equipo.`,
+    orga: html`Los eventos del organizador, una carrera o un entrenamiento cada uno: las salidas, el cronometraje con Chronoz, el directo, los resultados, el análisis y el equipo.`,
+    tracer: html`El trazado de recorridos, en un módulo aparte, ${SETTER_NAME}: suele empezar antes del evento, y sus recorridos siguen siendo confidenciales, reservados a su equipo de trazado.`,
     carto: html`Dibujar y actualizar mapas de orientación en el navegador: archivos OCAD y Mapper, datos abiertos y LiDAR, trabajo de campo con el móvil, impresión, trabajo en equipo.`,
   };
 
@@ -614,8 +616,8 @@ export function build(X) {
           ])}`)}`,
       trace: () => html`
         ${slide("Orga", "Trazado: los recorridos del evento", html`
-          <p>La pestaña «Trazado» vincula el evento con su trazado de recorridos. Todo lo que se hace en el trazado se explica en la pestaña
-            ${D("tracer", "El trazado")} de esta documentación.</p>
+          <p>La pestaña «Trazado» vincula el evento con su trazado de recorridos. Todo lo que se hace en el trazado se explica en la documentación
+            de ${D("tracer", SETTER_NAME)}, el módulo del trazado: el trazado suele empezar antes del evento, y sus recorridos siguen siendo confidenciales.</p>
           ${list([
             html`<b>Empezar el trazado</b> abre la página «Trazado» con un trazado nuevo preparado para el evento —su competición, o el nombre y la
               fecha del entrenamiento— y vinculado a él: solo falta dar el mapa. <b>Abrir el trazado</b> lo retoma después.`,

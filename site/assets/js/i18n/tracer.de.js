@@ -1053,6 +1053,8 @@ export default {
   "trc.ed.helpSpecial": "Auf die Karte klicken (oder ziehen), um das Objekt zu platzieren; Doppelklick, um eine Linie oder Fläche abzuschließen",
   "trc.ed.eventsTip": "Zurück zur Seite der Veranstaltung in Orga",
   "trc.ed.events": "Veranstaltung",
+  "trc.ed.mine": "Meine Bahnlegungen",
+  "trc.ed.mineTip": "Deine Bahnlegungen: eine öffnen, beginnen oder importieren",
   "trc.ed.betaTip": "Beta-Version, noch wenig getestet: Melde Probleme über „Kontakt“ (das Menü unter deinem Namen)",
   "trc.ed.beta": "Beta",
   "trc.ed.qat": "Schnellzugriff",

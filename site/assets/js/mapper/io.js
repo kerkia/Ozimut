@@ -131,7 +131,7 @@ async function toTracer(E) {
   const { handOver } = await import("../pwa.js").catch(() => ({}));
   const file = new File([bytes], `${fileName(E.doc.title)}.ocd`, { type: "application/x-ocad" });
   await E.save(true);
-  if (handOver) await handOver([file], "#/orga-tracer?recu=1");
+  if (handOver) await handOver([file], "#/tracer?recu=1");
 }
 async function toMyMaps(E) {
   const r = areaOf(E), k = 300 / 25.4, W = Math.round((r[2] - r[0]) * k), H = Math.round((r[3] - r[1]) * k);

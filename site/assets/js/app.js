@@ -2,7 +2,7 @@
 // discipline selector, search, the logged-in user, the number of runners being compared).
 
 import { html, raw, $, $$, esc, fmt, fmtDate, normalise, displayName, nameParts, debounce, fmtCat } from "./util.js";
-import { t, lang, setLang, OPEN, LANGS, LANG_NAMES, setDefaults } from "./i18n.js";
+import { t, lang, setLang, OPEN, LANGS, LANG_NAMES, setDefaults, SETTER_NAME } from "./i18n.js";
 import * as store from "./store.js";
 import * as data from "./data.js";
 import { disposeAll, loadECharts } from "./charts.js";
@@ -149,7 +149,7 @@ const BETA_ROUTES = new Set(["orgDirect", "orgTracer", "orgResults", "orgStarts"
 const ALPHA_ROUTES = new Set(["orgMapper"]);
 const betaMark = (k) => (ALPHA_ROUTES.has(k) ? alphaSup() : BETA_ROUTES.has(k) ? raw(`<sup class="nav-beta" title="${t("beta.mark.tip")}">${t("beta.mark")}</sup>`) : "");
 // the modules still in beta (owner, 2026-11-12): « bêta » after their name in the bar, on the modules page and its tabs
-const BETA_MODULES = new Set(["pixel"]), ALPHA_MODULES = new Set(["carto"]);
+const BETA_MODULES = new Set(["pixel", "tracer"]), ALPHA_MODULES = new Set(["carto"]);
 export const betaSup = () => raw(`<sup class="nav-beta" title="${t("beta.mark.tip")}">${t("beta.mark")}</sup>`);
 export const alphaSup = () => raw(`<sup class="nav-beta nav-alpha" title="${t("alpha.mark.tip")}">${t("alpha.mark")}</sup>`);
 export const modBeta = (m) => (ALPHA_MODULES.has(m) ? alphaSup() : BETA_MODULES.has(m) ? betaSup() : "");
@@ -218,6 +218,8 @@ function parseHash(hash = location.hash) {
     : head === "orga-analyses" || head === "orga-competitions" || head === "orga-entrainements" ? "orgAnalyses"     // one list since 2026-11-04 (old addresses)
     : head === "orga" || head === "gerer" || head === "orga-gerer" ? "orgManage"     // Orga is its events (2026-11-12; « Gérer » the day before)
     : head === "carto" ? "orgMapper"     // Ozimut Carto (2026-11-12): « Cartographier », a module of its own
+    // course setting, a module of its own (owner, 2026-12-09), its address #/tracer whatever its name (i18n.js SETTER_NAME), which opens it too
+    : head === "tracer" || head === SETTER_NAME.toLowerCase() ? "orgTracer"
     : head === "virtuoz" || head === "pixel" ? PIXEL_SUB[arg] || "virtually"     // Ozimut Pixel (2026-11-12): « Virtually », a module of its own; its pages (2026-11-28)
     : head === "orga-resultats" ? "orgResults" : head === "orga-horaires" ? "orgStarts" : head === "orga-direct" ? "orgDirect" : head === "orga-tracer" ? "orgTracer" : head === "orga-carto" || head === "cartographier" ? "orgMapper"
     : head === "analyse-club" ? "analysisClub"
@@ -467,13 +469,16 @@ async function pickCountry(cc) {
 // Since 2026-11-12 (owner) six: Orga is one page, the organiser's events (each with its course setting, starts, live, results,
 // analysis and team); Carto (« Cartographier », the map editor: a map outlives its events, mappers are not organisers, and it
 // works on a phone) and Pixel (« Virtually », the virtual races; administrators only for now) are modules of their own.
-export const MODULES = ["arena", "stats", "coach", "orga", "carto", "pixel"];
+// Seven since 2026-12-09 (owner): course setting (the Tracer, its name in i18n.js SETTER_NAME) leaves Orga — it starts before an
+// event exists, and its courses are secret, even from most organisers. The consumers' modules first, then the creators': the
+// modules page draws them as two rows.
+export const MODULES = ["arena", "stats", "coach", "pixel", "orga", "tracer", "carto"];
 // Shown by need (owner, 2026-11-12; migration 0027): Arena, Stats, Coach and Pixel are the consumers' modules, shown unless the
 // account hid one in Réglages › Modules; Orga and Carto are the creators', shown only to the accounts that use them — chosen at
 // registration (one box), in Réglages or on the modules page, and turned on by themselves by what the account already manages or
 // starts to (functions/_lib/modules.js). Never hidden by themselves. **Hidden never blocks**: a module's addresses always open
 // (an invitation, an e-mail's link, a bookmark).
-export const CREATOR_MODULES = ["orga", "carto"];
+export const CREATOR_MODULES = ["orga", "tracer", "carto"];
 /** Is this module shown in the bar and on the modules page (Orga never on a phone)? Pixel: every account since 2026-11-12 (owner;
  *  the administrators' before), its Entraînement and Avatar tabs only (pages/virtually.js). */
 export function moduleShown(m, me = auth.session()) {
@@ -521,7 +526,7 @@ export function moduleMenus() {
       .filter(([k]) => (!OWNER_ROUTES.has(k) || ownerOnly()) && (!NUTRITION_ROUTES[k] || NUTRITION_ROUTES[k]())),
     // one page each, no menu (owner, 2026-11-12): Orga the organiser's events (the Tracer, Analyses, Résultats, Horaires and Direct
     // are an event's tabs, their addresses lead there), Carto the map editor, Pixel the virtual races
-    orga: [], carto: [],
+    orga: [], tracer: [], carto: [],
     // Pixel's pages as its menu (owner, 2026-11-28; behind games/vnext.js): the page's own tabs before
     pixel: pixelNext() ? [["virtually", "#/virtuoz", t("nav.pixel.training")], ["virtuallyComp", "#/virtuoz/competitions", t("nav.pixel.comp")],
       ["virtuallyRanking", "#/virtuoz/classement", t("nav.pixel.ranking")], ["virtuallyAnalysis", "#/virtuoz/analyse", t("nav.pixel.analysis")],
@@ -530,7 +535,7 @@ export function moduleMenus() {
 }
 // the routes outside the menus, by module (a view of a page in the menu, an address of before)
 const ROUTE_MODULE = { club: "stats", clubcompare: "stats", relays: "stats", ask: "stats", deposit: "orga",
-  orgManage: "orga", chronoLink: "orga", orgTracer: "orga", orgAnalyses: "orga", orgResults: "orga", orgStarts: "orga", orgDirect: "orga",
+  orgManage: "orga", chronoLink: "orga", orgTracer: "tracer", orgAnalyses: "orga", orgResults: "orga", orgStarts: "orga", orgDirect: "orga",
   orgMapper: "carto", virtually: "pixel", ...Object.fromEntries(PIXEL_ROUTES.map((k) => [k, "pixel"])),
   agenda: "arena", provisional: "arena", splits: "arena", live: "arena", entry: "arena", myEntries: "arena", myMaps: "coach", clubTrainings: "coach", track: "coach" };
 /** Where a module opens: its first page (Arena: the competitions). */
@@ -538,7 +543,7 @@ const ROUTE_MODULE = { club: "stats", clubcompare: "stats", relays: "stats", ask
 // Coach and Orga open on their pages as tiles, Stats too on a phone (owner, 2026-10-31: every choice in sight at once; a
 // computer's Stats stays on the ranking)
 export const moduleHome = (m) => (m === "pixel" ? "#/virtuoz"     // the module « Virtuoz » (its key stays « pixel »: users.hidden_modules)
-  : ["coach", "orga", "carto"].includes(m) || (isPhone() && m === "stats") ? `#/${m}`
+  : ["coach", "orga", "tracer", "carto"].includes(m) || (isPhone() && m === "stats") ? `#/${m}`
   : m === "arena" ? "#/agenda" : m === "stats" ? "#/classement" : moduleMenus()[m]?.[0]?.[1] || "#/modules");
 /** The module of a tiles page (#/coach, #/stats, #/orga). */
 export const tilesModule = (r) => ({ stats: "stats" })[r.path.split("/").filter(Boolean)[0]] || "coach";
@@ -566,7 +571,7 @@ function lastModule(m) {
 /** The documentation's address: one documentation per module since 2026-10-31 (owner) — `?module=` names it, `?onglet=`
  *  its tab, `?voir=` a chapter. A link of before names only the tab (or the chapter): its module is found here. */
 const DOC_TAB_MODULE = { courses: "arena", arena: "arena", officiel: "stats", top: "stats", calculs: "stats", etude: "stats",
-  autres: "stats", essentiel: "stats", detail: "stats", analyses: "stats", entrainement: "coach", coach: "coach", orga: "orga", tracer: "orga" };
+  autres: "stats", essentiel: "stats", detail: "stats", analyses: "stats", entrainement: "coach", coach: "coach", orga: "orga", tracer: "tracer" };
 function docAddress(q) {
   let { onglet, voir } = q;
   // the guide's « Courses » held the GPS analyses until 2026-10-31 (Coach's now); « calculs › résultats », Arena's analysis
@@ -577,7 +582,7 @@ function docAddress(q) {
   const module = DOC_TAB_MODULE[onglet];
   if (!module) return voir ? { voir } : {};              // « Le site » (or nothing): the documentation's home, its section
   // a module of one tab has no ?onglet=; Stats and Orga keep it (« autres » and the others of before 2026-10-14: methods.js)
-  const tab = module === "stats" || onglet === "tracer" ? onglet : null;
+  const tab = module === "stats" ? onglet : null;
   return { module, ...(tab ? { onglet: tab } : {}), ...(voir ? { voir } : {}) };
 }
 
@@ -594,7 +599,7 @@ const HELP = {
   analysisClub: "module=coach&voir=multi", analysisRace: "module=coach&voir=multi", myMaps: "module=coach&voir=cartes",
   clubTrainings: "module=coach&voir=entrainements", games: "module=coach&voir=jeux", vma: "module=coach&voir=vma", track: "module=coach&voir=suivi",
   orgManage: "module=orga&voir=qui", orgAnalyses: "module=orga&voir=analyses", orgResults: "module=orga&voir=resultats", deposit: "module=orga&voir=resultats",
-  orgStarts: "module=orga&voir=horaires", orgDirect: "module=orga&voir=direct", orgTracer: "module=orga&onglet=tracer", orgMapper: "module=carto",
+  orgStarts: "module=orga&voir=horaires", orgDirect: "module=orga&voir=direct", orgTracer: "module=tracer", orgMapper: "module=carto",
   myClub: "voir=club", settings: "voir=compte",
 };
 const helpButton = (route) => (HELP[route] ? html`<a class="icon-btn help-btn" href="#/documentation?${HELP[route]}" title="${t("nav.help")}" aria-label="${t("nav.help")}">?</a>` : "");

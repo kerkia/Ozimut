@@ -2,6 +2,7 @@
 // build(X) receives the page's helpers and returns « The site » (the documentation's home) and the guides of Arena, Coach and
 // Orga and Carto. A page is named as the English menu names it, with a link.
 import APP from "../chrono/doc/app.en.js";
+import { SETTER_NAME } from "../i18n.js";
 
 export function build(X) {
   const { html, raw, subTabs, fr = true, admin = false, owner = false, track = false } = X;
@@ -28,7 +29,8 @@ export function build(X) {
     arena: html`The competitions: the calendar, the organisers' results, live results and the split-time analysis.`,
     coach: owner ? html`Training: GPS track analyses, control descriptions, map symbols, games and the MAS.`
       : html`Training: GPS track analyses, games and the MAS.`,
-    orga: html`The organiser's events, one race or one training session each: course setting, starts, timing with Chronoz, live results, results, analysis and team.`,
+    orga: html`The organiser's events, one race or one training session each: starts, timing with Chronoz, live results, results, analysis and team.`,
+    tracer: html`Course setting, in a module of its own, ${SETTER_NAME}: it often starts before the event, and its courses stay confidential, kept to its setting team.`,
     carto: html`Drawing and updating orienteering maps in the browser: OCAD and Mapper files, open data and LiDAR, field work with your phone, printing, teamwork.`,
   };
 
@@ -587,8 +589,8 @@ export function build(X) {
           ])}`)}`,
       trace: () => html`
         ${slide("Orga", "Course setting: the event's courses", html`
-          <p>The “Course setting” tab ties the event to its course setting. Everything done there is explained in the ${D("tracer", "Course setting")}
-            tab of this documentation.</p>
+          <p>The “Course setting” tab ties the event to its course setting. Everything done there is explained in the documentation
+            of ${D("tracer", SETTER_NAME)}, the course-setting module: setting often starts before the event, and its courses stay confidential.</p>
           ${list([
             html`<b>Start setting the courses</b> opens the “Course setting” page on a new course setting prepared for the event — its competition,
               or the training session's name and date — and tied to it: all that is left is to give the map. <b>Open the course setting</b> takes it

@@ -1,4 +1,4 @@
-// « Organisation › Tracer » (#/orga-tracer): course setting in the browser, as Purple Pen does it (owner, 2026-10-15). The
+// « Organisation › Tracer » (#/tracer): course setting in the browser, as Purple Pen does it (owner, 2026-10-15). The
 // editor (tracer/editor.js) opens at once, empty, drawn in the page under the site's menus as the analyses are, and a start
 // screen over it offers the three ways in (owner, 2026-10-17): a new event (a competition of one's club from the agenda, or a
 // training) with its map (an OCAD or Mapper file, a PDF or an image); an event imported from an Ozimut file (.ozmt, or .ocnt before 2026-10-19, which holds
@@ -28,7 +28,7 @@ import { t, tn, lang, locale } from "../tracer/lang.js";
 import { bindPicker, sourceOf } from "../orgmapuse.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
-const listHash = () => (inOwnTab() ? "#/orga-tracer?fen=1" : "#/orga-tracer");
+const listHash = () => (inOwnTab() ? "#/tracer?fen=1" : "#/tracer");
 const orgCode = (org) => { const m = /^\s*(\d{3,4})\b/.exec(String(org || "")); return m ? m[1].padStart(4, "0") : null; };
 let current = null, pageMain = null, leaving = false;
 
@@ -197,7 +197,7 @@ async function fillOpenList(el) {
   box.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
     closeStart();
     if (b.dataset.open === openId) return;
-    history.replaceState(null, "", `#/orga-tracer?id=${b.dataset.open}${inOwnTab() ? "&fen=1" : ""}`);
+    history.replaceState(null, "", `#/tracer?id=${b.dataset.open}${inOwnTab() ? "&fen=1" : ""}`);
     openEvent(b.dataset.open);
   }));
   box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => deleteEvent(el, events.find((e) => e.id === b.dataset.del), openId)));
@@ -418,7 +418,7 @@ async function newEvent(main, files = null) {
     ev0.geo = { a: kx, b: 0, c: w / 2 - kx * lon, d: 0, e: ky, f: h / 2 - ky * lat };
     ev0.printBg = "osm";
     await S.saveEvent(created0.id, ev0, null, 0);
-    history.replaceState(null, "", `#/orga-tracer?id=${created0.id}${inOwnTab() ? "&fen=1" : ""}`);
+    history.replaceState(null, "", `#/tracer?id=${created0.id}${inOwnTab() ? "&fen=1" : ""}`);
     openEvent(created0.id);
     return created0.id;
   }
@@ -437,7 +437,7 @@ async function newEvent(main, files = null) {
   await S.saveMap(created.id, bytes, type, null);
   await S.api(`/${created.id}`, { method: "PUT", body: { map: { name: mapFile.name, type, size: bytes.length } } });
   await S.saveEvent(created.id, ev, null, 0);
-  history.replaceState(null, "", `#/orga-tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
+  history.replaceState(null, "", `#/tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
   openEvent(created.id);
   return created.id;
 }
@@ -547,7 +547,7 @@ async function importEvent(main, files = []) {
     if (st.dem) await S.saveDem(created.id, st.dem, null).catch(() => null);          // the file's elevation model (relief.js)
     await S.api(`/${created.id}`, { method: "PUT", body: { map: { name: file.name, type, size: bytes.length } } });
     await S.saveEvent(created.id, ev, null, 0);
-    history.replaceState(null, "", `#/orga-tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
+    history.replaceState(null, "", `#/tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
     openEvent(created.id);
     return created.id;
   }
@@ -577,7 +577,7 @@ async function importEvent(main, files = []) {
   await S.saveMap(created.id, bytes, type, null);
   await S.api(`/${created.id}`, { method: "PUT", body: { map: { name: file.name, type, size: bytes.length } } });
   await S.saveEvent(created.id, ev, null, 0);
-  history.replaceState(null, "", `#/orga-tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
+  history.replaceState(null, "", `#/tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
   openEvent(created.id, { align: differs });
   return created.id;
 }

@@ -9,7 +9,7 @@ import { html, raw, $, $$, nameParts } from "../util.js";
 import { t } from "../i18n.js";
 import * as auth from "../auth.js";
 import * as data from "../data.js";
-import { visibleModules, moduleShown, CREATOR_MODULES, moduleMenus, moduleHome, isPhone, leaveGuest, modBeta, betaSup, alphaSup } from "../app.js";
+import { visibleModules, moduleShown, CREATOR_MODULES, moduleMenus, moduleHome, isPhone, leaveGuest, modBeta, alphaSup } from "../app.js";
 
 // one drawing a module, in the module's colour (currentColor)
 const ICONS = {
@@ -20,10 +20,12 @@ const ICONS = {
   // Carto: contour lines and a pen; Pixel: a cube of three faces
   carto: `<path d="M3 17c3-4 6-1 9-4s4-6 9-6" /><path d="M3 12c3-3 5-1 8-3s4-4 7-4" /><path d="M14 21l6-6 1.5 1.5-6 6H14z" />`,
   pixel: `<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" /><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />`,
+  // course setting (2026-12-09): a start triangle, a leg, a control circle
+  tracer: `<path d="M6 3.5l4.5 7.5h-9z" /><path d="M9.2 12.5l5.3 3.8" /><circle cx="17.5" cy="18" r="3.5" />`,
 };
 export const icon = (m) => raw(`<svg class="hub-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[m]}</svg>`);
 
-/** Show a creator's module (Orga, Carto) to this account (owner, 2026-11-12: one click from the modules page). */
+/** Show a creator's module (Orga, course setting, Carto) to this account (owner, 2026-11-12: one click from the modules page). */
 async function turnOn(btn, m) {
   btn.disabled = true;
   const r = await auth.api("api/account/settings", { [m]: true });
@@ -59,23 +61,26 @@ function quietLine() {
 // Arena is one page, the competitions: its card says what a competition chosen there offers (owner, 2026-10-30), not links
 const ARENA_STEPS = ["agenda", "results", "live", "splits"];      // (the GPS analyses are Coach's, owner 2026-10-30)
 // the modules of one page (owner, 2026-11-12): their cards say what they offer (hub.<module>.step.<key>)
-const STEPS = { arena: ARENA_STEPS, orga: ["events", "trace", "race", "chrono", "team"], carto: ["draw", "data", "field", "export"],
+const STEPS = { arena: ARENA_STEPS, orga: ["events", "race", "chrono", "team"], tracer: ["courses", "print", "secret", "field"],
+  carto: ["draw", "data", "field", "export"],
   pixel: ["maps", "race", "results", "analysis"] };
 const TAB_KEY = "ocn.hub.tab";                                    // the module tab shown on a phone, for the visit
 
-function card(m) {
+function card(m, i, mods) {
   const items = moduleMenus()[m];
+  // the creators' modules start a row of their own (owner, 2026-12-09: the second line of the cards)
+  const row = CREATOR_MODULES.includes(m) && !CREATOR_MODULES.includes(mods[i - 1]) && i > 0;
   const locked = m === "orga" ? orgaState() : null;
   const guest = !auth.session();
   // an open module's whole card leads into it (owner, 2026-10-31: as the documentation's cards); its own links and buttons
   // stay on top (app.css « .hub-card.go »)
-  return html`<section class="hub-card${locked ? "" : " go"}" data-mod="${m}">
+  return html`<section class="hub-card${locked ? "" : " go"}${row ? " hub-row" : ""}" data-mod="${m}">
     <div class="hub-card-head">${icon(m)}<div><h2>${locked ? t(`mod.${m}`) : html`<a href="${moduleHome(m)}">${t(`mod.${m}`)}</a>`}${modBeta(m)}</h2><p>${t(m === "coach" ? "mod.coach.tag" : `mod.${m}.tag`)}</p></div></div>
     <p class="hub-text">${t(m === "coach" ? "hub.coach.text" : `hub.${m}.text`)}</p>
     ${guest && m === "stats" ? html`<p class="muted hub-note">${t("hub.stats.guest")}</p>` : ""}
     ${guest && m === "coach" ? html`<p class="muted hub-note">${t("hub.coach.guest")}</p>` : ""}
     ${locked ? html`<p class="muted hub-note">${locked.note}</p>${locked.action ? html`<div class="hub-actions">${locked.action}</div>` : ""}`
-      : html`<ul class="hub-pages">${STEPS[m] ? STEPS[m].map((k) => html`<li><span>${t(`hub.${m}.step.${k}`)}${m === "orga" && k === "trace" ? betaSup() : m === "orga" && k === "chrono" ? alphaSup() : ""}</span></li>`)
+      : html`<ul class="hub-pages">${STEPS[m] ? STEPS[m].map((k) => html`<li><span>${t(`hub.${m}.step.${k}`)}${m === "orga" && k === "chrono" ? alphaSup() : ""}</span></li>`)
         : items.map(([, href, text]) => html`<li><a href="${href}">${text}</a></li>`)}</ul>
         <div class="hub-actions"><a class="btn btn-primary" href="${moduleHome(m)}">${t("hub.open", { mod: t(`mod.${m}`) })}</a></div>`}
   </section>`;

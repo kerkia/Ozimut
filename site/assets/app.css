@@ -841,6 +841,7 @@ svg.tour-ctrl-finish { border: 0; background: none; fill: var(--plane); color: v
 @media (max-width: 760px) { .tour-g-dp { grid-template-columns: minmax(0, 1fr); } .tour-g-dp .tour-phone { max-width: 220px; margin: 0 auto; } }
 .tour-g-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
 .tour-g-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
+.tour-g-1 { max-width: 920px; }
 .tour-g-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; align-items: start; }
 .tour-duel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
 .tour-duel > div { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
@@ -5202,6 +5203,18 @@ body[data-group="pixel"] { --grp: var(--pixel); --grp-wash: var(--pixel-wash); }
 .tour-mod[data-mod="pixel"], .mod-tiles-page[data-mod="pixel"] { --m: var(--pixel); --m-wash: var(--pixel-wash); }
 .tour-feat-table th[data-mod="carto"], .tour-feat-table td[data-mod="carto"] .tour-feat-m { color: var(--carto); }
 .tour-feat-table th[data-mod="pixel"], .tour-feat-table td[data-mod="pixel"] .tour-feat-m { color: var(--pixel); }
+/* ---- course setting, a module of its own (owner, 2026-12-09; its name in i18n.js SETTER_NAME): the overprint's magenta, kept apart
+   from Coach's violet (--course) ---- */
+:root { --setter: #b8166c; --setter-wash: #f9e1ee; }
+:root[data-theme="dark"], :root[data-theme="undergrowth"] { --setter: #f074b4; --setter-wash: #43172f; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"]):not([data-theme="clearing"]):not([data-theme="forest"])) { --setter: #f074b4; --setter-wash: #43172f; } }
+body[data-group="tracer"] { --grp: var(--setter); --grp-wash: var(--setter-wash); }
+.hub-card[data-mod="tracer"], .hub-tabs button[data-mod="tracer"], .doc[data-mod="tracer"], .doc-card[data-mod="tracer"], .doc-mods a[data-mod="tracer"],
+.tour-mod[data-mod="tracer"], .mod-tiles-page[data-mod="tracer"] { --m: var(--setter); --m-wash: var(--setter-wash); }
+.hub-quiet .btn[data-mod="tracer"] { --m: var(--setter); }
+.tour-feat-table th[data-mod="tracer"], .tour-feat-table td[data-mod="tracer"] .tour-feat-m { color: var(--setter); }
+/* the creators' modules on a row of their own on the modules page (the consumers' above) */
+.hub-grid > .hub-card.hub-row { grid-column-start: 1; }
 /* Orga's event page: the « Tracé » tab's course-setting events */
 .mg-trlist { display: grid; gap: 8px; }
 .mg-tr { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); }

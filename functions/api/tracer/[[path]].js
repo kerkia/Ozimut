@@ -197,7 +197,7 @@ export const onRequest = withUser(async (ctx, user) => {
         team: [], encrypted: null, mapPrivate: !!b.mapPrivate || !!club, ...(club ? { orgMap: club.src } : {}), created: nowIso(), updated: nowIso(), version: 0, map: null };
       await saveMeta(env, meta);
       if (club) await recordUse(env, club.src, { tool: "tracer", ref: meta.id, title }, user);
-      await showModule(env, user.id, "orga");        // what the account starts here shows its module (_lib/modules.js, owner 2026-11-12)
+      await showModule(env, user.id, "tracer");      // what the account starts here shows its module (_lib/modules.js; course setting's own since 2026-12-09)
       return json({ id: meta.id });
     }
     return json({ error: "method" }, 405);
@@ -223,7 +223,7 @@ export const onRequest = withUser(async (ctx, user) => {
       ...(inv.lent ? { lent: true } : {}), joined: nowIso() });
     meta.updated = nowIso();
     await saveMeta(env, meta);
-    await showModule(env, user.id, "orga");          // invited to set courses: Orga shows (_lib/modules.js)
+    await showModule(env, user.id, "tracer");        // invited to set courses: the course-setting module shows (_lib/modules.js)
     return json({ ok: true, role: inv.role, joined: true });
   }
   if (!role) return json({ error: "forbidden" }, 403);

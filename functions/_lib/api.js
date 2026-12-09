@@ -73,6 +73,9 @@ export const publicUser = (env, u, countries = []) => ({
   // the Carto module (Cartographier, migration 0027; owner, 2026-11-12), shown as Orga is; the consumers' modules hidden
   // in Réglages (_lib/modules.js). Before the migration Carto shows to the accounts that have Orga (it was Orga's page).
   carto: u.carto === undefined ? (u.orga === undefined ? true : u.orga === 1) : u.carto === 1,
+  // course setting, a module of its own (migration 0035; owner, 2026-12-09): before the migration, or while not looked at yet
+  // (-1), shown to the accounts that have Orga (it was Orga's page)
+  tracer: u.tracer === undefined || u.tracer === -1 ? (u.orga === undefined ? true : u.orga === 1) : u.tracer === 1,
   hiddenModules: hiddenOf(u),
   // the tracking (migration 0029): a child account managed by its parents; an under-15's own account waiting for a parent
   child: u.child === 1, guardianWanted: u.guardian_wanted === 1, birthYear: u.birth_year || null,

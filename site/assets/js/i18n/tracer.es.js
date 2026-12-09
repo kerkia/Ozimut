@@ -1053,6 +1053,8 @@ export default {
   "trc.ed.helpSpecial": "Haz clic (o arrastra) en el mapa para colocar el objeto; doble clic para terminar una línea o una zona",
   "trc.ed.eventsTip": "Volver a la página del evento en Orga",
   "trc.ed.events": "Evento",
+  "trc.ed.mine": "Mis trazados",
+  "trc.ed.mineTip": "Tus trazados: abrir, empezar o importar uno",
   "trc.ed.betaTip": "Versión beta, aún poco probada: informa de los problemas en «Contacto» (el menú bajo tu nombre)",
   "trc.ed.beta": "Beta",
   "trc.ed.qat": "Acceso rápido",

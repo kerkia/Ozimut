@@ -1,6 +1,6 @@
 // POST /api/account/settings { notify?: bool, agendaAlert?: bool, deadlineAlert?: bool, agendaRegions?: [region names],
 //   lang?: "fr" | "en" | "de" | "es", startsAlert?: bool, pushStarts?: bool, pushResults?: bool, pushAgenda?: bool, pushDeadline?: bool,
-//   orga?: bool, carto?: bool, hiddenModules?: ["arena" | "stats" | "coach"], nutMail?: bool, pushNut?: bool, bookMail?: bool, pushBook?: bool, movedNoticeSeen?: true }  (bookMail / pushBook:
+//   orga?: bool, carto?: bool, tracer?: bool, hiddenModules?: ["arena" | "stats" | "coach"], nutMail?: bool, pushNut?: bool, bookMail?: bool, pushBook?: bool, movedNoticeSeen?: true }  (bookMail / pushBook:
 //   « Mes horaires réservés », migration 0023)  (nutMail / pushNut: a new article in « Nutrition »,
 //   migration 0018, for the accounts that read it)  (orga: the Orga module, migration 0016; movedNoticeSeen: the window about the move
 //   to ozimut.com, seen: assets/js/moved.js)
@@ -18,7 +18,7 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
   if (!b) return json({ error: "bad request" }, 400);
   const sets = [], vals = [];
   for (const [field, column] of [["notify", "notify"], ["agendaAlert", "agenda_alert"], ["deadlineAlert", "deadline_alert"],
-    ["startsAlert", "starts_alert"], ["pushStarts", "push_starts"], ["pushResults", "push_results"], ["pushAgenda", "push_agenda"], ["pushDeadline", "push_deadline"], ["orga", "orga"], ["carto", "carto"],
+    ["startsAlert", "starts_alert"], ["pushStarts", "push_starts"], ["pushResults", "push_results"], ["pushAgenda", "push_agenda"], ["pushDeadline", "push_deadline"], ["orga", "orga"], ["carto", "carto"], ["tracer", "tracer"],
     ["nutMail", "nut_mail"], ["pushNut", "nut_push"], ["bookMail", "book_mail"], ["pushBook", "book_push"]]) {
     if (field in b) {
       if (typeof b[field] !== "boolean") return json({ error: "bad request" }, 400);

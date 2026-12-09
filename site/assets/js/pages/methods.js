@@ -203,11 +203,11 @@ export async function render(main, { query = {} } = {}) {
   if (!mod) return home(main, G, query);
   // the address keeps the module: every change of tab or chapter writes it again
   const rq = (q) => replaceQuery({ module: mod, ...q });
-  // Stats' documentation is the methods' (and their study), Orga's « Le tracé » too
-  const { C, from, drawNorm } = mod === "stats" || mod === "orga" ? await methodsContent(main, rq, fr) : {};
+  // Stats' documentation is the methods' (and their study), the course setting's « Le tracé » too (Orga's until 2026-12-09)
+  const { C, from, drawNorm } = mod === "stats" || mod === "tracer" ? await methodsContent(main, rq, fr) : {};
   const at = (k) => C.TABS.filter(([x]) => x === k);
   const TABS = mod === "arena" ? [["arena", G.LABELS.arena]] : mod === "coach" ? [["coach", G.LABELS.coach]] : mod === "carto" ? [["carto", G.LABELS.carto]]
-    : mod === "orga" ? [["orga", G.LABELS.orga], ...at("tracer")] : [...at("officiel"), ...at("top"), ...at("calculs")];
+    : mod === "orga" ? [["orga", G.LABELS.orga]] : mod === "tracer" ? at("tracer") : [...at("officiel"), ...at("top"), ...at("calculs")];
   // « L'étude » has a panel but no button: the Ozimut method's tab leads to it
   const PANELS = mod === "stats" ? [...TABS, C.STUDY_TAB] : TABS;
   const lede = mod === "stats" ? C.lede : G.LEDE[mod];

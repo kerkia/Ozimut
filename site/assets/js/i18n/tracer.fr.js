@@ -1052,6 +1052,8 @@ export default {
   "trc.ed.helpSpecial": "Cliquer (ou glisser) sur la carte pour placer l'objet ; double-cliquer pour finir une ligne ou une zone",
   "trc.ed.eventsTip": "Revenir à la page de l'événement dans Orga",
   "trc.ed.events": "Événement",
+  "trc.ed.mine": "Mes tracés",
+  "trc.ed.mineTip": "Vos tracés : en ouvrir, en commencer ou en importer un",
   "trc.ed.betaTip": "Version bêta, encore peu testée : signalez les problèmes par « Nous écrire » (le menu de votre nom)",
   "trc.ed.beta": "Bêta",
   "trc.ed.qat": "Accès rapide",

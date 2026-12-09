@@ -970,7 +970,7 @@ async function team(E) {
     if (CG && groupsHtml) { groups = CG.readGroups(f); f.addEventListener("change", () => { groups = CG.readGroups(f); }); }
     // invitation links (owner, 2026-10-20: the one way to join, for everyone): made for a role, passed on by hand, revocable
     const links = f.querySelector("#tr-links");
-    const linkOf = (token) => `${location.origin}/#/orga-tracer?id=${encodeURIComponent(meta.id)}&invite=${encodeURIComponent(token)}`;
+    const linkOf = (token) => `${location.origin}/#/tracer?id=${encodeURIComponent(meta.id)}&invite=${encodeURIComponent(token)}`;
     const until = (ms) => new Date(ms).toLocaleDateString(locale(), { day: "numeric", month: "short" });
     const drawLinks = async () => {
       if (!links) return;

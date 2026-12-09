@@ -1052,6 +1052,8 @@ export default {
   "trc.ed.helpSpecial": "Click (or drag) on the map to place the item; double-click to finish a line or an area",
   "trc.ed.eventsTip": "Back to the event's page in Orga",
   "trc.ed.events": "Event",
+  "trc.ed.mine": "My courses",
+  "trc.ed.mineTip": "Your course settings: open, start or import one",
   "trc.ed.betaTip": "Beta version, still little tested: report problems through “Contact us” (the menu under your name)",
   "trc.ed.beta": "Beta",
   "trc.ed.qat": "Quick access",

@@ -21,7 +21,9 @@ const LEGS = [
   { id: "method", who: ["r", "l"], duel: true, long: 3, pair: ["docs", "docs-top"] },
   { id: "clubs", who: ["c", "l"], main: "relays", side: ["club", "clubcompare"], pair: ["clubs", "ia"] },
   { id: "training", who: ["r", "c"], main: "game-forestroute", side: ["descriptions", "vma"], row: ["game-photo", "game-contour", "game-maze"] },
-  { id: "orga", who: ["o", "c"], main: "@tracer", side: ["orga-starts", "orga-results"], pair: ["orga-competitions", "orga-direct"] },
+  { id: "orga", who: ["o", "c"], pair: ["orga-competitions", "orga-direct"], pair2: ["orga-starts", "orga-results"] },
+  // course setting, a module of its own since 2026-12-09 (owner): the reel's invented course on the games' forest map
+  { id: "tracer", who: ["o", "c"], one: "@tracer" },
   // Ozimut Carto (owner, 2026-11-12; pictures 2026-11-17): maps made from open data only (IGN, OpenStreetMap, swisstopo), never a club's
   { id: "carto", who: ["o", "c"], main: "carto-editor", side: ["carto-bern", "carto-new"] },
   // Ozimut Pixel (owner, 2026-11-17: on the home page too): the LiDAR race of Autrans and the invented forests, no club's map
@@ -35,6 +37,7 @@ export const MODS = [
   { id: "stats", legs: ["runner", "ranking", "method", "clubs"] },
   { id: "coach", legs: ["analysis", "multi", "training"] },
   { id: "orga", legs: ["orga"] },
+  { id: "tracer", legs: ["tracer"] },
   { id: "carto", legs: ["carto"] },
   { id: "pixel", legs: ["pixel"] },
 ];
@@ -49,7 +52,8 @@ const CAPS = {
   arena: { guest: seq("arena.guest", 10), account: [...seq("arena.account", 3), ...seq("arena.fed", 4)], orga: [] },
   stats: { guest: seq("stats.guest", 5), account: seq("stats.fed", 11), orga: [] },
   coach: { guest: seq("coach.guest", 8), account: [...seq("coach.account", 5), "coach.fed.1"], orga: [] },
-  orga: { guest: [], account: ["orga.account.1"], orga: ["orga.orga.1", "orga.fed.1", ...seq("orga.orga", 10).slice(1)] },
+  orga: { guest: [], account: ["orga.account.1"], orga: ["orga.orga.1", "orga.fed.1", ...seq("orga.orga", 7).slice(1), "orga.orga.10"] },
+  tracer: { guest: [], account: [], orga: seq("tracer.orga", 3) },
   carto: { guest: [], account: [], orga: seq("carto.account", 4) },
   pixel: { guest: [], account: seq("pixel.account", 4), orga: [] },
 };
@@ -102,12 +106,14 @@ function leg(L, i) {
   const row = L.row ? html`<div class="tour-g-3">${L.row.map((s) => shot(s))}</div>` : "";
   const strip = L.strip ? html`<div class="tour-g-4">${L.strip.map((s) => shot(s, { small: true }))}</div>` : "";
   const pair = L.pair ? html`<div class="tour-g-2">${L.pair.map((s) => shot(s))}</div>` : "";
+  const pair2 = L.pair2 ? html`<div class="tour-g-2">${L.pair2.map((s) => shot(s))}</div>` : "";
+  const one = L.one ? html`<div class="tour-g-1">${shot(L.one)}</div>` : "";
   const phones = L.phones ? html`<div class="tour-g-5">${L.phones.map((s) => html`<figure><div class="tour-phone"><img src="${src(s)}" ${raw(PHONE_DIMS)}
       alt="${t(`tour.cap.${s}.b`)}" loading="lazy" decoding="async" tabindex="0" title="${t("tour.zoom")}"></div><figcaption><b>${t(`tour.cap.${s}.b`)}</b></figcaption></figure>`)}</div>` : "";
   // a computer's picture beside the same page on a phone
   const dp = L.dp ? html`<div class="tour-g-dp">${shot(L.dp[0])}<figure><div class="tour-phone"><img src="${src(L.dp[1])}" ${raw(PHONE_DIMS)}
       alt="${t(`tour.cap.${L.dp[1]}.b`)}" loading="lazy" decoding="async" tabindex="0" title="${t("tour.zoom")}"></div>${cap(L.dp[1])}</figure></div>` : "";
-  return html`<section class="tour-leg" id="tour-${L.id}">${head}${duel}${long}${main}${dp}${row}${strip}${pair}${phones}</section>`;
+  return html`<section class="tour-leg" id="tour-${L.id}">${head}${duel}${long}${one}${main}${dp}${row}${strip}${pair}${pair2}${phones}</section>`;
 }
 
 const START = `<svg class="tour-start" viewBox="0 0 45 45" aria-hidden="true"><path d="M22.5 5 L41 37 L4 37 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`;
@@ -116,7 +122,7 @@ const FINISH = `<svg class="tour-ctrl tour-ctrl-finish" viewBox="0 0 45 45" aria
 /** A module's section, a course of its own: its introduction at the start, its legs numbered from 1, its way in at the finish. */
 function mod(M) {
   // Orga, Carto and Pixel need an account (Pixel keeps each run under its runner's name): no « try without an account »
-  const cta = M.id === "orga" || M.id === "carto" || M.id === "pixel" ? html`<a class="btn btn-primary" href="#/compte/inscription">${t(`tour.mod.${M.id}.cta`)}</a>`
+  const cta = ["orga", "tracer", "carto", "pixel"].includes(M.id) ? html`<a class="btn btn-primary" href="#/compte/inscription">${t(`tour.mod.${M.id}.cta`)}</a>`
     : html`<button type="button" class="btn btn-primary" data-guest-enter="${M.id}">${t("tour.mod.try", { mod: t(`mod.${M.id}`) })}</button>`;
   return html`<div class="tour-sec tour-mod" id="mod-${M.id}" data-mod="${M.id}"><div class="tour-course">${raw(START)}
     <header class="tour-mod-head"><span class="tour-mod-badge">${t(`mod.${M.id}`)}</span><h2>${t(`tour.mod.${M.id}.title`)}</h2>

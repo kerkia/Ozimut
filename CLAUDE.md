@@ -253,6 +253,20 @@ Key design decisions (each was measured — see "Evaluating" below — and agree
 
 ## The four modules and the three profiles (owner, 2026-10-30)
 
+**Seven modules since 2026-12-09** (owner): course setting (the Tracer) leaves Orga for a module of its own — it starts before an
+event exists, and its courses are secret, even from most organisers. **Its name, « Compoz » for now (« Tracoz » the day before; others
+may follow), is written once**: `site/assets/js/i18n.js` `SETTER_NAME`; every text says `{setter}`, which `t()` fills (`mod.tracer` is
+« {setter} » in the four catalogues), and the guides import the constant. The code, the data and the address keep « tracer »: module key
+`tracer`, route `orgTracer`, `#/tracer` (`#/orga-tracer` and the name in lower case open it too), `pages/tracer.js`, `/api/tracer`,
+D1 `users.tracer` (**migration 0035**, the owner's to apply: 1 shown, 0 not, -1 not looked at yet — `_lib/modules.js autoShow` reads
+the account's `tracer-meta/` once; before it, or while -1, the module shows to those with Orga). A creator's module like Orga and Carto
+(`CREATOR_MODULES`; shown by a course setting made or an invitation accepted, `showModule(…, "tracer")`; registration's creators' box
+turns all three on), in the overprint's magenta (`--setter`, apart from Coach's violet), beta, offered on a phone (its field mode). The
+modules page draws the consumers' four (Arena, Stats, Coach, Virtuoz) then the creators' three (Orga, Compoz, Carto) on a row of their
+own (`MODULES` in that order, `.hub-row`). Its documentation is `?module=tracer` (the methods' `tracerDoc`, Orga's tab before); the
+home page has a section and a pricing column for it (`tour.js`). Orga's event keeps its « Tracé » tab as the doorway (that a course
+setting exists, « Ouvrir » for its team, ask for an invitation otherwise). In the editor « ‹ Événement » leads back to the Orga event
+the course setting is tied to; tied to none, « ‹ Mes tracés » (the start screen).
 **Six modules since 2026-11-12** (owner): Arena, Stats, Coach, **Orga**, **Carto**, **Pixel** (`app.js` `MODULES`; `visibleModules()`
 leaves Pixel to the administrators). **Orga is one page, the organiser's events** (`#/orga`, route `orgManage`, `pages/manage.js`;
 « Gérer » of 2026-11-11 gone as a word, `#/gerer` still opens it; no menu, as Arena; title « Mes événements »): an event's tabs are

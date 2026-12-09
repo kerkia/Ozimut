@@ -570,11 +570,13 @@ export async function openEditor(ctx) {
   $("#tr-redo").addEventListener("click", () => E.redoStep());
   // « Événements »: the start screen (open, create, import); without one (an older caller), back to the list
   // « ‹ Événement »: back to the event's page in Orga, its « Tracé » tab (owner, 2026-12-09; opening, creating and importing a
-  // course setting are Fichier's); the event the course setting is tied to, else its competition's, else the one the address names
+  // course setting are Fichier's); the event the course setting is tied to, else its competition's, else the one the address names.
+  // A course setting tied to no event (course setting is a module of its own since 2026-12-09): « ‹ Mes tracés », the start screen
   $("#tr-close").addEventListener("click", () => {
-    const ev = E.meta?.event || new URLSearchParams(location.hash.split("?")[1] || "").get("ev");
+    const ev = tiedEvent(E);
+    if (!ev && !E.meta?.race) { if (E.onStart) E.onStart(""); else location.hash = "#/tracer"; return; }
     location.hash = ev ? `#/orga?${new URLSearchParams({ ev, onglet: "trace" })}`
-      : E.meta?.race ? `#/orga?${new URLSearchParams({ course: E.meta.race, onglet: "trace" })}` : "#/orga";
+      : `#/orga?${new URLSearchParams({ course: E.meta.race, onglet: "trace" })}`;
   });
   // « ↗ »: the event moves to a tab of its own — the tab opened at once (a later open would be taken for a pop-up), the work
   // saved, the tab sent to the event, and the editor here closed: one event is not edited from two tabs
@@ -582,7 +584,7 @@ export async function openEditor(ctx) {
     const w = window.open("", "_blank");
     if (!w) { E.toast(t("trc.ed.tabBlocked")); return; }
     await save(false);
-    w.location.href = `${location.origin}${location.pathname}#/orga-tracer?id=${E.meta.id}&fen=1`;
+    w.location.href = `${location.origin}${location.pathname}#/tracer?id=${E.meta.id}&fen=1`;
     close();
   });
   // Échap: the editor's own uses first (a pick, a tool, a selection), then out of full window
@@ -751,10 +753,13 @@ const toolHelp = (tool) => (TOOLS.find(([k]) => k === tool.split(":")[0])?.[2]) 
 const loadPref = (k, d) => { try { const v = JSON.parse(localStorage.getItem("ocn.tr.prefs") || "{}")[k]; return v ?? d; } catch (e) { return d; } };
 const savePref = (k, v) => { try { const o = JSON.parse(localStorage.getItem("ocn.tr.prefs") || "{}"); o[k] = v; localStorage.setItem("ocn.tr.prefs", JSON.stringify(o)); } catch (e) { /* this visit */ } };
 
+/** The Orga event a course setting belongs to: the one it is tied to, else the one the address names (?ev=). */
+const tiedEvent = (E) => E.meta?.event || new URLSearchParams(location.hash.split("?")[1] || "").get("ev");
 function shell(E) {
+  const tied = !!(tiedEvent(E) || E.meta?.race);
   return `
   <header class="tr-top">
-    <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t("trc.ed.eventsTip"))}">‹ <span>${esc(t("trc.ed.events"))}</span></button>
+    <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t(tied ? "trc.ed.eventsTip" : "trc.ed.mineTip"))}">‹ <span>${esc(t(tied ? "trc.ed.events" : "trc.ed.mine"))}</span></button>
     <span class="tr-title"></span><span class="beta-tag" title="${esc(t("trc.ed.betaTip"))}">${esc(t("trc.ed.beta"))}</span>
     <span class="tr-qat" role="toolbar" aria-label="${esc(t("trc.ed.qat"))}">
       <span class="tr-qatx" id="tr-qatx"></span>

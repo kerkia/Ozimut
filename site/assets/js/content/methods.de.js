@@ -3,6 +3,7 @@
 // and returns the tabs' labels, the five panels (officiel, top, etude, calculs, tracerDoc), and the charts that carry
 // words (drawAgreement, drawEval). Written for orienteers who are not mathematicians (owner, 2026-10-14); the Fit is
 // never named (the circuits are measured on the runners' « niveau habituel »).
+import { SETTER_NAME } from "../i18n.js";
 export function build(X) {
   const { html, raw, $, $$, fmt, fmtSigned, mean, t, data, timeChart, scatterChart, methodColor, terrainColor, METHOD_SLOT, css,
     TERRAINS, available, chartCard, bindChartCard, legend, methodKey, methodLabel, methodShort, seg, cnLabel, replaceQuery, TR, TRD,
@@ -951,7 +952,7 @@ export function build(X) {
         <section class="mx-slide" id="tr-principe">
           <p class="mx-kicker">${K}</p>
           <h2>Bahnen im Browser legen</h2>
-          <p class="mx-lead">Die Bahnlegung, die du im Reiter „Bahnlegung“ einer Veranstaltung in Orga öffnest, dient dazu, die Bahnen eines Laufs oder eines Trainings vorzubereiten, von der leeren Karte bis zu den gedruckten Karten:
+          <p class="mx-lead">Die Bahnlegung, ein eigenes Modul, ${SETTER_NAME} (auch aus dem Reiter „Bahnlegung“ einer Veranstaltung in Orga geöffnet), dient dazu, die Bahnen eines Laufs oder eines Trainings vorzubereiten, von der leeren Karte bis zu den gedruckten Karten:
             Posten setzen, Bahnen zusammenstellen, Postenbeschreibungen ausfüllen, prüfen, drucken, die Dateien für die Zeitmessung vorbereiten. Nichts zu installieren:
             Alles läuft im Browser, und die Bahnlegung wird auf der Website gespeichert.</p>
           <p>Sie übernimmt die Regeln der Bahnlegung und das Dateiformat von <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,

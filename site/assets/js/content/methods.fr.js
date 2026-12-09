@@ -3,6 +3,7 @@
 // and returns the tabs' labels, the five panels (officiel, top, etude, calculs, tracerDoc), and the charts that carry
 // words (drawAgreement, drawEval). Written for orienteers who are not mathematicians (owner, 2026-10-14); the Fit is
 // never named (the circuits are measured on the runners' « niveau habituel »).
+import { SETTER_NAME } from "../i18n.js";
 export function build(X) {
   const { html, raw, $, $$, fmt, fmtSigned, mean, t, data, timeChart, scatterChart, methodColor, terrainColor, METHOD_SLOT, css,
     TERRAINS, available, chartCard, bindChartCard, legend, methodKey, methodLabel, methodShort, seg, cnLabel, replaceQuery, TR, TRD,
@@ -951,7 +952,7 @@ export function build(X) {
         <section class="mx-slide" id="tr-principe">
           <p class="mx-kicker">${K}</p>
           <h2>Tracer les circuits dans le navigateur</h2>
-          <p class="mx-lead">Le tracé, qui s'ouvre depuis l'onglet « Tracé » d'un événement dans Orga, sert à préparer les circuits d'une course ou d'un entraînement, de la carte vierge aux cartes imprimées :
+          <p class="mx-lead">Le tracé, un module à part, ${SETTER_NAME} (il s'ouvre aussi depuis l'onglet « Tracé » d'un événement dans Orga), sert à préparer les circuits d'une course ou d'un entraînement, de la carte vierge aux cartes imprimées :
             placer les postes, composer les circuits, remplir les définitions, vérifier, imprimer, préparer les fichiers du chronométrage. Rien à installer :
             tout se passe dans le navigateur, et le tracé est enregistré sur le site.</p>
           <p>Il reprend les règles de traçage et le format de fichier de <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,

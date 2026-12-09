@@ -3,6 +3,7 @@
 // and returns the tabs' labels, the five panels (officiel, top, etude, calculs, tracerDoc), and the charts that carry
 // words (drawAgreement, drawEval). Written for orienteers who are not mathematicians (owner, 2026-10-14); the Fit is
 // never named (the circuits are measured on the runners' « niveau habituel »).
+import { SETTER_NAME } from "../i18n.js";
 export function build(X) {
   const { html, raw, $, $$, fmt, fmtSigned, mean, t, data, timeChart, scatterChart, methodColor, terrainColor, METHOD_SLOT, css,
     TERRAINS, available, chartCard, bindChartCard, legend, methodKey, methodLabel, methodShort, seg, cnLabel, replaceQuery, TR, TRD,
@@ -951,7 +952,7 @@ export function build(X) {
         <section class="mx-slide" id="tr-principe">
           <p class="mx-kicker">${K}</p>
           <h2>Trazar los recorridos en el navegador</h2>
-          <p class="mx-lead">El trazado, que se abre desde la pestaña «Trazado» de un evento en Orga, sirve para preparar los recorridos de una carrera o de un entrenamiento, del mapa en blanco a los mapas impresos:
+          <p class="mx-lead">El trazado, un módulo aparte, ${SETTER_NAME} (también se abre desde la pestaña «Trazado» de un evento en Orga), sirve para preparar los recorridos de una carrera o de un entrenamiento, del mapa en blanco a los mapas impresos:
             colocar los controles, componer los recorridos, rellenar las descripciones, verificar, imprimir, preparar los archivos del cronometraje. Nada que instalar:
             todo ocurre en el navegador, y el trazado se guarda en el sitio.</p>
           <p>Retoma las reglas de trazado y el formato de archivo de <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,

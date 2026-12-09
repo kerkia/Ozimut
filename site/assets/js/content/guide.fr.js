@@ -4,6 +4,7 @@
 // Coach, Orga and Carto, each a set of chapters (Stats' documentation is the methods', content/methods.*.js; Orga's « Le tracé »
 // too). Plain sentences for orienteers; a page is named as the menu names it, with a link.
 import APP from "../chrono/doc/app.fr.js";
+import { SETTER_NAME } from "../i18n.js";
 
 export function build(X) {
   const { html, raw, subTabs, fr = true, admin = false, owner = false, track = false } = X;
@@ -30,7 +31,8 @@ export function build(X) {
     arena: html`Les compétitions : l'agenda, les résultats des organisateurs, le direct et l'analyse des temps intermédiaires.`,
     coach: owner ? html`S'entraîner : les analyses de traces GPS, les définitions de postes, les symboles de carte, les jeux et la VMA.`
       : html`S'entraîner : les analyses de traces GPS, les jeux et la VMA.`,
-    orga: html`Les événements de l'organisateur, une course ou un entraînement chacun : le tracé des circuits, les départs, le chronométrage avec Chronoz, le direct, les résultats, l'analyse et l'équipe.`,
+    orga: html`Les événements de l'organisateur, une course ou un entraînement chacun : les départs, le chronométrage avec Chronoz, le direct, les résultats, l'analyse et l'équipe.`,
+    tracer: html`Le tracé des circuits, dans un module à part, ${SETTER_NAME} : il commence souvent avant l'événement, et ses circuits restent confidentiels, réservés à son équipe de traçage.`,
     carto: html`Dessiner et mettre à jour des cartes de course d'orientation dans le navigateur : fichiers OCAD et Mapper, données ouvertes et LiDAR, relevés sur le terrain avec le téléphone, impression, travail en équipe.`,
   };
 
@@ -614,8 +616,8 @@ export function build(X) {
           ])}`)}`,
       trace: () => html`
         ${slide("Orga", "Tracé : les circuits de l'événement", html`
-          <p>L'onglet « Tracé » relie l'événement à son tracé des circuits. Tout ce qui se fait dans le tracé est expliqué dans l'onglet
-            ${D("tracer", "Le tracé")} de cette documentation.</p>
+          <p>L'onglet « Tracé » relie l'événement à son tracé des circuits. Tout ce qui se fait dans le tracé est expliqué dans la documentation
+            de ${D("tracer", SETTER_NAME)}, le module du tracé : le tracé commence souvent avant l'événement, et ses circuits restent confidentiels.</p>
           ${list([
             html`<b>Commencer le tracé</b> ouvre la page « Tracer » sur un nouveau tracé préparé pour l'événement — sa compétition, ou le nom et la
               date de l'entraînement — et rattaché à lui : il ne reste qu'à donner la carte. <b>Ouvrir le tracé</b> le reprend ensuite.`,
