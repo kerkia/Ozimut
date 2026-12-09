@@ -313,7 +313,7 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
         n'est lue que pendant ce mode, avec l'autorisation du navigateur. Si l'équipe chiffre l'événement, ces données sont chiffrées
         dans le navigateur et illisibles pour le site. L'événement est conservé jusqu'à sa suppression par son créateur ; si
         celui-ci supprime son compte, il passe au premier traceur (à défaut, contrôleur) de l'équipe qui a un compte, sinon il est
-        supprimé. Le calcul de la dénivelée envoie au service d'altitude de l'IGN (Géoplateforme, France) les seules coordonnées des
+        supprimé. Le calcul du dénivelé envoie au service d'altitude de l'IGN (Géoplateforme, France) les seules coordonnées des
         postes et des coudes des circuits, sans nom ni code.</p>
       <h2 style="font-size:16px">Palmarès des jeux</h2>
       <p>Quand vous êtes connecté, chaque partie terminée d'un jeu (« Jeux ») envoie son résultat : il est

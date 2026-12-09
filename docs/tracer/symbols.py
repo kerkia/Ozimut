@@ -56,8 +56,19 @@ def drawing(el):
     return None
 
 
+# Ozimut's French: « le dénivelé » (owner, 2026-12-09), where Purple Pen writes « la dénivelée »
+FR_FIX = (("Dénivelée", "Dénivelé"), ("dénivelée", "dénivelé"))
+
+
+def fr_fix(lang, text):
+    if lang == "fr":
+        for a, b in FR_FIX:
+            text = text.replace(a, b)
+    return text
+
+
 def text_entry(el):
-    e = {"t": (el.text or "").strip()}
+    e = {"t": fr_fix(el.get("lang"), (el.text or "").strip())}
     if el.get("plural") == "true":
         e["p"] = 1
     for attr, key in (("gender", "g"), ("case", "c"), ("modified-case", "mc"), ("modifier-case", "mc")):
@@ -98,7 +109,7 @@ def main(src):
         for c in el:
             lang = c.get("lang")
             if c.tag == "name":
-                names[lang] = (c.text or "").strip()
+                names[lang] = fr_fix(lang, (c.text or "").strip())
             elif c.tag == "text":
                 tx.setdefault(lang, []).append(text_entry(c))
         s["n"] = {k: v for k, v in names.items() if k in MAIN_LANGS}

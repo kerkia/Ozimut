@@ -63,7 +63,7 @@ clubs, places, ligues, départements, FFCO's own page titles); the source data f
 | entraînement (un) | training session | « Nouvel entraînement » = New training session |
 | variante (relais, Purple Pen) | variation (fork in the games) | |
 | pédestre | foot (foot orienteering) | « CN pédestre » before 2026 |
-| dénivelée | climb | |
+| dénivelé | climb | |
 | VMA | MAS (maximal aerobic speed) | « VMA » page = MAS; demi-Cooper = half Cooper test |
 
 ## The national ranking and its methods

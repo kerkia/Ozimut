@@ -72,7 +72,7 @@ titles, Purple Pen); the source data from FFCO stays French. The module names **
 | calage | Kalibrierung; kalibrieren | calibración; calibrar |
 | courbes (allure, fréquence cardiaque…) | Kurven | gráficas |
 | variante | Variante; Gabelung (relays) | variante |
-| dénivelée | Steigung | desnivel |
+| dénivelé | Steigung | desnivel |
 | VMA | MAG (maximale aerobe Geschwindigkeit) | VAM (velocidad aeróbica máxima) |
 
 ## The national ranking and its methods

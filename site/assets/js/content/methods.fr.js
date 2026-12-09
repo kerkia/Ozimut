@@ -846,7 +846,7 @@ export function build(X) {
       "export-ocad": "Chaque circuit en carte OCAD ou OpenOrienteering Mapper, pour le finir ou l'imprimer avec ces logiciels.",
       "export-routegadget": "La carte en image et les circuits, à déposer sur RouteGadget.", "export-csv": "Les tableaux des rapports, pour un tableur.",
       publish: "Après la course : les circuits dans l'analyse, où les coureurs déposent leurs traces GPS.",
-      "send-results": "À partir du jour de la course : longueurs, dénivelées et postes de chaque circuit envoyés aux résultats du site.",
+      "send-results": "À partir du jour de la course : longueurs, dénivelés et postes de chaque circuit envoyés aux résultats du site.",
       "map-change": "Une autre carte (une version corrigée, un meilleur scan, le fichier OCAD) : les postes gardent leur place.",
       offline: "Garder l'événement sur cet appareil pour l'ouvrir sans réseau.",
       "event-props": "Le titre, l'échelle de la carte (et la résolution d'une image), l'échelle d'impression de « Tous les postes », la langue des définitions en texte, des notes.",
@@ -861,16 +861,16 @@ export function build(X) {
       georef: "Situer la carte sur la Terre : des points cliqués, un fichier de calage, un KMZ.", team: "Les membres de l'équipe et leur rôle.",
       encryption: "Chiffrer l'événement avec une phrase de passe de l'équipe.",
       "course-new": "Un nouveau circuit (aussi : le « + » au bout des onglets).",
-      "course-props": "Le nom, le type (normal, au score ou par intervalles), les catégories, la dénivelée, la longueur, l'échelle d'impression, les définitions, la numérotation, les concurrents attendus.",
+      "course-props": "Le nom, le type (normal, au score ou par intervalles), les catégories, le dénivelé, la longueur, l'échelle d'impression, les définitions, la numérotation, les concurrents attendus.",
       "course-dup": "Une copie du circuit, pour en dériver un autre.", "course-delete": "Supprimer le circuit ; ses postes restent dans « Tous les postes ».",
       "course-order": "L'ordre des onglets et des listes.", "var-fork": "Une fourche à partir du poste choisi : des branches qui se rejoignent plus loin.",
       "var-loop": "Des boucles à partir du poste choisi (un « papillon »).", "var-delete": "Supprimer la fourche ou les boucles qui partent du poste choisi.",
       relay: "Pour un relais : quelle variante court chaque relayeur de chaque équipe.", "print-area": "La partie de la carte imprimée, le format et l'orientation de la feuille.",
       "part-options": "Pour un circuit en plusieurs parties : montrer ou non l'arrivée sur la partie choisie.",
-      "rep-summary": "Pour chaque circuit : la longueur, la dénivelée, le nombre de postes.", "rep-legs": "La longueur de chaque interposte de chaque circuit.",
+      "rep-summary": "Pour chaque circuit : la longueur, le dénivelé, le nombre de postes.", "rep-legs": "La longueur de chaque interposte de chaque circuit.",
       "rep-cross": "Quels circuits passent à quel poste.", "rep-load": "Le nombre de concurrents attendus à chaque poste et sur chaque interposte.",
       "rep-audit": "Les vérifications : postes trop proches, définitions incomplètes, codes, interpostes qui traversent une zone interdite… (chapitre « Vérifier »).",
-      "rep-climb": "La dénivelée de chaque circuit, sur le modèle de terrain de l'IGN.", "rep-times": "Le temps attendu du vainqueur de chaque circuit, et la longueur pour un temps visé.",
+      "rep-climb": "Le dénivelé de chaque circuit, sur le modèle de terrain de l'IGN.", "rep-times": "Le temps attendu du vainqueur de chaque circuit, et la longueur pour un temps visé.",
       "rep-pickup": "Quand et dans quel ordre ramasser les postes.", tour: "Le chemin le plus rapide par tous les postes choisis (par défaut, tous) : pour le contrôleur, et pour poser ou ramasser les postes.", "rep-after": "Après la course : temps, erreurs et itinéraires pris sur chaque interposte.",
       comments: "Les commentaires de l'équipe, épinglés sur la carte.", field: "Sur le téléphone : la carte avec sa position GPS, pour poser et vérifier les postes.",
       "view-course": "Cadrer tout le circuit.", "view-map": "Cadrer toute la carte.", "view-all": "Montrer en pâle les postes des autres circuits, pour les reprendre.",
@@ -933,7 +933,7 @@ export function build(X) {
         <rect x="12" y="180" width="210" height="124" fill="var(--surface)" stroke="var(--ink)"/>${sheet}
         <path d="M20 189.5l9 5-9 5z" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
         <text x="14" y="330" font-size="12" font-weight="700" style="fill:var(--ink)">Circuit A</text>
-        <text x="14" y="348" font-size="11" style="fill:var(--ink-2)">Longueur 3,2 km · Dénivelée 85 m</text><text x="14" y="364" font-size="11" style="fill:var(--ink-2)">4 postes · 1:10 000</text>
+        <text x="14" y="348" font-size="11" style="fill:var(--ink-2)">Longueur 3,2 km · Dénivelé 85 m</text><text x="14" y="364" font-size="11" style="fill:var(--ink-2)">4 postes · 1:10 000</text>
         <rect x="233" y="175" width="527" height="285" fill="var(--surface-2)"/>
         <path d="M250 230c60-30 120 10 170-20s110-40 150 10M260 280c70-20 120 30 200 0s120-30 180 20M300 450c40-60 120-50 170-20" fill="none" stroke="#c8865a" stroke-opacity=".55" stroke-width="1.4"/>
         <ellipse cx="520" cy="410" rx="60" ry="26" fill="#f6c46a" fill-opacity=".45"/>
@@ -967,7 +967,7 @@ export function build(X) {
             <div class="mx-step"><b>Poser les postes</b>Avec l'outil Poste, sur l'onglet « Tous les postes » ou directement dans un circuit.</div>
             <div class="mx-step"><b>Composer les circuits</b>Un onglet par circuit : départ, postes dans l'ordre, arrivée.</div>
             <div class="mx-step"><b>Remplir les définitions</b>Dans le panneau de gauche, case par case, symboles ou texte.</div>
-            <div class="mx-step"><b>Vérifier</b>Longueurs, dénivelée, postes trop proches, définitions oubliées : l'onglet Vérifier.</div>
+            <div class="mx-step"><b>Vérifier</b>Longueurs, dénivelé, postes trop proches, définitions oubliées : l'onglet Vérifier.</div>
             <div class="mx-step"><b>Imprimer et exporter</b>Les PDF des cartes et des définitions, les fichiers pour le chronométrage.</div>
           </div>
           <h3>Les trois choix</h3>
@@ -1046,7 +1046,7 @@ export function build(X) {
             déduit le décalage, la rotation et l'échelle. Si l'échelle change, il propose de corriger la carte (la résolution de l'image ou l'échelle du PDF),
             les longueurs du circuit restant justes, ou les postes. Un .ppen fait sur une carte OCAD, importé avec la même carte OCAD, n'a pas besoin de calage.</p>
           <h3>Le géoréférencement</h3>
-          <p>Pour la dénivelée, le mode terrain, les GPX et l'analyse, il faut savoir où est la carte sur la Terre. Une carte OCAD ou Mapper géoréférencée
+          <p>Pour le dénivelé, le mode terrain, les GPX et l'analyse, il faut savoir où est la carte sur la Terre. Une carte OCAD ou Mapper géoréférencée
             (Lambert 93, UTM, les systèmes d'OCAD) et un TIFF géoréférencé le sont tout seuls. Sinon, ${W("georef")} : deux points de la
             carte (un carrefour, un angle de bâtiment) cliqués avec leur latitude et leur longitude — un clic droit sur Géoportail ou une carte en ligne les
             donne —, ou trois et plus pour une photo déformée ; ou un fichier de calage (.jgw, .pgw… avec son .prj) ; ou un KMZ de la même image. La fenêtre
@@ -1071,11 +1071,11 @@ export function build(X) {
           <p>Chaque fond a sa case et son opacité ; la dernière ligne règle l'intensité de la carte elle-même, pour voir à travers. Le choix est gardé pour
             l'événement, sur cet appareil. Les fonds ne s'impriment pas — sauf celui choisi comme « fond imprimé » dans la zone d'impression.</p>
           <h3>Le modèle d'altitude</h3>
-          <p>La dénivelée, le profil, les itinéraires, l'ombrage et la vue 3D lisent les mêmes altitudes : le modèle d'altitude de l'événement (${W("dem")}).
+          <p>Le dénivelé, le profil, les itinéraires, l'ombrage et la vue 3D lisent les mêmes altitudes : le modèle d'altitude de l'événement (${W("dem")}).
             Ozimut le charge de lui-même à la première demande — le RGE ALTI de l'IGN en France, les modèles nationaux en Suisse, aux États-Unis, au Canada et
             en Nouvelle-Zélande, le relief mondial ailleurs — puis le garde avec l'événement : toute l'équipe lit les mêmes altitudes, même hors ligne, et le
             fichier Ozimut (.ozmt) les emporte. Vous avez mieux ? « Utiliser mon fichier » prend un GeoTIFF ou une grille ASCII : un MNT du LiDAR à 1 m, par exemple.</p>
-          <p>${W("rep-climb")} donne la dénivelée de chaque circuit de trois façons : <b>entre les postes</b> (la somme des montées nettes d'un poste au suivant),
+          <p>${W("rep-climb")} donne le dénivelé de chaque circuit de trois façons : <b>entre les postes</b> (la somme des montées nettes d'un poste au suivant),
             <b>le long des interpostes</b> (toutes les montées de la ligne droite) et <b>le long des itinéraires</b> (la règle de l'IOF : la montée de
             l'itinéraire le plus rapide). Cliquez l'en-tête de la colonne à reporter et cochez les circuits ; la valeur est arrondie à 5 m. Là où le modèle se
             trompe — un poste sous un pont, au pied d'une falaise —, tapez l'altitude du poste : elle compte alors partout. ${W("profile")} trace le profil du
@@ -1200,7 +1200,7 @@ export function build(X) {
           <ul class="mx-list">
             <li><b>Nom</b> et <b>catégories</b>, qui s'impriment en tête des définitions ;</li>
             <li><b>type</b> : normal (les postes dans l'ordre) ou <b>au score</b> (les postes dans n'importe quel ordre, chacun avec ses points) ou <b>par intervalles</b> (plusieurs sous-circuits, chacun avec son départ et son arrivée : outil Départ ou Arrivée après le dernier poste du sous-circuit, sans ligne ni longueur comptée entre une arrivée et le départ suivant) ;</li>
-            <li><b>dénivelée</b> et <b>longueur</b> : la longueur est calculée (le long des coudes), la dénivelée vient de ${W("rep-climb")} ou se tape ;</li>
+            <li><b>dénivelé</b> et <b>longueur</b> : la longueur est calculée (le long des coudes), le dénivelé vient de ${W("rep-climb")} ou se tape ;</li>
             <li><b>échelle d'impression</b> : une carte au 1:10 000 peut s'imprimer au 1:7 500 pour les jeunes ; cercles et numéros y prennent la taille que la norme prévoit (Carte › Symboles) ; elle se change aussi dans Circuits › Impression › Échelle ;</li>
             <li><b>définitions</b> en symboles, en texte ou les deux, et l'<b>étiquette</b> des postes : numéro d'ordre, code, ou les deux ;</li>
             <li>les <b>concurrents attendus</b>, pour la charge des postes.</li>
@@ -1244,7 +1244,7 @@ export function build(X) {
             <li>Un <b>second clic sur une case</b> ouvre les symboles de cette colonne ; tapez quelques lettres pour filtrer (« rav » donne « Ravine »). La colonne F
               accepte aussi la taille du détail (« 2 m », « 3 × 4 »).</li>
             <li><b>Au clavier</b>, la feuille choisie : ↑ ↓ changent de ligne, ← → de case, Entrée ou une lettre ouvre les symboles, Suppr vide la case.</li>
-            <li>Un clic sur la case du <b>code</b> le change ; sur le <b>titre</b>, change le titre de l'événement ; sur l'<b>en-tête</b> (longueur, dénivelée),
+            <li>Un clic sur la case du <b>code</b> le change ; sur le <b>titre</b>, change le titre de l'événement ; sur l'<b>en-tête</b> (longueur, dénivelé),
               ouvre les propriétés du circuit.</li>
             <li>La ligne de l'<b>arrivée</b> (et celles des passages obligatoires et de la remise de carte) donne le balisage jusqu'à l'arrivée : un clic choisit sa forme.</li>
             <li>Une <b>ligne de texte</b> avant ou après un poste (l'onglet Poste › Définitions, ou le clic droit sur le poste) ajoute une consigne (« Passage dans le village »).</li>
@@ -1332,7 +1332,7 @@ export function build(X) {
           <h2>Vérifier</h2>
           <p>L'onglet Vérifier donne, pour l'événement entier :</p>
           <ul class="mx-list">
-            <li><b>Résumé des circuits</b> : longueur, dénivelée, nombre de postes ;</li>
+            <li><b>Résumé des circuits</b> : longueur, dénivelé, nombre de postes ;</li>
             <li><b>Longueurs des interpostes</b>, circuit par circuit ;</li>
             <li><b>Références croisées</b> : quels circuits passent à quel poste ;</li>
             <li><b>Charge des postes et des interpostes</b> : le nombre de concurrents attendus à chaque poste, pour placer plusieurs boîtiers là où il le faut ;</li>
@@ -1341,13 +1341,13 @@ export function build(X) {
               traversent une zone interdite ou une limite infranchissable, qui passent dans le cercle d'un autre poste, allers-retours, interpostes trop courts, circuits qui partent du même départ vers le même premier poste ou dans presque la même direction.</li>
           </ul>
           <p>Le contrôle tourne tout seul après chaque changement : le nombre de problèmes trouvés s'affiche sur l'onglet Vérifier — en rouge, en orange quand il
-            ne reste que des rappels, une dénivelée pas encore renseignée par exemple —, et les premiers dans l'onglet même ; un clic ouvre le contrôle complet. Le
-            groupe « Circuit en cours » donne sa longueur, sa dénivelée, son nombre de postes, son échelle et ses concurrents attendus.</p>
-          <h3>Dénivelée et temps du vainqueur</h3>
-          <p>${W("rep-climb")} donne la dénivelée de chaque circuit d'après le modèle d'altitude — entre les postes, le long des interpostes ou le long des itinéraires (chapitre « Fonds et relief ») ; cochez les circuits pour la reporter dans leurs propriétés. ${W("rep-times")} donne, pour chaque circuit, le temps attendu du vainqueur, d'après les résultats des deux dernières
+            ne reste que des rappels, un dénivelé pas encore renseigné par exemple —, et les premiers dans l'onglet même ; un clic ouvre le contrôle complet. Le
+            groupe « Circuit en cours » donne sa longueur, son dénivelé, son nombre de postes, son échelle et ses concurrents attendus.</p>
+          <h3>Dénivelé et temps du vainqueur</h3>
+          <p>${W("rep-climb")} donne le dénivelé de chaque circuit d'après le modèle d'altitude — entre les postes, le long des interpostes ou le long des itinéraires (chapitre « Fonds et relief ») ; cochez les circuits pour le reporter dans leurs propriétés. ${W("rep-times")} donne, pour chaque circuit, le temps attendu du vainqueur, d'après les résultats des deux dernières
             saisons, et la longueur qui donne un temps visé (chapitre « Ses calculs »).</p>
           <p>La charge vient du nombre de concurrents de chaque circuit : ${W("load")} le reprend des inscriptions officielles quand la course y figure.</p>
-          <p>Le contrôle signale aussi : un circuit sans départ, sans arrivée ou sans dénivelée ; deux circuits identiques ; en sprint, des postes à moins de 25 m
+          <p>Le contrôle signale aussi : un circuit sans départ, sans arrivée ou sans dénivelé ; deux circuits identiques ; en sprint, des postes à moins de 25 m
             en ligne droite, à vérifier par le chemin de course ; les interpostes courus dans les deux sens ; une définition sans colonne D, ou deux éléments
             (D et E) sans croisement ni jonction pour dire comment ils se rencontrent ; un numéro de boîtier écrit deux fois ou égal au code d'un autre poste ;
             des cases de définitions hors des 5 à 7 mm de la norme. Les itinéraires, leur rapport et le profil : chapitre « Les itinéraires ».</p>
@@ -1368,9 +1368,9 @@ export function build(X) {
             <li>Sur la carte, les étiquettes donnent « longueur | montée | temps » : pour l'itinéraire principal, pour tous, ou aucune.</li>
             <li><b>L'allure</b> est celle du coureur attendu, en forêt courante et à plat : elle donne les temps, sans changer le choix des itinéraires.</li>
           </ul>
-          <h3>Longueur, dénivelée, supplément du sprint</h3>
+          <h3>Longueur, dénivelé, supplément du sprint</h3>
           <p>C'est à cela que servent d'abord les itinéraires. Le panneau résume le circuit : sa longueur par les itinéraires principaux, ce qu'elle ajoute à la
-            ligne droite, sa montée, son temps. « Reporter sur le circuit… » écrit la dénivelée dans les propriétés du circuit et, si vous le cochez, fait suivre
+            ligne droite, sa montée, son temps. « Reporter sur le circuit… » écrit le dénivelé dans les propriétés du circuit et, si vous le cochez, fait suivre
             sa longueur aux itinéraires : c'est la règle du sprint, où la longueur annoncée est celle de l'itinéraire idéal. Elle se met ensuite à jour
             d'elle-même. ${W("rep-routes")} donne le tout en un texte — chaque interposte avec ses itinéraires, chaque circuit avec son supplément —, à imprimer
             ou en CSV, et reporte tous les circuits d'un coup.</p>
@@ -1427,11 +1427,11 @@ export function build(X) {
               page de gestion (l'onglet « Analyse » de l'événement, dans Orga, où tout reste modifiable). Une nouvelle publication crée une autre analyse, ou met à jour, au choix, l'une de
               celles déjà publiées depuis l'événement (ses circuits et ses réglages remplacés, les traces partagées gardées) ; une compétition n'a qu'une analyse ;</li>
             <li><b>envoyer les circuits à « Résultats »</b> (${W("send-results")}) : un complément aux résultats, pas des résultats. Le fichier de résultats exporté
-              par le logiciel de chronométrage (MeOS, OE…) en IOF XML donne déjà la longueur, la dénivelée et les postes de chaque circuit : avec lui, cet envoi n'apporte
+              par le logiciel de chronométrage (MeOS, OE…) en IOF XML donne déjà la longueur, le dénivelé et les postes de chaque circuit : avec lui, cet envoi n'apporte
               rien. Il sert quand les résultats publiés viennent d'ailleurs — un PDF, liveresultat, WinSplits, O'Live, une page HTML sans en-tête de circuit — et n'ont
               pas ces informations. Les circuits du tracé (en IOF XML) sont alors rapprochés de ceux des résultats par leur nom (« Circuit A » = « A ») ou par leurs postes,
-              et seules les valeurs manquantes sont complétées, jamais les temps ni les places : la page de résultats de la course affiche la longueur et la dénivelée,
-              « Arena › Analyse » numérote les postes par leurs codes, et la dénivelée des courses passées sert aux estimations de temps du vainqueur des tracés à venir.
+              et seules les valeurs manquantes sont complétées, jamais les temps ni les places : la page de résultats de la course affiche la longueur et le dénivelé,
+              « Arena › Analyse » numérote les postes par leurs codes, et le dénivelé des courses passées sert aux estimations de temps du vainqueur des tracés à venir.
               Il faut un événement lié à une compétition, être membre du club organisateur et accepter la publication ; rien n'apparaît avant le lendemain de la course,
               et un nouvel envoi remplace le précédent ;</li>
             <li>lire le <b>bilan</b> (${W("rep-after")}) : pour chaque interposte, le meilleur temps et le temps médian, la part des coureurs qui s'y sont
@@ -1507,7 +1507,7 @@ export function build(X) {
           <p>${W("view-angles")} montre le virage à chaque poste (en rouge au-delà de 120°), ${W("view-nearest")} entoure les postes
             trop proches ; ${W("rep-controls")} donne chaque poste avec ses boîtiers et le poste le plus proche, ${W("trail-answer")} les
             bonnes réponses. Un interposte peut avoir plusieurs itinéraires (${W("routes-alt")}), la longueur prenant le plus court. Hors
-            de France, la dénivelée vient des tuiles de terrain ouvertes (SRTM, à 30 m environ).</p>
+            de France, le dénivelé vient des tuiles de terrain ouvertes (SRTM, à 30 m environ).</p>
           <h3>Mise en page et impression</h3>
           <p>Les objets spéciaux ajoutent l'<b>agrandissement</b> (un cadre qui montre une autre partie de la carte, agrandie, avec le
             circuit) et le <b>masque</b> (blanc, avec des trous). Le PDF des circuits ajoute : plusieurs circuits ou copies par feuille,
@@ -1537,8 +1537,8 @@ export function build(X) {
             vainqueur, en minutes par kilomètre, et son CN officiel 15 jours avant. Plus le CN est haut, plus l'allure est rapide : la relation est ajustée une
             fois pour toutes, et donne l'allure d'un vainqueur de CN donné. Par exemple, sur un même circuit, un vainqueur de CN 6 500 court à peu près 1,3 fois
             plus vite qu'un vainqueur de CN 3 000.</p>
-          <p>Les résultats officiels ne donnent pas la dénivelée des circuits ; les fichiers des organisateurs la donnent souvent (« Résultats »). Sur ces circuits, on compare le
-            temps du vainqueur à celui que son CN laisse attendre, selon la dénivelée par kilomètre : plus le circuit monte, plus le vainqueur met de temps.
+          <p>Les résultats officiels ne donnent pas le dénivelé des circuits ; les fichiers des organisateurs le donnent souvent (« Résultats »). Sur ces circuits, on compare le
+            temps du vainqueur à celui que son CN laisse attendre, selon le dénivelé par kilomètre : plus le circuit monte, plus le vainqueur met de temps.
             Pour ne pas se fier à quelques circuits, la mesure est rapprochée de la règle du kilomètre-effort (100 m de montée valent 1 km de plat, soit
             +10 % de temps pour 10 m de plus par kilomètre), d'autant plus qu'elle est imprécise. En longue distance, la mesure redonne cette règle ; en sprint,
             où l'on court vite et où chaque montée coûte davantage, elle est plus forte.</p>
@@ -1552,14 +1552,14 @@ export function build(X) {
           <p>Un poste peut être ramassé quand le dernier coureur de chaque circuit qui y passe l'a passé : son heure de départ, plus la distance jusqu'au poste
             à l'allure d'un coureur lent (15 min/km en forêt, 9 en sprint, en ligne droite), plus une marge. Les postes sont partagés entre les ramasseurs par
             secteur, et chacun les prend dans l'ordre où il peut les atteindre.</p>
-          <h3>Les itinéraires et la dénivelée</h3>
+          <h3>Les itinéraires et le dénivelé</h3>
           <p>Le calcul des itinéraires pose sur la carte une grille d'environ 1,5 m (1 m en sprint). Chaque case a une vitesse — celle de son terrain, en % de la
             forêt courante — et une altitude. Courir d'une case à la voisine coûte la distance divisée par la vitesse, plus la pente : un mètre de montée vaut
             8 m à plat. Loin des chemins, des ruisseaux et des limites nettes, la prudence ajoute jusqu'à 20 % : on y court moins vite parce qu'il faut lire.
             Franchir un talus ou une clôture coûte 10 secondes. L'itinéraire le plus rapide est le chemin de moindre coût ; les variantes sont les autres
             chemins vraiment différents, tant qu'ils ne sont pas 25 % plus lents. Le temps affiché est ce coût, sans la prudence, à l'allure donnée.</p>
           <p>La montée d'un itinéraire est lue sur le modèle d'altitude, un point tous les quelques mètres, lissée sur trois points pour que les petites bosses
-            du modèle ne s'additionnent pas : c'est le même chiffre dans le panneau, le rapport, le profil et « Dénivelée ».</p>
+            du modèle ne s'additionnent pas : c'est le même chiffre dans le panneau, le rapport, le profil et « Dénivelé ».</p>
         </section>`,
     };
     return buildChapters(CHAPTERS, CH, "principe");

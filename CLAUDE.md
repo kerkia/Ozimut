@@ -4208,12 +4208,12 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   need from the place's source (`trace/terrain.js loadGrid`, 120 000 nodes at most, 3 m at the finest), or the setter's own GeoTIFF / ESRI
   ASCII grid (`terrain.fileHeights`, the file's CRS or an EPSG code typed), kept with the event (R2 `tracer/<id>/dem`, « OZD1 »: a header
   and deflated Int16 row deltas, `GET|PUT|DELETE /api/tracer/<id>/dem`; in the .ozmt as `dem.ozd`); the climb, the profile, the routes,
-  the shading and the 3D view read it. « Dénivelée » (`rep-climb`, `climbDialog`): each course by three methods — between the controls
+  the shading and the 3D view read it. « Dénivelé » (`rep-climb`, `climbDialog`): each course by three methods — between the controls
   (net ascents; a control's height typed by hand, `control.z`, wins), along the legs, along the main routes (the IOF's rule) —, the column
   chosen by its heading, rounded to 5 m; « Profil » (`profileDialog`: the course with its controls marked, or the leg chosen with each of
   its routes). `profileOf` (a point every few metres, median then mean of three) is **the one measure of climb**: the analyzer stores a
   route's `up`/`down` from it (`analyzer.onRelief`), not from the engine's count cell by cell (56 m against 52 on the test course), so
-  the panel, the report, the profile and « Dénivelée » agree. **Route analyzer** (`tracer/analyzer.js`, `routedraw.js`; ribbon Vérifier ›
+  the panel, the report, the profile and « Dénivelé » agree. **Route analyzer** (`tracer/analyzer.js`, `routedraw.js`; ribbon Vérifier ›
   Itinéraires, act `routes`; the leg's contextual tab « Calculer les itinéraires », « Dessiner un itinéraire », « Profil »): the analyses'
   engine (`routeplan.planner`, as the tour) on a frame round the course (a cell ~1.5 m, ~1 m in sprint; 5 Mpx), an OCAD/Mapper map by its
   symbols, any other by its colours, the heights from the event's model, the setter's out-of-bounds areas and boundaries shown on the

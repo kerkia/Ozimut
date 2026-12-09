@@ -893,7 +893,7 @@ function issueRows(rep) {
     else if (id === "units") { for (const r of s.rows) out.push({ text: r.filter(Boolean).join(" · ") }); }
     else for (const r of s.rows) out.push({ text: r.filter(Boolean).join(" · "), warn: true });
   }
-  // « Circuit A : la dénivelée… »: the audit's sentences go on after a colon (« : » in French, ":" in English)
+  // « Circuit A : le dénivelé… »: the audit's sentences go on after a colon (« : » in French, ":" in English)
   for (const o of out) o.text = o.text.replace(/( ?:) ([A-ZÀ-Ý])(?=[a-zà-ÿ])/g, (m, p, c) => `${p} ${c.toLowerCase()}`);
   return out.sort((a, b) => (a.warn ? 1 : 0) - (b.warn ? 1 : 0));
 }

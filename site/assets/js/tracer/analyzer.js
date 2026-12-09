@@ -161,7 +161,7 @@ function simplify(pts, tol) {
   return pts.filter((_, i) => keep[i]);
 }
 const factsOf = (r) => ({ len: Math.round(r.len), up: Math.round((r.up || 0) * 10) / 10, down: Math.round((r.down || 0) * 10) / 10, t: Math.round(r.time * 10) / 10 });
-/** One measure of climb everywhere: the route's rise and fall read on the event's elevation model as the profile and « Dénivelée »
+/** One measure of climb everywhere: the route's rise and fall read on the event's elevation model as the profile and « Dénivelé »
  *  read them (relief.profileOf), in the place of the engine's own count cell by cell, which the ground's small bumps inflate.
  *  way: the whole route in map mm, its two controls included. */
 function onRelief(E, RL, m, way) {
@@ -198,7 +198,7 @@ export async function compute(E, scope = "course") {
   try {
     const pts = jobs.flatMap((j) => j.legs.flat()).map((id) => [ev.controls[id].x, ev.controls[id].y]);
     const P = await plannerFor(E, pts, say);
-    const RL = E.relief ? await import("./relief.js") : null;      // the climb of each route, read as « Dénivelée » reads it
+    const RL = E.relief ? await import("./relief.js") : null;      // the climb of each route, read as « Dénivelé » reads it
     const total = new Set(jobs.flatMap((j) => j.legs.map((l) => l.join(":")))).size;
     let done = 0;
     for (const job of jobs) {
