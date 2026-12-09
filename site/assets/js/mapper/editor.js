@@ -27,7 +27,8 @@ const KEYS = { "tool:pan": "H", "tool:select": "S", "tool:vertex": "V", "tool:dr
 
 /**
  * Open the editor in `container`. opts: { id (the map on the server, null for a file opened locally), card, role, doc (map.json),
- * version, source (the OCAD bytes or null), files ({ sha: { bytes, type } } when opened from a .ozmap), onClose, onStart, blank }.
+ * version, source (the OCAD bytes or null), files ({ sha: { bytes, type } } when opened from a .ozmap), onClose, onStart, onExit, blank }.
+ * onExit(): the ✕ at the top line's right end — the page closes the editor (saved) and shows the list of maps (owner, 2026-12-09).
  * blank: no map yet (the page opens the editor at once, its start screen over it, as the Tracer does — owner, 2026-11-07): nothing
  * saved, no team, every change and most commands lead to the start screen. onStart(kind, files): the start screen (pages/mapper.js).
  */
@@ -46,7 +47,6 @@ export async function openEditor(opts) {
   root.className = `tr-app mp-app${E.blank ? " mp-blank" : ""}${E.touch ? " mp-touch" : ""}`;
   root.innerHTML = `
     <div class="tr-top">
-      <button type="button" class="tr-icon" data-top="maps" title="${esc(t("map.top.maps"))}">${svg("folder", 18)}</button>
       <button type="button" class="tr-icon mp-drawer" data-top="left" title="${esc(t("map.left.title"))}">${svg("palette", 18)}</button>
       <span class="tr-title" id="mp-title"></span><span class="beta-tag alpha-tag" title="${esc(t("beta.mapper.note"))}">${esc(t("alpha.tag"))}</span>
       <span class="mp-save" id="mp-save" aria-live="polite"></span>
@@ -58,6 +58,7 @@ export async function openEditor(opts) {
       <button type="button" class="tr-icon mp-drawer" data-top="right" title="${esc(t("map.right.sel"))}">${svg("list", 18)}</button>
       <button type="button" class="tr-icon mp-rdisplay" id="mp-rdisplay" title="${esc(t("map.disp.tip"))}" aria-label="${esc(t("map.disp.tip"))}" aria-haspopup="menu">${svg("ribbon", 18)}</button>
       <span class="fw-btns" id="mp-fw"></span>
+      ${opts.onExit ? `<button type="button" class="btn btn-sm wl-exit" data-top="exit" title="${esc(t("map.top.exit"))}" aria-label="${esc(t("map.top.exit"))}">✕</button>` : ""}
     </div>
     <div class="tr-ribbon" id="mp-ribbon"></div>
     <div class="mp-main">
@@ -257,7 +258,7 @@ export async function openEditor(opts) {
     if (act === "undo" && !E.live.canUndo) return t("map.why.nothing");
     if (act === "redo" && !E.live.canRedo) return t("map.why.nothing");
     if ((act === "draft-accept" || act === "draft-reject" || act === "draft-acceptKind") && !E.doc.objects.some((o) => o.draft)) return t("map.why.noDraft");
-    if (/^(to-tracer|invite|members|version-save|versions|comments|photo|comment|sector)$/.test(act) && !E.id) return t("map.why.notSaved");
+    if (/^(invite|members|version-save|versions|comments|photo|comment|sector)$/.test(act) && !E.id) return t("map.why.notSaved");
     return "";
   };
   E.isOn = (act) => {
@@ -431,8 +432,9 @@ export async function openEditor(opts) {
   };
   const EXPORTS = [["print", [["export-pdf", ".pdf", "printer"], ["export-sep", ".pdf", "colors"]]],
     ["mapping", [["export-ocd", ".ocd", "export"], ["export-omap", ".omap", "export"], ["export-ozmap", ".ozmap", "save"]]],
-    ["geo", [["export-geotiff", ".png · .pgw · .prj", "map"], ["export-kmz", ".kmz", "globe"], ["export-png", ".png", "image"]]],
-    ["ozimut", [["to-tracer", "", "flag"], ["to-mymaps", "", "folder"]]]];
+    ["geo", [["export-geotiff", ".png · .pgw · .prj", "map"], ["export-kmz", ".kmz", "globe"], ["export-png", ".png", "image"]]]];
+  // (« Vers le tracé » and « Vers Mes cartes » left on 2026-12-09, owner: the course setter opens a Carto map from Compoz, and a map
+  // goes to « Mes cartes » from Carto's list of maps)
   const exportChooser = () => chooser(E, { title: t("map.exp.title"), sub: t("map.exp.sub"), last: "mapper-export",
     groups: EXPORTS.map(([g, list]) => ({ title: t(`map.exp.g.${g}`), items: list.map(([act, ext, icon]) => ({ act, ext, icon, label: t(`map.exp.${act}`), desc: t(`map.exp.${act}.d`) })) })) });
 
@@ -585,7 +587,7 @@ export async function openEditor(opts) {
   P.bindSearch(E, E.$("#mp-search"));
   root.querySelector(".tr-top").addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-act]"); if (b) E.act(b.dataset.act);
-    if (ev.target.closest("[data-top=maps]")) save(true).then(() => E.onStart("open"));
+    if (ev.target.closest("[data-top=exit]")) opts.onExit?.();
     const dr = ev.target.closest("[data-top=left],[data-top=right]");
     if (dr) { const k = `${dr.dataset.top}-open`; root.classList.toggle(k); root.classList.remove(k === "left-open" ? "right-open" : "left-open"); }
   });
@@ -665,6 +667,8 @@ export async function openEditor(opts) {
       catch (e) { E.dirty = true; throw e; }
       E.baseJSON = JSON.stringify(json);
       if (!E.dirty) saveState("saved");
+      thumbDue = true;
+      if (Date.now() - thumbAt > 3 * 60e3) makeThumb();
       if (Date.now() - (E._lastVersion || 0) > 30 * 60e3) { E._lastVersion = Date.now(); S.saveVersion(E.id, E.live.toJSON(), t("map.save.auto")).catch(() => {}); }
     } catch (e) {
       // a teammate saved since: their version and ours merged, object by object (collab.js), and saved on theirs
@@ -685,11 +689,28 @@ export async function openEditor(opts) {
     void force;
   }
   E.save = save;
+  // the picture Carto's list shows (pages/mapper.js, owner 2026-12-09): the print area (else everything drawn), 560 px at most,
+  // made by the editors; a map without one gets it a few seconds after it opens
+  let thumbAt = 0, thumbDue = false;
+  async function makeThumb() {
+    if (!E.id || E.readOnly || E.blank || !E.doc.objects.length) return;
+    thumbDue = false; thumbAt = Date.now();
+    try {
+      const r = E.doc.printArea || (() => { const b = E.live.bounds(); return [b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3]; })();
+      const w = r[2] - r[0], h = r[3] - r[1];
+      if (!(w > 0 && h > 0)) return;
+      const k = 560 / Math.max(w, h), c = E.view.render(r, Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k)), { print: true });
+      const blob = await new Promise((res) => c.toBlob((b) => (b && b.type === "image/webp" ? res(b) : c.toBlob(res, "image/jpeg", 0.82)), "image/webp", 0.8));
+      if (blob) await S.saveThumb(E.id, blob);
+    } catch (e) { /* the list draws its placeholder */ }
+  }
+  if (E.id && !E.readOnly && !opts.card?.thumb) setTimeout(() => { if (!E.closed) makeThumb(); }, 4000);
   // several mappers at once: presence, sectors, merged saves (collab.js); no lock on the whole map
   const takeLock = async () => C.start(E);
   E.close = async () => {
     E.closed = true;                                          // a wait for data (dataui.waitTown) stops
     await save(true);
+    if (thumbDue) await Promise.race([makeThumb(), new Promise((r) => setTimeout(r, 4000))]);
     C.stop(E);
     await E.field?.close?.();
     document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey);

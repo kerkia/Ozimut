@@ -948,6 +948,8 @@ export async function importPpen(E, preset = null) {
 }
 
 // ---- team, versions, encryption ----------------------------------------------------------------------------------------------
+/** The team's dialog, also from Compoz's list (pages/tracer.js gives it { meta, role, toast }). */
+export const teamDialog = (E) => team(E);
 async function team(E) {
   const meta = E.meta;
   const owner = E.role === "owner" || E.role === "setter";

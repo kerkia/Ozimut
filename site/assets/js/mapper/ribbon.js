@@ -56,7 +56,6 @@ export const TABS = [
   { id: "print", groups: [
     { id: "pdf", items: [B("export-pdf", "printer", true), B("export-sep", "colors", true), B("export-png", "image", true)] },
     { id: "files", items: [{ stack: [B("export-ocd", "export"), B("export-omap", "export"), B("export-ozmap", "save")] }, { stack: [B("export-kmz", "globe"), B("export-geotiff", "map")] }] },
-    { id: "send", items: [B("to-tracer", "flag", true), B("to-mymaps", "folder", true)] },
   ] },
   { id: "team", groups: [
     { id: "share", items: [B("invite", "team", true), B("members", "team", true), B("sector", "frame", true)] },

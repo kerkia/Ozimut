@@ -837,14 +837,13 @@ export function build(X) {
         ${slide("Carto", "Un mapa en el navegador", html`
           <p>${P("#/carto", "Carto")} dibuja y actualiza mapas de orientación en el navegador, como OCAD u OpenOrienteering Mapper: nada que instalar.
             Basta con una cuenta, sin activar Orga, en ordenador y en móvil. Todavía es una versión alfa, en construcción: guarda una copia de tus archivos.</p>
-          <p>La pantalla del mapa se abre enseguida, vacía, y encima tres opciones:</p>
+          <p>Carto se abre en la lista de tus mapas —los tuyos y aquellos de cuyo equipo formas parte—, cada uno con su vista previa, su escala, su equipo, la fecha de su última modificación y sus botones: Abrir, Renombrar, Equipo (sus miembros y los enlaces para invitar a alguien), «A Mis mapas» (una imagen del mapa, su zona de impresión a 300 ppp, en tu biblioteca «Mis mapas») y Eliminar, o Dejar el equipo en el mapa de otra persona. Un mapa se abre a pantalla completa; la ✕ arriba a la derecha lo guarda, lo cierra y vuelve a la lista. Un trazador toma el mapa desde ${SETTER_NAME} («Uno de mis mapas (Carto)»): no se envía desde aquí. Arriba de la lista:</p>
           ${list([
             html`<b>Mapa nuevo</b>: sprint o bosque, con el juego de símbolos de la IOF adecuado (ISSprOM 2019-2 o ISOM 2017-2), colocado en el lugar
               elegido —unas coordenadas o tu posición— en la cuadrícula del país. Su zona: una anchura y una altura en metros, siendo el lugar su centro o una de sus esquinas, o una zona dibujada (rectángulo o polígono) en OpenStreetMap tras buscar una dirección. Cuanto más pequeña, más rápidos el LiDAR y el plano urbano.`,
             html`<b>Importar un mapa</b>: un archivo OCAD (versiones 6 a 2018), OpenOrienteering Mapper (.omap, .xmap) u Ozimut (.ozmap). Guardado de
               nuevo en OCAD, el archivo conserva idéntico todo lo que no has modificado; lo que un formato no sabe conservar se indica al importar y
               al exportar.`,
-            html`<b>Abrir un mapa</b>: los tuyos y aquellos de cuyo equipo formas parte.`,
           ])}
           <p>La cinta sigue el trabajo: Dibujar, Editar, Fondos, Datos, Terreno, Comprobar, Maquetación, Imprimir, Equipo. Los símbolos están a la
             izquierda, dibujados como en el mapa. Dibujas en líneas rectas, en curvas o a mano alzada, ajustándote a los puntos y líneas cercanos;

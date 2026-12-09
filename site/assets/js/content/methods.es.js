@@ -908,12 +908,11 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="La pantalla del trazado, con sus zonas numeradas">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Evento", 'style="fill:var(--ink)"')}
-        <text x="112" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Entrenamiento</text>
+        <text x="12" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Entrenamiento</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BETA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
-        <rect x="470" y="7" width="176" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Buscar un comando", 'style="fill:var(--ink-3)"')}
-        ${txt(656, 22, "Guardado", 'style="fill:var(--good)"')}${icon("ribbon", 712, 9, 0.62)}${icon("fit", 734, 9, 0.62)}
+        <rect x="470" y="7" width="160" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Buscar un comando", 'style="fill:var(--ink-3)"')}
+        ${txt(636, 22, "Guardado", 'style="fill:var(--good)"')}${icon("ribbon", 692, 9, 0.62)}${icon("fit", 712, 9, 0.62)}<rect x="734" y="8" width="20" height="20" rx="5" fill="var(--surface-2)" stroke="${line}"/><text x="744" y="22.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">✕</text>
         <line x1="0" y1="35" x2="760" y2="35" stroke="${line}"/>
         <rect x="8" y="40" width="50" height="19" rx="5" fill="${P}"/><text x="33" y="53.5" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">Archivo</text>${tabs}
         <rect x="560" y="38" width="128" height="24" fill="color-mix(in srgb, ${P} 9%, var(--surface))"/><line x1="560" y1="38.5" x2="688" y2="38.5" stroke="${P}" stroke-width="3"/>
@@ -971,17 +970,14 @@ export function build(X) {
             <div class="mx-step"><b>Revisar</b>Longitudes, desnivel, controles demasiado cercanos, descripciones olvidadas: la pestaña Revisar.</div>
             <div class="mx-step"><b>Imprimir y exportar</b>Los PDF de los mapas y de las descripciones, los archivos para el cronometraje.</div>
           </div>
-          <h3>Las tres opciones</h3>
-          <p>Desde la pestaña «Trazado» de un evento, la página «Trazado» se abre directamente en su trazado. Abierta de otro modo (un enlace, una invitación), muestra enseguida la pantalla del trazado, vacía, y encima tres opciones:</p>
+          <h3>Tus trazados</h3>
+          <p>${SETTER_NAME} se abre en la lista de tus trazados —los que has creado o cuyo equipo te incluye—, cada uno con su vista previa (el mapa y todos sus controles), su fecha, el evento al que está vinculado, sus recorridos y controles, su mapa, su equipo y sus botones: Abrir, Renombrar, Equipo (sus miembros y los enlaces de invitación), Evento (el evento de Orga vinculado, para quien lo creó), Eliminar o Dejar el equipo. Un trazado cifrado no tiene vista previa: el servidor no debe ver ni el mapa ni los recorridos; su frase secreta se pide al abrirlo. Un trazado se abre a pantalla completa; la ✕ arriba a la derecha lo guarda, lo cierra y vuelve a la lista. Arriba de la lista:</p>
           <ul class="mx-list">
             <li><b>Nuevo trazado</b>: trazar los recorridos de una competición de tu club o de un entrenamiento. Hace falta el mapa.</li>
             <li><b>Importar un trazado</b>: retomar un trazado preparado en otro sitio, en otra cuenta, en otro club en Purple Pen o en OCAD. Hace falta un archivo
               Ozimut (.ozmt), que ya contiene el mapa, un archivo Purple Pen (.ppen) y el archivo de su mapa, o el archivo de recorridos de OCAD y el de su mapa.</li>
-            <li><b>Abrir un trazado</b>: uno de los que has creado o cuyo equipo te incluye, en la lista.</li>
           </ul>
-          <p>Los archivos que sueltes en esta pantalla eligen por ti: un mapa solo empieza un trazado nuevo, un .ozmt, un .ppen o un archivo OCAD con recorridos una importación. El menú
-            Archivo (Nuevo, Abrir, Importar) vuelve a mostrar estas tres opciones en cualquier momento; Esc las cierra. Un enlace que nombra un trazado lo abre
-            directamente.</p>
+          <p>Los archivos que sueltes en la lista eligen por ti: un mapa solo empieza un trazado nuevo, un .ozmt, un .ppen o un archivo OCAD con recorridos una importación. El menú Archivo del trazado (Nuevo, Abrir, Importar) vuelve a la lista con esa opción. Un enlace que nombra un trazado lo abre directamente. Un mapa hecho en Carto se toma en «Nuevo trazado», «Uno de mis mapas (Carto)».</p>
           <h3>Crear un trazado</h3>
           <p>«Nuevo trazado» pide:</p>
           <ul class="mx-list">
@@ -1098,9 +1094,9 @@ export function build(X) {
           <h2>La pantalla</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>La barra superior</b>«‹ Evento» vuelve a la página del evento en Orga, en su pestaña «Trazado»; el título;
+            <div class="mx-step"><b>La barra superior</b>El título;
               la barra de acceso rápido: deshacer, rehacer, el PDF del recorrido actual, la revisión del trazado, las propiedades del recorrido. A la derecha, la búsqueda de un comando, el estado del guardado, ▭ (la presentación de la
-              cinta), ⤢ (toda la ventana, donde se abre el trazado, con la cinta completa) y ↗ (una pestaña aparte).</div>
+              cinta), ⤢ (toda la ventana, donde se abre el trazado, con la cinta completa), ↗ (una pestaña aparte) y ✕ (guardar, cerrar y volver a la lista de tus trazados).</div>
             <div class="mx-step"><b>Las pestañas de la cinta</b>Archivo, y luego una pestaña por etapa del trabajo: Trazado, Recorridos, Mapa, Revisar, Imprimir, Equipo y
               carrera. Un número en Revisar: los problemas encontrados; en Equipo y carrera: los comentarios aún abiertos.</div>
             <div class="mx-step"><b>La cinta</b>Los comandos de la pestaña, por grupos: botones grandes para los más habituales, pequeños apilados de tres en tres,

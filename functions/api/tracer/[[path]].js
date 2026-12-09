@@ -39,6 +39,10 @@
 //                                            most); lent: the map lent to whoever joins by it (no print or export of the map)
 //   DELETE /api/tracer/<id>/invites?n=…      revoke one
 //   POST   /api/tracer/<id>/join             { token } -> { role, joined }: any signed-in account (but a demo one) joins the team
+//   POST   /api/tracer/<id>/leave            a member leaves the team (not the owner; a club group's organisers stay its group's)
+//   GET|PUT /api/tracer/<id>/thumb[?courses=&controls=]   the list's picture (owner, 2026-12-09: Compoz's list page), made by
+//                                            the editor, with the number of courses and controls; never for an encrypted course
+//                                            setting (the server would see the map and the courses: 409), dropped on encrypting
 // A team may also hold club groups (docs/clubs/design.md §1, `orgGroups: [{ org, role: "organiser" }]`, set by PUT { orgGroups }
 // by a member of that club): the club's organisers are setters, resolved at read time (_lib/orgs.js).
 // A club's map (docs/clubs/design.md §2, _lib/orgmaps.js): POST and PUT take `orgMap: { org, map, version }` (null clears it),
@@ -84,7 +88,9 @@ const LOCK_MS = 150e3;
 const summary = (m) => ({ id: m.id, kind: m.kind, title: m.title, date: m.date || "", race: m.race || "", event: m.event || "", eventName: m.event ? String(m.eventName || "").slice(0, 120) : "", orgClub: m.orgClub || "", owner: String(m.owner),
   ownerName: m.ownerName || "", tie: m.event ? m.tie || "ok" : "", team: m.team.filter((x) => x.lic).map((x) => x.lic).join(","),
   uids: m.team.filter((x) => x.uid).map((x) => x.uid).join(","), enc: m.encrypted ? "1" : "", priv: m.mapPrivate || m.orgMap ? "1" : "", updated: m.updated || "", version: String(m.version || 0),
-  groups: groupsText(m.orgGroups) });
+  groups: groupsText(m.orgGroups), th: m.encrypted ? "" : m.thumb || "", nt: String(m.team.length), nc: m.encrypted ? "" : String(m.counts?.courses ?? ""),
+  nk: m.encrypted ? "" : String(m.counts?.controls ?? ""), mn: String(m.map?.name || "").slice(0, 120), mf: m.orgMap ? "club" : m.cartoMap ? "carto" : m.map ? "file" : "",
+  fz: m.mapFrozen ? "1" : "", by: String(m.updatedBy || "").slice(0, 80) });
 async function loadMeta(env, id) {
   const o = await env.BUCKET.get(`${META}${id}.json`);
   if (!o) return null;
@@ -194,7 +200,9 @@ const inner = withUser(async (ctx, user) => {
         const mine = Number(m.owner) === user.id, member = (!!user.licence && (m.team || "").split(",").includes(String(user.licence)))
           || (m.uids || "").split(",").includes(String(user.id)) || (!!m.groups && inGroupsIndexed(await lazyRights(), m.groups));
         if (!mine && !member) continue;
-        out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race, event: m.event || "", eventName: m.eventName || "", tie: m.tie || "", ownerName: m.ownerName, mine, encrypted: !!m.enc, updated: m.updated });
+        out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race, event: m.event || "", eventName: m.eventName || "", tie: m.tie || "", ownerName: m.ownerName, mine, encrypted: !!m.enc, updated: m.updated,
+          thumb: m.th || "", team: (Number(m.nt) || 0) + 1, courses: m.nc === "" || m.nc == null ? null : Number(m.nc), controls: m.nk === "" || m.nk == null ? null : Number(m.nk),
+          mapName: m.mn || "", mapFrom: m.mf || "", frozen: m.fz === "1", updatedBy: m.by || "" });
       }
       out.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.updated || "").localeCompare(a.updated || ""));
       const url = new URL(request.url);
@@ -286,6 +294,39 @@ const inner = withUser(async (ctx, user) => {
   }
   if (!role) return json({ error: "forbidden" }, 403);
   const setterRole = role === "owner" || role === "setter";
+
+  // the list's picture (pages/tracer.js): the team's to read, its editors' to make; never an encrypted course setting's
+  if (sub === "thumb") {
+    if (method === "GET") {
+      const o = meta.encrypted ? null : await env.BUCKET.get(`${base}thumb`);
+      return o ? rawResponse(o, "image/webp", "private, max-age=604800") : json({ error: "not found" }, 404);
+    }
+    if (method === "PUT") {
+      if (!canEdit(role)) return json({ error: "forbidden" }, 403);
+      if (meta.encrypted) return json({ error: "encrypted" }, 409);
+      if (!(await allow(env, `trthumb:${user.id}`, 400, 86400))) return json({ error: "too many" }, 429);
+      const type = (request.headers.get("Content-Type") || "").split(";")[0].trim();
+      if (!/^image\/(webp|jpeg|png)$/.test(type)) return json({ error: "type" }, 400);
+      const err = await putRaw(env, request, `${base}thumb`, 600 * 1024);
+      if (err) return err;
+      const q = new URL(request.url).searchParams, n = (k) => (q.has(k) && Number.isFinite(Number(q.get(k))) ? Math.max(0, Math.min(9999, Number(q.get(k)) | 0)) : null);
+      meta.thumb = nowIso();
+      if (n("courses") != null) meta.counts = { courses: n("courses"), controls: n("controls") ?? 0 };
+      await saveMeta(env, meta);
+      return json({ ok: true, thumb: meta.thumb });
+    }
+    return json({ error: "method" }, 405);
+  }
+  // a member leaves (the owner deletes the course setting instead)
+  if (sub === "leave" && method === "POST") {
+    if (role === "owner") return json({ error: "owner" }, 409);
+    const before = meta.team.length;
+    meta.team = meta.team.filter((x) => !((x.uid && Number(x.uid) === user.id) || (x.lic && user.licence && String(x.lic) === String(user.licence))));
+    if (meta.team.length === before) return json({ error: "group" }, 409);
+    meta.updated = nowIso();
+    await saveMeta(env, meta);
+    return json({ ok: true });
+  }
 
   // the events its owner may tie it to: those whose team the owner is on, and the one holding its competition (any event can also
   // be named by its id: the event's address, given by its organisers)
@@ -447,6 +488,8 @@ const inner = withUser(async (ctx, user) => {
         const e = b.encrypted;
         meta.encrypted = e && typeof e.salt === "string" && typeof e.check === "string" && e.salt.length < 100 && e.check.length < 400
           ? { salt: e.salt, check: e.check, iter: Number(e.iter) || 250000 } : null;
+        // encrypted: the list's picture and figures go (the server must not see the map nor the courses)
+        if (meta.encrypted) { await env.BUCKET.delete(`${base}thumb`); delete meta.thumb; delete meta.counts; }
       }
       if (b.mapPrivate !== undefined) meta.mapPrivate = !!b.mapPrivate;
       if (b.orgMap !== undefined) {

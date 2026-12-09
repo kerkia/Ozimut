@@ -908,12 +908,11 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="The course-setting screen, its areas numbered">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Event", 'style="fill:var(--ink)"')}
-        <text x="112" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Training</text>
+        <text x="12" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Training</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BETA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
-        <rect x="470" y="7" width="176" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Search for a command", 'style="fill:var(--ink-3)"')}
-        ${txt(656, 22, "Saved", 'style="fill:var(--good)"')}${icon("ribbon", 712, 9, 0.62)}${icon("fit", 734, 9, 0.62)}
+        <rect x="470" y="7" width="160" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Search for a command", 'style="fill:var(--ink-3)"')}
+        ${txt(636, 22, "Saved", 'style="fill:var(--good)"')}${icon("ribbon", 692, 9, 0.62)}${icon("fit", 712, 9, 0.62)}<rect x="734" y="8" width="20" height="20" rx="5" fill="var(--surface-2)" stroke="${line}"/><text x="744" y="22.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">✕</text>
         <line x1="0" y1="35" x2="760" y2="35" stroke="${line}"/>
         <rect x="8" y="40" width="50" height="19" rx="5" fill="${P}"/><text x="33" y="53.5" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">File</text>${tabs}
         <rect x="560" y="38" width="128" height="24" fill="color-mix(in srgb, ${P} 9%, var(--surface))"/><line x1="560" y1="38.5" x2="688" y2="38.5" stroke="${P}" stroke-width="3"/>
@@ -971,17 +970,14 @@ export function build(X) {
             <div class="mx-step"><b>Check</b>Lengths, climb, controls too close together, forgotten descriptions: the Check tab.</div>
             <div class="mx-step"><b>Print and export</b>The PDFs of the maps and descriptions, the files for timing.</div>
           </div>
-          <h3>The three choices</h3>
-          <p>From an event's “Course setting” tab, the “Course setting” page opens straight on its course setting. Opened otherwise (a link, an invitation), it shows the course-setting screen straight away, empty, and over it three choices:</p>
+          <h3>Your course settings</h3>
+          <p>${SETTER_NAME} opens on the list of your course settings — those you created or whose team includes you —, each with its preview (the map and all its controls), its date, the event it is linked to, its courses and controls, its map, its team, and its buttons: Open, Rename, Team (its members and the invitation links), Event (the linked Orga event, for its creator), Delete, or Leave the team. An encrypted course setting has no preview: the server must see neither the map nor the courses; its passphrase is asked when it opens. A course setting opens in full window; the ✕ at the top right saves it, closes it and comes back to the list. At the top of the list:</p>
           <ul class="mx-list">
             <li><b>New course setting</b>: set the courses of a competition of your club or of a training session. You need the map.</li>
             <li><b>Import course setting</b>: take up a course setting prepared elsewhere, on another account, in another club in Purple Pen or in OCAD. You need an
               Ozimut file (.ozmt), which already holds the map, a Purple Pen file (.ppen) and its map file, or the OCAD course file and its map's.</li>
-            <li><b>Open course setting</b>: one of those you created or whose team includes you, from the list.</li>
           </ul>
-          <p>Files dropped on this screen choose for you: a map alone starts a new course setting, a .ozmt, a .ppen or an OCAD file holding courses an import. The
-            File menu (New, Open, Import) brings these three choices back at any time; Esc closes them. A link that names a course setting opens it
-            directly.</p>
+          <p>Files dropped on the list choose for you: a map alone starts a new course setting, a .ozmt, a .ppen or an OCAD file holding courses an import. The course setting's File menu (New, Open, Import) goes back to the list on that choice. A link that names a course setting opens it directly. A map made in Carto is taken in “New course setting”, “One of my maps (Carto)”.</p>
           <h3>Creating a course setting</h3>
           <p>“New course setting” asks for:</p>
           <ul class="mx-list">
@@ -1097,9 +1093,9 @@ export function build(X) {
           <h2>The screen</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>The top bar</b>“‹ Event” goes back to the event's page in Orga, on its “Course setting” tab; the title;
+            <div class="mx-step"><b>The top bar</b>The title;
               the quick-access bar: undo, redo, the PDF of the current course, the course setting audit, the course properties. On the right, the command search, the save status, ▭ (the
-              ribbon's display), ⤢ (full window, where course setting opens, with the full ribbon) and ↗ (a separate tab).</div>
+              ribbon's display), ⤢ (full window, where course setting opens, with the full ribbon), ↗ (a separate tab) and ✕ (save, close and go back to the list of your course settings).</div>
             <div class="mx-step"><b>The ribbon's tabs</b>File, then one tab per stage of the work: Course setting, Courses, Map, Check, Print, Team and
               race. A number on Check: the problems found; on Team and race: the comments still open.</div>
             <div class="mx-step"><b>The ribbon</b>The tab's commands, in groups: large buttons for the most common ones, small ones stacked in threes,

@@ -99,7 +99,72 @@ k("map.new.lidarTip", "Les nuages de points LiDAR ouverts (IGN LiDAR HD en Franc
 k("map.new.demByLidar", "Le LiDAR apporte ses propres courbes, plus précises : un seul jeu de courbes.", "The LiDAR brings its own, more precise contours: one set of contours only.", "Das LiDAR bringt eigene, genauere Höhenlinien mit: nur ein Satz Höhenlinien.", "El LiDAR trae sus propias curvas, más precisas: un solo juego de curvas.")
 
 # ---- top bar, view, status -------------------------------------------------------------------------------------------------
-k("map.top.maps", "Mes cartes à éditer", "My maps to edit", "Meine Karten zum Bearbeiten", "Mis mapas para editar")
+# ---- the list of maps (owner, 2026-12-09: Carto lands on it; the editor's ✕ comes back to it) ------------------------------------
+k("map.top.exit", "Fermer et revenir à mes cartes", "Close and go back to my maps", "Schließen und zurück zu meinen Karten", "Cerrar y volver a mis mapas")
+k("map.list.title", "Mes cartes Carto", "My Carto maps", "Meine Carto-Karten", "Mis mapas de Carto")
+k("map.list.lede", "Les cartes que vous dessinez ou mettez à jour, seul ou en équipe : ouvrez-en une, ou commencez-en une nouvelle.",
+  "The maps you draw or update, alone or as a team: open one, or start a new one.",
+  "Die Karten, die du allein oder im Team zeichnest oder aktualisierst: öffne eine oder beginne eine neue.",
+  "Los mapas que dibujas o actualizas, solo o en equipo: abre uno o empieza uno nuevo.")
+k("map.list.note", "Une carte s'ouvre en plein écran ; le « ✕ » en haut à droite la ferme et revient ici. Un traceur l'ouvre depuis {setter}, « Une de mes cartes (Carto) ».",
+  "A map opens in full window; the ✕ at the top right closes it and comes back here. A course setter opens it from {setter}, “One of my maps (Carto)”.",
+  "Eine Karte öffnet sich im Vollbild; das ✕ oben rechts schließt sie und kehrt hierher zurück. Ein Bahnleger öffnet sie in {setter} unter „Eine meiner Karten (Carto)“.",
+  "Un mapa se abre a pantalla completa; la « ✕ » arriba a la derecha lo cierra y vuelve aquí. Un trazador lo abre desde {setter}, « Uno de mis mapas (Carto) ».")
+k("map.list.import", "Importer un fichier", "Import a file", "Datei importieren", "Importar un archivo")
+k("map.list.drop", "Ou déposez ici un fichier OCAD (.ocd), OpenOrienteering Mapper (.omap, .xmap) ou Ozimut (.ozmap).",
+  "Or drop an OCAD (.ocd), OpenOrienteering Mapper (.omap, .xmap) or Ozimut (.ozmap) file here.",
+  "Oder lege hier eine OCAD- (.ocd), OpenOrienteering-Mapper- (.omap, .xmap) oder Ozimut-Datei (.ozmap) ab.",
+  "O suelta aquí un archivo OCAD (.ocd), OpenOrienteering Mapper (.omap, .xmap) u Ozimut (.ozmap).")
+k("map.list.search", "Chercher une carte", "Search a map", "Karte suchen", "Buscar un mapa")
+k("map.list.empty", "Aucune carte pour l'instant. Commencez-en une avec « Nouvelle carte », ou importez un fichier OCAD ou Mapper.",
+  "No map yet. Start one with “New map”, or import an OCAD or Mapper file.",
+  "Noch keine Karte. Beginne eine mit „Neue Karte“ oder importiere eine OCAD- oder Mapper-Datei.",
+  "Aún no hay ningún mapa. Empieza uno con « Mapa nuevo » o importa un archivo OCAD o Mapper.")
+k("map.list.noMatch", "Aucune carte ne correspond.", "No map matches.", "Keine Karte passt.", "Ningún mapa coincide.")
+k("map.list.offline", "Hors ligne : les cartes gardées sur cet appareil.", "Offline: the maps kept on this device.", "Offline: die auf diesem Gerät gespeicherten Karten.", "Sin conexión: los mapas guardados en este dispositivo.")
+k("map.list.err", "La liste n'a pas pu être lue : {error}", "The list could not be read: {error}", "Die Liste konnte nicht gelesen werden: {error}", "No se pudo leer la lista: {error}")
+k("map.list.team.one", "Équipe : vous seul", "Team: you alone", "Team: nur du", "Equipo: solo tú")
+k("map.list.team.other", "Équipe de {n} personnes", "Team of {n} people", "Team aus {n} Personen", "Equipo de {n} personas")
+k("map.list.alone", "Équipe : vous seul", "Team: you alone", "Team: nur du", "Equipo: solo tú")
+k("map.list.changed", "Modifiée le {date}", "Changed on {date}", "Geändert am {date}", "Modificado el {date}")
+k("map.list.changedBy", "Modifiée le {date} par {name}", "Changed on {date} by {name}", "Geändert am {date} von {name}", "Modificado el {date} por {name}")
+k("map.list.open", "Ouvrir", "Open", "Öffnen", "Abrir")
+k("map.list.rename", "Renommer", "Rename", "Umbenennen", "Renombrar")
+k("map.list.renameOk", "Renommer", "Rename", "Umbenennen", "Renombrar")
+k("map.list.nameShort", "Le nom doit avoir au moins 2 caractères.", "The name needs at least 2 characters.", "Der Name braucht mindestens 2 Zeichen.", "El nombre necesita al menos 2 caracteres.")
+k("map.list.notEditor", "Seuls la créatrice ou le créateur de la carte et ses cartographes peuvent la renommer.",
+  "Only the map's creator and its mappers can rename it.", "Nur wer die Karte angelegt hat und ihre Kartografen können sie umbenennen.",
+  "Solo quien creó el mapa y sus cartógrafos pueden renombrarlo.")
+k("map.list.teamBtn", "Équipe", "Team", "Team", "Equipo")
+k("map.list.teamTip", "Qui travaille sur cette carte, leurs rôles, et les liens pour inviter quelqu'un", "Who works on this map, their roles, and the links to invite someone",
+  "Wer an dieser Karte arbeitet, ihre Rollen und die Links, um jemanden einzuladen", "Quién trabaja en este mapa, sus funciones y los enlaces para invitar a alguien")
+k("map.list.toMyMaps", "Vers Mes cartes", "To My maps", "Zu Meine Karten", "A Mis mapas")
+k("map.list.toMyMapsTip", "Une image de la carte (sa zone d'impression, 300 dpi) dans votre bibliothèque « Mes cartes », pour y garder vos traces",
+  "An image of the map (its print area, 300 dpi) in your “My maps” library, to keep your tracks on it",
+  "Ein Bild der Karte (ihr Druckbereich, 300 dpi) in deiner Bibliothek „Meine Karten“, um deine Spuren darauf zu sammeln",
+  "Una imagen del mapa (su zona de impresión, 300 ppp) en tu biblioteca « Mis mapas », para guardar tus trazas en él")
+k("map.list.leave", "Quitter l'équipe", "Leave the team", "Team verlassen", "Dejar el equipo")
+k("map.list.leaveQ", "Quitter l'équipe de « {name} » ? Vous ne verrez plus cette carte, sauf si quelqu'un vous invite de nouveau.",
+  "Leave the team of “{name}”? You will no longer see this map, unless someone invites you again.",
+  "Das Team von „{name}“ verlassen? Du siehst diese Karte dann nicht mehr, außer jemand lädt dich erneut ein.",
+  "¿Dejar el equipo de « {name} »? Ya no verás este mapa, salvo que alguien vuelva a invitarte.")
+k("map.list.leaveGroup", "Vous êtes dans l'équipe comme cartographe de votre club : c'est le club qui vous y met.",
+  "You are on the team as a mapper of your club: it is the club that puts you there.",
+  "Du bist als Kartograf deines Vereins im Team: der Verein setzt dich dorthin.",
+  "Estás en el equipo como cartógrafo de tu club: es el club quien te pone ahí.")
+k("map.list.deleteQ", "Supprimer « {name} » pour toute l'équipe ? La carte, ses versions, commentaires et photos sont effacés ; c'est définitif.",
+  "Delete “{name}” for the whole team? The map, its versions, comments and photos are erased; this cannot be undone.",
+  "„{name}“ für das ganze Team löschen? Die Karte, ihre Versionen, Kommentare und Fotos werden gelöscht; das ist endgültig.",
+  "¿Eliminar « {name} » para todo el equipo? El mapa, sus versiones, comentarios y fotos se borran; es definitivo.")
+k("map.list.notMap", "« {name} » n'est pas un fichier de carte (OCAD, Mapper ou Ozimut).", "“{name}” is not a map file (OCAD, Mapper or Ozimut).",
+  "„{name}“ ist keine Kartendatei (OCAD, Mapper oder Ozimut).", "« {name} » no es un archivo de mapa (OCAD, Mapper u Ozimut).")
+k("map.list.notTeam", "Vous n'êtes pas dans l'équipe de cette carte. Demandez un lien d'invitation à un de ses cartographes.",
+  "You are not on this map's team. Ask one of its mappers for an invitation link.",
+  "Du bist nicht im Team dieser Karte. Bitte einen ihrer Kartografen um einen Einladungslink.",
+  "No estás en el equipo de este mapa. Pide un enlace de invitación a uno de sus cartógrafos.")
+k("map.list.gone", "Cette carte n'existe plus.", "This map no longer exists.", "Diese Karte existiert nicht mehr.", "Este mapa ya no existe.")
+k("map.team.inviteBtn", "Inviter quelqu'un…", "Invite someone…", "Jemanden einladen…", "Invitar a alguien…")
+
 k("map.top.search", "Rechercher une commande ou un symbole (Alt+Q)", "Search a command or a symbol (Alt+Q)", "Befehl oder Signatur suchen (Alt+Q)", "Buscar un comando o un símbolo (Alt+Q)")
 k("map.view.label", "La carte", "The map", "Die Karte", "El mapa")
 k("map.view.zoomIn", "Zoom avant", "Zoom in", "Vergrößern", "Acercar")
@@ -137,7 +202,7 @@ for key, v in {
   "draft": ("Brouillon", "Draft", "Entwurf", "Borrador"), "gps": ("GPS", "GPS", "GPS", "GPS"), "notes": ("Notes", "Notes", "Notizen", "Notas"),
   "offline": ("Hors ligne", "Offline", "Offline", "Sin conexión"), "checks": ("Contrôles", "Checks", "Prüfungen", "Controles"), "stats": ("Chiffres", "Figures", "Zahlen", "Cifras"),
   "frame": ("Cadre", "Frame", "Rahmen", "Marco"), "furniture": ("Éléments", "Elements", "Elemente", "Elementos"), "symbols": ("Symboles", "Symbols", "Signaturen", "Símbolos"),
-  "pdf": ("Imprimer", "Print", "Drucken", "Imprimir"), "files": ("Fichiers", "Files", "Dateien", "Archivos"), "send": ("Envoyer", "Send", "Senden", "Enviar"),
+  "pdf": ("Imprimer", "Print", "Drucken", "Imprimir"), "files": ("Fichiers", "Files", "Dateien", "Archivos"),
   "share": ("Partager", "Share", "Teilen", "Compartir"), "history2": ("Versions", "Versions", "Versionen", "Versiones"), "comments": ("Commentaires", "Comments", "Kommentare", "Comentarios"),
   "ctxShape": ("Forme", "Shape", "Form", "Forma"), "ctxSymbol": ("Symbole", "Symbol", "Signatur", "Símbolo"), "ctxText": ("Texte", "Text", "Text", "Texto"), "ctxDraft": ("Brouillon", "Draft", "Entwurf", "Borrador"),
   }.items(): k(f"map.grp.{key}", *v)
@@ -180,7 +245,6 @@ RIB = {
   "colors": ("Couleurs", "Colours", "Farben", "Colores"), "export-pdf": ("PDF", "PDF", "PDF", "PDF"), "export-png": ("Image", "Image", "Bild", "Imagen"),
   "export-ocd": ("OCAD", "OCAD", "OCAD", "OCAD"), "export-omap": ("OpenOrienteering Mapper", "OpenOrienteering Mapper", "OpenOrienteering Mapper", "OpenOrienteering Mapper"),
   "export-ozmap": ("Fichier Ozimut", "Ozimut file", "Ozimut-Datei", "Archivo Ozimut"), "export-kmz": ("KMZ", "KMZ", "KMZ", "KMZ"), "export-geotiff": ("Image géoréférencée", "Georeferenced image", "Georeferenziertes Bild", "Imagen georreferenciada"),
-  "to-tracer": ("Vers le tracé", "To course setting", "Zur Bahnlegung", "Al trazado"), "to-mymaps": ("Vers Mes cartes", "To My maps", "Zu Meine Karten", "A Mis mapas"),
   "invite": ("Inviter", "Invite", "Einladen", "Invitar"), "members": ("Membres", "Members", "Mitglieder", "Miembros"), "version-save": ("Enregistrer une version", "Save a version", "Version speichern", "Guardar una versión"),
   "versions": ("Versions", "Versions", "Versionen", "Versiones"), "comments": ("Commentaires", "Comments", "Kommentare", "Comentarios"),
   "file_new": ("Nouvelle carte", "New map", "Neue Karte", "Mapa nuevo"), "file_open": ("Ouvrir", "Open", "Öffnen", "Abrir"), "file_import": ("Importer", "Import", "Importieren", "Importar"),
@@ -203,7 +267,6 @@ k("map.exp.sub", "Chaque fichier, et à quoi il sert.", "Each file, and what it 
 k("map.exp.g.print", "Pour imprimer", "For printing", "Zum Drucken", "Para imprimir")
 k("map.exp.g.mapping", "Pour un logiciel de cartographie", "For mapping software", "Für eine Kartensoftware", "Para un programa de cartografía")
 k("map.exp.g.geo", "Géoréférencé, pour un SIG ou un GPS", "Georeferenced, for a GIS or a GPS", "Georeferenziert, für ein GIS oder ein GPS", "Georreferenciado, para un SIG o un GPS")
-k("map.exp.g.ozimut", "Dans Ozimut", "In Ozimut", "In Ozimut", "En Ozimut")
 k("map.exp.export-pdf", "PDF de la carte", "Map PDF", "Karten-PDF", "PDF del mapa")
 k("map.exp.export-pdf.d", "La carte en vectoriel, prête à imprimer, avec sa mise en page (zone d'impression, échelle, légende, logos).",
   "The map as vectors, ready to print, with its layout (print area, scale bar, legend, logos).",
@@ -244,16 +307,6 @@ k("map.exp.export-kmz.d", "La carte posée sur le globe, pour Google Earth, un G
   "The map laid on the globe, for Google Earth, a GPS or a running app.",
   "Die Karte auf dem Globus, für Google Earth, ein GPS oder eine Lauf-App.",
   "El mapa sobre el globo, para Google Earth, un GPS o una aplicación de carrera.")
-k("map.exp.to-tracer", "Vers le tracé", "To course setting", "Zur Bahnlegung", "Al trazado")
-k("map.exp.to-tracer.d", "Un nouvel événement du tracé sur cette carte, pour y tracer des circuits.",
-  "A new course-setting event on this map, to set courses on it.",
-  "Eine neue Bahnlegungs-Veranstaltung auf dieser Karte, um Bahnen zu legen.",
-  "Un nuevo evento de trazado sobre este mapa, para trazar recorridos.")
-k("map.exp.to-mymaps", "Vers Mes cartes", "To My maps", "Zu Meine Karten", "A Mis mapas")
-k("map.exp.to-mymaps.d", "Une image de la carte dans votre bibliothèque, pour y garder vos traces.",
-  "An image of the map in your library, to keep your tracks on it.",
-  "Ein Bild der Karte in deiner Bibliothek, um deine Spuren darauf zu sammeln.",
-  "Una imagen del mapa en tu biblioteca, para guardar tus trazas en él.")
 k("map.file.unknown", "Ce fichier n'est pas une carte qu'Ozimut sait lire (OCAD, OpenOrienteering Mapper, Ozimut).", "This file is not a map Ozimut can read (OCAD, OpenOrienteering Mapper, Ozimut).", "Diese Datei ist keine Karte, die Ozimut lesen kann (OCAD, OpenOrienteering Mapper, Ozimut).", "Este archivo no es un mapa que Ozimut sepa leer (OCAD, OpenOrienteering Mapper, Ozimut).")
 k("map.file.notOzmap", "Ce fichier n'est pas un fichier de carte Ozimut.", "This file is not an Ozimut map file.", "Diese Datei ist keine Ozimut-Kartendatei.", "Este archivo no es un archivo de mapa de Ozimut.")
 k("map.file.newer", "Ce fichier a été écrit par une version plus récente d'Ozimut : rechargez la page.", "This file was written by a newer version of Ozimut: reload the page.", "Diese Datei wurde von einer neueren Ozimut-Version geschrieben: Seite neu laden.", "Este archivo lo escribió una versión más reciente de Ozimut: recarga la página.")

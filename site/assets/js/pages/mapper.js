@@ -1,72 +1,188 @@
-// « Orga › Cartographier » (#/orga-carto; owner, 2026-11-06): drawing and updating orienteering maps in the browser, as OCAD
-// and OpenOrienteering Mapper do, with the Tracer's ribbon. As the Tracer (owner, 2026-11-07), the page opens the editor at once,
-// empty, and over it the start screen: a new map (sprint or forest, its place, the IOF's symbol set, open data to start from), a
-// map file (OCAD 6-2018, Mapper, Ozimut's .ozmap) imported, or one of one's maps (those one created or whose team one joined).
-// The editor's « Mes cartes » button and Fichier › Nouvelle / Ouvrir / Importer bring it back. A link naming a map (?id=) opens
-// it; with ?invite= the account joins its team first. The editor is mapper/editor.js; the document mapper/doc.js
-// (docs/mapper/model.md). The start screen has the Tracer's look (.tr-start).
+// Ozimut Carto (#/carto; « Orga › Cartographier » from 2026-11-06): drawing and updating orienteering maps in the browser, as
+// OCAD and OpenOrienteering Mapper do, with the Tracer's ribbon. Since 2026-12-09 (owner) the module lands on the list of one's
+// maps (those one created or whose team one joined: worklist.js) — each with its picture, its facts and what can be done with it
+// (open, rename, team, « Vers Mes cartes », delete or leave) —, « Nouvelle carte » and « Importer » on top, a map's file dropped
+// anywhere on it. A map opened (?id=) is the editor (mapper/editor.js), in full window; its ✕ comes back to the list, the map left
+// marked (?sel=). The browser's Back and Forward go between the two (the router's onQuery). With ?invite= the account joins the
+// map's team first; ?nouveau=1 and ?importer=1 open the list on that action (the editor's Fichier › Nouvelle / Importer). The
+// document is mapper/doc.js (docs/mapper/model.md).
 
-import { html, raw } from "../util.js";
+import { html } from "../util.js";
 import * as S from "../mapper/store.js";
 import { bindFull, leaveFull, inOwnTab, setFull } from "../fullwin.js";
 import { betaNotice } from "../beta.js";
 import { t, tn, locale } from "../mapper/lang.js";
-import { alertBox } from "../askbox.js";
+import { alertBox, confirmBox } from "../askbox.js";
+import { mountList, toast } from "../worklist.js";
 
-let pageMain = null, leaving = false, reopening = false, switching = false;
+let pageMain = null, leaving = false, reopening = false, switching = false, mode = null, notice = null, chain = Promise.resolve();
+let pendingFiles = null;                 // files dropped on the editor, to import from the list
 const when = (s) => (s ? new Date(s).toLocaleDateString(locale(), { dateStyle: "medium" }) : "");
-const listHash = () => (inOwnTab() ? "#/orga-carto?fen=1" : "#/orga-carto");
+/** The page's address: the list (sel: a map marked; nouveau / importer: an action), or a map (id). */
+const hashOf = (q = {}) => { const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== "")); if (inOwnTab()) p.set("fen", "1"); const s = p.toString(); return `#/carto${s ? `?${s}` : ""}`; };
 const isMapFile = (f) => /\.(ocd|omap|xmap|ozmap)$/i.test(f?.name || "");
+const MAP_ICON = `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M18 7v29M30 12v29" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
 
 export async function render(main, r) {
-  pageMain = main; leaving = false;
+  pageMain = main; leaving = false; mode = null; chain = Promise.resolve();
   bindFull();
-  if (inOwnTab()) setFull(true);
-  // the editor at once, empty; the beta notice over it; then the map a link names, else the start screen
-  const notice = betaNotice("mapper");
-  await openBlank();
-  // opened in full window, as the analyses (owner, 2026-12-09); ⤡ or Échap brings the site's bar back
-  if (!leaving) setFull(true);
-  notice.then(async () => {
-    if (leaving) return;
-    if (r.query.id && r.query.invite) { try { await S.join(r.query.id, r.query.invite); } catch (e) { toastErr(e); } history.replaceState(null, "", `#/orga-carto?id=${r.query.id}`); }
-    if (r.query.id) await openMap(r.query.id); else startScreen();
-  });
-  return { title: t("map.page.title"), cleanup: () => { leaving = true; closeStart(); window.__mapper?.close?.(); leaveFull(); } };
+  notice = betaNotice("mapper");
+  await show(r.query);
+  return { title: t("map.page.title"), onQuery: (q) => { show(q); },
+    cleanup: () => { leaving = true; window.__mapper?.close?.(); leaveFull(); } };
 }
 function toastErr(e) {
   const E = window.__mapper;
   if (E?.say) { E.say(e?.message || String(e), "bad"); return; }
-  const p = document.createElement("p"); p.className = "mp-err"; p.textContent = e?.message || String(e); pageMain?.prepend(p);
+  alertBox(e?.message || String(e));
 }
 
-// ---- the editor: empty, or a map; switching closes the open one first (saved) -----------------------------------------------
+// ---- the two views: the list, a map in the editor; one change at a time (a map's close saves it first) -----------------------
+function show(q) {
+  chain = chain.then(() => view(q)).catch((e) => toastErr(e));
+  return chain;
+}
+async function view(q) {
+  if (leaving) return;
+  if (q.id) {
+    if (mode === "editor" && window.__mapper?.id === q.id) return;
+    toEditor();
+    await notice;
+    if (q.invite) { try { await S.join(q.id, q.invite); } catch (e) { toastErr(e); } history.replaceState(null, "", hashOf({ id: q.id })); }
+    await openMap(q.id);
+    return;
+  }
+  await toList(q.sel || null);
+  await notice;
+  if (leaving || mode !== "list") return;
+  if (q.nouveau) { history.replaceState(null, "", hashOf({ sel: q.sel })); newMap(); }
+  else if (q.importer) { history.replaceState(null, "", hashOf({ sel: q.sel })); const f = pendingFiles; pendingFiles = null; importDialog(f); }
+}
+/** The editor's place: the whole window (as the analyses), the list gone. */
+function toEditor() {
+  mode = "editor";
+  setFull(true);
+  pageMain.innerHTML = html`<div class="boot"><div class="spinner"></div><p>${t("map.start.loading")}</p></div>`;
+}
+/** A map opened from the list (a card, a new map, an import): its address, then the editor. */
+function goEditor(id) {
+  history.pushState(null, "", hashOf({ id }));
+  toEditor();
+}
 async function closeEditor() {
   const E = window.__mapper;
   if (!E) return;
   switching = true;
   try { await E.close(); } finally { switching = false; }
 }
-async function openBlank() {
-  if (leaving) return;
-  const [{ openEditor: open }, D] = await Promise.all([import("../mapper/editor.js"), import("../mapper/doc.js")]);
+let list = null;
+async function toList(sel) {
   await closeEditor();
   if (leaving) return;
+  mode = "list";
+  if (!inOwnTab()) leaveFull();
   pageMain.innerHTML = "";
-  await open({ container: pageMain, blank: true, id: null, card: null, role: "viewer", doc: D.blank({ scale: 15000 }), version: 0, onStart, onClose });
+  list = mountList(pageMain, {
+    cls: "wl-carto", title: t("map.list.title"), lede: t("map.list.lede"), note: t("map.list.note"),
+    newLabel: t("map.start.newBtn"), importLabel: t("map.list.import"), importAccept: ".ocd,.omap,.xmap,.ozmap",
+    dropHint: t("map.list.drop"), searchPh: t("map.list.search"), loading: t("map.start.loading"), empty: html`${t("map.list.empty")}`,
+    noMatch: t("map.list.noMatch"), offline: t("map.list.offline"), placeholder: MAP_ICON, selected: sel,
+    load: async () => {
+      try { return { items: (await S.list()).maps }; }
+      catch (e) {
+        // without the network: the maps kept on this device (field.js)
+        const F = await import("../mapper/field.js");
+        const kept = await F.keptMaps().catch(() => []);
+        if (!kept.length) throw e;
+        return { items: kept.map((m) => ({ ...m, offline: true })), offline: true };
+      }
+    },
+    errText: (e) => t("map.list.err", { error: e?.message || String(e) }),
+    thumb: (m) => (m.thumb && !m.offline ? `api/mapper/${encodeURIComponent(m.id)}/thumb?v=${encodeURIComponent(m.thumb)}` : ""),
+    name: (m) => m.title || t("map.untitled"),
+    facts: (m) => [
+      [m.scale ? `1:${new Intl.NumberFormat(locale()).format(m.scale)}` : "", m.standard, m.objects ? tn("map.start.objects", m.objects) : ""].filter(Boolean).join(" · "),
+      m.mine === false ? t("map.start.shared", { name: m.ownerName || "" }) : m.team > 1 ? tn("map.list.team", m.team) : t("map.list.alone"),
+      m.updated ? (m.updatedBy ? t("map.list.changedBy", { date: when(m.updated), name: m.updatedBy }) : t("map.list.changed", { date: when(m.updated) })) : "",
+    ],
+    tags: (m) => (m.offline ? [{ text: t("map.start.offline") }] : []),
+    actions: (m) => [
+      { k: "open", label: t("map.list.open"), primary: true },
+      ...(m.offline ? [] : [
+        { k: "rename", label: t("map.list.rename") },
+        { k: "team", label: t("map.list.teamBtn"), tip: t("map.list.teamTip") },
+        { k: "mymaps", label: t("map.list.toMyMaps"), tip: t("map.list.toMyMapsTip") },
+        m.mine ? { k: "delete", label: t("map.start.delete"), danger: true } : { k: "leave", label: t("map.list.leave"), danger: true },
+      ]),
+    ],
+    onNew: () => newMap(),
+    onImport: (files) => { const f = files.find(isMapFile); if (f) importFile(f); else alertBox(t("map.list.notMap", { name: files[0]?.name || "" })); },
+    onAction: (k, m) => action(k, m),
+  });
 }
-/** The editor closed by itself (Fichier › Fermer): the empty editor and the start screen. */
+/** What a card's buttons do. */
+async function action(k, m) {
+  if (k === "open") { goEditor(m.id); return show({ id: m.id }); }
+  if (k === "rename") {
+    const { modal, field } = await import("../tracer/dialogs.js");
+    const v = await modal(null, { title: t("map.list.rename"), ok: t("map.list.renameOk"), body: field(t("map.new.name"), `<input name="title" required maxlength="140" value="${String(m.title || "").replace(/"/g, "&quot;")}">`),
+      validate: (o) => (o.title.trim().length < 2 ? t("map.list.nameShort") : null) });
+    if (!v) return;
+    try { await S.setCard(m.id, { title: v.title.trim() }); } catch (e) { alertBox(e.status === 403 ? t("map.list.notEditor") : t("map.list.err", { error: e.message })); return; }
+    return list?.refresh(m.id);
+  }
+  if (k === "team") {
+    // the team's dialogs, given what they need of an editor: the map and a way to say a word
+    const T = await import("../mapper/team.js");
+    await T.act({ id: m.id, say: (msg) => toast(msg) }, "members");
+    return list?.refresh(m.id);
+  }
+  if (k === "mymaps") {
+    const IO = await import("../mapper/io.js");
+    try { await IO.toMyMaps(m.id, m.title); } catch (e) { alertBox(t("map.list.err", { error: e.message })); }
+    return;
+  }
+  if (k === "delete") {
+    if (!(await confirmBox(t("map.list.deleteQ", { name: m.title || t("map.untitled") }), { ok: t("map.start.delete") }))) return;
+    try { await S.remove(m.id); } catch (e) { toastErr(e); return; }
+    return list?.refresh(null);
+  }
+  if (k === "leave") {
+    if (!(await confirmBox(t("map.list.leaveQ", { name: m.title || t("map.untitled") }), { ok: t("map.list.leave") }))) return;
+    try { await S.leaveTeam(m.id); } catch (e) { alertBox(e.code === "group" ? t("map.list.leaveGroup") : t("map.list.err", { error: e.message })); return; }
+    return list?.refresh(null);
+  }
+}
+/** Files to import when the list was opened from the editor's Fichier › Importer (no click to open the file picker with). */
+async function importDialog(files) {
+  if (files?.length) { const f = files.find(isMapFile); if (f) return importFile(f); }
+  const { modal, dropHtml, dropZone } = await import("../tracer/dialogs.js");
+  let got = null;
+  await modal(null, { title: t("map.start.import"), ok: null, cancel: t("map.dlg.cancel"), body: `<p>${t("map.start.importDesc")}</p>${dropHtml("mp-imp-drop", t("map.list.drop"), ".ocd,.omap,.xmap,.ozmap", false)}`,
+    onOpen: (f, done) => dropZone(f.querySelector("#mp-imp-drop"), (list2) => { got = list2.find(isMapFile) || null; if (got) done(null); else alertBox(t("map.list.notMap", { name: list2[0]?.name || "" })); }) });
+  if (got) importFile(got);
+}
+
+// ---- the editor's own ways out -------------------------------------------------------------------------------------------------
+/** ✕ in the editor: saved and closed, back to the list with this map marked. */
+function onExit() {
+  const id = window.__mapper?.id || null;
+  history.pushState(null, "", hashOf({ sel: id }));
+  show({ sel: id });
+}
+/** The editor closed by itself (Fichier › Fermer): the list. */
 function onClose() {
   if (leaving || switching || reopening) return;
-  history.replaceState(null, "", listHash());
-  openBlank().then(() => startScreen());
+  history.replaceState(null, "", hashOf({}));
+  show({});
 }
-/** The start screen's choices, from the editor (« Mes cartes », Fichier, files dropped on an empty editor). */
+/** The editor's Fichier › Nouvelle / Ouvrir / Importer, and map files dropped on it to import: the list, on that action. */
 function onStart(kind = "", arg = null) {
   if (kind === "reopen") { reopen(arg); return; }
-  const files = Array.isArray(arg) ? arg : null;
-  if (files?.length && kind === "import") { const f = files.find(isMapFile); if (f) { closeStart(); importFile(f); return; } }
-  startScreen(kind);
+  if (Array.isArray(arg) && arg.length) pendingFiles = arg;
+  const q = { sel: window.__mapper?.id || null, nouveau: kind === "new" ? "1" : null, importer: kind === "import" ? "1" : null };
+  history.pushState(null, "", hashOf(q));
+  show(q);
 }
 /** A version restored, or the teammate's save kept after a conflict: the editor opened again on it. */
 async function reopen(arg) {
@@ -78,99 +194,8 @@ async function reopen(arg) {
     await openEditor(arg.id, { doc: arg.doc, version: c2.map.version, source, isNew: !!arg.restored });
   } finally { reopening = false; }
 }
-/** After a dialog given up: the start screen again when no map is open. */
-const backToStart = () => { if (!leaving && window.__mapper?.blank && !document.querySelector(".tr-modal")) startScreen(); };
-
-// ---- the start screen: over the editor, the three ways in, each saying what it does and what it needs ------------------------
-function closeStart() {
-  const el = document.querySelector(".tr-start");
-  if (el) { el._off?.(); el.remove(); }
-}
-function startScreen(focus = "") {
-  const E = window.__mapper;
-  if (!E || leaving) return;
-  closeStart();
-  const el = document.createElement("div");
-  el.className = "tr-start mp-start";
-  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "mp-start-h");
-  const ico = (k) => `<span class="tr-start-ico" aria-hidden="true">${{ new: "＋", import: "⇩", open: "▤" }[k]}</span>`;
-  el.innerHTML = html`<div class="tr-start-box">
-    <div class="tr-start-head"><h2 id="mp-start-h">${t("map.start.q")}</h2>
-      <button type="button" class="tr-start-x" data-start-close title="${t("map.start.closeEsc")}" aria-label="${t("map.start.close")}">×</button></div>
-    <div class="tr-start-cards">
-      <section class="tr-start-card" data-k="new">
-        <h3>${raw(ico("new"))}${t("map.start.new")}</h3>
-        <p>${t("map.start.newDesc")}</p>
-        <p class="tr-start-need">${raw(t("map.start.newNeed"))}</p>
-        <button type="button" class="btn btn-primary" data-start="new">${t("map.start.newBtn")}</button>
-      </section>
-      <section class="tr-start-card" data-k="import">
-        <h3>${raw(ico("import"))}${t("map.start.import")}</h3>
-        <p>${t("map.start.importDesc")}</p>
-        <p class="tr-start-need">${raw(t("map.start.importNeed"))}</p>
-        <button type="button" class="btn" data-start="import">${t("map.start.importBtn")}</button>
-        <input type="file" id="mp-file" accept=".ocd,.omap,.xmap,.ozmap" hidden>
-      </section>
-      <section class="tr-start-card tr-start-open" data-k="open">
-        <h3>${raw(ico("open"))}${t("map.start.open")}</h3>
-        <p>${t("map.start.openDesc")}</p>
-        <div class="tr-start-list" id="mp-list"><div class="muted">${t("map.start.loading")}</div></div>
-      </section>
-    </div>
-    <p class="tr-start-foot">${t("map.start.foot")}</p>
-  </div>`;
-  E.root.appendChild(el);
-  const input = el.querySelector("#mp-file");
-  input.addEventListener("change", () => { const f = input.files[0]; if (f) { closeStart(); importFile(f); } });
-  el.querySelector("[data-start=new]").addEventListener("click", () => { closeStart(); newMap(); });
-  el.querySelector("[data-start=import]").addEventListener("click", () => input.click());
-  el.querySelector("[data-start-close]").addEventListener("click", closeStart);
-  el.addEventListener("pointerdown", (e) => { if (e.target === el) closeStart(); });
-  const onKey = (e) => { if (e.key === "Escape" && !document.querySelector(".tr-modal")) { e.stopPropagation(); e.preventDefault(); closeStart(); } };
-  document.addEventListener("keydown", onKey, true);
-  el._off = () => document.removeEventListener("keydown", onKey, true);
-  // a map's file dropped on it: imported
-  el.addEventListener("dragover", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); e.stopPropagation(); el.classList.add("over"); } });
-  el.addEventListener("dragleave", (e) => { if (e.target === el) el.classList.remove("over"); });
-  el.addEventListener("drop", (e) => {
-    el.classList.remove("over");
-    if (!e.dataTransfer?.files?.length) return;
-    e.preventDefault(); e.stopPropagation();
-    const f = [...e.dataTransfer.files].find(isMapFile);
-    if (f) { closeStart(); importFile(f); } else el.querySelector('[data-k="import"]')?.classList.add("focus");
-  });
-  if (focus) el.querySelector(`[data-k="${focus}"]`)?.classList.add("focus");
-  // as the Tracer's: the card asked for (Fichier › Nouvelle carte / Importer) marked and focused, nothing opened before a click
-  (el.querySelector(`[data-k="${focus}"] button`) || el.querySelector("[data-start='new']"))?.focus({ preventScroll: true });
-  fillList(el);
-}
-async function fillList(el) {
-  const box = el.querySelector("#mp-list");
-  let maps = [];
-  try { maps = (await S.list()).maps; }
-  catch (e) { const F = await import("../mapper/field.js"); maps = await F.keptMaps().catch(() => []); }
-  if (!document.contains(box)) return;
-  const openId = window.__mapper?.blank ? null : window.__mapper?.id;
-  box.innerHTML = maps.length ? html`<ul>${maps.map((m) => html`<li><button type="button" data-open="${m.id}" ${raw(m.id === openId ? 'aria-current="true"' : "")}>
-      <span class="tr-start-t">${m.title || t("map.untitled")}</span>
-      <span class="tr-start-m">${[m.scale ? `1:${new Intl.NumberFormat(locale()).format(m.scale)}` : "", m.standard, m.objects ? tn("map.start.objects", m.objects) : "", m.mine === false ? t("map.start.shared", { name: m.ownerName || "" }) : "", m.offline ? t("map.start.offline") : "", when(m.updated), m.id === openId ? t("map.start.tagOpen") : ""].filter(Boolean).join(" · ")}</span>
-    </button>${m.mine ? html`<button type="button" class="tr-start-del" data-del="${m.id}" title="${t("map.start.delete")}" aria-label="${t("map.start.delete")}">🗑</button>` : ""}</li>`)}</ul>`
-    : html`<div class="muted">${t("map.start.none")}</div>`;
-  box.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
-    closeStart();
-    if (b.dataset.open === openId) return;
-    history.replaceState(null, "", `#/orga-carto?id=${b.dataset.open}${inOwnTab() ? "&fen=1" : ""}`);
-    openMap(b.dataset.open);
-  }));
-  box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", async () => {
-    const { modal } = await import("../tracer/dialogs.js");
-    const ok = await modal(null, { title: t("map.start.delete"), body: `<p>${t("map.start.deleteQ")}</p>`, ok: t("map.start.delete") });
-    if (!ok) return;
-    try { await S.remove(b.dataset.del); } catch (e) { toastErr(e); return; }
-    if (b.dataset.del === openId) { history.replaceState(null, "", listHash()); await openBlank(); startScreen("open"); return; }
-    fillList(el);
-  }));
-}
+/** A dialog given up, or a creation refused: nothing to do, the list is still there. */
+const backToStart = () => {};
 
 // ---- a new map ------------------------------------------------------------------------------------------------------------------
 async function newMap() {
@@ -280,7 +305,7 @@ async function newMap() {
   if (place) doc.realWorld = await realWorldAt(place, scale);
   const id = await createMap({ title: v.title, scale, standard, place: place ? { lat: place[0], lon: place[1] } : null });
   if (!id) return;
-  history.pushState(null, "", `#/orga-carto?id=${id}`);
+  goEditor(id);
   const E = await openEditor(id, { doc, version: 0, isNew: true });
   if (place && E) {
     const hw = (area.w * 1000) / scale / 2, hh = (area.h * 1000) / scale / 2;   // the area's half width and height, map mm
@@ -385,7 +410,7 @@ async function importFile(file) {
   if (!id) return;
   if (source) { await S.saveSource(id, source); await S.setCard(id, { source: { name: file.name, kind: "ocad", version: doc.ocad?.version || 0 } }); }
   for (const [sha, f] of Object.entries(files || {})) await S.saveFile(id, f.bytes, f.type || "application/octet-stream").catch(() => {});
-  history.pushState(null, "", `#/orga-carto?id=${id}`);
+  goEditor(id);
   const E = await openEditor(id, { doc, version: 0, source, isNew: true });
   if (E && doc.omap?.losses?.length) IO.sayLosses(E, doc.omap.losses);
 }
@@ -405,23 +430,22 @@ async function openMap(id) {
     // without the network: this device's copy
     const F = await import("../mapper/field.js");
     const kept = await F.keptMap(id);
-    if (!kept) { toastErr(e); history.replaceState(null, "", listHash()); startScreen(); return; }
+    if (!kept) { await alertBox(e?.status === 403 ? t("map.list.notTeam") : e?.status === 404 ? t("map.list.gone") : e?.message || String(e)); history.replaceState(null, "", hashOf({})); show({}); return; }
     const pend = await F.pendingOf(id);
     card = { map: kept.card?.map || kept.card, role: kept.role }; doc = pend?.doc || kept.doc; version = pend?.base ?? kept.version; source = kept.source;
     return openEditor(id, { doc, version, source, card, role: kept.role, files: kept.files, offline: true });
   }
-  if (!doc) { toastErr(new Error(t("map.page.empty"))); history.replaceState(null, "", listHash()); startScreen(); return; }
+  if (!doc) { await alertBox(t("map.page.empty")); history.replaceState(null, "", hashOf({})); show({}); return; }
   return openEditor(id, { doc, version, source, card });
 }
 async function openEditor(id, { doc, version, source = null, card = null, role = null, files = {}, isNew = false }) {
   if (leaving) return null;
   const { openEditor: open } = await import("../mapper/editor.js");
-  closeStart();
   await closeEditor();
   if (leaving) return null;
   pageMain.innerHTML = "";
   const c = card || (await S.card(id).catch(() => null));
-  const E = await open({ container: pageMain, id, card: c?.map || null, role: role || c?.role || "owner", doc, version, source, files, isNew, onClose, onStart });
+  const E = await open({ container: pageMain, id, card: c?.map || null, role: role || c?.role || "owner", doc, version, source, files, isNew, onClose, onStart, onExit });
   // a town map asked for before the page was left (« Plan de ville »): taken up again
   if (E && id && !isNew) import("../mapper/dataui.js").then((D) => D.resumeTown(E)).catch(() => {});
   return E;

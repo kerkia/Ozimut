@@ -835,14 +835,13 @@ export function build(X) {
           <p>${P("#/carto", "Carto")} dessine et met à jour les cartes de course d'orientation dans le navigateur, comme OCAD ou OpenOrienteering
             Mapper : rien à installer. Il suffit d'un compte, sans activer Orga, sur ordinateur comme sur téléphone. C'est encore une version alpha, en construction :
             gardez une copie de vos fichiers.</p>
-          <p>L'écran de la carte s'ouvre tout de suite, vide, et par-dessus trois choix :</p>
+          <p>Carto s'ouvre sur la liste de vos cartes — les vôtres, et celles dont l'équipe vous compte —, chacune avec son aperçu, son échelle, son équipe, la date de sa dernière modification et ses boutons : Ouvrir, Renommer, Équipe (ses membres et les liens pour inviter quelqu'un), « Vers Mes cartes » (une image de la carte, sa zone d'impression à 300 dpi, dans votre bibliothèque « Mes cartes ») et Supprimer, ou Quitter l'équipe pour une carte d'un autre. Une carte s'ouvre en plein écran ; le ✕ en haut à droite l'enregistre, la ferme et revient à la liste. Un traceur prend la carte depuis ${SETTER_NAME} (« Une de mes cartes (Carto) ») : elle ne s'envoie pas d'ici. En haut de la liste :</p>
           ${list([
             html`<b>Nouvelle carte</b> : sprint ou forêt, avec le jeu de symboles de l'IOF qui convient (ISSprOM 2019-2 ou ISOM 2017-2), placée à
               l'endroit choisi — des coordonnées ou votre position — dans le quadrillage du pays. Sa zone : une largeur et une hauteur en mètres, le lieu étant son milieu ou l'un de ses coins, ou une zone dessinée (rectangle ou polygone) sur OpenStreetMap après une recherche d'adresse. Plus elle est petite, plus le LiDAR et le plan de ville vont vite.`,
             html`<b>Importer une carte</b> : un fichier OCAD (versions 6 à 2018), OpenOrienteering Mapper (.omap, .xmap) ou Ozimut (.ozmap).
               Réenregistré en OCAD, le fichier garde à l'identique tout ce que vous n'avez pas modifié ; ce qu'un format ne sait pas garder est dit à
               l'import et à l'export.`,
-            html`<b>Ouvrir une carte</b> : les vôtres, et celles dont l'équipe vous compte.`,
           ])}
           <p>Le ruban suit le travail : Dessiner, Modifier, Fonds, Données, Terrain, Vérifier, Mise en page, Imprimer, Équipe. Les symboles sont à
             gauche, dessinés comme sur la carte. On dessine en lignes droites, en courbes ou à main levée, accroché aux points et aux lignes voisins ;

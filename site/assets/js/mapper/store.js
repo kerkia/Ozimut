@@ -88,6 +88,8 @@ export const invites = (id) => api(`/${id}/invites`);
 export const invite = (id, role, days) => api(`/${id}/invites`, { method: "POST", body: { role, days } });
 export const revoke = (id, n) => api(`/${id}/invites?n=${n}`, { method: "DELETE" });
 export const join = (id, token) => api(`/${id}/join`, { method: "POST", body: { token } });
+export const leaveTeam = (id) => api(`/${id}/leave`, { method: "POST", body: {} });
+export const saveThumb = (id, blob) => api(`/${id}/thumb`, { method: "PUT", body: blob, type: blob.type || "image/webp" });
 export async function comments(id) { const d = await api(`/${id}/comments`); return Array.isArray(d) ? d : d?.list || []; }
 export const saveComments = (id, list) => api(`/${id}/comments`, { method: "PUT", body: { list } });
 export const savePhoto = (id, pid, blob) => api(`/${id}/photo/${pid}`, { method: "PUT", body: blob, type: "image/jpeg" });

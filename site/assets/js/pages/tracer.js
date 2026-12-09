@@ -1,13 +1,15 @@
-// « Organisation › Tracer » (#/tracer): course setting in the browser, as Purple Pen does it (owner, 2026-10-15). The
-// editor (tracer/editor.js) opens at once, empty, drawn in the page under the site's menus as the analyses are, and a start
-// screen over it offers the three ways in (owner, 2026-10-17): a new event (a competition of one's club from the agenda, or a
-// training) with its map (an OCAD or Mapper file, a PDF or an image); an event imported from an Ozimut file (.ozmt, or .ocnt before 2026-10-19, which holds
-// its map) or a Purple Pen file (.ppen) with its map; or one of one's events (those one created or whose team one belongs
-// to). « Événements » in the editor, and the Fichier menu, bring the start screen back. « ⤢ » the whole window (Échap or « ⤡ »
-// back), « ↗ » a tab of its own (?fen=1; fullwin.js). A link naming an event (?id=) opens it straight away.
-// Courses stay secret: only the event's team opens it (functions/api/tracer).
+// Compoz (#/tracer; « Organisation › Tracer » from 2026-10-15): course setting in the browser, as Purple Pen does it. Since
+// 2026-12-09 (owner) the module lands on the list of one's course settings (those one created or whose team one belongs to:
+// worklist.js) — each with its picture, its facts (its event, courses, map, team) and what can be done with it (open, rename,
+// team, the event it is tied to, delete or leave) —, « Nouveau tracé » (a name and a map: a file, a club's map, one of one's
+// Carto maps) and « Importer » (an Ozimut file .ozmt or .ocnt, a Purple Pen file .ppen, an OCAD course setting, an IOF XML, with
+// their map) on top, files dropped anywhere on it. One opened (?id=) is the editor (tracer/editor.js) in full window; its ✕ comes
+// back to the list, the one left marked (?sel=); the browser's Back and Forward go between the two (the router's onQuery). « ↗ »
+// moves one to a tab of its own (?fen=1; fullwin.js). ?nouveau=1 and ?importer=1 open the list on that action (the editor's
+// Fichier menu, Orga's links with ?ev=). Courses stay secret: only the team opens one (functions/api/tracer), and an encrypted
+// one has no picture on the list.
 
-import { html, raw, fmtDate } from "../util.js";
+import { html, fmtDate } from "../util.js";
 import * as auth from "../auth.js";
 import * as S from "../tracer/store.js";
 import * as M from "../tracer/model.js";
@@ -22,9 +24,10 @@ import { bindFull, setFull, leaveFull, inOwnTab } from "../fullwin.js";
 import { betaNotice } from "../beta.js";
 import { t, tn, lang, locale } from "../tracer/lang.js";
 import { bindPicker, sourceOf } from "../orgmapuse.js";
+import { confirmBox } from "../askbox.js";
+import { mountList, toast } from "../worklist.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
-const listHash = () => (inOwnTab() ? "#/tracer?fen=1" : "#/tracer");
 let current = null, pageMain = null, leaving = false;
 
 // the event of Orga the page was opened from (its « Tracé » tab, ?ev=<id>; owner, 2026-11-12): a new course setting is that
@@ -50,32 +53,57 @@ async function loadOrgaEvent(id) {
 }
 
 export async function render(main, r) {
-  pageMain = main; leaving = false;
-  forEvent = r.query.ev ? await loadOrgaEvent(r.query.ev) : null;
+  pageMain = main; leaving = false; mode = null; chain = Promise.resolve();
   bindFull();
-  setFull(true);                                         // opened in full window, as the analyses (owner, 2026-12-09)
-  // the editor at once, empty; the beta notice over it (beta.js; owner, 2026-10-16); then the event a link names, else the start screen
-  const notice = betaNotice("tracer");
-  await openBlank();
-  notice.then(async () => {
-    if (leaving) return;
-    if (r.query.id && r.query.invite) await joinByInvite(r.query.id, r.query.invite);
-    if (r.query.id) openEvent(r.query.id);
-    else if (forEvent && r.query.nouveau) choose("new");
-    else if (forEvent && r.query.importer) choose("import");
-    else if (forEvent?.analysis && r.query.depuis === "analyse") analysisFiles(forEvent.analysis).then((f) => choose("import", f))
-      .catch((e) => { alertBox(t("trc.page.fromAnalysisErr", { err: e.code || e.message })); startScreen(); });        // Orga's « Importer les fichiers des circuits »
-    // a map handed over by Cartographier (« Créer un événement du tracé sur cette carte »): a new event on it (pwa.js inbox)
-    else if (r.query.recu) import("../pwa.js").then((m) => m.takeInbox()).then((f) => {
-      cartoFrom = r.query.carto && f.length ? { id: r.query.carto, version: Number(r.query.cv) || 0, name: f[0].name } : null;
-      return f.length ? choose("new", f) : startScreen();
-    }).catch(() => startScreen());
-    else startScreen();
-  });
-  return { title: t("trc.page.title"), cleanup: () => { leaving = true; document.querySelector(".tr-start")?.remove(); window.__tracer?.close?.(); leaveFull(); } };
+  // the beta notice once; the list or the course setting the address names (owner, 2026-12-09: the module lands on its list)
+  notice = betaNotice("tracer");
+  await show(r.query);
+  return { title: t("trc.page.title"), onQuery: (q) => { show(q); },
+    cleanup: () => { leaving = true; window.__tracer?.close?.(); leaveFull(); } };
 }
 
-// ---- the editor: empty, or an event; switching closes the open one first (saved, its lock released) ---------------------------
+// ---- the two views: the list of one's course settings, one in the editor; one change at a time (closing saves first) ----------
+let mode = null, notice = null, chain = Promise.resolve(), pendingFiles = null, list = null;
+const hashOf = (q = {}) => { const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v != null && v !== "")); if (inOwnTab()) p.set("fen", "1"); const s = p.toString(); return `#/tracer${s ? `?${s}` : ""}`; };
+const listHash = () => hashOf({});
+function show(q) {
+  chain = chain.then(() => view(q)).catch((e) => alertBox(e?.message || String(e)));
+  return chain;
+}
+async function view(q) {
+  if (leaving) return;
+  if (q.ev) forEvent = await loadOrgaEvent(q.ev);
+  if (q.id) {
+    if (mode === "editor" && window.__tracer && !window.__tracer.blank && window.__tracer.meta?.id === q.id) return;
+    toEditor();
+    await notice;
+    if (q.invite) await joinByInvite(q.id, q.invite);
+    await openEvent(q.id);
+    return;
+  }
+  await toList(q.sel || null);
+  await notice;
+  if (leaving || mode !== "list") return;
+  const quiet = () => history.replaceState(null, "", hashOf({ sel: q.sel }));
+  if (q.nouveau) { quiet(); choose("new", takePending()); }
+  else if (q.importer) { quiet(); choose("import", takePending()); }
+  // Orga's « Importer les fichiers des circuits » of an event's analysis (its OCAD files, kept with it)
+  else if (forEvent?.analysis && q.depuis === "analyse") { quiet(); analysisFiles(forEvent.analysis).then((f) => choose("import", f)).catch((e) => alertBox(t("trc.page.fromAnalysisErr", { err: e.code || e.message }))); }
+  // files handed over (the phone's share sheet, an app's « Ouvrir avec »: pwa.js inbox): a new course setting on them
+  else if (q.recu) { quiet(); import("../pwa.js").then((m) => m.takeInbox()).then((f) => { if (f.length) choose("new", f); }).catch(() => {}); }
+}
+const takePending = () => { const f = pendingFiles; pendingFiles = null; return f; };
+/** The editor's place: the whole window (as the analyses), the list gone. */
+function toEditor() {
+  mode = "editor";
+  setFull(true);
+  pageMain.innerHTML = html`<div class="boot"><div class="spinner"></div><p>${t("trc.page.opening")}</p></div>`;
+}
+/** A course setting opened from the list (a card, one just made or imported): its address, then the editor. */
+function goEditor(id) {
+  history.pushState(null, "", hashOf({ id }));
+  toEditor();
+}
 let switching = false;
 async function closeEditor() {
   const E = window.__tracer;
@@ -83,32 +111,101 @@ async function closeEditor() {
   switching = true;
   try { await E.close(); } finally { switching = false; }
 }
-/** The editor closed by itself (« ↗ » moved the event to a tab of its own): the empty editor and the start screen here. */
+const COURSE_ICON = `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><path d="M10 38l6-11 6 11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="30" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="36" cy="34" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="36" cy="34" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M19 28l7-8M33 21l2 8" stroke="currentColor" stroke-width="2"/></svg>`;
+const LOCK_ICON = `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><rect x="12" y="21" width="24" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+async function toList(sel) {
+  await closeEditor();
+  if (leaving) return;
+  mode = "list";
+  if (!inOwnTab()) leaveFull();
+  pageMain.innerHTML = "";
+  list = mountList(pageMain, {
+    cls: "wl-tracer", title: t("trc.list.title"), lede: t("trc.list.lede"), note: t("trc.list.note"),
+    newLabel: t("trc.page.newEvent"), importLabel: t("trc.list.import"), importAccept: `${OCN_ACCEPT},.ppen,.xml,${MAP_ACCEPT}`,
+    dropHint: t("trc.list.drop"), searchPh: t("trc.list.search"), loading: t("trc.page.loading"), empty: escA(t("trc.list.empty")),
+    noMatch: t("trc.list.noMatch"), offline: t("trc.list.offline"), selected: sel,
+    // (an encrypted one has no picture — it would show the server the map and the courses —: a lock in its place)
+    placeholder: (e) => (e.encrypted ? LOCK_ICON : COURSE_ICON),
+    load: async () => { const items = await loadEvents(); return { items, offline: items.some((x) => x.offline) }; },
+    errText: (e) => t("trc.page.listErr", { err: e.code || e.message }),
+    thumb: (e) => (e.thumb && !e.encrypted && !e.offline ? `api/tracer/${encodeURIComponent(e.id)}/thumb?v=${encodeURIComponent(e.thumb)}` : ""),
+    name: (e) => e.title || t("trc.page.untitled"),
+    facts: (e) => [
+      [e.date ? fmtDate(e.date, "short") : "", e.eventName ? (e.tie === "pending" ? t("trc.page.tiePending", { name: e.eventName }) : e.eventName) : t("trc.page.noTie")].filter(Boolean).join(" · "),
+      [e.courses != null ? tn("trc.list.courses", e.courses) : "", e.controls != null ? tn("trc.page.nControls", e.controls) : "",
+        e.mapFrom === "club" ? t("trc.list.mapClub", { name: e.mapName || "" }) : e.mapFrom === "carto" ? t("trc.list.mapCarto") : e.mapName ? t("trc.list.mapFile", { name: e.mapName }) : "",
+        e.frozen ? t("trc.list.frozen") : ""].filter(Boolean).join(" · "),
+      e.mine === false ? t("trc.list.sharedBy", { name: e.ownerName || "" }) : e.team > 1 ? tn("trc.list.team", e.team) : t("trc.list.alone"),
+      e.updated ? (e.updatedBy ? t("trc.list.changedBy", { date: fmtDate(e.updated.slice(0, 10), "short"), name: e.updatedBy }) : t("trc.list.changed", { date: fmtDate(e.updated.slice(0, 10), "short") })) : "",
+    ],
+    tags: (e) => [...(e.encrypted ? [{ text: `🔒 ${t("trc.list.encrypted")}`, tip: t("trc.list.encryptedTip") }] : []),
+      ...(e.offline ? [{ text: t("trc.page.tagOffline") }] : []), ...(e.pending ? [{ text: t("trc.page.tagPending") }] : [])],
+    actions: (e) => [
+      { k: "open", label: t("trc.list.open"), primary: true },
+      ...(e.offline ? [] : [
+        { k: "rename", label: t("trc.list.rename") },
+        { k: "team", label: t("trc.list.teamBtn"), tip: t("trc.list.teamTip") },
+        ...(e.mine ? [{ k: "tie", label: t("trc.list.tieBtn"), tip: t("trc.list.tieTip") }] : []),
+        e.mine ? { k: "delete", label: t("trc.list.delete"), danger: true } : { k: "leave", label: t("trc.list.leave"), danger: true },
+      ]),
+    ],
+    onNew: () => choose("new"),
+    onImport: (files) => choose(files.some((f) => isPpenFile(f) || isOcnFile(f)) ? "import" : "new", files),
+    onAction: (k, e) => action(k, e),
+  });
+}
+/** What a card's buttons do. The team's and the event's dialogs are the editor's own, given what they need of it. */
+async function action(k, e) {
+  if (k === "open") { goEditor(e.id); return show({ id: e.id }); }
+  const say = (msg, ms) => toast(msg, ms);
+  if (k === "rename") {
+    const v = await modal({ title: t("trc.list.rename"), ok: t("trc.list.renameOk"), body: nameField(e.title), validate: kindProblem });
+    if (!v) return;
+    try { await S.api(`/${e.id}`, { method: "PUT", body: { title: v.title.trim() } }); }
+    catch (err) { alertBox(err.status === 403 ? t("trc.list.notSetter") : t("trc.page.openErr", { err: err.code || err.message })); return; }
+    return list?.refresh(e.id);
+  }
+  if (k === "team" || k === "tie") {
+    let info;
+    try { info = await S.api(`/${e.id}`); } catch (err) { alertBox(t("trc.page.openErr", { err: err.code || err.message })); return; }
+    const pseudo = { meta: info.event, role: info.role, ev: null, toast: say };
+    if (k === "team") await (await import("../tracer/dialogs.js")).teamDialog(pseudo);
+    else await (await import("../tracer/handover.js")).tieDialog(pseudo);
+    return list?.refresh(e.id);
+  }
+  if (k === "delete") return deleteEvent(e);
+  if (k === "leave") {
+    if (!(await confirmBox(t("trc.list.leaveQ", { title: e.title }), { ok: t("trc.list.leave") }))) return;
+    try { await S.api(`/${e.id}/leave`, { method: "POST", body: {} }); }
+    catch (err) { alertBox(err.code === "group" ? t("trc.list.leaveGroup") : t("trc.page.openErr", { err: err.code || err.message })); return; }
+    await OFF.dropEvent(e.id).catch(() => {});
+    return list?.refresh(null);
+  }
+}
+
+// ---- the editor's own ways out -------------------------------------------------------------------------------------------------
+/** ✕ in the editor: saved and closed, back to the list with this course setting marked. */
+function onExit() {
+  const id = window.__tracer?.meta?.id || null;
+  history.pushState(null, "", hashOf({ sel: id }));
+  show({ sel: id });
+}
+/** The editor closed by itself (« ↗ » moved it to a tab of its own): the list here. */
 function onClose() {
   if (leaving || switching) return;
   history.replaceState(null, "", listHash());
-  openBlank().then(() => startScreen());
+  show({});
 }
-/** The start screen's choices, from the editor (« Événements », the Fichier menu, files dropped on an empty editor). */
+/** The editor's Fichier › Nouveau / Ouvrir / Importer, and files dropped on it to import: the list, on that action. */
 function onStart(kind = "", files = null) {
-  if (files?.length && (kind === "new" || kind === "import")) { choose(kind, files); return; }
-  startScreen(kind);
+  if (files?.length) pendingFiles = files;
+  const q = { sel: window.__tracer?.meta?.id || null, nouveau: kind === "new" ? "1" : null, importer: kind === "import" ? "1" : null };
+  history.pushState(null, "", hashOf(q));
+  show(q);
 }
-async function openBlank() {
-  const { openEditor } = await import("../tracer/editor.js");
-  if (leaving) return;
-  await closeEditor();
-  if (leaving) return;
-  pageMain.innerHTML = "";
-  await openEditor({ container: pageMain, blank: true, meta: { id: null, title: "" }, role: "viewer", you: null, ev: M.newEvent({ lang: lang() }), version: 0,
-    mapSrc: null, onStart, onClose });
-}
-/** After a dialog given up: the start screen again when no event is open. */
-const backToStart = () => { if (!leaving && window.__tracer?.blank && !document.querySelector(".tr-modal")) startScreen(); };
 async function choose(kind, files = null) {
-  closeStart();
-  const id = kind === "new" ? await newEvent(pageMain, files) : await importEvent(pageMain, files || []);
-  if (!id) backToStart();
+  if (kind === "new") await newEvent(pageMain, files);
+  else await importEvent(pageMain, files || []);
 }
 
 /** One's events (those one created or whose team one belongs to); without network, those kept on this device. */
@@ -120,102 +217,16 @@ async function loadEvents() {
     return kept.map((x) => ({ ...x, mine: false, offline: true }));
   }
 }
-
-// ---- the start screen: over the editor, the three ways in, each saying what it does and what it needs ------------------------------
-function closeStart() {
-  const el = document.querySelector(".tr-start");
-  if (el) { el._off?.(); el.remove(); }
-}
-function startScreen(focus = "") {
-  const E = window.__tracer;
-  if (!E || leaving) return;
-  closeStart();
-  const el = document.createElement("div");
-  el.className = "tr-start";
-  el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "tr-start-h");
-  const ico = (k) => `<span class="tr-start-ico" aria-hidden="true">${{ new: "＋", import: "⇩", open: "▤" }[k]}</span>`;
-  el.innerHTML = html`<div class="tr-start-box">
-    <div class="tr-start-head"><h2 id="tr-start-h">${t("trc.page.startQ")}</h2>
-      <button type="button" class="tr-start-x" data-start-close title="${t("trc.page.closeEsc")}" aria-label="${t("trc.page.close")}">×</button></div>
-    <div class="tr-start-cards">
-      <section class="tr-start-card" data-k="new">
-        <h3>${raw(ico("new"))}${t("trc.page.newEvent")}</h3>
-        <p>${t("trc.page.newDesc")}</p>
-        <p class="tr-start-need">${raw(t("trc.page.newNeed"))}</p>
-        <button type="button" class="btn btn-primary" data-start="new">${t("trc.page.createBtn")}</button>
-      </section>
-      <section class="tr-start-card" data-k="import">
-        <h3>${raw(ico("import"))}${t("trc.page.importEvent")}</h3>
-        <p>${t("trc.page.importDesc")}</p>
-        <p class="tr-start-need">${raw(t("trc.page.importNeed"))}</p>
-        <button type="button" class="btn" data-start="import">${t("trc.page.importBtn")}</button>
-      </section>
-      <section class="tr-start-card tr-start-open" data-k="open">
-        <h3>${raw(ico("open"))}${t("trc.page.openEvent")}</h3>
-        <p>${t("trc.page.openDesc")}</p>
-        <div class="tr-start-list" id="tr-start-list"><div class="muted">${t("trc.page.loading")}</div></div>
-      </section>
-    </div>
-    <p class="tr-start-foot">${t("trc.page.startFoot")}</p>
-  </div>`;
-  E.root.appendChild(el);
-  el.querySelectorAll("[data-start]").forEach((b) => b.addEventListener("click", () => choose(b.dataset.start)));
-  el.querySelector("[data-start-close]").addEventListener("click", closeStart);
-  el.addEventListener("pointerdown", (e) => { if (e.target === el) closeStart(); });
-  const onKey = (e) => { if (e.key === "Escape" && !document.querySelector(".tr-modal")) { e.stopPropagation(); e.preventDefault(); closeStart(); } };
-  document.addEventListener("keydown", onKey, true);
-  el._off = () => document.removeEventListener("keydown", onKey, true);
-  // files dropped on it: a map alone, a new event; a .ozmt (or .ocnt), or a .ppen with or without its map, an import
-  el.addEventListener("dragover", (e) => { if ([...(e.dataTransfer?.types || [])].includes("Files")) { e.preventDefault(); e.stopPropagation(); el.classList.add("over"); } });
-  el.addEventListener("dragleave", (e) => { if (e.target === el) el.classList.remove("over"); });
-  el.addEventListener("drop", (e) => {
-    const files = [...(e.dataTransfer?.files || [])];
-    el.classList.remove("over");
-    if (!files.length) return;
-    e.preventDefault(); e.stopPropagation();
-    choose(files.some((f) => isPpenFile(f) || isOcnFile(f)) ? "import" : "new", files);
-  });
-  if (focus) el.querySelector(`[data-k="${focus}"]`)?.classList.add("focus");
-  (el.querySelector(`[data-k="${focus}"] button`) || el.querySelector("[data-start='new']"))?.focus({ preventScroll: true });
-  fillOpenList(el);
-}
-async function fillOpenList(el) {
-  const box = el.querySelector("#tr-start-list");
-  let events;
-  try { events = await loadEvents(); }
-  catch (e) { box.innerHTML = html`<div class="tr-err">${t("trc.page.listErr", { err: e.code || e.message })}</div>`; return; }
-  if (!document.contains(box)) return;
-  const openId = window.__tracer?.blank ? null : window.__tracer?.meta?.id;
-  // one's own events can be deleted here (owner, 2026-11-04: there was no way to); the team's are its owner's to delete
-  box.innerHTML = events.length ? html`<ul>${events.map((e) => html`<li><button type="button" data-open="${e.id}" ${raw(e.id === openId ? 'aria-current="true"' : "")}>
-      <span class="tr-start-t">${e.title}${e.encrypted ? " 🔒" : ""}</span>
-      <span class="tr-start-m">${[e.date ? fmtDate(e.date, "short") : "", e.eventName ? (e.tie === "pending" ? t("trc.page.tiePending", { name: e.eventName }) : e.eventName) : "", e.mine ? "" : e.ownerName || t("trc.page.team")].filter(Boolean).join(" · ") || t("trc.page.noTie")}${e.offline ? ` · ${t("trc.page.tagOffline")}` : ""}${e.pending ? ` · ${t("trc.page.tagPending")}` : ""}${e.id === openId ? ` · ${t("trc.page.tagOpen")}` : ""}</span>
-    </button>${e.mine ? html`<button type="button" class="tr-start-del" data-del="${e.id}" title="${t("trc.page.del", { title: e.title })}" aria-label="${t("trc.page.del", { title: e.title })}">🗑</button>` : ""}</li>`)}</ul>`
-    : html`<div class="muted">${t("trc.page.noEvents")}</div>`;
-  box.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
-    closeStart();
-    if (b.dataset.open === openId) return;
-    history.replaceState(null, "", `#/tracer?id=${b.dataset.open}${inOwnTab() ? "&fen=1" : ""}`);
-    openEvent(b.dataset.open);
-  }));
-  box.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => deleteEvent(el, events.find((e) => e.id === b.dataset.del), openId)));
-}
-/** An event deleted for good, by its owner: its card, map, versions, comments, photos (the server's DELETE), and this device's
- *  offline copy; an analysis published from it stays (it is Orga's). The event open here gives way to the empty editor. */
-async function deleteEvent(el, e, openId) {
+/** A course setting deleted for good, by its owner: its card, map, versions, comments, photos (the server's DELETE), and this
+ *  device's offline copy; an analysis published from it stays (it is Orga's). */
+async function deleteEvent(e) {
   if (!e) return;
   const ok = await modal({ title: t("trc.page.delTitle", { title: e.title }), ok: t("trc.page.delOk"), body: `<p>${escA(t("trc.page.delBody"))}</p>` });
   if (!ok) return;
   try { await S.api(`/${e.id}`, { method: "DELETE" }); }
   catch (err) { alertBox(t("trc.page.delErr", { err: err.code || err.message })); return; }
   await OFF.dropEvent(e.id).catch(() => {});
-  if (e.id === openId) {
-    history.replaceState(null, "", listHash());
-    await openBlank();
-    startScreen("open");
-    return;
-  }
-  fillOpenList(el);
+  list?.refresh(null);
 }
 
 // ---- a modal outside the editor (same look) -------------------------------------------------------------------------------
@@ -317,14 +328,14 @@ async function newEvent(main, files = null) {
     const take = async (list) => {
       clubMap = null;                                    // a file of one's own: no longer the club's map
       if (cartoFrom && !list.some((x) => x.name === cartoFrom.name)) cartoFrom = null;
-      if (list.some((x) => isPpenFile(x) || isOcnFile(x))) { handed = true; done(null); importEvent(main, list).then((id) => { if (!id) backToStart(); }); return; }   // the import
+      if (list.some((x) => isPpenFile(x) || isOcnFile(x))) { handed = true; done(null); importEvent(main, list); return; }   // the import
       const file = list.find(isMapFile);
       if (!file) { show(t("trc.page.notMap", { name: escA(list[0].name) }), true); return; }
       mapFile = file; vec = null;
       if (isVectorMap(file.name)) {
         show(t("trc.page.reading", { name: escA(file.name) }));
         // an OCAD file holding courses, dropped here with its map or alone: an import (its courses, on itself or on the map it names)
-        for (const x of list) if (/\.ocd$/i.test(x.name) && await ocadCourses(x)) { handed = true; done(null); importEvent(main, list).then((id) => { if (!id) backToStart(); }); return; }
+        for (const x of list) if (/\.ocd$/i.test(x.name) && await ocadCourses(x)) { handed = true; done(null); importEvent(main, list); return; }
         const r = await openVectorFile(file);
         if (mapFile !== file) return;                        // another file chosen meanwhile
         if (!r.src) { mapFile = null; show(escA(mapError(r.err)), true); return; }
@@ -365,7 +376,7 @@ async function newEvent(main, files = null) {
     ev0.geo = { a: kx, b: 0, c: w / 2 - kx * lon, d: 0, e: ky, f: h / 2 - ky * lat };
     ev0.printBg = "osm";
     await S.saveEvent(created0.id, ev0, null, 0);
-    history.replaceState(null, "", `#/tracer?id=${created0.id}${inOwnTab() ? "&fen=1" : ""}`);
+    goEditor(created0.id);
     openEvent(created0.id);
     return created0.id;
   }
@@ -384,7 +395,7 @@ async function newEvent(main, files = null) {
   await S.saveMap(created.id, bytes, type, null);
   await S.api(`/${created.id}`, { method: "PUT", body: { map: { name: mapFile.name, type, size: bytes.length } } });
   await S.saveEvent(created.id, ev, null, 0);
-  history.replaceState(null, "", `#/tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
+  goEditor(created.id);
   openEvent(created.id);
   return created.id;
 }
@@ -492,7 +503,7 @@ async function importEvent(main, files = []) {
     if (st.dem) await S.saveDem(created.id, st.dem, null).catch(() => null);          // the file's elevation model (relief.js)
     await S.api(`/${created.id}`, { method: "PUT", body: { map: { name: file.name, type, size: bytes.length } } });
     await S.saveEvent(created.id, ev, null, 0);
-    history.replaceState(null, "", `#/tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
+    goEditor(created.id);
     openEvent(created.id);
     return created.id;
   }
@@ -522,7 +533,7 @@ async function importEvent(main, files = []) {
   await S.saveMap(created.id, bytes, type, null);
   await S.api(`/${created.id}`, { method: "PUT", body: { map: { name: file.name, type, size: bytes.length } } });
   await S.saveEvent(created.id, ev, null, 0);
-  history.replaceState(null, "", `#/tracer?id=${created.id}${inOwnTab() ? "&fen=1" : ""}`);
+  goEditor(created.id);
   openEvent(created.id, { align: differs });
   return created.id;
 }
@@ -547,7 +558,7 @@ async function openLocal(id, onClose) {
   if (leaving) return true;
   await closeEditor();
   pageMain.innerHTML = "";
-  await openEditor({ container: pageMain, meta: rec.meta, role: rec.role, you: rec.you, ev: rec.ev, version: rec.baseVersion, mapSrc, key, readOnly: rec.role === "viewer", offline: true, dem: rec.dem || null, onClose, onStart });
+  await openEditor({ container: pageMain, meta: rec.meta, role: rec.role, you: rec.you, ev: rec.ev, version: rec.baseVersion, mapSrc, key, readOnly: rec.role === "viewer", offline: true, dem: rec.dem || null, onClose, onStart, onExit });
   return true;
 }
 function alertBox(text) { return modal({ title: t("trc.page.title"), body: `<p>${escA(text)}</p>`, cancel: null }); }
@@ -561,7 +572,7 @@ async function joinByInvite(id, token) {
   } catch (e) {
     await alertBox(e.status === 410 ? t("trc.page.inviteGone") : e.status === 403 ? t("trc.page.inviteDemo") : t("trc.page.openErr", { err: e.code || e.message }));
   }
-  history.replaceState(null, "", `${listHash()}${listHash().includes("?") ? "&" : "?"}id=${encodeURIComponent(id)}`);
+  history.replaceState(null, "", hashOf({ id }));
 }
 const toastJoin = (text) => { const n = document.createElement("div"); n.className = "tr-loading"; n.innerHTML = `<p>${escA(text)}</p>`; document.body.appendChild(n); setTimeout(() => n.remove(), 2200); };
 
@@ -577,7 +588,7 @@ async function openEvent(id, { align = false } = {}) {
     loading.remove();
     history.replaceState(null, "", listHash());
     await alertBox(e.status === 403 ? t("trc.page.notTeam") : e.status === 404 ? t("trc.page.notFound") : !e.status ? t("trc.page.noNetwork") : t("trc.page.openErr", { err: e.code || e.message }));
-    backToStart();
+    show({});
     return;
   }
   try {
@@ -588,7 +599,7 @@ async function openEvent(id, { align = false } = {}) {
         loading.remove();
         const v = await modal({ title: t("trc.page.encrypted"), ok: t("trc.page.open"), body: field(escA(t("trc.page.passphrase")), '<input name="p" type="password" autocomplete="current-password">'),
           validate: async (o) => ((await S.unlock(id, info.event.encrypted, o.p)) ? null : t("trc.page.badPass")) });
-        if (!v) { history.replaceState(null, "", listHash()); backToStart(); return; }
+        if (!v) { history.replaceState(null, "", listHash()); show({}); return; }
         key = await S.keyFor(id);
         document.body.appendChild(loading);
       }
@@ -619,12 +630,12 @@ async function openEvent(id, { align = false } = {}) {
     if (leaving) return;
     pageMain.innerHTML = "";
     await openEditor({ container: pageMain, meta: info.event, role: info.role, you: info.you, ev, version: evR?.version || 0, mapSrc, key, readOnly: info.role === "viewer", lent: !!info.lent, align, dirty,
-      lockHolder: info.lock, onClose, onStart });
+      lockHolder: info.lock, onClose, onStart, onExit });
   } catch (e) {
     loading.remove();
     history.replaceState(null, "", listHash());
     await alertBox(e.status === 403 ? t("trc.page.notTeam") : e.status === 404 ? t("trc.page.notFound") : t("trc.page.openErr", { err: e.code || e.message }));
-    backToStart();
+    show({});
   }
 }
 

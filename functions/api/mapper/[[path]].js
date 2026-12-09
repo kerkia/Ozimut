@@ -27,6 +27,9 @@
 //   GET|PUT|DELETE /api/mapper/<id>/photo/<pid>
 //   POST|DELETE /api/mapper/<id>/presence   { sector?, at? } -> { editors, version } (also at …/lock, its former name)
 //   GET|POST|DELETE /api/mapper/<id>/invites, POST /api/mapper/<id>/join   as the Tracer's
+//   GET|PUT /api/mapper/<id>/thumb           the list's picture of the map (owner, 2026-12-09: Carto's list page), made by the
+//                                            editor (WebP or JPEG, 600 KB); its time in the card (`thumb`), the list's cache key
+//   POST   /api/mapper/<id>/leave            a member leaves the team (not the owner; a club group's mappers stay its group's)
 // A team may also hold club groups (docs/clubs/design.md §1, `orgGroups: [{ org, role: "mapper" }]`, set by the owner's PUT
 // { orgGroups }, a club the owner belongs to): the club's mappers are mappers, resolved at read time (_lib/orgs.js).
 
@@ -54,7 +57,7 @@ async function presence(env, base) {
 const summary = (m) => ({ id: m.id, title: m.title, owner: String(m.owner), ownerName: m.ownerName || "",
   uids: m.team.filter((x) => x.uid).map((x) => x.uid).join(","), scale: String(m.scale || ""), standard: m.standard || "",
   place: m.place ? `${m.place.lat},${m.place.lon}` : "", updated: m.updated || "", version: String(m.version || 0), objects: String(m.objects || 0),
-  groups: groupsText(m.orgGroups) });
+  groups: groupsText(m.orgGroups), th: m.thumb || "", nt: String((m.team || []).length), by: String(m.updatedBy || "").slice(0, 80) });
 async function loadMeta(env, id) {
   const o = await env.BUCKET.get(`${META}${id}.json`);
   if (!o) return null;
@@ -116,7 +119,8 @@ export const onRequest = withUser(async (ctx, user) => {
           || (!!m.groups && inGroupsIndexed(rights, m.groups));
         if (!mine && !member) continue;
         out.push({ id: m.id, title: m.title, ownerName: m.ownerName, mine, scale: Number(m.scale) || null, standard: m.standard || "",
-          place: m.place || "", updated: m.updated, objects: Number(m.objects) || 0, version: Number(m.version) || 0 });
+          place: m.place || "", updated: m.updated, objects: Number(m.objects) || 0, version: Number(m.version) || 0,
+          thumb: m.th || "", team: (Number(m.nt) || 0) + 1, updatedBy: m.by || "" });
       }
       out.sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
       const stats = new URL(request.url).searchParams.get("stats") && isAdmin(env, user)
@@ -203,6 +207,36 @@ export const onRequest = withUser(async (ctx, user) => {
       return json({ ok: true });
     }
     return json({ error: "method" }, 405);
+  }
+
+  // the list's picture (pages/mapper.js): the team's to read, its editors' to make
+  if (sub === "thumb") {
+    if (method === "GET") {
+      const o = await env.BUCKET.get(`${base}thumb`);
+      return o ? rawResponse(o, "image/webp", "private, max-age=604800") : json({ error: "not found" }, 404);
+    }
+    if (method === "PUT") {
+      if (!canEdit(role)) return json({ error: "forbidden" }, 403);
+      if (!(await allow(env, `mpthumb:${user.id}`, 400, 86400))) return json({ error: "too many" }, 429);
+      const type = (request.headers.get("Content-Type") || "").split(";")[0].trim();
+      if (!/^image\/(webp|jpeg|png)$/.test(type)) return json({ error: "type" }, 400);
+      const err = await putRaw(env, request, `${base}thumb`, 600 * 1024);
+      if (err) return err;
+      meta.thumb = nowIso();
+      await saveMeta(env, meta);
+      return json({ ok: true, thumb: meta.thumb });
+    }
+    return json({ error: "method" }, 405);
+  }
+  // a member leaves (the owner deletes the map instead)
+  if (sub === "leave" && method === "POST") {
+    if (role === "owner") return json({ error: "owner" }, 409);
+    const before = meta.team.length;
+    meta.team = meta.team.filter((x) => !(x.uid && Number(x.uid) === user.id));
+    if (meta.team.length === before) return json({ error: "group" }, 409);
+    meta.updated = nowIso();
+    await saveMeta(env, meta);
+    return json({ ok: true });
   }
 
   if (sub === "invites") {

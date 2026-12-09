@@ -852,14 +852,13 @@ export function build(X) {
         ${slide("Carto", "Eine Karte im Browser", html`
           <p>${P("#/carto", "Carto")} zeichnet und aktualisiert OL-Karten im Browser, wie OCAD oder OpenOrienteering Mapper: nichts zu installieren.
             Ein Konto genügt, ohne Orga zu aktivieren, am Computer wie am Handy. Es ist noch eine Alpha-Version, im Aufbau: Behalte eine Kopie deiner Dateien.</p>
-          <p>Der Kartenbildschirm öffnet sich sofort, leer, und darüber drei Möglichkeiten:</p>
+          <p>Carto öffnet sich mit der Liste deiner Karten — deine eigenen und die, zu deren Team du gehörst —, jede mit ihrer Vorschau, ihrem Maßstab, ihrem Team, dem Datum ihrer letzten Änderung und ihren Schaltflächen: Öffnen, Umbenennen, Team (seine Mitglieder und die Links, um jemanden einzuladen), „Zu Meine Karten“ (ein Bild der Karte, ihr Druckbereich mit 300 dpi, in deiner Bibliothek „Meine Karten“) und Löschen, oder Team verlassen bei der Karte eines anderen. Eine Karte öffnet sich im Vollbild; das ✕ oben rechts speichert sie, schließt sie und kehrt zur Liste zurück. Ein Bahnleger nimmt die Karte in ${SETTER_NAME} („Eine meiner Karten (Carto)“): sie wird nicht von hier geschickt. Oben in der Liste:</p>
           ${list([
             html`<b>Neue Karte</b>: Sprint oder Wald, mit dem passenden Symbolsatz der IOF (ISSprOM 2019-2 oder ISOM 2017-2), an der gewählten Stelle
               – Koordinaten oder deine Position – im Gitter des Landes platziert. Ihr Gebiet: Breite und Höhe in Metern, der Ort als Mitte oder als eine Ecke, oder ein auf OpenStreetMap nach einer Adresssuche gezeichnetes Gebiet (Rechteck oder Polygon). Je kleiner es ist, desto schneller gehen das LiDAR und der Stadtplan.`,
             html`<b>Karte importieren</b>: eine OCAD-Datei (Versionen 6 bis 2018), OpenOrienteering Mapper (.omap, .xmap) oder Ozimut (.ozmap). Wieder
               als OCAD gespeichert, behält die Datei unverändert alles, was du nicht geändert hast; was ein Format nicht behalten kann, wird beim
               Import und Export gesagt.`,
-            html`<b>Karte öffnen</b>: deine eigenen und die, zu deren Team du gehörst.`,
           ])}
           <p>Das Menüband folgt der Arbeit: Zeichnen, Bearbeiten, Hintergründe, Daten, Gelände, Prüfen, Layout, Drucken, Team. Die Symbole sind links,
             so gezeichnet wie auf der Karte. Du zeichnest gerade Linien, Kurven oder freihändig, eingerastet an Punkten und Linien in der Nähe; du

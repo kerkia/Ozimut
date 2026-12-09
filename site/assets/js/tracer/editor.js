@@ -46,7 +46,8 @@ const TOOLS = [["select", t("trc.ed.toolSelect"), t("trc.ed.helpSelect")],
   ["route", t("trc.ed.toolRoute"), t("trc.ed.helpRoute")],
   ["descr", t("trc.ed.toolDescr"), t("trc.ed.helpDescr")]];
 
-/** Open the editor over the page. ctx: { meta, role, you, ev, version, mapSrc, key, readOnly, lockHolder, onClose, newTab, blank, onStart }.
+/** Open the editor over the page. ctx: { meta, role, you, ev, version, mapSrc, key, readOnly, lockHolder, onClose, newTab, blank, onStart, onExit }.
+ *  onExit(): the ✕ at the top line's right end — the page closes the editor (saved) and shows its list (owner, 2026-12-09).
  *  blank: no event yet (the page opens the editor at once, its start screen over it — owner, 2026-10-17): nothing saved, no
  *  lock, every change and most menus lead to the start screen. onStart(kind, files): the start screen (pages/tracer.js). */
 export async function openEditor(ctx) {
@@ -56,7 +57,7 @@ export async function openEditor(ctx) {
     meta: ctx.meta, role: ctx.role, you: ctx.you, ev: ctx.ev, version: ctx.version || 0, key: ctx.key || null, map: ctx.mapSrc,
     lent: !!ctx.lent,                                     // the map lent to this member: no print or export of it (dialogs.js LENT_BLOCK)
     localDem: ctx.dem || null,                            // the elevation model of the copy kept on this device (offline.js), for relief.js
-    readOnly: !!ctx.readOnly || !!ctx.blank, lockHolder: ctx.lockHolder || null, offline: !!ctx.offline, blank: !!ctx.blank, onStart: ctx.onStart || null,
+    readOnly: !!ctx.readOnly || !!ctx.blank, lockHolder: ctx.lockHolder || null, offline: !!ctx.offline, blank: !!ctx.blank, onStart: ctx.onStart || null, onExit: ctx.onExit || null,
     cd: M.cdAll(), variation: null, sel: null, tool: "select", undo: [], redo: [], dirty: false, saving: false, lastSaved: null,
     opts: { intensity: loadPref("intensity", 1), allControls: loadPref("allControls", false), others: [], printArea: false, autoDesc: loadPref("autoDesc", true) !== false },
     layout: null, items: [], view: { k: 1, ox: 0, oy: 0 }, pending: null,
@@ -568,10 +569,8 @@ export async function openEditor(ctx) {
   });
   $("#tr-undo").addEventListener("click", () => E.undoStep());
   $("#tr-redo").addEventListener("click", () => E.redoStep());
-  // « Événements »: the start screen (open, create, import); without one (an older caller), back to the list
-  // « ‹ Mes tracés »: the start screen, one's course settings (owner, 2026-12-09: as Cartographier's; course setting is a module
-  // of its own, which never leads into Orga)
-  $("#tr-close").addEventListener("click", () => { if (E.onStart) E.onStart(""); else location.hash = "#/tracer"; });
+  // ✕: back to the list of one's course settings (owner, 2026-12-09: as the analyses and Carto; the module never leads into Orga)
+  $("#tr-exit")?.addEventListener("click", () => { if (E.onExit) E.onExit(); else location.hash = "#/tracer"; });
   // « ↗ »: the event moves to a tab of its own — the tab opened at once (a later open would be taken for a pop-up), the work
   // saved, the tab sent to the event, and the editor here closed: one event is not edited from two tabs
   FW.setTabHandler(async () => {
@@ -618,6 +617,8 @@ export async function openEditor(ctx) {
       OFF.clearPending(E.meta.id).catch(() => {});
       if (OFF.isKept(E.meta.id)) OFF.keepEvent(E).catch(() => {});       // the copy on this device follows
       if (Date.now() - lastVersionAt > 30 * 60e3) { lastVersionAt = Date.now(); S.saveVersion(E.meta.id, snapshot, E.key, t("trc.ed.autoVersion"), A.summaryOf(E.ev)).catch(() => {}); }
+      thumbDue = true;
+      if (Date.now() - thumbAt > 3 * 60e3) makeThumb();
       return true;
     } catch (err) {
       if (err.status === 409) {
@@ -638,6 +639,23 @@ export async function openEditor(ctx) {
     } finally { E.saving = false; }
   }
   E.saveNow = save;
+  // the picture Compoz's list shows (pages/tracer.js, owner 2026-12-09): the map with every control, 560 px at most, and the
+  // number of courses and controls; never for an encrypted course setting (the server would see the map and the courses)
+  let thumbAt = 0, thumbDue = false;
+  async function makeThumb() {
+    if (E.blank || E.readOnly || E.offline || E.key || E.meta?.encrypted || !E.meta?.id) return;
+    thumbDue = false; thumbAt = Date.now();
+    try {
+      const { courseImage } = await import("./exports.js");
+      const { canvas } = await courseImage(E, M.cdAll(), 50, { withMap: true });
+      const k = Math.min(1, 560 / Math.max(canvas.width, canvas.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(canvas.width * k)); c.height = Math.max(1, Math.round(canvas.height * k));
+      c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+      const blob = await new Promise((res) => c.toBlob((b) => (b && b.type === "image/webp" ? res(b) : c.toBlob(res, "image/jpeg", 0.82)), "image/webp", 0.8));
+      const courses = M.courseIds(E.ev).length, controls = Object.values(E.ev.controls).filter((x) => x.kind === "normal").length;
+      if (blob) await S.api(`/${E.meta.id}/thumb?courses=${courses}&controls=${controls}`, { method: "PUT", body: blob, type: blob.type });
+    } catch (err) { /* the list draws its placeholder */ }
+  }
   function backup(ev) {
     try { if (ev) localStorage.setItem(`ocn.tr.backup.${E.meta.id}`, JSON.stringify({ at: Date.now(), version: E.version, ev: E.key ? null : ev })); else localStorage.removeItem(`ocn.tr.backup.${E.meta.id}`); } catch (e) { /* full */ }
   }
@@ -671,7 +689,7 @@ export async function openEditor(ctx) {
     root.classList.toggle("tr-readonly", E.readOnly);
   }
   function close() {
-    return save(false).finally(() => {
+    return save(false).then(() => (thumbDue ? Promise.race([makeThumb(), new Promise((r) => setTimeout(r, 4000))]) : null)).finally(() => {
       clearInterval(lockTimer);
       for (const f of E.closeHooks) { try { f(); } catch (err) { /* closing anyway */ } }
       if (!E.readOnly) S.api(`/${E.meta.id}/lock`, { method: "DELETE" }).catch(() => {});
@@ -708,6 +726,7 @@ export async function openEditor(ctx) {
   banner();
   if (!E.readOnly) await takeLock(false);
   refresh();
+  if (!E.readOnly && !E.blank && !E.meta?.thumb) setTimeout(() => { if (document.body.contains(root)) makeThumb(); }, 5000);
   E.status(E.blank ? t("trc.ed.stNoEvent") : E.readOnly ? t("trc.ed.stReadOnly") : t("trc.ed.stReady"), "ok");
   if (!fontsIn) loadFonts(60000).then((ok) => { if (ok && document.body.contains(root)) refresh(); });
   fontCheck();
@@ -752,7 +771,6 @@ const savePref = (k, v) => { try { const o = JSON.parse(localStorage.getItem("oc
 function shell(E) {
   return `
   <header class="tr-top">
-    <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t("trc.ed.mineTip"))}">‹ <span>${esc(t("trc.ed.mine"))}</span></button>
     <span class="tr-title"></span><span class="beta-tag" title="${esc(t("trc.ed.betaTip"))}">${esc(t("trc.ed.beta"))}</span>
     <span class="tr-qat" role="toolbar" aria-label="${esc(t("trc.ed.qat"))}">
       <span class="tr-qatx" id="tr-qatx"></span>
@@ -767,6 +785,7 @@ function shell(E) {
     <span class="tr-status" id="tr-status"></span>
     <button type="button" class="tr-icon" id="tr-rdisplay" title="${esc(t("trc.ed.ribbonDisplayTip"))}" aria-label="${esc(t("trc.ed.ribbonDisplay"))}" aria-haspopup="menu">${svg("ribbon")}</button>
     <span class="fw-btns">${FW.buttons()}</span>
+    ${E.onExit ? `<button type="button" class="btn btn-sm wl-exit" id="tr-exit" title="${esc(t("trc.ed.exit"))}" aria-label="${esc(t("trc.ed.exit"))}">✕</button>` : ""}
   </header>
   <div class="tr-ribbon" id="tr-ribbon"></div>
   <div class="tr-banner" id="tr-banner" hidden></div>

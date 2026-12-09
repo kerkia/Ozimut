@@ -1,8 +1,8 @@
 // Cartographier's files: opening a map (OCAD 6-2018, OpenOrienteering Mapper .omap/.xmap, Ozimut's .ozmap) into a document, and
 // writing it — OCAD (the version it came in, 12 or 2018; what was not changed carried through byte for byte: ocadout.js), Mapper
 // (toomap.js), .ozmap (the document, its OCAD source and its backgrounds), a vector PDF (CMYK, the map's colours in OCAD's
-// order, its logos), a PNG with its world file, a KMZ for phones and Google Earth, a GeoTIFF; and handing the map to the Tracer
-// (a new event on it) or to « Mes cartes ».
+// order, its logos), a PNG with its world file, a KMZ for phones and Google Earth, a GeoTIFF; and a map of the list handed to
+// « Mes cartes » (toMyMaps).
 
 import * as D from "./doc.js";
 import * as S from "./store.js";
@@ -65,8 +65,6 @@ export async function act(E, act) {
     case "export-png": return png(E, base);
     case "export-kmz": return kmz(E, base);
     case "export-geotiff": return png(E, base, true);
-    case "to-tracer": return toTracer(E);
-    case "to-mymaps": return toMyMaps(E);
   }
 }
 
@@ -124,26 +122,21 @@ async function kmz(E, base) {
   if (!window.fflate) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = FFLATE; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   download(`${base}.kmz`, window.fflate.zipSync({ "doc.kml": new TextEncoder().encode(kml), "files/map.jpg": [jpg, { level: 0 }] }), "application/vnd.google-earth.kmz");
 }
-/** A new course setting on this map: the document handed over as an .ozmap (owner, 2026-12-09: between Ozimut's tools the Carto
- *  format; without the drafts, helper symbols and backgrounds), Compoz's « Nouveau tracé » opened with it. */
-async function toTracer(E) {
-  const F = await import("./ozfile.js");
-  let doc;
-  try { doc = F.published(E.live.toJSON()); } catch (e) { if (e?.code === "carto_drafts") { E.say(t("map.io.draftsOnly"), "bad"); return; } throw e; }
-  const { handOver } = await import("../pwa.js").catch(() => ({}));
-  const file = new File([await F.writeOzmap(doc, { source: E.source })], `${fileName(E.doc.title)}${F.EXT}`, { type: F.TYPE });
-  await E.save(true);
-  // the document and its version go along, so that the course setting follows the map (the hand-over, owner 2026-12-09)
-  if (handOver) await handOver([file], `#/tracer?${new URLSearchParams({ recu: "1", ...(E.id ? { carto: E.id, cv: String(E.version || 0) } : {}) })}`);
-}
-async function toMyMaps(E) {
-  const r = areaOf(E), k = 300 / 25.4, W = Math.round((r[2] - r[0]) * k), H = Math.round((r[3] - r[1]) * k);
-  const c = E.view.render(r, Math.min(W, 9000), Math.min(H, Math.round(9000 * H / W)), { print: true });
+/** « Vers Mes cartes » from Carto's list (owner, 2026-12-09: from the list, not from the editor): the map's print area (else
+ *  everything drawn, with a margin) at 300 dpi, 9 000 px at most, handed to « Mes cartes » as a PNG. */
+export async function toMyMaps(id, title = "") {
+  const { doc } = await S.loadDoc(id);
+  if (!doc) throw new Error(t("map.page.empty"));
+  const live = new D.Live(doc, {});
+  await live.map.ready;
+  const b = live.bounds(), r = doc.printArea || [b[0] - 3, b[1] - 3, b[2] + 3, b[3] + 3];
+  const k = 300 / 25.4, W = Math.round((r[2] - r[0]) * k), H = Math.round((r[3] - r[1]) * k);
+  if (!(W > 0 && H > 0)) throw new Error(t("map.page.empty"));
+  const { View } = await import("./view.js");
+  const c = View.prototype.render.call({ live, hiddenColors: null }, r, Math.min(W, 9000), Math.min(H, Math.round(9000 * H / W)), { print: true });
   const blob = await new Promise((res) => c.toBlob(res, "image/png"));
-  const { handOver } = await import("../pwa.js").catch(() => ({}));
-  const file = new File([blob], `${fileName(E.doc.title)}.png`, { type: "image/png" });
-  await E.save(true);
-  if (handOver) await handOver([file], "#/mes-cartes?recu=1");
+  const { handOver } = await import("../pwa.js");
+  await handOver([new File([blob], `${fileName(title || doc.title)}.png`, { type: "image/png" })], "#/mes-cartes?recu=1");
 }
 /** What a conversion to or from Mapper could not keep, said once (each kind of loss once). */
 export function sayLosses(E, losses) {

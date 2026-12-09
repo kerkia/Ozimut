@@ -23,7 +23,7 @@ async function invite(E) {
     + field(t("map.team.days"), `<input name="days" type="number" min="1" max="30" value="7">`) + `<p class="mp-hint">${esc(t("map.team.inviteHint"))}</p>` });
   if (!v) return;
   const r = await S.invite(E.id, v.role, Number(v.days) || 7);
-  const url = `${location.origin}/#/orga-carto?id=${E.id}&invite=${r.token}`;
+  const url = `${location.origin}/#/carto?id=${E.id}&invite=${r.token}`;
   await modal(E, { title: t("map.team.link"), cancel: "", ok: t("map.dlg.close"),
     body: `<p>${esc(t("map.team.linkHint", { role: t(`map.team.${r.role}`), date: when(r.expires) }))}</p><p><input class="mp-link" readonly value="${esc(url)}" onclick="this.select()"></p>`,
     onOpen: (form) => { const i = form.querySelector(".mp-link"); i.select(); navigator.clipboard?.writeText(url).then(() => E.say(t("map.team.copied"))).catch(() => {}); } });
@@ -35,17 +35,22 @@ async function members(E) {
   // the club groups (docs/clubs/design.md §1): « les cartographes du club » on the team (../clubgroups.js, loaded when needed)
   const CG = mine ? await import("../clubgroups.js").catch(() => null) : null;
   const groupsHtml = CG ? await CG.groupsBlock(m.orgGroups, "mapper").catch(() => "") : "";
-  let groups;
+  let groups, inviting = false;
+  // (« Inviter… » here too: the dialog is also the list page's « Équipe », where there is no ribbon)
+  const editor = d.role === "owner" || d.role === "mapper";
   const v = await modal(E, { title: t("map.team.members"), wide: true, ok: mine ? t("map.dlg.save") : t("map.dlg.close"), cancel: mine ? t("map.dlg.cancel") : "",
+    extra: editor ? `<button type="button" class="btn" data-invite>${esc(t("map.team.inviteBtn"))}</button>` : "",
     body: `<table class="data"><thead><tr><th>${esc(t("map.team.name"))}</th><th>${esc(t("map.team.role"))}</th></tr></thead><tbody>
       <tr><td>${esc(m.ownerName)}</td><td>${esc(t("map.team.owner"))}</td></tr>
       ${m.team.map((x, i) => `<tr><td>${esc(x.name)}</td><td>${mine ? sel(`r${i}`, [["mapper", t("map.team.mapper")], ["viewer", t("map.team.viewer")], ["", t("map.team.remove")]], x.role) : esc(t(`map.team.${x.role}`))}</td></tr>`).join("")}</tbody></table>
       ${inv.invites?.length ? `<h3>${esc(t("map.team.links"))}</h3><ul class="mp-list">${inv.invites.map((x) => `<li>${esc(t(`map.team.${x.role}`))} · ${esc(t("map.team.until", { date: when(x.expires) }))} <button type="button" class="btn btn-sm" data-revoke="${x.n}">${esc(t("map.team.revoke"))}</button></li>`).join("")}</ul>` : ""}
       ${groupsHtml}`,
-    onOpen: (form) => {
+    onOpen: (form, done) => {
+      form.closest(".tr-modal")?.querySelector("[data-invite]")?.addEventListener("click", () => { inviting = true; done(null); });
       form.addEventListener("click", async (ev) => { const b = ev.target.closest("[data-revoke]"); if (b) { await S.revoke(E.id, b.dataset.revoke); b.closest("li").remove(); } });
       if (CG && groupsHtml) { groups = CG.readGroups(form); form.addEventListener("change", () => { groups = CG.readGroups(form); }); }
     } });
+  if (inviting) { await invite(E); return members(E); }
   if (!v || !mine) return;
   const team = m.team.map((x, i) => ({ uid: x.uid, role: v[`r${i}`] })).filter((x) => x.role);
   await S.setCard(E.id, { team, ...(groups !== undefined ? { orgGroups: groups } : {}) });

@@ -908,12 +908,11 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="L'écran du tracé, ses zones numérotées">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Événement", 'style="fill:var(--ink)"')}
-        <text x="112" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Entraînement</text>
+        <text x="12" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Entraînement</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BÊTA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
-        <rect x="470" y="7" width="176" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Rechercher une commande", 'style="fill:var(--ink-3)"')}
-        ${txt(656, 22, "Enregistré", 'style="fill:var(--good)"')}${icon("ribbon", 712, 9, 0.62)}${icon("fit", 734, 9, 0.62)}
+        <rect x="470" y="7" width="160" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Rechercher une commande", 'style="fill:var(--ink-3)"')}
+        ${txt(636, 22, "Enregistré", 'style="fill:var(--good)"')}${icon("ribbon", 692, 9, 0.62)}${icon("fit", 712, 9, 0.62)}<rect x="734" y="8" width="20" height="20" rx="5" fill="var(--surface-2)" stroke="${line}"/><text x="744" y="22.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">✕</text>
         <line x1="0" y1="35" x2="760" y2="35" stroke="${line}"/>
         <rect x="8" y="40" width="50" height="19" rx="5" fill="${P}"/><text x="33" y="53.5" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">Fichier</text>${tabs}
         <rect x="560" y="38" width="128" height="24" fill="color-mix(in srgb, ${P} 9%, var(--surface))"/><line x1="560" y1="38.5" x2="688" y2="38.5" stroke="${P}" stroke-width="3"/>
@@ -971,17 +970,14 @@ export function build(X) {
             <div class="mx-step"><b>Vérifier</b>Longueurs, dénivelé, postes trop proches, définitions oubliées : l'onglet Vérifier.</div>
             <div class="mx-step"><b>Imprimer et exporter</b>Les PDF des cartes et des définitions, les fichiers pour le chronométrage.</div>
           </div>
-          <h3>Les trois choix</h3>
-          <p>Depuis l'onglet « Tracé » d'un événement, la page « Tracer » s'ouvre directement sur son tracé. Ouverte autrement (un lien, une invitation), elle montre tout de suite l'écran du tracé, vide, et par-dessus trois choix :</p>
+          <h3>Vos tracés</h3>
+          <p>${SETTER_NAME} s'ouvre sur la liste de vos tracés — ceux que vous avez créés ou dont l'équipe vous compte —, chacun avec son aperçu (la carte et tous ses postes), sa date, l'événement auquel il est associé, ses circuits et ses postes, sa carte, son équipe, et ses boutons : Ouvrir, Renommer, Équipe (ses membres et les liens d'invitation), Événement (l'événement d'Orga associé, pour qui l'a créé), Supprimer, ou Quitter l'équipe. Un tracé chiffré n'a pas d'aperçu : le serveur ne doit voir ni la carte ni les circuits ; sa phrase secrète est demandée à l'ouverture. Un tracé s'ouvre en plein écran ; le ✕ en haut à droite l'enregistre, le ferme et revient à la liste. En haut de la liste :</p>
           <ul class="mx-list">
             <li><b>Nouveau tracé</b> : tracer les circuits d'une compétition de votre club ou d'un entraînement. Il faut la carte.</li>
             <li><b>Importer un tracé</b> : reprendre un tracé préparé ailleurs, sur un autre compte, dans un autre club dans Purple Pen ou dans OCAD. Il faut un fichier
               Ozimut (.ozmt), qui contient déjà la carte, un fichier Purple Pen (.ppen) et le fichier de sa carte, ou le fichier OCAD des circuits et celui de sa carte.</li>
-            <li><b>Ouvrir un tracé</b> : un de ceux que vous avez créés ou dont l'équipe vous compte, dans la liste.</li>
           </ul>
-          <p>Des fichiers déposés sur cet écran choisissent pour vous : une carte seule commence un nouveau tracé, un .ozmt, un .ppen ou un fichier OCAD qui contient des circuits un import. Le menu
-            Fichier (Nouveau, Ouvrir, Importer) ramène ces trois choix à tout moment ; Échap les ferme. Un lien qui nomme un tracé l'ouvre
-            directement.</p>
+          <p>Des fichiers déposés sur la liste choisissent pour vous : une carte seule commence un nouveau tracé, un .ozmt, un .ppen ou un fichier OCAD qui contient des circuits un import. Le menu Fichier du tracé (Nouveau, Ouvrir, Importer) revient à la liste sur ce choix. Un lien qui nomme un tracé l'ouvre directement. Une carte faite dans Carto se prend dans « Nouveau tracé », « Une de mes cartes (Carto) ».</p>
           <h3>Créer un tracé</h3>
           <p>« Nouveau tracé » demande :</p>
           <ul class="mx-list">
@@ -1098,9 +1094,9 @@ export function build(X) {
           <h2>L'écran</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>La barre du haut</b>« ‹ Événement » ramène à la page de l'événement dans Orga, sur son onglet « Tracé » ; le titre ;
+            <div class="mx-step"><b>La barre du haut</b>Le titre ;
               la barre d'accès rapide : annuler, rétablir, le PDF du circuit en cours, le contrôle du tracé, les propriétés du circuit. À droite, la recherche d'une commande, l'état de l'enregistrement, ▭ (l'affichage du
-              ruban), ⤢ (toute la fenêtre, où le tracé s'ouvre, le ruban complet) et ↗ (un onglet à part).</div>
+              ruban), ⤢ (toute la fenêtre, où le tracé s'ouvre, le ruban complet), ↗ (un onglet à part) et ✕ (enregistrer, fermer et revenir à la liste de vos tracés).</div>
             <div class="mx-step"><b>Les onglets du ruban</b>Fichier, puis un onglet par étape du travail : Tracer, Circuits, Carte, Vérifier, Imprimer, Équipe et
               course. Un chiffre sur Vérifier : les problèmes trouvés ; sur Équipe et course : les commentaires encore ouverts.</div>
             <div class="mx-step"><b>Le ruban</b>Les commandes de l'onglet, par groupes : de grands boutons pour les plus courantes, de petits empilés par trois, des

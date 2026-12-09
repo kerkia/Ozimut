@@ -804,13 +804,12 @@ export function build(X) {
           <p>${P("#/carto", "Carto")} draws and updates orienteering maps in the browser, as OCAD or OpenOrienteering Mapper do: nothing to install.
             An account is all it takes, without turning Orga on, on a computer and on a phone alike. It is still an alpha version, being built: keep a copy of your
             files.</p>
-          <p>The map screen opens straight away, empty, and over it three choices:</p>
+          <p>Carto opens on the list of your maps — yours, and those whose team counts you in —, each with its preview, its scale, its team, the date of its last change and its buttons: Open, Rename, Team (its members and the links to invite someone), “To My maps” (an image of the map, its print area at 300 dpi, in your “My maps” library) and Delete, or Leave the team for someone else's map. A map opens in full window; the ✕ at the top right saves it, closes it and comes back to the list. A course setter takes the map from ${SETTER_NAME} (“One of my maps (Carto)”): it is not sent from here. At the top of the list:</p>
           ${list([
             html`<b>New map</b>: sprint or forest, with the right IOF symbol set (ISSprOM 2019-2 or ISOM 2017-2), placed where you choose —
               coordinates or your position — in the country's grid. Its area: a width and a height in metres, the place being its middle or one of its corners, or an area drawn (a rectangle or a polygon) on OpenStreetMap after searching an address. The smaller it is, the faster the LiDAR and the town plan.`,
             html`<b>Import a map</b>: an OCAD file (versions 6 to 2018), OpenOrienteering Mapper (.omap, .xmap) or Ozimut (.ozmap). Saved back to
               OCAD, the file keeps unchanged everything you did not modify; what a format cannot keep is said at import and export.`,
-            html`<b>Open a map</b>: yours, and those whose team counts you in.`,
           ])}
           <p>The ribbon follows the work: Draw, Edit, Backgrounds, Data, Field, Check, Layout, Print, Team. The symbols are on the left, drawn as on
             the map. You draw in straight lines, curves or freehand, snapping to nearby points and lines; you fill an area with one click between the

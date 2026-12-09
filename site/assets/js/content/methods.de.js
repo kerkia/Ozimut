@@ -908,12 +908,11 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="Der Bildschirm der Bahnlegung, seine Bereiche nummeriert">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="120" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Veranstaltung", 'style="fill:var(--ink)"')}
-        <text x="136" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Training</text>
+        <text x="12" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Training</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BETA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
-        <rect x="470" y="7" width="176" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Befehl suchen", 'style="fill:var(--ink-3)"')}
-        ${txt(656, 22, "Gespeichert", 'style="fill:var(--good)"')}${icon("ribbon", 712, 9, 0.62)}${icon("fit", 734, 9, 0.62)}
+        <rect x="470" y="7" width="160" height="22" rx="6" fill="var(--surface-2)" stroke="${line}"/>${icon("search", 476, 11, 0.55)}${txt(494, 22, "Befehl suchen", 'style="fill:var(--ink-3)"')}
+        ${txt(636, 22, "Gespeichert", 'style="fill:var(--good)"')}${icon("ribbon", 692, 9, 0.62)}${icon("fit", 712, 9, 0.62)}<rect x="734" y="8" width="20" height="20" rx="5" fill="var(--surface-2)" stroke="${line}"/><text x="744" y="22.5" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--ink)">✕</text>
         <line x1="0" y1="35" x2="760" y2="35" stroke="${line}"/>
         <rect x="8" y="40" width="50" height="19" rx="5" fill="${P}"/><text x="33" y="53.5" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">Datei</text>${tabs}
         <rect x="560" y="38" width="128" height="24" fill="color-mix(in srgb, ${P} 9%, var(--surface))"/><line x1="560" y1="38.5" x2="688" y2="38.5" stroke="${P}" stroke-width="3"/>
@@ -971,17 +970,14 @@ export function build(X) {
             <div class="mx-step"><b>Prüfen</b>Längen, Steigung, zu nahe Posten, vergessene Postenbeschreibungen: die Registerkarte Prüfen.</div>
             <div class="mx-step"><b>Drucken und exportieren</b>Die PDFs der Karten und Postenbeschreibungen, die Dateien für die Zeitmessung.</div>
           </div>
-          <h3>Die drei Möglichkeiten</h3>
-          <p>Aus dem Reiter „Bahnlegung“ einer Veranstaltung öffnet sich die Seite „Bahnlegung“ direkt mit ihrer Bahnlegung. Anders geöffnet (über einen Link, eine Einladung), zeigt sie sofort den Bildschirm der Bahnlegung, leer, und darüber drei Möglichkeiten:</p>
+          <h3>Deine Bahnlegungen</h3>
+          <p>${SETTER_NAME} öffnet sich mit der Liste deiner Bahnlegungen — die du angelegt hast oder zu deren Team du gehörst —, jede mit ihrer Vorschau (die Karte und alle ihre Posten), ihrem Datum, der verknüpften Veranstaltung, ihren Bahnen und Posten, ihrer Karte, ihrem Team und ihren Schaltflächen: Öffnen, Umbenennen, Team (seine Mitglieder und die Einladungslinks), Veranstaltung (die verknüpfte Orga-Veranstaltung, für wer sie angelegt hat), Löschen oder Team verlassen. Eine verschlüsselte Bahnlegung hat keine Vorschau: der Server darf weder die Karte noch die Bahnen sehen; ihre Passphrase wird beim Öffnen abgefragt. Eine Bahnlegung öffnet sich im Vollbild; das ✕ oben rechts speichert sie, schließt sie und kehrt zur Liste zurück. Oben in der Liste:</p>
           <ul class="mx-list">
             <li><b>Neue Bahnlegung</b>: die Bahnen eines Wettkampfs deines Vereins oder eines Trainings legen. Dafür brauchst du die Karte.</li>
             <li><b>Bahnlegung importieren</b>: eine anderswo vorbereitete Bahnlegung übernehmen, aus einem anderen Konto, einem anderen Verein aus Purple Pen oder aus OCAD. Dafür brauchst du eine
               Ozimut-Datei (.ozmt), die die Karte schon enthält, eine Purple-Pen-Datei (.ppen) und die Datei ihrer Karte oder die OCAD-Bahnendatei und die ihrer Karte.</li>
-            <li><b>Bahnlegung öffnen</b>: eine von denen, die du angelegt hast oder zu deren Team du gehörst, aus der Liste.</li>
           </ul>
-          <p>Auf diesem Bildschirm abgelegte Dateien wählen für dich: eine Karte allein beginnt eine neue Bahnlegung, eine .ozmt- oder .ppen-Datei oder eine OCAD-Datei mit Bahnen einen Import. Das Menü
-            Datei (Neu, Öffnen, Importieren) bringt diese drei Möglichkeiten jederzeit zurück; Esc schließt sie. Ein Link, der eine Bahnlegung nennt, öffnet sie
-            direkt.</p>
+          <p>Auf der Liste abgelegte Dateien wählen für dich: eine Karte allein beginnt eine neue Bahnlegung, eine .ozmt- oder .ppen-Datei oder eine OCAD-Datei mit Bahnen einen Import. Das Menü Datei der Bahnlegung (Neu, Öffnen, Importieren) kehrt mit dieser Wahl zur Liste zurück. Ein Link, der eine Bahnlegung nennt, öffnet sie direkt. Eine in Carto gezeichnete Karte nimmst du in „Neue Bahnlegung“, „Eine meiner Karten (Carto)“.</p>
           <h3>Eine Bahnlegung anlegen</h3>
           <p>„Neue Bahnlegung“ fragt nach:</p>
           <ul class="mx-list">
@@ -1099,9 +1095,9 @@ export function build(X) {
           <h2>Der Bildschirm</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>Die obere Leiste</b>„‹ Veranstaltung“ führt zur Seite der Veranstaltung in Orga zurück, auf ihren Reiter „Bahnlegung“; der Titel;
+            <div class="mx-step"><b>Die obere Leiste</b>Der Titel;
               die Schnellzugriffsleiste: Rückgängig, Wiederholen, das PDF der aktuellen Bahn, die Prüfung der Bahnlegung, die Eigenschaften der Bahn. Rechts die Befehlssuche, der Speicherstatus, ▭ (die Anzeige des
-              Menübands), ⤢ (ganzes Fenster, in dem sich die Bahnlegung öffnet, mit dem ganzen Menüband) und ↗ (ein eigener Tab).</div>
+              Menübands), ⤢ (ganzes Fenster, in dem sich die Bahnlegung öffnet, mit dem ganzen Menüband), ↗ (ein eigener Tab) und ✕ (speichern, schließen und zurück zur Liste deiner Bahnlegungen).</div>
             <div class="mx-step"><b>Die Registerkarten des Menübands</b>Datei, dann eine Registerkarte je Arbeitsschritt: Bahnlegung, Bahnen, Karte, Prüfen, Drucken, Team und
               Lauf. Eine Zahl auf Prüfen: die gefundenen Probleme; auf Team und Lauf: die noch offenen Kommentare.</div>
             <div class="mx-step"><b>Das Menüband</b>Die Befehle der Registerkarte, in Gruppen: große Knöpfe für die häufigsten, kleine zu dritt gestapelt,

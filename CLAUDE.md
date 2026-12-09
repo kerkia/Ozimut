@@ -266,15 +266,14 @@ modules page draws the consumers' four (Arena, Stats, Coach, Virtuoz) then the c
 own (`MODULES` in that order, `.hub-row`). Its documentation is `?module=tracer` (the methods' `tracerDoc`, Orga's tab before); the
 home page has a section and a pricing column for it (`tour.js`).
 **Compoz and Orga apart, the hand-overs** (owner, the same day: « no direct link to Orga; Orga cannot open a course setting; the tie is
-the event, not the club » — setters are not always of the organising club). Compoz's « ‹ Mes tracés » is its back button, as Carto's;
-nothing in Orga opens, starts or imports a course setting (its creation's « Et ensuite ? » no longer offers « Tracé »). **A new course setting asks only its name** (owner, the same day:
+the event, not the club » — setters are not always of the organising club). Compoz's ✕ goes back to its list of course settings, as
+Carto's (**the lists**, below); nothing in Orga opens, starts or imports a course setting (its creation's « Et ensuite ? » no longer offers « Tracé »). **A new course setting asks only its name** (owner, the same day:
 not necessarily the event's; no competition or training to choose, no date — `POST /api/tracer { title }`, kind « training », date
 empty) and its map: dropped, « Une carte du club » (said when none, `bindPicker`'s `empty`) or « Une de mes cartes (Carto) »
 (`pages/tracer.js cartoPicker`, `/api/mapper` with `version`, `orgmapuse.myCartoFile`: the document itself as an `.ozmap`, without its drafts, its 900+ helper symbols and its backgrounds —
 `mapper/ozfile.js published`; a map holding nothing but drafts is refused with « accept them first », `carto_drafts`; club maps
 too —, followed as `cartoMap`). **Between Ozimut's tools the Carto format, OCAD only at the edges** (owner, 2026-12-09, stage 1 of
-the format plan, `docs/mapper/format-v2.md`): Compoz keeps a Carto map — one's own, a club map linked to a Carto document, Carto's
-« Vers le tracé » — as an `.ozmap` (`mapper/ozfile.js`, light: no texts, no page), drawn by `tracer/mapsrc.js` through
+the format plan, `docs/mapper/format-v2.md`): Compoz keeps a Carto map — one's own, a club map linked to a Carto document — as an `.ozmap` (`mapper/ozfile.js`, light: no texts, no page), drawn by `tracer/mapsrc.js` through
 `mapper/doc.js vmapOf` (the same engine as Carto, its spot inks kept; format « ozmap », named « Ozimut (Carto) »,
 `mapsrc.formatName`), and writes OCAD only when a file leaves for other software (`mapsrc.ocadOf`: the OCAD course files' zip
 holds the map's `.ocd` as their template, the Purple Pen export is a zip of the `.ppen` and that `.ocd`); the analyses, Virtuoz
@@ -310,7 +309,7 @@ the setters tick it and the club map is not under embargo); each not handed over
 nothing has to run); never the map nor a control's place. Orga's « Tracé » tab (`manage.js traceTab`, `GET /api/tracer?event=` →
 `eventView`) lists the tied course settings with what they released and what is scheduled, the pending ties, and the event's address
 to give to setters. **Handover 1, the map**: a course setting follows its map — a club map `orgMap` { org, id, version } or a Carto
-document `cartoMap` { id, version } (Carto's « Vers le tracé » passes `carto`/`cv`, `pages/tracer.js cartoFrom`) —; on opening a newer
+document `cartoMap` { id, version } (« Une de mes cartes (Carto) », `pages/tracer.js cartoFrom`) —; on opening a newer
 version is announced (`mapNews`), Carte › « Version de la carte » (`mapDialog`, `GET …/mapsource`) shows versions and notes, the
 changes within 75 m of each control (before/after crops), updates (`changeMap`, controls kept) and **freezes** the version for printing
 (`meta.mapFrozen`; an update refused 409 `frozen` meanwhile). « Demander une carte » (`POST /api/orgmaps/request`, R2
@@ -320,6 +319,29 @@ revoke; `orgmaps/<org>/<map>/grants.json`, `_lib/orgmaps.js grantOk`, `checkSour
 embargo; each grant in the use log). « Signaler une erreur » (`POST …/maperror`: a point, words, a photo) goes to the club map's notes
 (`orgmaps/<org>/<map>/notes.json`, « Erreurs signalées » on the map's page, ticked off) and to the Carto document's comments. The
 embargo still keeps a club map from organisers who are not setters (proposal 5 belongs to handover 2: print files not shown).
+**The lists of Carto and Compoz** (owner, 2026-12-09: « the user lands on a page that lists all maps / courses … manage them … create
+a new one or import one … a little cross icon, top right, to close the app »): `#/carto` and `#/tracer` are a page of their own with
+the site's bar, one card a map or course setting (`site/assets/js/worklist.js` `mountList`, shared: a picture, the name, facts lines,
+tags, buttons; « new » and « import » on top, files dropped anywhere on it, a search from six cards, the device's kept copies when
+offline) — Carto: scale, standard, objects, team, last change; Ouvrir, Renommer, Équipe (`mapper/team.js` members, with « Inviter
+quelqu'un… »), « Vers Mes cartes », Supprimer or Quitter l'équipe —, Compoz: date, tied event, courses and controls, map (club,
+Carto, file; frozen), team, last change, 🔒 when encrypted; Ouvrir, Renommer, Équipe (`tracer/dialogs.js teamDialog`), Événement
+(`handover.tieDialog`, the owner's), Supprimer or Quitter l'équipe. Those dialogs are the editors' own, given a stand-in for the
+editor (`{ id, say }` / `{ meta, role, toast }`; `worklist.toast` for their words). `?id=` is the editor, always in full window
+(`setFull`); its ✕ at the top line's right end (`.wl-exit`, the editors' `onExit`; « ‹ Mes tracés » and Carto's folder button gone)
+saves, closes and comes back to the list with the item marked (`?sel=`); the browser's Back and Forward go between the two (the pages'
+`onQuery`, one change at a time: `show` chains them, a close saves first). The editors' Fichier › Nouveau / Ouvrir / Importer and
+files dropped on them to import go to the list on that action (`?nouveau=1`, `?importer=1`; Carto's import then asks for the file in a
+drop zone, no click being left to open the file picker with). The empty editor and the start screen over it are gone (the editors
+still take `blank`). **Pictures**: `GET|PUT /api/mapper/<id>/thumb` and `/api/tracer/<id>/thumb[?courses=&controls=]` (R2
+`mapper/<id>/thumb`, `tracer/<id>/thumb`, 600 KB, the card's `thumb` its time and the list's cache key), made by the editors (Carto
+the print area, Compoz the map with every control at 50 dpi; 560 px, WebP else JPEG) after a save at most every 3 minutes, at the
+close after a change, and a few seconds after opening one that has none; **never for an encrypted course setting** (the server would
+see the map and the courses: 409, and encrypting deletes the picture and the counts). `POST …/leave` lets a member leave a team (not
+the owner; a club group's members stay the group's, 409 `group`). **Carto sends nothing to other tools** (owner, the same day: « it is
+the course setter who uses the map, not the mapper who sends it »): « Vers le tracé » is gone — Compoz opens a Carto map itself,
+« Une de mes cartes (Carto) » —, and « Vers Mes cartes » is a button of Carto's list (`mapper/io.js toMyMaps(id)`: the document
+rendered off screen through `View.prototype.render`, the print area at 300 dpi), no longer in the editor.
 **Six modules since 2026-11-12** (owner): Arena, Stats, Coach, **Orga**, **Carto**, **Pixel** (`app.js` `MODULES`; `visibleModules()`
 leaves Pixel to the administrators). **Orga is one page, the organiser's events** (`#/orga`, route `orgManage`, `pages/manage.js`;
 « Gérer » of 2026-11-11 gone as a word, `#/gerer` still opens it; no menu, as Arena; title « Mes événements »): an event's tabs are
@@ -3803,11 +3825,8 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   study of OCAD and OpenOrienteering Mapper, private artifact https://claude.ai/artifact/2MiaTY5wo677yPPaPJ8Fey): drawing and updating
   orienteering maps in the browser with the Tracer's ribbon. **Every account's since 2026-11-07** (owner; the administrators' the day
   before; an Orga page, and on a phone too, for the field mode — the one Orga page a phone opens), a beta notice (`beta.js` `mapper`).
-  **It opens as the Tracer does** (owner, 2026-11-07): the editor at once, empty (`openEditor({ blank: true })`: read-only, nothing
-  saved, no team; a command says « Ouvrez, créez ou importez d'abord une carte » and leads to the start screen, a map file dropped is
-  imported), and over it the start screen in the Tracer's look (`pages/mapper.js` `startScreen`, `.tr-start`: Nouvelle carte, Importer
-  une carte, Ouvrir une carte — one's maps, the open one tagged, one's own deletable); the editor's folder button and Fichier › Nouvelle /
-  Ouvrir / Importer bring it back, Fichier › Fermer leaves the empty editor; texts `map.start.*`, `map.ed.*`. The LiDAR maps
+  **It lands on the list of one's maps since 2026-12-09** (« The lists of Carto and Compoz » above; from 2026-11-07 the editor opened
+  at once, empty, under a start screen); Fichier › Fermer goes back to the list; texts `map.list.*`, `map.start.*`, `map.ed.*`. The LiDAR maps
   (`/api/lidarmap`) are every account's with it: 5 requests a day an account, the administrators 20. Owner's decisions:
   `.ozmap` is Ozimut's own format and holds everything needed to write the map back to OCAD; the Tracer's « Générer une carte »
   moved here (the Tracer's new-event dialog now only points to Cartographier, `trc.gen.toMapper`); all phases built at once.
@@ -4038,8 +4057,9 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   reminder for first controls in nearly the same direction, under 15° — 2026-10-22), shown, printed or as CSV (« ; », UTF-8 BOM). The editor
   (`editor.js`, `actions.js`, `panes.js`, `dialogs.js`) is drawn in the page under the site's menus, as the analyses are (owner,
   2026-10-15: the former full-window overlay left no obvious way back to the site): `.tr-app` in `#main` (`ctx.container`), its
-  height fitted to the window (`fitHeight`), `body.tr-open` widens the page and hides the footer. **The page opens the editor at
-  once** (owner, 2026-10-17), empty (`ctx.blank`: read-only, no lock, no save, « Aucun événement ouvert »; a change, a drop or any
+  height fitted to the window (`fitHeight`), `body.tr-open` widens the page and hides the footer. **Since 2026-12-09 the page lands
+  on the list of one's course settings** (« The lists of Carto and Compoz »; what follows of the empty editor and its start screen is
+  history). From 2026-10-17 **the page opened the editor at once**, empty (`ctx.blank`: read-only, no lock, no save, « Aucun événement ouvert »; a change, a drop or any
   menu but the views leads to the start screen), and over it **the start screen** (`pages/tracer.js` `startScreen`, `.tr-start` in
   the editor's root): Nouvel événement (a competition of one's club or a training; the map), Importer un événement (a .ocnt, its
   map inside, or a .ppen and its map), Ouvrir un événement (one's events, listed inside); each card says what it needs; files dropped
@@ -4110,8 +4130,8 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   fine for training maps.
   **French wording** (owner, 2026-10-15): « le tracé » (des circuits), never « le Tracer » — « Tracer » is the menu's verb, as
   « Déposer »; « la page « Tracer » » when the page is meant. **What the Tracer opens is « un tracé »** (owner, 2026-12-09; course setting, Bahnlegung, trazado), never « un événement »:
-  « événement » is Orga's event alone (the « ‹ Événement » button, the event an analysis or a course setting is tied to). The Tracer
-  opens in full window with the whole ribbon; « ‹ Événement » goes back to the event's « Tracé » tab in Orga; new / open / import are Fichier's.
+  « événement » is Orga's event alone (the event an analysis or a course setting is tied to). The Tracer opens in full window with the
+  whole ribbon; its ✕ goes back to the list of course settings; new / open / import are the list's (Fichier's go there).
   « Analyse solo » ↗ passes its files' IndexedDB key and `play=1` (`fullwin.setTabParams`): the new tab goes on with the playback. Files read back there (or after a reload) keep the race, circuit and runner of the address: no new match from the trace (`take`'s `remember`), and a runner is looked for in the address's document first (owner, 2026-10-18: a runner chosen by hand was replaced by the matched one, whose calibration was not the one kept, and the tab stopped at the calibration).
   **Third pass (owner, 2026-10-15: « fix the small gaps, then the big ones »): OCAD and Mapper.** `tracer/vmap/` ports Purple
   Pen's MapModel (BSD): `ocad.js` reads OCAD 6-12 and 2018, `oom.js` OpenOrienteering Mapper (.omap/.xmap), into `map.js` (colours
