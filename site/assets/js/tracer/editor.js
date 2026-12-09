@@ -569,7 +569,13 @@ export async function openEditor(ctx) {
   $("#tr-undo").addEventListener("click", () => E.undoStep());
   $("#tr-redo").addEventListener("click", () => E.redoStep());
   // « Événements »: the start screen (open, create, import); without one (an older caller), back to the list
-  $("#tr-close").addEventListener("click", () => (E.onStart ? E.onStart() : close()));
+  // « ‹ Événement »: back to the event's page in Orga, its « Tracé » tab (owner, 2026-12-09; opening, creating and importing a
+  // course setting are Fichier's); the event the course setting is tied to, else its competition's, else the one the address names
+  $("#tr-close").addEventListener("click", () => {
+    const ev = E.meta?.event || new URLSearchParams(location.hash.split("?")[1] || "").get("ev");
+    location.hash = ev ? `#/orga?${new URLSearchParams({ ev, onglet: "trace" })}`
+      : E.meta?.race ? `#/orga?${new URLSearchParams({ course: E.meta.race, onglet: "trace" })}` : "#/orga";
+  });
   // « ↗ »: the event moves to a tab of its own — the tab opened at once (a later open would be taken for a pop-up), the work
   // saved, the tab sent to the event, and the editor here closed: one event is not edited from two tabs
   FW.setTabHandler(async () => {
@@ -678,7 +684,7 @@ export async function openEditor(ctx) {
       window.removeEventListener("beforeunload", beforeUnload);
       ro.disconnect();
       root.remove(); document.body.classList.remove("tr-open");
-      if (!FW.inOwnTab()) FW.leaveFull(); else { FW.setTabHandler(null); FW.setEscapeOwner(null); FW.setBeforeClose(null); }
+      FW.setTabHandler(null); FW.setEscapeOwner(null); FW.setBeforeClose(null);   // full window stays: the page leaves it (pages/tracer.js)
       if (window.__tracer === E) delete window.__tracer;
       ctx.onClose?.();
     });
@@ -748,7 +754,7 @@ const savePref = (k, v) => { try { const o = JSON.parse(localStorage.getItem("oc
 function shell(E) {
   return `
   <header class="tr-top">
-    <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t("trc.ed.eventsTip"))}">${svg("folder", 15)}<span>${esc(t("trc.ed.events"))}</span></button>
+    <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t("trc.ed.eventsTip"))}">‹ <span>${esc(t("trc.ed.events"))}</span></button>
     <span class="tr-title"></span><span class="beta-tag" title="${esc(t("trc.ed.betaTip"))}">${esc(t("trc.ed.beta"))}</span>
     <span class="tr-qat" role="toolbar" aria-label="${esc(t("trc.ed.qat"))}">
       <button type="button" class="tr-icon" id="tr-undo" title="${esc(t("trc.ed.undoTip"))}" aria-label="${esc(t("trc.ed.undo"))}">${svg("undo")}</button>

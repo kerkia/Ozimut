@@ -49,11 +49,11 @@ export function mountRibbon(E) {
   const host = E.$("#tr-ribbon");
   const R = { tab: "home", prevTab: "home", ctx: null, ctxKey: null, floating: false, pulse: false,
     issues: null, issueRows: [], comments: null, items: [], keytips: 0, pops: [] };
-  /** The display: the user's choice for the page or for full window, else « auto » — only the tabs in full window (the map has
-   *  the screen), one line under 800 px of height (a laptop), the whole ribbon otherwise. */
+  /** The display: the user's choice for the page or for full window, else « auto » — the whole ribbon in full window (owner,
+   *  2026-12-09: only the tabs there hid it), in the page one line under 800 px of height (a laptop), else the whole ribbon. */
   const dispKey = () => (FW.isFull() ? "ribbonFw" : "ribbon");
   const chosen = (where = dispKey()) => { const v = loadPref(where, null); return ["full", "line", "folded"].includes(v) ? v : null; };
-  const wanted = () => chosen() || (FW.isFull() ? "folded" : window.innerHeight < 800 ? "line" : "full");
+  const wanted = () => chosen() || (!FW.isFull() && window.innerHeight < 800 ? "line" : "full");
   E.ribbon = R;
 
   // ---- what a command can do now -----------------------------------------------------------------------------------------
@@ -819,7 +819,7 @@ export function mountRibbon(E) {
     if (e.type === "keyup") return;
     altAlone = false;
     if (e.altKey && !e.ctrlKey && e.key.toLowerCase() === "q") { e.preventDefault(); search?.focus(); return; }
-    if (e.ctrlKey && e.key === "F1") { e.preventDefault(); setDisplay(wanted() === "folded" ? (FW.isFull() ? "line" : "full") : "folded"); return; }
+    if (e.ctrlKey && e.key === "F1") { e.preventDefault(); setDisplay(wanted() === "folded" ? "full" : "folded"); return; }
     if (e.key === "F1" && !e.ctrlKey) { e.preventDefault(); const it = tipFor ? R.items[Number(tipFor.dataset.ri)] : null; window.open(GUIDE(guideOf(it) || curTab()?.guide || ""), "_blank"); return; }
     if (e.key === "Escape" && !R.keytips && (R.pops.length || R.floating)) { e.preventDefault(); e.stopPropagation(); closePops(); if (R.floating) { R.floating = false; render(); } return; }
     if (!R.keytips) return;

@@ -58,7 +58,7 @@ export async function render(main, r) {
   pageMain = main; leaving = false;
   forEvent = r.query.ev ? await loadOrgaEvent(r.query.ev) : null;
   bindFull();
-  if (inOwnTab()) setFull(true);                         // a tab opened alone by « ↗ »: the Tracer without the site's bar
+  setFull(true);                                         // opened in full window, as the analyses (owner, 2026-12-09)
   // the editor at once, empty; the beta notice over it (beta.js; owner, 2026-10-16); then the event a link names, else the start screen
   const notice = betaNotice("tracer");
   await openBlank();
