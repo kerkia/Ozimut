@@ -806,7 +806,7 @@ export function build(X) {
           <p>The map screen opens straight away, empty, and over it three choices:</p>
           ${list([
             html`<b>New map</b>: sprint or forest, with the right IOF symbol set (ISSprOM 2019-2 or ISOM 2017-2), placed where you choose —
-              coordinates or your position — in the country's grid.`,
+              coordinates or your position — in the country's grid. Its area: a width and a height in metres, the place being its middle or one of its corners, or an area drawn (a rectangle or a polygon) on OpenStreetMap after searching an address. The smaller it is, the faster the LiDAR and the town plan.`,
             html`<b>Import a map</b>: an OCAD file (versions 6 to 2018), OpenOrienteering Mapper (.omap, .xmap) or Ozimut (.ozmap). Saved back to
               OCAD, the file keeps unchanged everything you did not modify; what a format cannot keep is said at import and export.`,
             html`<b>Open a map</b>: yours, and those whose team counts you in.`,

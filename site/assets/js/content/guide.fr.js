@@ -837,7 +837,7 @@ export function build(X) {
           <p>L'écran de la carte s'ouvre tout de suite, vide, et par-dessus trois choix :</p>
           ${list([
             html`<b>Nouvelle carte</b> : sprint ou forêt, avec le jeu de symboles de l'IOF qui convient (ISSprOM 2019-2 ou ISOM 2017-2), placée à
-              l'endroit choisi — des coordonnées ou votre position — dans le quadrillage du pays.`,
+              l'endroit choisi — des coordonnées ou votre position — dans le quadrillage du pays. Sa zone : une largeur et une hauteur en mètres, le lieu étant son milieu ou l'un de ses coins, ou une zone dessinée (rectangle ou polygone) sur OpenStreetMap après une recherche d'adresse. Plus elle est petite, plus le LiDAR et le plan de ville vont vite.`,
             html`<b>Importer une carte</b> : un fichier OCAD (versions 6 à 2018), OpenOrienteering Mapper (.omap, .xmap) ou Ozimut (.ozmap).
               Réenregistré en OCAD, le fichier garde à l'identique tout ce que vous n'avez pas modifié ; ce qu'un format ne sait pas garder est dit à
               l'import et à l'export.`,

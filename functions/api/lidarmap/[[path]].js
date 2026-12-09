@@ -43,7 +43,7 @@ const variantOf = (style, interval) => {
   if (interval == null || interval === "" || +interval === ok[0]) return style;
   return ok.includes(+interval) ? `${style}-${Math.round(+interval * 10)}` : null;
 };
-const MAX_TILES = 12;
+const MAX_TILES = 16;                      // trace/lidarmap.js MAX_TILES (12 until 2026-12-09)
 // where each grid's numbers may lie (km; mapgen/grids.py RANGE, ZONES): France's metropolitan France and Corsica in Lambert 93
 // (IGN's LiDAR HD covers nothing else), the others their countries
 const RANGE = { fr: [[50, 1250], [6040, 7120]], ch: [[2480, 2840], [1070, 1300]], nz: [[1000, 2130], [4700, 6250]],

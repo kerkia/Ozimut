@@ -184,8 +184,14 @@ async function newMap() {
       <label><input type="radio" name="fscale" value="15000" checked> ${t("map.new.scale15")}</label>
       <label><input type="radio" name="fscale" value="10000"> ${t("map.new.scale10")}</label></fieldset>
     ${field(t("map.new.place"), `<input name="place" placeholder="48.3512, -1.2038">`, t("map.new.placeHint"))}
-    <p><button type="button" class="btn btn-sm" data-here>${t("map.new.here")}</button></p>
-    ${field(t("map.new.size"), `<select name="size">${[0.5, 1, 2, 3].map((a) => `<option value="${a}" ${a === 1 ? "selected" : ""}>${t("map.new.sizeOpt", { a: new Intl.NumberFormat(locale()).format(a) })}</option>`).join("")}</select>`)}
+    <p><button type="button" class="btn btn-sm" data-here>${t("map.new.here")}</button> <button type="button" class="btn btn-sm" data-pick>${t("map.new.pick")}</button></p>
+    <div class="tr-grid2">
+      ${field(t("map.new.width"), `<input name="w" type="number" min="100" max="10000" step="10" value="1000" inputmode="numeric">`)}
+      ${field(t("map.new.height"), `<input name="h" type="number" min="100" max="10000" step="10" value="1000" inputmode="numeric">`)}
+      ${field(t("map.new.anchor"), `<select name="anchor">${["c", "nw", "ne", "sw", "se"].map((a) => `<option value="${a}">${t(`map.new.anchor.${a}`)}</option>`).join("")}</select>`)}
+    </div>
+    <p class="mp-hint" data-areainfo></p>
+    <p class="mp-hint">${t("map.new.smaller")}</p>
     <fieldset class="mp-choice"><legend>${t("map.new.data")}</legend>
       ${dataBox("town", true, "map.new.town", "map.new.townTip", true)}
       ${dataBox("bdtopo", true, "map.new.national", "map.new.nationalTip")}
@@ -222,13 +228,30 @@ async function newMap() {
       // the size against the sources' limits, said in the form and « Créer la carte » held until it fits (owner, 2026-12-08: the
       // LiDAR's refusal came minutes later, gone before it could be read)
       const ok = form.querySelector("button[type=submit]");
+      // (the modules loaded first, then the form read as it is now: checks started one after the other end in any order)
       const sizeCheck = async () => {
-        const msg = await sizeProblem(form);
-        const box = form.querySelector("[data-sizewarn]");
+        const [L, { countryAt }] = await Promise.all([import("../trace/lidarmap.js"), import("../trace/terrain.js")]);
+        const a = areaOfForm(form), msg = problemOf(form, a, L, countryAt);
+        const box = form.querySelector("[data-sizewarn]"), info = form.querySelector("[data-areainfo]");
+        if (a) {
+          const nf = new Intl.NumberFormat(locale());
+          info.textContent = [t("map.new.areaInfo", { w: nf.format(a.w), h: nf.format(a.h) }), form.lidar.checked ? tn("map.new.tiles", L.areaAround(a.lat, a.lon, a.w, a.h).ids.length) : ""].filter(Boolean).join(" · ");
+        } else info.textContent = "";
         box.textContent = msg || ""; box.hidden = !msg;
         if (ok) ok.disabled = !!msg;
       };
-      for (const k of ["size", "lidar", "bdtopo", "osm", "town"]) form[k].addEventListener("change", sizeCheck);
+      for (const k of ["w", "h", "anchor", "lidar", "bdtopo", "osm", "town"]) form[k].addEventListener("change", sizeCheck);
+      for (const k of ["w", "h"]) form[k].addEventListener("input", sizeCheck);
+      // the area drawn on OpenStreetMap: its centre and its size come back into the fields (the rectangle round a polygon)
+      form.querySelector("[data-pick]").addEventListener("click", async () => {
+        const [A, L, { countryAt }] = await Promise.all([import("../mapper/areapick.js"), import("../trace/lidarmap.js"), import("../trace/terrain.js")]);
+        const cur = areaOfForm(form);
+        const r = await A.pickArea({ init: cur, check: (b) => problemOf(form, b, L, countryAt) || "", info: (b) => (form.lidar.checked ? tn("map.new.tiles", L.areaAround(b.lat, b.lon, b.w, b.h).ids.length) : "") });
+        if (!r) return;
+        form.place.value = `${r.lat.toFixed(6)}, ${r.lon.toFixed(6)}`;
+        form.w.value = String(Math.max(100, Math.ceil(r.w / 10) * 10)); form.h.value = String(Math.max(100, Math.ceil(r.h / 10) * 10)); form.anchor.value = "c";
+        support(); townHere();
+      });
       form.place.addEventListener("input", sizeCheck);
       // a sprint map in France: its streets, buildings and the rest come from the town plan (the same as Données › Plan de ville),
       // which uses the national data and OpenStreetMap itself — one box, said as such, instead of two that did something else
@@ -251,16 +274,18 @@ async function newMap() {
   const L = await import("../mapper/layout.js"), D = await import("../mapper/doc.js");
   const set = await L.loadSet(sprint ? "issprom2019-2" : "isom2017-2");
   const doc = D.blank({ title: v.title, scale, standard, colors: set.colors, symbols: L.scaled(set, scale).map((s) => ({ ...s, set: sprint ? "issprom2019-2" : "isom2017-2" })) });
-  const place = parsePlace(v.place);
+  // the place typed is the area's centre or one of its corners: the map is centred on the area's centre
+  const area = areaOfForm({ place: { value: v.place }, w: { value: v.w }, h: { value: v.h }, anchor: { value: v.anchor } });
+  const place = area ? [area.lat, area.lon] : null;
   if (place) doc.realWorld = await realWorldAt(place, scale);
   const id = await createMap({ title: v.title, scale, standard, place: place ? { lat: place[0], lon: place[1] } : null });
   if (!id) return;
   history.pushState(null, "", `#/orga-carto?id=${id}`);
   const E = await openEditor(id, { doc, version: 0, isNew: true });
   if (place && E) {
-    const half = (Number(v.size) * 1e6) / scale / 2;                 // the square's half side, map mm
-    E.dataArea = [-half, -half, half, half];
-    E.live.transact("", () => E.live.setDocField("printArea", [-half, -half, half, half]));
+    const hw = (area.w * 1000) / scale / 2, hh = (area.h * 1000) / scale / 2;   // the area's half width and height, map mm
+    E.dataArea = [-hw, -hh, hw, hh];
+    E.live.transact("", () => E.live.setDocField("printArea", [-hw, -hh, hw, hh]));
     E.view.fit(E.dataArea);
     // the country's own vectors (BD TOPO, swissTLM3D, The National Map), finer than OpenStreetMap there; elsewhere OpenStreetMap
     const D = await import("../mapper/dataui.js");
@@ -285,28 +310,37 @@ async function newMap() {
     if (steps.length) await D.generate(E, steps);
   }
 }
+/** The area of « Nouvelle carte »: { lat, lon (its centre), w, h (metres) } from the place, the size and which point the place is
+ *  (its centre or a corner); null without a place or a size. */
+function areaOfForm(form) {
+  const p = parsePlace(form.place.value), w = Number(form.w.value), h = Number(form.h.value);
+  if (!p || !(w > 0) || !(h > 0)) return null;
+  const n = (lat, lon) => { const la = (h / 2) / 110574, lo = (w / 2) / (111320 * Math.cos((lat * Math.PI) / 180)); return { la, lo }; };
+  const { la, lo } = n(p[0], p[1]), a = form.anchor?.value || "c";
+  const lat = a === "c" ? p[0] : p[0] + (a[0] === "n" ? -la : la), lon = a === "c" ? p[1] : p[1] + (a[1] === "w" ? lo : -lo);
+  return { lat, lon, w, h };
+}
 /**
- * What makes the size chosen in « Nouvelle carte » impossible, or null: the LiDAR's 12 tiles of 1 km (trace/lidarmap.js
- * MAX_TILES, counted round the place as the tiles lie), the town plan's 2 × 2 km (a sprint map in France with national data or
- * OpenStreetMap). The message names the largest size that fits.
+ * What makes the area of « Nouvelle carte » impossible, or "": a size outside 100-10 000 m, the LiDAR's 16 tiles of 1 km
+ * (trace/lidarmap.js MAX_TILES, counted as the tiles lie round the area), the town plan's 2 × 2 km (a sprint map in France).
+ * L: trace/lidarmap.js, countryAt: trace/terrain.js's (loaded by the caller: the map picker asks as it is drawn).
  */
-async function sizeProblem(form) {
-  const p = parsePlace(form.place.value), km = Number(form.size.value);
-  if (!p || !km) return null;
-  const fmt = (a) => t("map.new.sizeOpt", { a: new Intl.NumberFormat(locale()).format(a) }), SIZES = [3, 2, 1, 0.5];
+function problemOf(form, a, L, countryAt) {
+  if (!a) return "";
+  if (a.w < 100 || a.h < 100 || a.w > 10000 || a.h > 10000) return t("map.new.badSize");
+  const nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 });
   if (form.lidar.checked) {
-    const L = await import("../trace/lidarmap.js");
-    const n = (a) => L.areaAround(p[0], p[1], a * 1000, a * 1000).ids.length;
-    if (n(km) > L.MAX_TILES) {
-      const max = SIZES.find((a) => a < km && n(a) <= L.MAX_TILES) || 0.5;
-      return t("map.new.tooLargeLidar", { size: fmt(km), n: n(km), max: fmt(max) });
-    }
+    const n = L.areaAround(a.lat, a.lon, a.w, a.h).ids.length;
+    if (n > L.MAX_TILES) return t("map.new.tooLargeLidar", { w: nf.format(a.w), h: nf.format(a.h), n, max: L.MAX_TILES });
   }
-  if (form.kind.value === "sprint" && form.town.checked && km * 1000 > 2000) {
-    const { countryAt } = await import("../trace/terrain.js");
-    if (countryAt(p[0], p[1]) === "FR") return t("map.new.tooLargeTown");
-  }
-  return null;
+  if (form.kind.value === "sprint" && form.town.checked && (a.w > 2000 || a.h > 2000) && countryAt(a.lat, a.lon) === "FR") return t("map.new.tooLargeTown");
+  return "";
+}
+async function sizeProblem(form) {
+  const a = areaOfForm(form);
+  if (!a) return null;
+  const [L, { countryAt }] = await Promise.all([import("../trace/lidarmap.js"), import("../trace/terrain.js")]);
+  return problemOf(form, a, L, countryAt) || null;
 }
 /** A data checkbox with its ⓘ (outside the label, so that a tap on it does not tick the box). */
 const dataBox = (name, on, label, tip, hidden = false) => `<span style="flex-basis:100%" data-box="${name}"${hidden ? " hidden" : ""}><label><input type="checkbox" name="${name}" ${on ? "checked" : ""}> ${t(label)}</label> <button type="button" class="muted" style="border:0;background:none;padding:0 2px;cursor:help;font:inherit" data-tip title="${t(tip).replace(/"/g, "&quot;")}" aria-label="${t(tip).replace(/"/g, "&quot;")}">ⓘ</button><span class="mp-tip muted" style="display:none;font-size:12.5px">${t(tip)}</span></span>`;

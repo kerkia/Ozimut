@@ -5986,3 +5986,15 @@ input.ann-bad { border-color: #c62828 !important; outline-color: #c62828; }
 .mp-keys { border-collapse: collapse; font-size: 13px; }
 .mp-keys td { padding: 3px 10px 3px 0; vertical-align: top; }
 .mp-keys kbd { font: 12px/1.4 var(--mono, ui-monospace, monospace); padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-2); white-space: nowrap; }
+/* « Nouvelle carte »'s map picker (mapper/areapick.js): a search, the drawing tools, OpenStreetMap */
+.ap-dialog { width: min(920px, 96vw); }
+.ap-search { display: flex; gap: 6px; }
+.ap-search input { flex: 1; min-width: 0; }
+.ap-res { list-style: none; margin: 4px 0 0; padding: 0; max-height: 160px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+.ap-res button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 5px 8px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; }
+.ap-res button:hover { background: var(--surface-2); }
+.ap-res li.muted { padding: 5px 8px; font-size: 13px; }
+.ap-tools { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 6px; }
+.ap-tools [aria-pressed="true"] { background: var(--flag); color: #fff; border-color: var(--flag); }
+.ap-map { height: min(52vh, 460px); border-radius: 6px; overflow: hidden; border: 1px solid var(--border-strong); }
+.ap-size { font-weight: 600; margin: 6px 0 2px; }

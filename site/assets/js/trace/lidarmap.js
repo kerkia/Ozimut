@@ -20,7 +20,7 @@ import { LAMBERT93, projector } from "./georef.js";
 
 export const PX = 0.4233333333333334;      // a tile's pixel, m: karttapullautin's 600 dpi at 1:10 000
 const SIZE = 2362, DEM_STEP = 2, DEM_N = 500;
-export const MAX_TILES = 12;
+export const MAX_TILES = 16;                // (12 until 2026-12-09: any 3 × 3 km square fits in 16; one run of the workflow makes 16, mapgen/run.py)
 const MAX_PIXELS = 30e6;                    // the image put together: beyond, every second pixel
 const API = "/api/lidarmap";
 export const PREFIX = "ozimut-lidar-";

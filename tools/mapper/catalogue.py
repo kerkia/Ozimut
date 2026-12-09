@@ -77,11 +77,9 @@ k("map.new.scale15", "1:15 000 — l'échelle de l'ISOM, ses symboles à leur ta
 k("map.new.scale10", "1:10 000 — les symboles agrandis de 150 %", "1:10,000 — the symbols enlarged 150%", "1:10.000 — die Symbole um 150 % vergrößert", "1:10.000 — los símbolos ampliados al 150 %")
 k("map.new.needKind", "Choisissez sprint ou forêt.", "Choose sprint or forest.", "Wähle Sprint oder Wald.", "Elige sprint o bosque.")
 k("map.new.place", "Lieu (latitude, longitude)", "Place (latitude, longitude)", "Ort (Breite, Länge)", "Lugar (latitud, longitud)")
-k("map.new.placeHint", "Le milieu de la carte. Laissé vide, la carte n'est pas géoréférencée et les données ouvertes ne peuvent pas être ajoutées.", "The middle of the map. Left empty, the map is not georeferenced and open data cannot be added.", "Die Mitte der Karte. Leer gelassen, ist die Karte nicht georeferenziert und offene Daten können nicht hinzugefügt werden.", "El centro del mapa. Si se deja vacío, el mapa no queda georreferenciado y no se pueden añadir datos abiertos.")
+k("map.new.placeHint", "Le milieu de la zone, ou le coin choisi plus bas. Laissé vide, la carte n'est pas géoréférencée et les données ouvertes ne peuvent pas être ajoutées.", "The middle of the area, or the corner chosen below. Left empty, the map is not georeferenced and open data cannot be added.", "Die Mitte des Gebiets oder die unten gewählte Ecke. Leer gelassen, ist die Karte nicht georeferenziert und offene Daten können nicht hinzugefügt werden.", "El centro de la zona, o la esquina elegida abajo. Si se deja vacío, el mapa no queda georreferenciado y no se pueden añadir datos abiertos.")
 k("map.new.badPlace", "Écrivez le lieu ainsi : 48.3512, -1.2038", "Write the place like this: 48.3512, -1.2038", "Schreibe den Ort so: 48.3512, -1.2038", "Escribe el lugar así: 48.3512, -1.2038")
 k("map.new.here", "Ma position", "My position", "Meine Position", "Mi posición")
-k("map.new.size", "Zone cartographiée : un carré centré sur le lieu", "Area mapped: a square centred on the place", "Kartiertes Gebiet: ein Quadrat um den Ort", "Zona cartografiada: un cuadrado centrado en el lugar")
-k("map.new.sizeOpt", "{a} × {a} km", "{a} × {a} km", "{a} × {a} km", "{a} × {a} km")
 k("map.new.data", "Commencer avec, en brouillon", "Start with, as drafts", "Beginnen mit, als Entwurf", "Empezar con, como borrador")
 k("map.new.osm", "Données OpenStreetMap", "OpenStreetMap data", "OpenStreetMap-Daten", "Datos de OpenStreetMap")
 k("map.new.osmTip", "Ce qu'OpenStreetMap décrit et qu'une carte de CO dessine : routes et chemins, bâtiments, eau, végétation et occupation du sol, murs et clôtures, voies ferrées, lignes électriques…", "What OpenStreetMap describes that an orienteering map draws: roads and paths, buildings, water, vegetation and land use, walls and fences, railways, power lines…", "Was OpenStreetMap beschreibt und eine OL-Karte zeichnet: Straßen und Wege, Gebäude, Gewässer, Vegetation und Landnutzung, Mauern und Zäune, Bahnlinien, Stromleitungen…", "Lo que OpenStreetMap describe y un mapa de orientación dibuja: carreteras y caminos, edificios, agua, vegetación y usos del suelo, muros y vallas, vías férreas, líneas eléctricas…")
@@ -511,19 +509,13 @@ k("map.data.kp.greenground", "Hauteur (m) sous laquelle un retour compte comme s
 k("map.data.kp.greenhigh", "Hauteur (m) jusqu'où la végétation basse compte pour le vert", "Height (m) up to which low vegetation counts for green", "Höhe (m), bis zu der niedrige Vegetation für Grün zählt", "Altura (m) hasta la que la vegetación baja cuenta para el verde")
 k("map.data.kp.undergrowth", "Seuil des rayures de sous-bois (plus petit : plus de rayures)", "Threshold of the undergrowth stripes (smaller: more stripes)", "Schwelle der Unterwuchs-Streifen (kleiner: mehr Streifen)", "Umbral de las rayas de sotobosque (menor: más rayas)")
 k("map.data.nogeo", "La carte doit être géoréférencée pour recevoir des données (Fichier › Propriétés).", "The map must be georeferenced to receive data (File › Properties).", "Die Karte muss georeferenziert sein, um Daten aufzunehmen (Datei › Eigenschaften).", "El mapa debe estar georreferenciado para recibir datos (Archivo › Propiedades).")
-k("map.data.tooLarge", "La zone est trop grande pour le LiDAR : 12 dalles d'1 km au plus, soit une zone de 2 × 2 km (Données › Zone des données).",
-  "The area is too large for the LiDAR: 12 tiles of 1 km at most, an area of 2 × 2 km (Data › Data area).",
-  "Das Gebiet ist zu groß für das LiDAR: höchstens 12 Kacheln zu 1 km, ein Gebiet von 2 × 2 km (Daten › Datengebiet).",
-  "La zona es demasiado grande para el LiDAR: 12 teselas de 1 km como máximo, una zona de 2 × 2 km (Datos › Zona de datos).")
+k("map.data.tooLarge", "La zone est trop grande pour le LiDAR : 16 dalles d'1 km au plus, une zone de 3 × 3 km tient toujours (Données › Zone des données).",
+  "The area is too large for the LiDAR: 16 tiles of 1 km at most; an area of 3 × 3 km always fits (Data › Data area).",
+  "Das Gebiet ist zu groß für das LiDAR: höchstens 16 Kacheln zu 1 km; ein Gebiet von 3 × 3 km passt immer (Daten › Datengebiet).",
+  "La zona es demasiado grande para el LiDAR: 16 teselas de 1 km como máximo; una zona de 3 × 3 km cabe siempre (Datos › Zona de datos).")
 # a new map's making shown step by step in the middle of the map (owner, 2026-12-08), sizes checked in « Nouvelle carte »
-k("map.new.tooLargeLidar", "Trop grand pour le LiDAR : {size} touche {n} dalles d'1 km, 12 au plus. Choisissez {max} ou moins, ou décochez le LiDAR.",
-  "Too large for the LiDAR: {size} touches {n} tiles of 1 km, 12 at most. Choose {max} or less, or untick the LiDAR.",
-  "Zu groß für das LiDAR: {size} berührt {n} Kacheln zu 1 km, höchstens 12. Wähle {max} oder weniger, oder wähle das LiDAR ab.",
-  "Demasiado grande para el LiDAR: {size} toca {n} teselas de 1 km, 12 como máximo. Elige {max} o menos, o desmarca el LiDAR.")
-k("map.new.tooLargeTown", "Une carte sprint en France est faite par le plan de ville, 2 × 2 km au plus : choisissez 2 × 2 km ou moins.",
-  "A sprint map in France is made by the town plan, 2 × 2 km at most: choose 2 × 2 km or less.",
-  "Eine Sprintkarte in Frankreich wird vom Stadtplan erstellt, höchstens 2 × 2 km: Wähle 2 × 2 km oder weniger.",
-  "Un mapa de sprint en Francia lo hace el plano de ciudad, 2 × 2 km como máximo: elige 2 × 2 km o menos.")
+k("map.new.tooLargeLidar", "Trop grand pour le LiDAR : une zone de {w} × {h} m touche ici {n} dalles d'1 km, {max} au plus. Réduisez-la (3 × 3 km tient toujours), ou décochez le LiDAR.", "Too large for the LiDAR: an area of {w} × {h} m touches {n} tiles of 1 km here, {max} at most. Make it smaller (3 × 3 km always fits), or untick the LiDAR.", "Zu groß für das LiDAR: Ein Gebiet von {w} × {h} m berührt hier {n} Kacheln zu 1 km, höchstens {max}. Verkleinere es (3 × 3 km passt immer) oder wähle das LiDAR ab.", "Demasiado grande para el LiDAR: una zona de {w} × {h} m toca aquí {n} teselas de 1 km, {max} como máximo. Redúcela (3 × 3 km cabe siempre) o desmarca el LiDAR.")
+k("map.new.tooLargeTown", "Une carte sprint en France est faite par le plan de ville, 2 × 2 km au plus : ramenez la largeur et la hauteur à 2 000 m ou moins.", "A sprint map in France is made by the town plan, 2 × 2 km at most: bring the width and the height down to 2,000 m or less.", "Eine Sprintkarte in Frankreich entsteht über den Stadtplan, höchstens 2 × 2 km: Bringe Breite und Höhe auf 2.000 m oder weniger.", "Un mapa de sprint en Francia lo hace el plano urbano, 2 × 2 km como máximo: reduce la anchura y la altura a 2.000 m o menos.")
 k("map.gen.title", "Préparation de la carte", "Preparing the map", "Die Karte wird vorbereitet", "Preparando el mapa")
 k("map.gen.wait", "en attente", "waiting", "wartet", "en espera")
 k("map.gen.failed", "échec", "failed", "fehlgeschlagen", "error")
@@ -649,6 +641,39 @@ k("map.new.townTip", "Pour une carte sprint en France, les données nationales e
   "For a sprint map in France, the national data and OpenStreetMap go through the town plan: Ozimut's generator combines them with the LiDAR, the aerial photograph and the cadastre into one map following ISSprOM, computed on the servers in a few minutes. It is the same as Data › Town plan (sprint). 2 × 2 km at most.",
   "Für eine Sprintkarte in Frankreich laufen die nationalen Daten und OpenStreetMap über den Stadtplan: Der Generator von Ozimut vereint sie mit dem LiDAR, dem Luftbild und dem Kataster zu einer Karte nach ISSprOM, in einigen Minuten auf den Servern berechnet. Es ist dasselbe wie Daten › Stadtplan (Sprint). Höchstens 2 × 2 km.",
   "Para un mapa de sprint en Francia, los datos nacionales y OpenStreetMap pasan por el plano urbano: el generador de Ozimut los reúne con el LiDAR, la foto aérea y el catastro en un mapa según la ISSprOM, calculado en los servidores en unos minutos. Es lo mismo que Datos › Plano urbano. 2 × 2 km como máximo.")
+k("map.new.width", "Largeur (m)", "Width (m)", "Breite (m)", "Anchura (m)")
+k("map.new.height", "Hauteur (m)", "Height (m)", "Höhe (m)", "Altura (m)")
+k("map.new.anchor", "Le lieu est", "The place is", "Der Ort ist", "El lugar es")
+k("map.new.anchor.c", "le milieu de la zone", "the middle of the area", "die Mitte des Gebiets", "el centro de la zona")
+k("map.new.anchor.nw", "son coin nord-ouest", "its north-west corner", "seine Nordwestecke", "su esquina noroeste")
+k("map.new.anchor.ne", "son coin nord-est", "its north-east corner", "seine Nordostecke", "su esquina noreste")
+k("map.new.anchor.sw", "son coin sud-ouest", "its south-west corner", "seine Südwestecke", "su esquina suroeste")
+k("map.new.anchor.se", "son coin sud-est", "its south-east corner", "seine Südostecke", "su esquina sureste")
+k("map.new.pick", "Choisir sur une carte…", "Choose on a map…", "Auf einer Karte wählen…", "Elegir en un mapa…")
+k("map.new.smaller", "Plus la zone est petite, plus tout va vite : le LiDAR, le plan de ville et les autres données. Prenez la zone de course, avec une petite marge.", "The smaller the area, the faster everything goes: the LiDAR, the town plan and the other data. Take the race area, with a small margin.", "Je kleiner das Gebiet, desto schneller geht alles: das LiDAR, der Stadtplan und die übrigen Daten. Nimm das Wettkampfgebiet mit einem kleinen Rand.", "Cuanto más pequeña la zona, más rápido va todo: el LiDAR, el plano urbano y los demás datos. Toma la zona de carrera, con un pequeño margen.")
+k("map.new.areaInfo", "Zone de {w} × {h} m", "An area of {w} × {h} m", "Gebiet von {w} × {h} m", "Zona de {w} × {h} m")
+k("map.new.tiles.one", "{n} dalle LiDAR", "{n} LiDAR tile", "{n} LiDAR-Kachel", "{n} tesela LiDAR")
+k("map.new.tiles.other", "{n} dalles LiDAR", "{n} LiDAR tiles", "{n} LiDAR-Kacheln", "{n} teselas LiDAR")
+k("map.new.badSize", "Largeur et hauteur : de 100 à 10 000 m.", "Width and height: 100 to 10,000 m.", "Breite und Höhe: 100 bis 10.000 m.", "Anchura y altura: de 100 a 10.000 m.")
+k("map.ap.title", "Choisir la zone sur une carte", "Choose the area on a map", "Das Gebiet auf einer Karte wählen", "Elegir la zona en un mapa")
+k("map.ap.ok", "Prendre cette zone", "Use this area", "Dieses Gebiet nehmen", "Usar esta zona")
+k("map.ap.search", "Chercher un lieu", "Find a place", "Einen Ort suchen", "Buscar un lugar")
+k("map.ap.searchPh", "Une adresse, un lieu, ou 48.85, 2.35", "An address, a place, or 48.85, 2.35", "Eine Adresse, ein Ort oder 48.85, 2.35", "Una dirección, un lugar o 48.85, 2.35")
+k("map.ap.go", "Chercher", "Search", "Suchen", "Buscar")
+k("map.ap.move", "Déplacer la carte", "Move the map", "Karte verschieben", "Mover el mapa")
+k("map.ap.rect", "Rectangle", "Rectangle", "Rechteck", "Rectángulo")
+k("map.ap.poly", "Polygone", "Polygon", "Polygon", "Polígono")
+k("map.ap.clear", "Effacer", "Clear", "Löschen", "Borrar")
+k("map.ap.how.move", "Glissez pour déplacer la carte ; la molette, ou deux doigts, pour zoomer.", "Drag to move the map; the wheel, or two fingers, to zoom.", "Ziehe, um die Karte zu verschieben; Mausrad oder zwei Finger zum Zoomen.", "Arrastra para mover el mapa; la rueda, o dos dedos, para hacer zoom.")
+k("map.ap.how.rect", "Glissez d'un coin à l'autre de la zone de course. La molette zoome ; « Déplacer la carte » pour la déplacer.", "Drag from one corner of the race area to the other. The wheel zooms; “Move the map” to move it.", "Ziehe von einer Ecke des Wettkampfgebiets zur anderen. Das Mausrad zoomt; „Karte verschieben“ zum Verschieben.", "Arrastra de una esquina de la zona de carrera a la otra. La rueda hace zoom; «Mover el mapa» para moverlo.")
+k("map.ap.how.poly", "Cliquez chaque coin de la zone de course ; double-cliquez, ou cliquez le premier coin, pour la fermer. Le calcul porte sur le rectangle qui l'entoure (en pointillé).", "Click each corner of the race area; double-click, or click the first corner, to close it. The computation covers the rectangle round it (dashed).", "Klicke jede Ecke des Wettkampfgebiets an; Doppelklick oder ein Klick auf die erste Ecke schließt es. Berechnet wird das umgebende Rechteck (gestrichelt).", "Haz clic en cada esquina de la zona de carrera; doble clic, o clic en la primera esquina, para cerrarla. El cálculo abarca el rectángulo que la rodea (en línea discontinua).")
+k("map.ap.none", "Aucune zone dessinée.", "No area drawn.", "Kein Gebiet gezeichnet.", "Ninguna zona dibujada.")
+k("map.ap.size", "Zone de {w} × {h} m", "An area of {w} × {h} m", "Gebiet von {w} × {h} m", "Zona de {w} × {h} m")
+k("map.ap.needShape", "Dessinez d'abord la zone.", "Draw the area first.", "Zeichne zuerst das Gebiet.", "Dibuja primero la zona.")
+k("map.ap.searching", "Recherche…", "Searching…", "Suche…", "Buscando…")
+k("map.ap.noResult", "Rien trouvé.", "Nothing found.", "Nichts gefunden.", "No se ha encontrado nada.")
+k("map.ap.searchFailed", "La recherche n'a pas répondu ; essayez des coordonnées.", "The search did not answer; try coordinates.", "Die Suche hat nicht geantwortet; versuche es mit Koordinaten.", "La búsqueda no ha respondido; prueba con coordenadas.")
+k("map.ap.searchBy", "La recherche d'adresses passe par Nominatim (OpenStreetMap) : ce que vous tapez lui est envoyé.", "Addresses are searched with Nominatim (OpenStreetMap): what you type is sent to it.", "Adressen werden mit Nominatim (OpenStreetMap) gesucht: Was du eingibst, wird dorthin gesendet.", "Las direcciones se buscan con Nominatim (OpenStreetMap): lo que escribes se le envía.")
 k("map.data.osm.asking", "Demande à OpenStreetMap…", "Asking OpenStreetMap…", "OpenStreetMap wird abgefragt…", "Consultando OpenStreetMap…")
 k("map.data.osm.retry", "OpenStreetMap (Overpass) n'a pas répondu ({why}) : essai {n} sur {of}, serveur {server}…", "OpenStreetMap (Overpass) did not answer ({why}): try {n} of {of}, server {server}…",
   "OpenStreetMap (Overpass) hat nicht geantwortet ({why}): Versuch {n} von {of}, Server {server}…", "OpenStreetMap (Overpass) no ha respondido ({why}): intento {n} de {of}, servidor {server}…")
