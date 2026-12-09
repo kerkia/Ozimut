@@ -5980,3 +5980,9 @@ input.ann-bad { border-color: #c62828 !important; outline-color: #c62828; }
   width: max-content; max-width: min(620px, calc(100vw - 24px)); padding: 10px 14px; background: var(--surface); color: var(--ink);
   border: 1px solid var(--flag); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
 .newbuild .btn { flex: none; }
+/* Cartographier's quick-access bar and display menu (the Tracer's, 2026-12-09): not on a phone's top line; the shortcuts' window */
+@media (max-width: 900px) { .mp-app .mp-qat, .mp-app .mp-rdisplay { display: none; } }
+.mp-touch .mp-qat, .mp-touch .mp-rdisplay { display: none; }
+.mp-keys { border-collapse: collapse; font-size: 13px; }
+.mp-keys td { padding: 3px 10px 3px 0; vertical-align: top; }
+.mp-keys kbd { font: 12px/1.4 var(--mono, ui-monospace, monospace); padding: 1px 6px; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--surface-2); white-space: nowrap; }

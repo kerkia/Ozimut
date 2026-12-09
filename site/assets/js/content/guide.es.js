@@ -849,7 +849,8 @@ export function build(X) {
             izquierda, dibujados como en el mapa. Dibujas en líneas rectas, en curvas o a mano alzada, ajustándote a los puntos y líneas cercanos;
             rellenas una superficie con un clic entre las líneas que la rodean, cortas, unes, suavizas. Los símbolos y los colores, tintas planas
             incluidas, se editan en «Maquetación». «Comprobar» señala lo que queda por debajo de los tamaños mínimos de la IOF, y «Generalizar» te guía,
-            paso a paso, hacia otra escala.</p>`)}`,
+            paso a paso, hacia otra escala.</p>
+          <p>Arriba, la barra de acceso rápido: al principio el PDF del mapa, la verificación y las propiedades del mapa; su ▾, o un clic derecho en un botón de la cinta, añade o quita comandos. A la derecha, la visualización de la cinta (completa, una sola línea o solo las pestañas, Ctrl+F1), los atajos de teclado y esta guía (F1).</p>`)}`,
       donnees: () => html`
         ${slide("Carto", "Partir de los datos abiertos", html`
           <p>Un mapa nuevo no tiene que empezar de cero. En «Datos», Carto busca para la zona del mapa:</p>

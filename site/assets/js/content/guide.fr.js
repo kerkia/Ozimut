@@ -847,7 +847,8 @@ export function build(X) {
             gauche, dessinés comme sur la carte. On dessine en lignes droites, en courbes ou à main levée, accroché aux points et aux lignes voisins ;
             on remplit une surface d'un clic entre les lignes qui l'entourent, on coupe, on unit, on lisse. Les symboles et les couleurs, encres
             d'accompagnement comprises, se modifient dans « Mise en page ». « Vérifier » signale ce qui est sous les tailles minimales de l'IOF, et
-            « Généraliser » guide, étape par étape, le passage à une autre échelle.</p>`)}`,
+            « Généraliser » guide, étape par étape, le passage à une autre échelle.</p>
+          <p>En haut, la barre d'accès rapide : au départ le PDF de la carte, la vérification et les propriétés de la carte ; son ▾, ou un clic droit sur un bouton du ruban, en ajoute ou en retire. À droite, l'affichage du ruban (complet, une seule ligne ou les onglets seuls, Ctrl+F1), les raccourcis clavier et ce guide (F1).</p>`)}`,
       donnees: () => html`
         ${slide("Carto", "Partir des données ouvertes", html`
           <p>Une carte neuve n'a pas à partir de rien. Sous « Données », Carto va chercher pour la zone de la carte :</p>

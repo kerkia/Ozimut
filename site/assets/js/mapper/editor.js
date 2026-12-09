@@ -39,7 +39,7 @@ export async function openEditor(opts) {
   window.__mapper = E;
   // a finger instead of a mouse (a phone, a tablet): larger targets, « Terrain » first, no key needed (owner, 2026-11-17)
   E.touch = matchMedia("(pointer: coarse)").matches;
-  E.ribbonDisplay = E.touch ? "touch" : "full";
+  E.ribbonDisplay = E.touch ? "touch" : "full";            // (the ribbon then follows its display menu: ribbon.js)
   /** A finger is at work: the device's pointer is one, or the last press on the map was a touch. */
   const touchy = () => E.touch || E.fingers;
   const root = document.createElement("div");
@@ -50,11 +50,13 @@ export async function openEditor(opts) {
       <button type="button" class="tr-icon mp-drawer" data-top="left" title="${esc(t("map.left.title"))}">${svg("palette", 18)}</button>
       <span class="tr-title" id="mp-title"></span><span class="beta-tag alpha-tag" title="${esc(t("beta.mapper.note"))}">${esc(t("alpha.tag"))}</span>
       <span class="mp-save" id="mp-save" aria-live="polite"></span>
+      <span class="tr-qat mp-qat" role="toolbar" aria-label="${esc(t("map.qat.title"))}"><span class="tr-qatx" id="mp-qatx"></span><button type="button" class="tr-icon tr-qatmore" id="mp-qatmore" title="${esc(t("map.qat.customiseTip"))}" aria-label="${esc(t("map.qat.customiseTip"))}" aria-haspopup="menu">▾</button></span>
       <span class="mp-sp"></span>
       <button type="button" class="tr-icon" data-act="undo" title="${esc(t("map.rib.undo"))} (Ctrl+Z)">${svg("undo", 18)}</button>
       <button type="button" class="tr-icon" data-act="redo" title="${esc(t("map.rib.redo"))} (Ctrl+Y)">${svg("redo", 18)}</button>
       <label class="tr-search mp-search"><input type="search" id="mp-search" placeholder="${esc(t("map.top.search"))}" aria-label="${esc(t("map.top.search"))}"></label>
       <button type="button" class="tr-icon mp-drawer" data-top="right" title="${esc(t("map.right.sel"))}">${svg("list", 18)}</button>
+      <button type="button" class="tr-icon mp-rdisplay" id="mp-rdisplay" title="${esc(t("map.disp.tip"))}" aria-label="${esc(t("map.disp.tip"))}" aria-haspopup="menu">${svg("ribbon", 18)}</button>
       <span class="fw-btns" id="mp-fw"></span>
     </div>
     <div class="tr-ribbon" id="mp-ribbon"></div>
@@ -270,7 +272,9 @@ export async function openEditor(opts) {
     if (act === "bg-toggle") return E.view.backgrounds.some((b) => b.visible);
     return null;
   };
-  E.keyOf = (act) => KEYS[act] || "";
+  // (the Delete key by its name on the reader's keyboard: « Suppr », « Del », « Entf », « Supr »)
+  E.keys = { ...KEYS, delete: t("map.keys.del") };
+  E.keyOf = (act) => E.keys[act] || "";
 
   // ---- tools ---------------------------------------------------------------------------------------------------------------
   const TOOLS = { pan: T.panTool, select: T.selectTool, vertex: T.vertexTool, draw: T.drawTool, fill: T.fillTool, cut: T.cutTool, hole: T.holeTool, measure: T.measureTool };

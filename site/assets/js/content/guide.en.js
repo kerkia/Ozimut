@@ -814,7 +814,8 @@ export function build(X) {
           <p>The ribbon follows the work: Draw, Edit, Backgrounds, Data, Field, Check, Layout, Print, Team. The symbols are on the left, drawn as on
             the map. You draw in straight lines, curves or freehand, snapping to nearby points and lines; you fill an area with one click between the
             lines around it, cut, unite, smooth. Symbols and colours, spot inks included, are edited under “Layout”. “Check” flags what is below the
-            IOF's minimum sizes, and “Generalise” guides you, step by step, to another scale.</p>`)}`,
+            IOF's minimum sizes, and “Generalise” guides you, step by step, to another scale.</p>
+          <p>At the top, the quick access bar: at first the map's PDF, the check and the map's properties; its ▾, or a right-click on a ribbon button, adds or removes commands. On the right, the ribbon's display (full, one line or the tabs alone, Ctrl+F1), the keyboard shortcuts and this guide (F1).</p>`)}`,
       donnees: () => html`
         ${slide("Carto", "Starting from open data", html`
           <p>A new map need not start from nothing. Under “Data”, Carto fetches for the map's area:</p>

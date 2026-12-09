@@ -864,7 +864,8 @@ export function build(X) {
             so gezeichnet wie auf der Karte. Du zeichnest gerade Linien, Kurven oder freihändig, eingerastet an Punkten und Linien in der Nähe; du
             füllst eine Fläche mit einem Klick zwischen den Linien, die sie umgeben, schneidest, vereinigst, glättest. Symbole und Farben,
             Schmuckfarben eingeschlossen, werden unter „Layout“ bearbeitet. „Prüfen“ meldet, was unter den Mindestgrößen der IOF liegt, und
-            „Generalisieren“ führt dich Schritt für Schritt zu einem anderen Maßstab.</p>`)}`,
+            „Generalisieren“ führt dich Schritt für Schritt zu einem anderen Maßstab.</p>
+          <p>Oben die Schnellzugriffsleiste: anfangs das PDF der Karte, die Prüfung und die Karteneigenschaften; ihr ▾ oder ein Rechtsklick auf eine Schaltfläche des Menübands fügt Befehle hinzu oder entfernt sie. Rechts die Anzeige des Menübands (voll, eine Zeile oder nur die Registerkarten, Strg+F1), die Tastenkürzel und diese Anleitung (F1).</p>`)}`,
       donnees: () => html`
         ${slide("Carto", "Von offenen Daten ausgehen", html`
           <p>Eine neue Karte muss nicht bei null beginnen. Unter „Daten“ holt Carto für das Gebiet der Karte:</p>
