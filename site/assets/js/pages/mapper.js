@@ -187,6 +187,7 @@ async function newMap() {
     <p><button type="button" class="btn btn-sm" data-here>${t("map.new.here")}</button></p>
     ${field(t("map.new.size"), `<select name="size">${[0.5, 1, 2, 3].map((a) => `<option value="${a}" ${a === 1 ? "selected" : ""}>${t("map.new.sizeOpt", { a: new Intl.NumberFormat(locale()).format(a) })}</option>`).join("")}</select>`)}
     <fieldset class="mp-choice"><legend>${t("map.new.data")}</legend>
+      ${dataBox("town", true, "map.new.town", "map.new.townTip", true)}
       ${dataBox("bdtopo", true, "map.new.national", "map.new.nationalTip")}
       ${dataBox("osm", false, "map.new.osm", "map.new.osmTip")}
       ${dataBox("dem", true, "map.new.dem", "map.new.demTip")}
@@ -227,9 +228,22 @@ async function newMap() {
         box.textContent = msg || ""; box.hidden = !msg;
         if (ok) ok.disabled = !!msg;
       };
-      for (const k of ["size", "lidar", "bdtopo", "osm"]) form[k].addEventListener("change", sizeCheck);
+      for (const k of ["size", "lidar", "bdtopo", "osm", "town"]) form[k].addEventListener("change", sizeCheck);
       form.place.addEventListener("input", sizeCheck);
-      form.querySelector("[data-here]").addEventListener("click", () => navigator.geolocation?.getCurrentPosition((p) => { form.place.value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; support(); sizeCheck(); }, () => {}, { enableHighAccuracy: true, timeout: 15000 }));
+      // a sprint map in France: its streets, buildings and the rest come from the town plan (the same as Données › Plan de ville),
+      // which uses the national data and OpenStreetMap itself — one box, said as such, instead of two that did something else
+      // (owner, 2026-12-09)
+      const townHere = async () => {
+        const p = parsePlace(form.place.value), { countryAt } = await import("../trace/terrain.js");
+        const on = form.kind.value === "sprint" && !!p && countryAt(p[0], p[1]) === "FR";
+        form.querySelector('[data-box="town"]').hidden = !on;
+        form.querySelector('[data-box="bdtopo"]').hidden = on; form.querySelector('[data-box="osm"]').hidden = on;
+        form.dataset.town = on ? "1" : "";
+        sizeCheck();
+      };
+      form.place.addEventListener("input", townHere);
+      form.querySelectorAll("[name=kind]").forEach((r) => r.addEventListener("change", townHere));
+      form.querySelector("[data-here]").addEventListener("click", () => navigator.geolocation?.getCurrentPosition((p) => { form.place.value = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; support(); townHere(); }, () => {}, { enableHighAccuracy: true, timeout: 15000 }));
     },
     validate: async (x, form) => (!x.kind ? t("map.new.needKind") : x.place && !parsePlace(x.place) ? t("map.new.badPlace") : await sizeProblem(form)) });
   if (!v) { backToStart(); return; }
@@ -256,10 +270,11 @@ async function newMap() {
     // terrain model's; a sprint map the town plan's or the terrain model's by the town plan's rules, the LiDAR's only where those
     // are not (dataui.js reliefCover)
     const steps = [], step = (key, run) => steps.push({ key, label: t(`map.gen.step.${key}`), run });
-    if (sprint && nat === "bdtopo" && (v.bdtopo || v.osm)) {
-      // a sprint map in France: the town map of the generator Virtuoz's races use (LiDAR, BD TOPO, BD ORTHO, cadastre,
-      // OpenStreetMap; the townmap workflow, several minutes), its contours with it — one engine, not the separate imports
-      step("town", () => D.town(E, { contours: !!v.dem }));
+    // a sprint map in France: the town plan of the generator Virtuoz's races use (LiDAR, BD TOPO, BD ORTHO, cadastre,
+    // OpenStreetMap; the townmap workflow, several minutes), its contours with it — one engine, not the separate imports
+    if (sprint && nat === "bdtopo") {
+      if (v.town) step("town", () => D.town(E, { contours: !!v.dem }));
+      else if (v.dem) step("contours", () => D.contours(E, { quiet: true }));
     } else {
       if (v.dem && !(v.lidar && !sprint)) step("contours", () => D.contours(E, { quiet: true }));   // a forest map: the LiDAR's instead
       if (v.bdtopo && nat) step("national", () => D.national(E, { quiet: true }));
@@ -287,14 +302,14 @@ async function sizeProblem(form) {
       return t("map.new.tooLargeLidar", { size: fmt(km), n: n(km), max: fmt(max) });
     }
   }
-  if (form.kind.value === "sprint" && (form.bdtopo.checked || form.osm.checked) && km * 1000 > 2000) {
+  if (form.kind.value === "sprint" && form.town.checked && km * 1000 > 2000) {
     const { countryAt } = await import("../trace/terrain.js");
     if (countryAt(p[0], p[1]) === "FR") return t("map.new.tooLargeTown");
   }
   return null;
 }
 /** A data checkbox with its ⓘ (outside the label, so that a tap on it does not tick the box). */
-const dataBox = (name, on, label, tip) => `<span style="flex-basis:100%"><label><input type="checkbox" name="${name}" ${on ? "checked" : ""}> ${t(label)}</label> <button type="button" class="muted" style="border:0;background:none;padding:0 2px;cursor:help;font:inherit" data-tip title="${t(tip).replace(/"/g, "&quot;")}" aria-label="${t(tip).replace(/"/g, "&quot;")}">ⓘ</button><span class="mp-tip muted" style="display:none;font-size:12.5px">${t(tip)}</span></span>`;
+const dataBox = (name, on, label, tip, hidden = false) => `<span style="flex-basis:100%" data-box="${name}"${hidden ? " hidden" : ""}><label><input type="checkbox" name="${name}" ${on ? "checked" : ""}> ${t(label)}</label> <button type="button" class="muted" style="border:0;background:none;padding:0 2px;cursor:help;font:inherit" data-tip title="${t(tip).replace(/"/g, "&quot;")}" aria-label="${t(tip).replace(/"/g, "&quot;")}">ⓘ</button><span class="mp-tip muted" style="display:none;font-size:12.5px">${t(tip)}</span></span>`;
 const parsePlace = (s) => { const m = /^\s*(-?\d+(?:[.,]\d+)?)\s*[,; ]\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(String(s || "")); if (!m) return null; const la = Number(m[1].replace(",", ".")), lo = Number(m[2].replace(",", ".")); return Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? [la, lo] : null; };
 /** The map's grid at a place: Lambert 93 in metropolitan France, the national grid in Switzerland and New Zealand, else UTM. */
 async function realWorldAt([lat, lon], scale) {

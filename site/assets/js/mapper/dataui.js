@@ -83,14 +83,32 @@ async function frameOrSay(E) {
   if (!f?.geo) { E.say(t("map.data.nogeo"), "bad"); return null; }
   return f;
 }
+/**
+ * Stopping (owner, 2026-12-09: « the map generator is missing a stop button »): each import takes live = alive(E) when it starts
+ * and brings nothing once it is false — the map closed, or « Arrêter » pressed (stopData: a new epoch). The waits (the LiDAR's
+ * tiles, the town plan) look at it and stop; a download under way ends unread. What the servers were asked goes on there (the
+ * LiDAR's tiles serve every map later), unused: a town plan asked for is forgotten here, not brought at the next opening.
+ */
+const alive = (E) => { const ep = E._dataEpoch || 0; return () => !E.closed && (E._dataEpoch || 0) === ep; };
+export function stopData(E) {
+  E._dataEpoch = (E._dataEpoch || 0) + 1;
+  keepTown(E, null); E._townWait = null;
+  E.gen?.stop?.();
+}
 /** A progress bar in the toast (waitbar.js: the browser's own <progress>, none while the share is unknown); while a new map is
  *  made (generate), the line of its step in the middle of the map instead, with the step's own stages (sub: [{ label, s }]). */
 function progress(E) {
-  const el = E.$("#mp-toast");
+  const el = E.$("#mp-toast"), live = alive(E);
   return (msg, frac = null, sub = null) => {
+    if (!live()) return;                                     // stopped since: its waits say nothing more
     if (E.gen?.cur) { E.gen.update(msg, frac, sub); return; }
     clearTimeout(E._toast);
-    el.hidden = false; el.className = "mp-toast busy"; el.innerHTML = `${esc(msg)} ${setBar ? "" : ""}<progress class="wait-bar" max="1"${frac != null ? ` value="${frac}"` : ""}></progress>`;
+    el.hidden = false; el.className = "mp-toast busy";
+    el.innerHTML = `${esc(msg)} ${setBar ? "" : ""}<progress class="wait-bar" max="1"${frac != null ? ` value="${frac}"` : ""}></progress><button type="button" class="btn btn-sm" data-stop>${esc(t("map.gen.stop"))}</button>`;
+    if (!el._stopBound) {
+      el._stopBound = true;
+      el.addEventListener("click", (ev) => { if (ev.target.closest("[data-stop]")) { stopData(E); E.say(t("map.gen.stoppedToast")); } });
+    }
   };
 }
 
@@ -109,20 +127,21 @@ export async function generate(E, steps) {
   const icon = { done: "✓", failed: "✕" };
   const subHtml = (sub) => (sub?.length ? `<ul>${sub.map((x) => `<li data-s="${x.s}"${x.indent ? ' style="margin-left:18px"' : ""}>${esc(x.label)}</li>`).join("")}</ul>` : "");
   const stepHtml = (s) => {
-    const state = s.state === "running" ? (s.frac != null ? PCT().format(s.frac) : "") : s.state === "done" ? "" : t(`map.gen.${s.state === "failed" ? "failed" : s.state === "skipped" ? "skipped" : "wait"}`);
+    const state = s.state === "running" ? (s.frac != null ? PCT().format(s.frac) : "") : s.state === "done" ? "" : t(`map.gen.${["failed", "skipped", "stopped"].includes(s.state) ? s.state : "wait"}`);
     const body = s.state === "running" ? `<div>${esc(s.msg || "")}</div><progress class="wait-bar" max="1"${s.frac != null ? ` value="${s.frac}"` : ""}></progress>${subHtml(s.sub)}`
       : s.state === "done" ? `<div class="g-note">${esc(s.note || tn("map.data.brought", s.n || 0))}</div>${s.bad ? `<div class="g-note" style="color:var(--amber)">${esc(s.bad)}</div>` : ""}`
       : s.state === "failed" ? `<div class="g-note">${esc(s.bad)}</div><button type="button" class="btn btn-sm" data-retry="${esc(s.key)}" style="margin-top:6px">${esc(t("map.gen.retry"))}</button>`
       : "";
     return `<li data-state="${s.state}"><span class="g-ic">${icon[s.state] || ""}</span><span class="g-name">${esc(s.label)}</span><span class="g-state">${esc(state)}</span>${body ? `<div class="g-body">${body}</div>` : ""}</li>`;
   };
-  const busy = () => G.steps.some((s) => s.state === "running" || s.state === "waiting");
+  const busy = () => !G.stopped && G.steps.some((s) => s.state === "running" || s.state === "waiting");
   const draw = () => {
     frame = 0;
     if (E.gen !== G) return;
     const failed = G.steps.some((s) => s.state === "failed");
-    box.innerHTML = `<h3>${esc(t("map.gen.title"))}</h3><ol>${G.steps.map(stepHtml).join("")}</ol>${busy() ? ""
-      : `<div class="g-foot"><p>${esc(t(failed ? "map.gen.someFailed" : "map.gen.allDone"))}</p><button type="button" class="btn btn-primary btn-sm" data-close>${esc(t("map.gen.close"))}</button></div>`}`;
+    box.innerHTML = `<h3>${esc(t("map.gen.title"))}</h3><ol>${G.steps.map(stepHtml).join("")}</ol>${busy()
+      ? `<div class="g-foot"><button type="button" class="btn btn-sm" data-stop>${esc(t("map.gen.stop"))}</button></div>`
+      : `<div class="g-foot"><p>${esc(t(G.stopped ? "map.gen.stoppedAll" : failed ? "map.gen.someFailed" : "map.gen.allDone"))}</p><button type="button" class="btn btn-primary btn-sm" data-close>${esc(t("map.gen.close"))}</button></div>`}`;
   };
   const drawSoon = () => { if (!frame) frame = requestAnimationFrame(draw); };
   G.update = (msg, frac, sub) => { const s = G.cur; if (!s) return; s.msg = msg; s.frac = frac; if (sub) s.sub = sub; drawSoon(); };
@@ -134,21 +153,28 @@ export async function generate(E, steps) {
     if (kind === "bad") s.bad = msg; else s.note = msg;
     drawSoon();
   };
+  // « Arrêter »: the step under way given up at once (stopData: it brings nothing more), the steps after it not done
+  let halt = null;
+  G.stop = () => { if (!G.cur && !busy()) return; G.stopped = true; halt?.(); };
   const run = async (s) => {
     Object.assign(s, { state: "running", msg: "", frac: null, sub: null, n: 0, note: "", bad: "" });
+    G.stopped = false;
     G.cur = s; draw();
-    try { await s.run(); } catch (e) { console.error(e); s.bad = e.message || String(e); }
-    G.cur = null;
-    s.state = s.bad && !s.n ? "failed" : "done";
+    const stopped = new Promise((ok) => { halt = ok; });
+    try { await Promise.race([s.run(), stopped]); } catch (e) { console.error(e); s.bad = e.message || String(e); }
+    G.cur = null; halt = null;
+    s.state = G.stopped ? "stopped" : s.bad && !s.n ? "failed" : "done";
+    if (G.stopped) for (const x of G.steps) if (x.state === "waiting") x.state = "skipped";
     draw(); E.status?.();
   };
   box.addEventListener("click", async (ev) => {
     if (ev.target.closest("[data-close]")) { close(); return; }
+    if (ev.target.closest("[data-stop]")) { stopData(E); return; }
     const b = ev.target.closest("[data-retry]");
     if (b && !G.cur) { const s = G.steps.find((x) => x.key === b.dataset.retry); if (s) await run(s); }
   });
   E.gen = G; box.hidden = false; E.status?.(); draw();
-  for (const s of G.steps) { if (E.closed) break; await run(s); }
+  for (const s of G.steps) { if (E.closed || G.stopped) break; await run(s); }
   for (const s of G.steps) if (s.state === "waiting") s.state = "skipped";
   draw();
 }
@@ -205,6 +231,7 @@ function reliefCover(E) {
   return cells.size ? (x, y) => cells.has(key(Math.floor(x / c), Math.floor(y / c))) : null;
 }
 async function contours(E, o = {}) {
+  const live = alive(E);
   const f = await frameOrSay(E); if (!f) return;
   const P = o.quiet ? null : await placeOf(E, f).catch(() => null);
   const sprint = styleOf(E) === "sprint";
@@ -215,7 +242,8 @@ async function contours(E, o = {}) {
   say(t("map.data.loadingDem"));
   const C = await import("./data/contours.js");
   // a sprint map's: the town plan's rules, cut at the map's buildings (owner, 2026-11-12: the raw isolines followed every kerb)
-  const r = await C.loadContours(f, areaOf(E), { interval: Number(v.i), onProgress: (x) => say(t("map.data.loadingDem"), x), ...(sprint ? { sprint: true, buildings: buildingRings(E) } : {}) });
+  const r = await C.loadContours(f, areaOf(E), { interval: Number(v.i), onProgress: (x) => { if (live()) say(t("map.data.loadingDem"), x); }, ...(sprint ? { sprint: true, buildings: buildingRings(E) } : {}) });
+  if (!live()) return;
   const n = bring(E, r.objects, t("map.undo.data"));
   E.say(tn("map.data.brought", n) + (r.credit ? ` · ${r.credit.text || r.credit}` : ""));
 }
@@ -226,26 +254,33 @@ async function contours(E, o = {}) {
  * Not asked when a new map's steps run them (dataui.generate: the mapper chose them in « Nouvelle carte »).
  */
 async function askImport(E, src) {
-  const style = styleOf(E), k = (E.doc.scale || 10000) / 1000;
+  const style = styleOf(E), k = (E.doc.scale || 10000) / 1000, town = src === "town";
   const rects = { screen: E.view.visibleRect(), ...(E.doc.printArea ? { print: E.doc.printArea } : {}), map: E.live.bounds() };
   const cur = E.dataArea ? Object.keys(rects).find((x) => rects[x] && rects[x].every((v, i) => Math.abs(v - E.dataArea[i]) < 1e-6)) : null;
   const def = cur || (E.doc.printArea ? "print" : "screen");
-  const size = (r) => { const nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }); return t("map.data.ask.size", { w: nf.format((r[2] - r[0]) * k), h: nf.format((r[3] - r[1]) * k) }); };
-  const credit = src === "osm" ? t("map.data.osm.credit") : t({ bdtopo: "map.lay.creditBdtopo", swisstopo: "map.lay.creditSwisstopo", tnm: "map.lay.creditTnm" }[src]);
+  const metres = (r) => [(r[2] - r[0]) * k, (r[3] - r[1]) * k];
+  // the town plan: 2 × 2 km at most (the workflow's limit), said under the size and « Ajouter à la carte » held meanwhile
+  const tooBig = (r) => town && metres(r).some((m) => m > TOWN_MAX);
+  const size = (r) => { const nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }), [w, h] = metres(r); return t("map.data.ask.size", { w: nf.format(w), h: nf.format(h) }) + (tooBig(r) ? ` ${t("map.data.ask.townMax")}` : ""); };
+  const credit = { osm: t("map.data.osm.credit"), bdtopo: t("map.lay.creditBdtopo"), swisstopo: t("map.lay.creditSwisstopo"), tnm: t("map.lay.creditTnm"), town: t("map.data.ask.creditTown") }[src];
   const body = `<p>${esc(t(`map.data.ask.what.${src}`, { kind: t(`map.data.kind.${style}`) }))}</p>`
     + field(t("map.data.area"), sel("a", Object.keys(rects).map((x) => [x, t(`map.data.area.${x}`)]), def)) + `<p class="mp-hint" data-size>${esc(size(rects[def]))}</p>`
+    + (town ? `<label class="mp-row mp-check"><input type="checkbox" name="contours" checked> <span>${esc(t("map.data.town.src.contours"))}</span></label>` : "")
     + `<p class="mp-hint">${esc(t("map.data.ask.draft"))}</p>`
-    + `<p class="mp-hint">${esc(t(src === "osm" ? "map.data.ask.time.osm" : "map.data.ask.time"))}</p>`
+    + `<p class="mp-hint">${esc(t(town ? "map.data.town.time" : src === "osm" ? "map.data.ask.time.osm" : "map.data.ask.time"))}</p>`
     + `<p class="mp-hint">${esc(t("map.data.ask.source", { credit }))}</p>`;
-  const v = await modal(E, { title: t(src === "osm" ? "map.rib.data-osm" : "map.rib.data-national"), ok: t("map.ok.add"), body, onOpen: (root) => {
-    const s = root.querySelector('select[name="a"]'), out = root.querySelector("[data-size]");
-    s?.addEventListener("change", () => { out.textContent = size(rects[s.value]); });
-  } });
-  if (!v) return false;
+  const title = t(town ? "map.rib.data-town" : src === "osm" ? "map.rib.data-osm" : "map.rib.data-national");
+  const v = await modal(E, { title, ok: t("map.ok.add"), body, onOpen: (root) => {
+    const s = root.querySelector('select[name="a"]'), out = root.querySelector("[data-size]"), ok = root.querySelector('button[type="submit"]');
+    const show = () => { out.textContent = size(rects[s.value]); out.style.color = tooBig(rects[s.value]) ? "var(--bad)" : ""; if (ok) ok.disabled = tooBig(rects[s.value]); };
+    s?.addEventListener("change", show); show();
+  }, validate: (x) => (tooBig(rects[x.a]) ? t("map.data.town.tooLarge") : null) });
+  if (!v) return null;
   E.dataArea = rects[v.a] || areaOf(E);
-  return true;
+  return v;
 }
 async function osm(E, o = {}) {
+  const live = alive(E);
   const f = await frameOrSay(E); if (!f) return;
   if (!o.quiet && !(await askImport(E, "osm"))) return;
   const style = styleOf(E);
@@ -253,8 +288,12 @@ async function osm(E, o = {}) {
   const O = await import("./data/osm.js");
   say(t("map.data.osm.asking"));
   // each try said with its server (2026-12-08: overpass-api.de at capacity for minutes, the page saying only « asking »)
-  const r = await O.loadOsm(f, areaOf(E), style, { onStage: (k) => say(t(k)),
-    onAttempt: (n, of, server, why) => { if (n > 1) say(t("map.data.osm.retry", { n, of, server, why })); } });
+  let r;
+  try {
+    r = await O.loadOsm(f, areaOf(E), style, { onStage: (k) => { if (live()) say(t(k)); },
+      onAttempt: (n, of, server, why) => { if (n > 1 && live()) say(t("map.data.osm.retry", { n, of, server, why })); } });
+  } catch (e) { if (live()) throw e; return; }
+  if (!live()) return;
   const n = bring(E, r.objects, t("map.undo.data"));
   E.say(tn("map.data.brought", n) + ` · ${r.attribution}`);
 }
@@ -267,6 +306,7 @@ export async function nationalSource(E, f) {
   return { FR: "bdtopo", CH: "swisstopo", US: "tnm" }[cc] || null;
 }
 async function national(E, o = {}) {
+  const live = alive(E);
   const f = await frameOrSay(E); if (!f) return;
   const src = await nationalSource(E, f);
   if (!src) {
@@ -279,11 +319,12 @@ async function national(E, o = {}) {
   const say = progress(E);
   let r;
   try {
-    const onStage = (layer, i, n) => say(t(`map.data.national.reading.${src}`), n ? i / n : null);
+    const onStage = (layer, i, n) => live() && say(t(`map.data.national.reading.${src}`), n ? i / n : null);
     if (src === "bdtopo") r = await (await import("./data/bdtopo.js")).loadBdtopo(f, areaOf(E), styleOf(E), { onStage });
     else if (src === "swisstopo") r = await (await import("./data/ch.js")).loadSwissTlm(f, areaOf(E), styleOf(E), { onStage });
     else r = await (await import("./data/us.js")).loadTnm(f, areaOf(E), styleOf(E), { onStage });
-  } catch (e) { E.say(e.message === "nogeo" ? t("map.data.nogeo") : /toolarge/i.test(e.message) ? t("map.data.tooLarge") : e.message, "bad"); return; }
+  } catch (e) { if (live()) E.say(e.message === "nogeo" ? t("map.data.nogeo") : /toolarge/i.test(e.message) ? t("map.data.tooLarge") : e.message, "bad"); return; }
+  if (!live()) return;
   if (!r.objects.length) { E.say(t("map.data.bdtopo.none"), "bad"); return; }
   const n = bring(E, r.objects, t("map.undo.data"));
   E.say(tn("map.data.brought", n) + ` · ${t({ bdtopo: "map.lay.creditBdtopo", swisstopo: "map.lay.creditSwisstopo", tnm: "map.lay.creditTnm" }[src])}`);
@@ -315,9 +356,8 @@ async function townDialog(E) {
   if ((await nationalSource(E, f)) !== "bdtopo") { E.say(t("map.data.town.notFrance"), "bad"); return; }
   const pending = readTown(E);
   if (pending) return waitTown(E, pending);
-  const v = await modal(E, { title: t("map.rib.data-town"), ok: t("map.ok.add"), body: `<p class="mp-hint">${esc(t("map.data.town.hint"))}</p>
-    <p class="mp-hint">${esc(t("map.data.town.time"))}</p>
-    <label class="mp-row"><input type="checkbox" name="contours" checked> ${esc(t("map.data.town.src.contours"))}</label>` });
+  // the same window as OpenStreetMap's and the national data's: what comes in, the area and its size, the draft, the time
+  const v = await askImport(E, "town");
   if (!v) return;
   return town(E, { contours: !!v.contours });
 }
@@ -329,6 +369,7 @@ async function townDialog(E) {
  * takes the map when the editor opens again (resumeTown).
  */
 export async function town(E, o = {}) {
+  const live = alive(E);
   const f = await frameOrSay(E); if (!f) return;
   if ((await nationalSource(E, f)) !== "bdtopo") { E.say(t("map.data.town.notFrance"), "bad"); return; }
   const b = areaOf(E), [w, h] = townArea(E);
@@ -342,10 +383,11 @@ export async function town(E, o = {}) {
     r = await res.json().catch(() => ({}));
     if (!res.ok && (await planRefused(r))) { E.say(""); return; }
     if (!res.ok) throw new Error(res.status === 429 ? t("map.data.town.limit") : r.error === "not france" ? t("map.data.town.notFrance") : r.error || `HTTP ${res.status}`);
-  } catch (e) { E.say(e.message, "bad"); return; }
+  } catch (e) { if (live()) E.say(e.message, "bad"); return; }
+  if (!live()) return;
   const pending = { req: r.req, contours: !!o.contours, at: Date.now() };
   keepTown(E, pending);
-  return waitTown(E, pending);
+  return waitTown(E, pending, live);
 }
 /** A request made before this page was opened (kept in this browser), taken up again when the editor opens. */
 export async function resumeTown(E) {
@@ -367,13 +409,13 @@ function townSubs(stage, pr = null) {
   return out;
 }
 /** Waits for the workflow (its stage, share and queue shown), then brings the map's objects in. */
-async function waitTown(E, p) {
+async function waitTown(E, p, live = alive(E)) {
   if (E._townWait === p.req) return;
   E._townWait = p.req;
   const say = progress(E), t0 = p.at || Date.now();
   try {
     for (;;) {
-      if (E.closed) return;
+      if (!live()) return;
       const r = await fetch(`${TOWN_API}?req=${encodeURIComponent(p.req)}`, { credentials: "same-origin" }).then((x) => (x.ok ? x.json() : x.status === 404 ? { status: "gone" } : null)).catch(() => null);
       const waited = t("map.data.town.waited", { t: elapsedOf(t0) });
       if (r?.status === "done") break;
@@ -383,7 +425,8 @@ async function waitTown(E, p) {
       // before the run reports its sources (GitHub starting a runner, the runner installing): « préparation », part of the making —
       // never « waiting for a server » (owner, 2026-11-12); only other users' requests ahead are a queue worth saying
       else say(`${r?.ahead ? tn("map.data.town.ahead", r.ahead) : preparing(p)} · ${waited}`, null, townSubs("setup"));
-      await new Promise((ok) => setTimeout(ok, 10000));
+      for (let i = 0; i < 10 && live(); i++) await new Promise((ok) => setTimeout(ok, 1000));   // (a stop seen within a second)
+      if (!live()) return;
     }
     say(t("map.data.town.reading"), 1, townSubs("read"));
     const res = await fetch(`${TOWN_API}/out/${encodeURIComponent(p.req)}`, { credentials: "same-origin" });
@@ -392,6 +435,7 @@ async function waitTown(E, p) {
     const f = await frameOrSay(E); if (!f) return;
     await ensureTownSymbols(E);
     const objects = townObjects(j, f, { contours: p.contours && (await oneContourSet(E, "town")) });
+    if (!live()) return;
     const n = bring(E, objects, t("map.undo.data"));
     keepTown(E, null);
     E.say(tn("map.data.brought", n) + ` · ${t("map.data.town.credit", { date: lidarYear(j) })}`);
@@ -442,6 +486,7 @@ export function townObjects(j, f, { contours = true } = {}) {
  * the settings the tiles are made with (data/lidar.js kpRows).
  */
 async function lidar(E, o = {}) {
+  const live = alive(E);
   const f = await frameOrSay(E); if (!f) return;
   const P = await placeOf(E, f).catch(() => null);
   if (P && !P.s.lidar) {
@@ -481,9 +526,9 @@ async function lidar(E, o = {}) {
     : /^an\.gen\.stage\./.test(key) ? key.split(".").pop() : "tiles");
   const subs = (key) => { const order = ["queued", "lidar", "kp", "osm", "draw", "tiles"], i = order.indexOf(at(key));
     return order.map((k, j) => ({ label: t(`map.gen.sub.${k}`), s: j < i ? "done" : j === i ? "run" : "wait" })); };
-  try { r = await L.loadLidar(f, areaOf(E), style, { interval, helpers, say: (key, vars, frac) => say(t(key, { n: "", t: "", ...vars }), frac, subs(key)), progress: (key, vars, frac) => say(t(key, vars), frac, subs(key)), stop: () => E._stopData, ...town }); }
+  try { r = await L.loadLidar(f, areaOf(E), style, { interval, helpers, say: (key, vars, frac) => say(t(key, { n: "", t: "", ...vars }), frac, subs(key)), progress: (key, vars, frac) => say(t(key, vars), frac, subs(key)), stop: () => !live(), ...town }); }
   catch (e) { if (await planRefused(e.data)) E.say(""); else E.say(e.message === "tooLarge" ? t("map.data.tooLarge") : e.message === "nogeo" ? t("map.data.nogeo") : e.message, "bad"); return; }
-  if (!r) { E.say(""); return; }
+  if (!r || !live()) { if (live()) E.say(""); return; }
   const lost = [...(r.tiles?.failed || [])], why = [...new Set(lost.map((id) => r.tiles.errors?.[id]).filter(Boolean))].join(" ; ") || t("map.data.lidar.unknownError");
   if (lost.length && !r.tiles.ready?.length) { E.say(t("map.data.lidar.failed", { n: lost.length, error: why }), "bad"); return; }
   if (!r.tiles?.ready?.length) { E.say(t("map.data.lidar.noneHere"), "bad"); return; }
