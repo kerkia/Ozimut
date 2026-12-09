@@ -3439,7 +3439,7 @@ export default {
   "an.gen.btn": "Generate a map from LiDAR (trial)",
   "an.gen.hint": "A map made automatically: relief, vegetation and cliffs from the national LiDAR (IGN in France, swisstopo in Switzerland, USGS in the USA, NRCan in Canada, LINZ in New Zealand) by karttapullautin; roads, paths, buildings and water from OpenStreetMap. It helps to review a training; it does not replace a race's map. Only the track's extent is requested, never the track.",
   "an.gen.asking": "Request sent…",
-  "an.gen.queued": "The map is being made ({n} km²): a few minutes in France, up to half an hour elsewhere; you can stay on the page. {t}",
+  "an.gen.queued": "The map is being made ({n} km²): a few minutes in France, up to half an hour elsewhere. {t}",
   "an.gen.stage.lidar": "Downloading the LiDAR ({src}): {done} of {tiles}{part}… {t}",
   "an.gen.stage.kp": "Relief and vegetation computed by karttapullautin ({tiles}{part})… {t}",
   "an.gen.stage.osm": "Roads, paths and buildings from OpenStreetMap ({tiles}{part})… {t}",

@@ -3603,7 +3603,7 @@ export default {
   "an.gen.btn": "Generar un mapa a partir del LiDAR (prueba)",
   "an.gen.hint": "Un mapa hecho automáticamente: relieve, vegetación y cortados sacados del LiDAR nacional (IGN en Francia, swisstopo en Suiza, USGS en EE. UU., NRCan en Canadá, LINZ en Nueva Zelanda) por karttapullautin, carreteras, caminos, edificios y agua de OpenStreetMap. Sirve para revisar un entrenamiento; no sustituye el mapa de una carrera. Solo se solicita la extensión del track, nunca el track.",
   "an.gen.asking": "Solicitud enviada…",
-  "an.gen.queued": "El mapa se está haciendo ({n} km²): unos minutos en Francia, hasta media hora en otros lugares; puedes quedarte en la página. {t}",
+  "an.gen.queued": "El mapa se está haciendo ({n} km²): unos minutos en Francia, hasta media hora en otros lugares. {t}",
   "an.gen.stage.lidar": "Descargando el LiDAR ({src}): {done} de {tiles}{part}… {t}",
   "an.gen.stage.kp": "karttapullautin calcula el relieve y la vegetación ({tiles}{part})… {t}",
   "an.gen.stage.osm": "Carreteras, caminos y edificios de OpenStreetMap ({tiles}{part})… {t}",

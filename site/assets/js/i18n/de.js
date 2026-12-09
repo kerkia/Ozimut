@@ -3603,7 +3603,7 @@ export default {
   "an.gen.btn": "Karte aus LiDAR erzeugen (Test)",
   "an.gen.hint": "Eine automatisch erstellte Karte: Relief, Vegetation und Felsen aus dem nationalen LiDAR (IGN in Frankreich, swisstopo in der Schweiz, USGS in den USA, NRCan in Kanada, LINZ in Neuseeland) mit karttapullautin, Straßen, Wege, Gebäude und Gewässer aus OpenStreetMap. Sie hilft, ein Training nachzuarbeiten; die Karte eines Wettkampfs ersetzt sie nicht. Angefragt wird nur der Ausschnitt des Tracks, nie der Track.",
   "an.gen.asking": "Anfrage gesendet…",
-  "an.gen.queued": "Die Karte wird erstellt ({n} km²): einige Minuten in Frankreich, bis zu einer halben Stunde anderswo; du kannst auf der Seite bleiben. {t}",
+  "an.gen.queued": "Die Karte wird erstellt ({n} km²): einige Minuten in Frankreich, bis zu einer halben Stunde anderswo. {t}",
   "an.gen.stage.lidar": "LiDAR wird heruntergeladen ({src}): {done} von {tiles}{part}… {t}",
   "an.gen.stage.kp": "Relief und Vegetation werden von karttapullautin berechnet ({tiles}{part})… {t}",
   "an.gen.stage.osm": "Straßen, Wege und Gebäude aus OpenStreetMap ({tiles}{part})… {t}",
