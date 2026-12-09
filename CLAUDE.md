@@ -1347,7 +1347,11 @@ Run variants with `run_method` / `derive` on DB copies with `dataclasses.replace
   there, whose popups are now read every 14 days (30 before). **The contacts are FFCO's licensees' only** (owner, 2026-10-31):
   a file of their own, `fr/clubdir_contacts.json` (`{L, D, C}` by ligue, département, club), which the login gate refuses to a
   session without a licence or of a demo account (`_middleware.js`, 403 `licence`); the privacy page says what is kept and why.
-  The card shows them. **Figures**, in the browser (`clubStats`): per club, the licensees holding a value in the site's method at
+  The card shows them. **Clubs' own addresses beside FFCO's** (owner, 2026-12-09, from a cc list of the north's clubs): R2
+  `clubdir/extra.json` (`{"C": {"7724": ["…@…"]}}`, also "L", "D"; a copy in `C:\kerkia\Ozimut\data\clubdir`), synced by the workflow
+  to `$CN_DATA_DIR/clubdir/`, merged by `clubdir.supplement`: an address fills an empty e-mail, else is listed under `more`
+  (the card shows them under FFCO's). **A structure's own addresses only, never a person's** (owner); the privacy page says so.
+  Edit: change the file, `npx wrangler r2 object put cn-state/clubdir/extra.json --file <it> --remote`. **Figures**, in the browser (`clubStats`): per club, the licensees holding a value in the site's method at
   the last month-end, in any discipline (by discipline in the card and the tooltip), and the runners whose last race is within
   12 months; summed by département and ligue, in the rows and the card.
   **Écoles de CO** (owner, 2026-12-04): each club's orienteering school and its label (« Déclarée », « Labellisée »,

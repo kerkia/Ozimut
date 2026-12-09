@@ -63,7 +63,8 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>Der Reiter „Verzeichnis“ der Seite „Vereine“ übernimmt für jeden Regionalverband, jedes Départementskomitee und jeden Verein, was die FFCO auf
         ihren Strukturseiten und in ihrem Vereinsverzeichnis veröffentlicht: Nummer, Website und Kontaktdaten — Namen und Funktionen der
         Vorstandsmitglieder (Präsident, Sekretär, Schatzmeister), Telefonnummer und E-Mail-Adresse. Die Postanschrift wird nicht
-        übernommen. Diese Kontaktdaten werden nur angemeldeten Konten mit geprüfter FFCO-Lizenz angezeigt (weder Besuchern ohne
+        übernommen. Hinzu kommen einige E-Mail-Adressen eines Vereins selbst (nie die einer Person), die die Vereine selbst
+        verbreiten, wenn die FFCO keine oder eine andere veröffentlicht. Diese Kontaktdaten werden nur angemeldeten Konten mit geprüfter FFCO-Lizenz angezeigt (weder Besuchern ohne
         Konto noch Demokonten) und jede Woche neu gelesen: Was die FFCO entfernt, verschwindet bei der nächsten Lesung von ${SITE}.
         Rechtsgrundlage: das berechtigte Interesse des Herausgebers, den Lizenzinhabern zu helfen, die Strukturen ihres
         Sports zu erreichen, anhand von Informationen, die die FFCO selbst veröffentlicht. Jede betroffene Person kann dem widersprechen oder die
@@ -448,5 +449,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Danksagung:</b> Die Symbole und Texte der Postenbeschreibungen (Coach › Postenbeschreibungen, die Bahnlegung)
         stammen aus Purple Pen von Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         unter der <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">BSD-Lizenz</a>.</p>
-      <p class="muted">Letzte Aktualisierung: 5. Dezember 2026.</p>
+      <p class="muted">Letzte Aktualisierung: 9. Dezember 2026.</p>
 `;

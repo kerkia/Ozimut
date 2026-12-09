@@ -55,7 +55,8 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>The “Directory” tab of the Clubs page shows, for each FFCO region (ligue), departmental committee and club, what the FFCO
         publishes on its structure pages and club directory: its number, its website and its contact details — the names and roles
         of its board members (president, secretary, treasurer), its phone number and e-mail address. The postal address is not
-        kept. These contact details are shown only to logged-in accounts whose FFCO licence is checked (not to visitors without an
+        kept. A few e-mail addresses of a club's own (never a person's) that the clubs give out themselves are added when the
+        FFCO publishes none or another one. These contact details are shown only to logged-in accounts whose FFCO licence is checked (not to visitors without an
         account, nor to demo accounts), and are read again every week: what the FFCO removes disappears from ${SITE} at the next
         reading. Legal basis: the publisher's legitimate interest in helping licence holders reach the bodies of their sport, from
         information the FFCO publishes itself. Anyone concerned may object or ask for a correction (see “Your rights”); the source
@@ -400,5 +401,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Credits:</b> the control description symbols and texts (Coach › Control descriptions, the course setting) come from Purple
         Pen, by Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         under the <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">BSD licence</a>.</p>
-      <p class="muted">Last updated: 5 December 2026.</p>
+      <p class="muted">Last updated: 9 December 2026.</p>
 `;

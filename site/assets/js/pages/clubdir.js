@@ -272,7 +272,7 @@ export async function render(el, { query }) {
         ${f ? html`<dt>${t("cdir.info.figs")}</dt><dd>${t("cdir.figs", { n: fmt(f.all), active: fmt(f.active) })}<div class="dim cdir-small">${rankedTip(f)}</div></dd>` : ""}
         ${ct?.bureau?.length ? html`<dt>${t("cdir.bureau")}</dt><dd><ul class="cdir-people">${ct.bureau.map(([n, r]) => html`<li><span class="cdir-person">${n}</span>${r ? html` <span class="dim">(${r})</span>` : ""}</li>`)}</ul></dd>` : ""}
         ${ct?.tel ? html`<dt>${t("cdir.tel")}</dt><dd><a href="${telHref(ct.tel)}">${ct.tel}</a></dd>` : ""}
-        ${ct?.email ? html`<dt>${t("cdir.email")}</dt><dd><a class="cdir-mail" href="mailto:${ct.email}">${ct.email}</a></dd>` : ""}
+        ${ct?.email ? html`<dt>${t("cdir.email")}</dt><dd><a class="cdir-mail" href="mailto:${ct.email}">${ct.email}</a>${(ct.more || []).map((m) => html`<br><a class="cdir-mail" href="mailto:${m}">${m}</a>`)}</dd>` : ""}
       </dl>
       ${contacts && !ct && !(kind === "D" && !node.cdco) ? html`<p class="dim cdir-small">${t("cdir.info.noContact")}</p>` : ""}`;
   }

@@ -454,6 +454,39 @@ def contacts(con) -> dict:
         c = json.loads(r["contact"] or "{}")
         if c:
             out["C"][r["code"]] = c
+    return supplement(out)
+
+
+EXTRA = None     # the supplement's path; None = $CN_DATA_DIR/clubdir/extra.json
+
+
+def supplement(out: dict, path: Path | None = None) -> dict:
+    """Adds the clubs' own addresses the owner gathered (owner, 2026-12-09: a cc list of Île-de-France and the north's
+    clubs), kept outside the repository — R2 `clubdir/extra.json`, copied by the workflow to $CN_DATA_DIR/clubdir/ —:
+    {"C": {"7724": ["saepdof@laposte.net"], …}} (also "L", "D"). A structure's own addresses only, never a person's. An
+    address fills an empty e-mail, else is listed under `more`; one FFCO already prints is left out."""
+    if path is None:
+        import paths
+        path = EXTRA or paths.DATA_DIR / "clubdir" / "extra.json"
+    try:
+        extra = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return out
+    for kind in ("L", "D", "C"):
+        for code, mails in (extra.get(kind) or {}).items():
+            c = dict(out[kind].get(code) or {})
+            have = {(c.get("email") or "").lower()} | {m.lower() for m in c.get("more", [])}
+            for m in mails if isinstance(mails, list) else [mails]:
+                m = (m or "").strip()
+                if not m or "@" not in m or m.lower() in have:
+                    continue
+                have.add(m.lower())
+                if not c.get("email"):
+                    c["email"] = m
+                else:
+                    c.setdefault("more", []).append(m)
+            if c:
+                out[kind][code] = c
     return out
 
 

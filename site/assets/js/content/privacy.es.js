@@ -61,7 +61,8 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>La pestaña «Directorio» de la página Clubes recoge, para cada liga regional, comité departamental y club, lo que la FFCO publica en
         sus páginas de estructuras y en su directorio de clubes: su número, su web y sus datos de contacto — los nombres y cargos de los
         miembros de su junta directiva (presidente, secretario, tesorero), su teléfono y su dirección de correo electrónico. La dirección postal no se
-        recoge. Estos datos de contacto solo se muestran a las cuentas con sesión iniciada cuya licencia FFCO está verificada (no a los visitantes sin
+        recoge. Se añaden algunas direcciones de correo propias de un club (nunca las de una persona) que los propios clubes
+        difunden, cuando la FFCO no publica ninguna o publica otra. Estos datos de contacto solo se muestran a las cuentas con sesión iniciada cuya licencia FFCO está verificada (no a los visitantes sin
         cuenta, ni a las cuentas de demostración), y se releen cada semana: lo que la FFCO retira desaparece de ${SITE} en la
         siguiente lectura. Base jurídica: el interés legítimo del editor en ayudar a los federados a contactar con las estructuras de su
         deporte, a partir de información que la FFCO publica ella misma. Toda persona afectada puede oponerse o solicitar su
@@ -432,5 +433,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Créditos:</b> los símbolos y los textos de las descripciones de control (Coach › Descripciones de control, el trazado de recorridos)
         proceden de Purple Pen, de Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         bajo <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">licencia BSD</a>.</p>
-      <p class="muted">Última actualización: 5 de diciembre de 2026.</p>
+      <p class="muted">Última actualización: 9 de diciembre de 2026.</p>
 `;

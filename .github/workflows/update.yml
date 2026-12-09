@@ -124,6 +124,8 @@ jobs:
           aws s3 sync "$BUCKET/relays/" "$CN_DATA_DIR/relays/" --endpoint-url "$R2" --only-show-errors || echo "no relays"
           # the individual championships before 2011, gathered from the archives (champs.py old_editions; « Palmarès »)
           aws s3 sync "$BUCKET/champs/" "$CN_DATA_DIR/champs/" --endpoint-url "$R2" --only-show-errors || echo "no old championships"
+          # the clubs' own addresses beside FFCO's (clubdir.supplement; « Annuaire »), gathered by the owner
+          aws s3 sync "$BUCKET/clubdir/" "$CN_DATA_DIR/clubdir/" --endpoint-url "$R2" --only-show-errors || echo "no club addresses"
           # the anonymised runners (admin page « Anonymisés », functions/api/admin/anonymized.js; privacy.py): missing, the last list
           # known (kept in the database by update.sync_privacy) is used
           aws s3 cp "$BUCKET/privacy/anonymized.json" "$CN_DATA_DIR/privacy/anonymized.json" --endpoint-url "$R2" --only-show-errors || echo "no anonymised runners list"

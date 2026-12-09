@@ -62,7 +62,8 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p>L'onglet « Annuaire » de la page Clubs reprend, pour chaque ligue, comité départemental et club, ce que la FFCO publie sur
         ses pages des structures et son annuaire des clubs : son numéro, son site web et ses coordonnées — les noms et fonctions des
         membres de son bureau (président, secrétaire, trésorier), son téléphone et son adresse e-mail. L'adresse postale n'est pas
-        reprise. Ces coordonnées ne sont montrées qu'aux comptes connectés dont la licence FFCO est vérifiée (pas aux visiteurs sans
+        reprise. S'y ajoutent quelques adresses e-mail propres à un club (jamais celles d'une personne) que les clubs
+        diffusent eux-mêmes, lorsque la FFCO n'en publie pas ou en publie une autre. Ces coordonnées ne sont montrées qu'aux comptes connectés dont la licence FFCO est vérifiée (pas aux visiteurs sans
         compte, ni aux comptes de démonstration), et sont relues chaque semaine : ce que la FFCO retire disparaît d'${SITE} à la
         relecture suivante. Base légale : l'intérêt légitime de l'éditeur à aider les licenciés à joindre les structures de leur
         sport, à partir d'informations que la FFCO publie elle-même. Toute personne concernée peut s'y opposer ou en demander la
@@ -435,5 +436,5 @@ export const body = (SITE, { world = false, later = "" } = {}) => `
       <p><b>Crédits :</b> les symboles et les textes des définitions de postes (Coach › Définitions de postes, le tracé des circuits)
         viennent de Purple Pen, de Peter Golde (<a href="https://github.com/petergolde/PurplePen" target="_blank" rel="noopener">github.com/petergolde/PurplePen</a>),
         sous <a href="assets/tracer/LICENSE-PurplePen.txt" target="_blank" rel="noopener">licence BSD</a>.</p>
-      <p class="muted">Dernière mise à jour : 5 décembre 2026.</p>
+      <p class="muted">Dernière mise à jour : 9 décembre 2026.</p>
 `;
