@@ -262,8 +262,8 @@ async function newMap() {
       step("town", () => D.town(E, { contours: !!v.dem }));
     } else {
       if (v.dem && !(v.lidar && !sprint)) step("contours", () => D.contours(E, { quiet: true }));   // a forest map: the LiDAR's instead
-      if (v.bdtopo && nat) step("national", () => D.national(E));
-      if (v.osm) step("osm", () => D.osm(E));
+      if (v.bdtopo && nat) step("national", () => D.national(E, { quiet: true }));
+      if (v.osm) step("osm", () => D.osm(E, { quiet: true }));
     }
     if (v.lidar) step("lidar", () => D.lidar(E, { quiet: true }));
     // each step in the middle of the map, with its stages and its bar, until the panel is closed (owner, 2026-12-08)

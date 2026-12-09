@@ -3784,7 +3784,7 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   terrain tiles (`data/contours.js`), OpenStreetMap through Overpass from the browser (`data/osm.js`, mapgen/osm.py's classification
   as objects), the LiDAR's vectors (`data/lidar.js`: `mapgen/run.py` now keeps karttapullautin's DXFs — `savetempfiles=1`,
   `output_dxf=1` — as `t/<id>.<style>.vec.json` via `mapgen/dxf.py`, plus `t/<id>.<style>.vege.png`; tiles made before have no
-  vectors, `noVectors`), all in a « Brouillon » part, `draft` and `src` on each object, « Accepter » / « Rejeter ». Checks
+  vectors, `noVectors`), all in a « Brouillon » part, `draft` and `src` on each object, « Accepter » / « Rejeter ». OpenStreetMap and « Données nationales » from the ribbon first say what comes in, from where, over which area (changeable there), into the draft, how long, and wait for « Ajouter à la carte » (`dataui.askImport`, owner 2026-12-09); a new map's steps run them without asking (`quiet`). Checks
   (`checks.js`), layout (`layout.js`: print area, magnetic north lines, scale bar, legend, logos as OCAD layout images, credits, QR),
   exports (`io.js`: OCAD, Mapper, .ozmap, vector PDF in CMYK, PNG + world file + .prj, KMZ; to the Tracer and Mes cartes through
   `pwa.handOver`, which `pages/tracer.js` and `pages/mymaps.js` take on `?recu=1`), field mode (`field.js`: GPS with accuracy,

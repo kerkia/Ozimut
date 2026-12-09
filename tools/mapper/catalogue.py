@@ -575,6 +575,33 @@ k("map.data.rejected.other", "{n} objets rejetés", "{n} objects rejected", "{n}
 k("map.data.noVectors.one", "{n} tuile faite avant les vecteurs : seulement son image", "{n} tile made before vectors: its image only", "{n} Kachel vor den Vektoren erstellt: nur ihr Bild", "{n} tesela hecha antes de los vectores: solo su imagen")
 k("map.data.noVectors.other", "{n} tuiles faites avant les vecteurs : seulement leur image", "{n} tiles made before vectors: their images only", "{n} Kacheln vor den Vektoren erstellt: nur ihre Bilder", "{n} teselas hechas antes de los vectores: solo sus imágenes")
 k("map.data.osm.credit", "© les contributeurs d'OpenStreetMap (ODbL)", "© OpenStreetMap contributors (ODbL)", "© OpenStreetMap-Mitwirkende (ODbL)", "© colaboradores de OpenStreetMap (ODbL)")
+k("map.data.ask.what.osm", "Ozimut demande à OpenStreetMap les routes, chemins, escaliers, bâtiments, eaux, murs, clôtures, voies ferrées, lignes électriques et terrains découverts de la zone, et les dessine avec les symboles de la carte : {kind}.",
+  "Ozimut asks OpenStreetMap for the area's roads, paths, stairways, buildings, water, walls, fences, railways, power lines and open land, and draws them with the map's symbols: {kind}.",
+  "Ozimut fragt bei OpenStreetMap die Straßen, Wege, Treppen, Gebäude, Gewässer, Mauern, Zäune, Bahnlinien, Stromleitungen und offenen Flächen des Gebiets ab und zeichnet sie mit den Signaturen der Karte: {kind}.",
+  "Ozimut pide a OpenStreetMap las calles, caminos, escaleras, edificios, aguas, muros, vallas, vías férreas, líneas eléctricas y terrenos abiertos de la zona, y los dibuja con los símbolos del mapa: {kind}.")
+k("map.data.ask.what.bdtopo", "Ozimut lit dans la BD TOPO de l'IGN les bâtiments, les routes à leur largeur, les chemins, les cours d'eau et plans d'eau, la végétation, les haies, les murs et talus et les parkings de la zone, et les dessine avec les symboles de la carte : {kind}.",
+  "Ozimut reads IGN's BD TOPO for the area's buildings, roads at their width, paths, watercourses and water, vegetation, hedges, walls and banks and car parks, and draws them with the map's symbols: {kind}.",
+  "Ozimut liest aus der BD TOPO des IGN die Gebäude, die Straßen in ihrer Breite, die Wege, Fließ- und Stillgewässer, die Vegetation, Hecken, Mauern und Böschungen und die Parkplätze des Gebiets und zeichnet sie mit den Signaturen der Karte: {kind}.",
+  "Ozimut lee en la BD TOPO del IGN los edificios, las calles con su anchura, los caminos, los cursos y masas de agua, la vegetación, los setos, los muros y taludes y los aparcamientos de la zona, y los dibuja con los símbolos del mapa: {kind}.")
+k("map.data.ask.what.swisstopo", "Ozimut lit dans swissTLM3D (swisstopo) les bâtiments, routes, chemins, eaux, la végétation et les autres objets de la zone, et les dessine avec les symboles de la carte : {kind}.",
+  "Ozimut reads swissTLM3D (swisstopo) for the area's buildings, roads, paths, water, vegetation and other features, and draws them with the map's symbols: {kind}.",
+  "Ozimut liest aus swissTLM3D (swisstopo) die Gebäude, Straßen, Wege, Gewässer, die Vegetation und die übrigen Objekte des Gebiets und zeichnet sie mit den Signaturen der Karte: {kind}.",
+  "Ozimut lee en swissTLM3D (swisstopo) los edificios, calles, caminos, aguas, la vegetación y los demás objetos de la zona, y los dibuja con los símbolos del mapa: {kind}.")
+k("map.data.ask.what.tnm", "Ozimut lit dans The National Map (USGS) et USA Structures (FEMA) les routes, sentiers, eaux et bâtiments de la zone, et les dessine avec les symboles de la carte : {kind}.",
+  "Ozimut reads The National Map (USGS) and USA Structures (FEMA) for the area's roads, trails, water and buildings, and draws them with the map's symbols: {kind}.",
+  "Ozimut liest aus The National Map (USGS) und USA Structures (FEMA) die Straßen, Wege, Gewässer und Gebäude des Gebiets und zeichnet sie mit den Signaturen der Karte: {kind}.",
+  "Ozimut lee en The National Map (USGS) y USA Structures (FEMA) las calles, senderos, aguas y edificios de la zona, y los dibuja con los símbolos del mapa: {kind}.")
+k("map.data.ask.size", "Zone de {w} × {h} m.", "An area of {w} × {h} m.", "Gebiet von {w} × {h} m.", "Zona de {w} × {h} m.")
+k("map.data.ask.draft", "Les objets arrivent dans la partie « Brouillon » : rien de ce qui est déjà dessiné n'est modifié. Vérifiez-les, puis acceptez-les ou rejetez-les (Données › Brouillon) ; Ctrl+Z les retire d'un coup.",
+  "The features come into the “Draft” part: nothing already drawn is changed. Check them, then accept or reject them (Data › Draft); Ctrl+Z removes them all at once.",
+  "Die Objekte kommen in den Teil „Entwurf“: nichts bereits Gezeichnetes wird verändert. Prüfe sie und übernimm oder verwirf sie dann (Daten › Entwurf); Strg+Z entfernt sie alle auf einmal.",
+  "Los objetos llegan a la parte «Borrador»: no se modifica nada de lo ya dibujado. Revísalos y luego acéptalos o recházalos (Datos › Borrador); Ctrl+Z los retira todos de una vez.")
+k("map.data.ask.time", "Quelques secondes, jusqu'à une minute pour une grande zone.", "A few seconds, up to a minute for a large area.", "Einige Sekunden, bis zu einer Minute für ein großes Gebiet.", "Unos segundos, hasta un minuto para una zona grande.")
+k("map.data.ask.time.osm", "Quelques secondes en général ; plusieurs minutes quand les serveurs d'OpenStreetMap sont chargés (Ozimut réessaie alors de lui-même).",
+  "Usually a few seconds; several minutes when OpenStreetMap's servers are busy (Ozimut then tries again by itself).",
+  "Meist einige Sekunden; mehrere Minuten, wenn die Server von OpenStreetMap ausgelastet sind (Ozimut versucht es dann selbst erneut).",
+  "Normalmente unos segundos; varios minutos cuando los servidores de OpenStreetMap están cargados (Ozimut lo vuelve a intentar por sí mismo).")
+k("map.data.ask.source", "Source : {credit}.", "Source: {credit}.", "Quelle: {credit}.", "Fuente: {credit}.")
 k("map.data.osm.asking", "Demande à OpenStreetMap…", "Asking OpenStreetMap…", "OpenStreetMap wird abgefragt…", "Consultando OpenStreetMap…")
 k("map.data.osm.retry", "OpenStreetMap (Overpass) n'a pas répondu ({why}) : essai {n} sur {of}, serveur {server}…", "OpenStreetMap (Overpass) did not answer ({why}): try {n} of {of}, server {server}…",
   "OpenStreetMap (Overpass) hat nicht geantwortet ({why}): Versuch {n} von {of}, Server {server}…", "OpenStreetMap (Overpass) no ha respondido ({why}): intento {n} de {of}, servidor {server}…")

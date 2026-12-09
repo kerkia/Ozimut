@@ -219,8 +219,35 @@ async function contours(E, o = {}) {
   const n = bring(E, r.objects, t("map.undo.data"));
   E.say(tn("map.data.brought", n) + (r.credit ? ` · ${r.credit.text || r.credit}` : ""));
 }
-async function osm(E) {
+/**
+ * Before an import from the ribbon (owner, 2026-12-09: « OpenStreetMap » and « Données nationales » brought their objects at
+ * once): what will come in, from where, over which area, into the draft part, and how long it takes; « Ajouter à la carte » goes
+ * on. The area may be changed there (as « Zone des données »). Resolves true to go on. src: "osm", "bdtopo", "swisstopo", "tnm".
+ * Not asked when a new map's steps run them (dataui.generate: the mapper chose them in « Nouvelle carte »).
+ */
+async function askImport(E, src) {
+  const style = styleOf(E), k = (E.doc.scale || 10000) / 1000;
+  const rects = { screen: E.view.visibleRect(), ...(E.doc.printArea ? { print: E.doc.printArea } : {}), map: E.live.bounds() };
+  const cur = E.dataArea ? Object.keys(rects).find((x) => rects[x] && rects[x].every((v, i) => Math.abs(v - E.dataArea[i]) < 1e-6)) : null;
+  const def = cur || (E.doc.printArea ? "print" : "screen");
+  const size = (r) => { const nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 0 }); return t("map.data.ask.size", { w: nf.format((r[2] - r[0]) * k), h: nf.format((r[3] - r[1]) * k) }); };
+  const credit = src === "osm" ? t("map.data.osm.credit") : t({ bdtopo: "map.lay.creditBdtopo", swisstopo: "map.lay.creditSwisstopo", tnm: "map.lay.creditTnm" }[src]);
+  const body = `<p>${esc(t(`map.data.ask.what.${src}`, { kind: t(`map.data.kind.${style}`) }))}</p>`
+    + field(t("map.data.area"), sel("a", Object.keys(rects).map((x) => [x, t(`map.data.area.${x}`)]), def)) + `<p class="mp-hint" data-size>${esc(size(rects[def]))}</p>`
+    + `<p class="mp-hint">${esc(t("map.data.ask.draft"))}</p>`
+    + `<p class="mp-hint">${esc(t(src === "osm" ? "map.data.ask.time.osm" : "map.data.ask.time"))}</p>`
+    + `<p class="mp-hint">${esc(t("map.data.ask.source", { credit }))}</p>`;
+  const v = await modal(E, { title: t(src === "osm" ? "map.rib.data-osm" : "map.rib.data-national"), ok: t("map.ok.add"), body, onOpen: (root) => {
+    const s = root.querySelector('select[name="a"]'), out = root.querySelector("[data-size]");
+    s?.addEventListener("change", () => { out.textContent = size(rects[s.value]); });
+  } });
+  if (!v) return false;
+  E.dataArea = rects[v.a] || areaOf(E);
+  return true;
+}
+async function osm(E, o = {}) {
   const f = await frameOrSay(E); if (!f) return;
+  if (!o.quiet && !(await askImport(E, "osm"))) return;
   const style = styleOf(E);
   const say = progress(E);
   const O = await import("./data/osm.js");
@@ -239,7 +266,7 @@ export async function nationalSource(E, f) {
   const cc = countryAt(la, lo) || (f.epsg === 2154 ? "FR" : null);
   return { FR: "bdtopo", CH: "swisstopo", US: "tnm" }[cc] || null;
 }
-async function national(E) {
+async function national(E, o = {}) {
   const f = await frameOrSay(E); if (!f) return;
   const src = await nationalSource(E, f);
   if (!src) {
@@ -248,6 +275,7 @@ async function national(E) {
     if (P) await P.SP.explain(E, P.s, P.lat, P.lon, ["vectors"]); else E.say(t("map.data.national.none"), "bad");
     return;
   }
+  if (!o.quiet && !(await askImport(E, src))) return;
   const say = progress(E);
   let r;
   try {
