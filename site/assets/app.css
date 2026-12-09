@@ -5975,3 +5975,8 @@ input.ann-bad { border-color: #c62828 !important; outline-color: #c62828; }
 /* alpha, earlier than beta (owner, 2026-12-05: Carto and Chronoz): the same mark in another colour */
 .nav-alpha, .beta-tag.alpha-tag { color: #b0306a; }
 .beta-tag.alpha-tag { border-color: currentColor; }
+/* a deploy since the page opened (newbuild.js): the notice over everything, its button saving then reloading */
+.newbuild { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 10000; display: flex; align-items: center; gap: 12px;
+  width: max-content; max-width: min(620px, calc(100vw - 24px)); padding: 10px 14px; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--flag); border-radius: 8px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); }
+.newbuild .btn { flex: none; }

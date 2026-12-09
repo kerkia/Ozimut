@@ -4330,6 +4330,8 @@ export default {
   "csv.place": "rang",
   "region.overseas": "Überseegebiete",
   "app.menu": "Menü",
+  "app.newBuild.text": "Ozimut wurde aktualisiert, seit diese Seite geöffnet wurde: Lade sie neu, um weiterzumachen. Deine Arbeit wird vorher gespeichert.",
+  "app.newBuild.reload": "Seite neu laden",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",
   "unit.kb": "{n} KB",

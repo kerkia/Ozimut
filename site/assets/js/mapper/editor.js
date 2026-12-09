@@ -16,6 +16,7 @@ import { modal, field, sel, num, popupMenu, chooser } from "../tracer/dialogs.js
 import { svg } from "../tracer/icons.js";
 import * as FW from "../fullwin.js";
 import { t, tn, locale } from "./lang.js";
+import { moduleGone, beforeReload } from "../newbuild.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const nf = (v, d = 0) => new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v);
@@ -100,6 +101,7 @@ export async function openEditor(opts) {
     const el = E.$("#mp-toast");
     clearTimeout(E._toast);
     if (!msg) { el.hidden = true; return; }
+    if (kind === "bad" && moduleGone(msg)) { el.hidden = true; return; }      // a deploy since the page opened: « reload »
     el.className = `mp-toast ${kind}`; el.hidden = false;
     if (kind === "bad") {
       el.innerHTML = `<span>${esc(msg)}</span><button type="button" class="mp-toast-x" title="${esc(t("map.toast.close"))}" aria-label="${esc(t("map.toast.close"))}">✕</button>`;
@@ -691,6 +693,7 @@ export async function openEditor(opts) {
     await E.field?.close?.();
     document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKey);
     window.removeEventListener("beforeunload", beforeUnload);
+    unReload();
     E.view.destroy();
     document.body.classList.remove("tr-open", "mp-open");
     unplaceTop();
@@ -700,6 +703,7 @@ export async function openEditor(opts) {
   };
   const beforeUnload = (ev) => { if (E.dirty) { save(true); ev.preventDefault(); ev.returnValue = ""; } };
   window.addEventListener("beforeunload", beforeUnload);
+  const unReload = beforeReload(() => save(true));          // the « new version » notice saves first (newbuild.js)
 
   async function loadBackgrounds() {
     const B = await import("./backgrounds.js");

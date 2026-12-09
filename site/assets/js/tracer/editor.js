@@ -31,6 +31,7 @@ import { paintRoutes, paceOf } from "./routedraw.js";
 import { render as renderSteps } from "./firststeps.js";
 import * as auth from "../auth.js";
 import { t, tn, locale } from "./lang.js";
+import { moduleGone, beforeReload } from "../newbuild.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const TOOLS = [["select", t("trc.ed.toolSelect"), t("trc.ed.helpSelect")],
@@ -83,6 +84,7 @@ export async function openEditor(ctx) {
   E.status = (msg, kind = "", frac = null) => { const s = $("#tr-status"); s.innerHTML = `${kind === "busy" ? bar(frac) : ""}${esc(msg)}`; s.dataset.kind = kind; };
   E.help = (msg) => { $("#tr-help").textContent = msg || toolHelp(E.tool); };
   E.toast = (msg, ms = 3500) => {
+    if (moduleGone(msg)) return;                              // a deploy since the page opened: « reload » (newbuild.js)
     const el = document.createElement("div"); el.className = "tr-toast"; el.textContent = msg; root.appendChild(el);
     setTimeout(() => el.remove(), ms);
   };
@@ -683,6 +685,7 @@ export async function openEditor(ctx) {
   }
   const beforeUnload = (e) => { if (E.dirty) { save(false); e.preventDefault(); e.returnValue = ""; } };
   window.addEventListener("beforeunload", beforeUnload);
+  E.closeHooks.push(beforeReload(() => save(false)));     // the « new version » notice saves first (newbuild.js)
   window.addEventListener("resize", size);
   const ro = new ResizeObserver(() => size());
   ro.observe(canvas);

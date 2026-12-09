@@ -18,6 +18,7 @@ import { watchTables } from "./fit.js";
 import { watch as watchDates } from "./datewords.js";
 import { ensurePass, forgetPass } from "./guestpass.js";
 import { pixelNext } from "./games/vnext.js";
+import { isModuleGone } from "./newbuild.js";
 
 export const SITE = "Ozimut";
 
@@ -1218,7 +1219,7 @@ async function route_() {
     drawing = false;
     console.error(e);
     // a module this deploy no longer has (the tab is of the build before): the new version, at once
-    if (front.BUILD && /dynamically imported module|module script|MIME/i.test(String(e?.message || e))) {
+    if (front.BUILD && isModuleGone(e)) {
       stampAt = 0;
       if (await siteChanged()) { location.reload(); return; }
       // the stamp read said nothing (owner, 2026-11-22: a Firefox tab of the build before showed « error loading dynamically

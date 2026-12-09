@@ -3341,6 +3341,8 @@ export default {
   "csv.place": "place",
   "region.overseas": "Outre-mer",
   "app.menu": "Menu",
+  "app.newBuild.text": "Ozimut a été mis à jour depuis l'ouverture de cette page : rechargez-la pour continuer. Votre travail est enregistré avant.",
+  "app.newBuild.reload": "Recharger la page",
   "unit.gb": "{n} Go",
   "unit.mb": "{n} Mo",
   "unit.kb": "{n} Ko",

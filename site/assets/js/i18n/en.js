@@ -4174,6 +4174,8 @@ export default {
   "csv.place": "place",
   "region.overseas": "Overseas France",
   "app.menu": "Menu",
+  "app.newBuild.text": "Ozimut has been updated since this page was opened: reload it to go on. Your work is saved first.",
+  "app.newBuild.reload": "Reload the page",
   "unit.gb": "{n} GB",
   "unit.mb": "{n} MB",
   "unit.kb": "{n} KB",
