@@ -1257,7 +1257,7 @@ export function build(X) {
           <p>En un mapa OCAD o Mapper, ${W("auto-desc")} rellena la descripción de un control nuevo según el objeto del mapa que hay debajo: una roca, una
             depresión, un edificio, una unión de caminos. Coloca el control <b>arrastrando</b>: la dirección del arrastre dice de qué lado del elemento está la
             baliza (columna G). ${W("desc-table")} muestra la correspondencia entre los símbolos del mapa y los elementos de descripción, para ajustarla a tu
-            mapa, y rellena los controles aún sin descripción. Las curvas de nivel no tienen correspondencia: vaguada o espolón, la línea es la misma.</p>
+            mapa, y rellena los controles aún sin descripción. Las curvas de nivel no tienen correspondencia: vaguada o espolón, la línea es la misma. ${W("desc-auto")} hace lo mismo con los controles ya colocados, los que no tienen descripción o todos; ${W("desc-read")}, en la pestaña Control, con el control elegido.</p>
           <p><b>ISCD 2024</b> es la norma de los trazados nuevos: añade la vía férrea o el tranvía y el volteo del mapa (clic derecho en un control del
             recorrido: el mapa a doble cara se da la vuelta ahí), acepta un código de salida en la columna B («S1», «S2») y pide casillas de 5 a 7 mm, que la
             revisión comprueba. Del lado del mapa, las normas de esquí (ISSkiOM 2019) y de BTT (ISMTBOM 2022) fijan el tamaño de los círculos, la salida, la

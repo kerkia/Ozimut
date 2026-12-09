@@ -41,6 +41,8 @@ export const TABS = [
       stack({ t: "field", id: "descStandard" }, { t: "field", id: "lang" }, S("custom-text", t("trc.rd.customText"), "text", { need: "edit", tip: t("trc.rd.customTextTip") })),
       // read from the map (owner, 2026-11-16, after OCAD's automatic control description): a new control's columns D to G from the
       // OCAD or Mapper object under it, by a table of map symbols the setter may change (autodesc.js)
+      // « Définitions automatiques… » (owner, 2026-12-09: the reading was a small switch for new controls only): every control's, at once
+      B("desc-auto", t("trc.rd.descAuto"), "wand", { need: "vector", tip: t("trc.rd.descAutoTip") }),
       stack(S("auto-desc", t("trc.rd.autoDesc"), "wand", { need: "vector", toggle: "autoDesc", tip: t("trc.rd.autoDescTip") }),
         S("desc-table", t("trc.rd.descTable"), "table", { need: "vector", tip: t("trc.rd.descTableTip") }),
         S("my-symbols", t("trc.rd.mySymbols"), "symbol", { need: "edit", pro: true, tip: t("trc.rd.mySymbolsTip") }))] },
@@ -229,7 +231,8 @@ export const CONTEXT = {
   control: { label: t("trc.rd.ctxControl"), head: t("trc.rd.ctxControlHead"), guide: "postes", groups: [
     { id: "ctl", title: t("trc.rd.gCtl"), items: [stack({ t: "field", id: "code" }, S("control-props", t("trc.rd.controlProps"), "descr", { need: "edit", tip: t("trc.rd.controlPropsTip") }),
       S("toggle-exchange", t("trc.rd.toggleExchange"), "exchange", { need: "edit", toggle: "exchange", tip: t("trc.rd.toggleExchangeTip") })),
-      stack(S("toggle-flip", t("trc.rd.toggleFlip"), "backside", { need: "edit", toggle: "flip", tip: t("trc.rd.toggleFlipTip") }))] },
+      stack(S("toggle-flip", t("trc.rd.toggleFlip"), "backside", { need: "edit", toggle: "flip", tip: t("trc.rd.toggleFlipTip") }),
+        S("desc-read", t("trc.rd.descRead"), "wand", { need: "vector", tip: t("trc.rd.descReadTip") }), { t: "field", id: "circle" })] },
     { id: "lines", title: t("trc.rd.gLines"), items: [stack(S("text-before", t("trc.rd.textBefore"), "text", { need: "edit", tip: t("trc.rd.textBeforeTip") }),
       S("text-after", t("trc.rd.textAfter"), "text", { need: "edit", tip: t("trc.rd.textAfterTip") }))] },
     { id: "drawing", title: t("trc.rd.gDrawing"), items: [stack(S("gap-add-circle", t("trc.rd.gapAddCircle"), "gap", { need: "edit", tip: t("trc.rd.gapAddCircleTip") }),

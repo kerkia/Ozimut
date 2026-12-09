@@ -1256,7 +1256,7 @@ export function build(X) {
           <p>On an OCAD or Mapper map, ${W("auto-desc")} fills a new control's description from the map object under it: a boulder, a depression, a building, a
             path junction. Place the control with a <b>drag</b>: the drag's direction says on which side of the feature the flag is (column G).
             ${W("desc-table")} shows the correspondence between the map's symbols and the description features, to adjust for your map, and fills the controls
-            still without a description. Contours have no correspondence: re-entrant or spur, the line is the same.</p>
+            still without a description. Contours have no correspondence: re-entrant or spur, the line is the same. ${W("desc-auto")} does the same for the controls already placed, those without a description or all of them; ${W("desc-read")}, in the Control tab, for the control chosen.</p>
           <p><b>ISCD 2024</b> is the standard of new course settings: it adds the railway or tramway and the map flip (right click on a control of the course: the
             double-sided map is turned over there), accepts a start code in column B (“S1”, “S2”) and asks for boxes of 5 to 7 mm, which the audit checks. On
             the map's side, the ski (ISSkiOM 2019) and MTB (ISMTBOM 2022) standards set the size of the circles, the start, the finish and the lines.</p>

@@ -66,6 +66,7 @@ export function mountRibbon(E) {
   function why(it) {
     const act = it.act || it.tool;
     if (E.blank && !["view-course", "view-map", "save-to"].includes(act)) return t("trc.rib.whyBlank");
+    if (act && noControl()) return t("trc.rib.whyNoControl");
     const n = it.need;
     if ((n === "edit" || n === "course" || n === "vector" || (it.tool && it.tool !== "select")) && E.readOnly) return t("trc.rib.readOnly");
     if (n === "course" && !E.cd.course) return t("trc.rib.whyCourse");
@@ -113,13 +114,17 @@ export function mountRibbon(E) {
   const shown = (it) => E.pro || !isPro(it);
   const tabs = () => TABS.filter(shown);
   function curTab() { return R.tab.startsWith("ctx:") ? CONTEXT[R.tab.slice(4)] : tabs().find((t) => t.id === R.tab); }
+  /** The « Poste » tab is always there once a course setting is open (owner, 2026-12-09: it came and went with the selection);
+   *  shown with no control chosen, its commands say to choose one. */
+  const noControl = () => R.tab === "ctx:control" && ctxKind(E) !== "control";
   function curGroups() {
     const t = curTab();
     if (!t) return [];
-    const ctx = R.tab.startsWith("ctx:");
-    // the advanced level's items left out for the others; contextual: the items that apply to the selection only; the groups left with something
+    const ctx = R.tab.startsWith("ctx:"), idle = noControl();
+    // the advanced level's items left out for the others; contextual: the items that apply to the selection only (the « Poste » tab
+    // with no control chosen: all of them, greyed by why()); the groups left with something
     const keep = (items) => items.filter(shown).map((it) => (it.t === "stack" ? { ...it, items: keep(it.items) } : it))
-      .filter((it) => (it.t === "stack" ? it.items.length : !ctx || !it.act || appliesTo(E, it.act, R.ctx)));
+      .filter((it) => (it.t === "stack" ? it.items.length : !ctx || !it.act || idle || appliesTo(E, it.act, R.ctx)));
     return t.groups.filter(shown).map((g) => ({ ...g, items: keep(g.items) })).filter((g) => g.items.length);
   }
   const reg = (it, extra = {}) => { R.items.push({ ...it, ...extra }); return R.items.length - 1; };
@@ -188,7 +193,10 @@ export function mountRibbon(E) {
           else { const c = x.courses[cd.course]; if (cd.part >= 0) c.partAreas = { ...(c.partAreas || {}), [cd.part]: make(c.partAreas?.[cd.part] || c.printArea) }; else c.printArea = make(c.printArea); }
         }, t("trc.rib.undoPaper"));
       } },
-    circle: { num: true, get: () => E.ev.appearance.controlCircleSize, set: (v) => E.change((x) => { x.appearance.controlCircleSize = v; }, t("trc.rib.undoCircle")) },
+    // the circle in millimetres on the paper (owner, 2026-12-09: a factor « 1 » said nothing), the standard's own in its tooltip
+    circle: { mm: true, get: () => Math.round(circleMm(E.ev.appearance.controlCircleSize) * 10) / 10,
+      set: (v) => E.change((x) => { x.appearance.controlCircleSize = Math.round((v / circleMm(1)) * 1000) / 1000; }, t("trc.rib.undoCircle")),
+      tipX: () => t("trc.rib.circleNorm", { scale: nf(paperScale()), std: STD_NAME[E.ev.appearance.mapStandard] || STD_NAME["2017"], mm: nf(Math.round(circleMm(1) * 10) / 10, 1) }) },
     line: { num: true, get: () => E.ev.appearance.lineWidth, set: (v) => E.change((x) => { x.appearance.lineWidth = v; }, t("trc.rib.undoLine")) },
     number: { num: true, get: () => E.ev.appearance.numberHeight, set: (v) => E.change((x) => { x.appearance.numberHeight = v; }, t("trc.rib.undoNumber")) },
     intensity: { range: true, get: () => E.opts.intensity,
@@ -196,15 +204,21 @@ export function mountRibbon(E) {
     code: { text: true, get: () => ctl()?.code || "", set: (v, el) => { if (!A.changeCode(E, E.sel.control, v) && el) el.value = ctl()?.code || ""; },
       show: () => ctl()?.kind === "normal" },
   };
+  /** The print scale of the course shown (else of « All controls ») and a control circle's diameter on paper there, mm between
+   *  the line's centres: the standard's size × the factor × the size of course objects on the map × map scale / print scale. */
+  const paperScale = () => (course() ? course().printScale : E.ev.allControls.printScale) || E.ev.map.scale || 10000;
+  const circleMm = (cs) => { const ev = E.ev, ps = paperScale(); return (M.sizes(ev).control - M.lineBase(ev)) * cs * M.objRatio(ev, ps) * (ev.map.scale || ps) / ps; };
+  const STD_NAME = { "2000": "ISOM 2000", "2017": "ISOM 2017-2", Spr2019: "ISSprOM 2019-2", Ski2019: "ISSkiOM 2019", Mtbo2022: "ISMTBOM 2022" };
   function fieldHtml(id, mode) {
     const f = FIELDS[id];
     if (!f || (f.show && !f.show())) return "";
     const dis = E.blank || (E.readOnly && id !== "intensity") ? "disabled" : "";
-    f.label = INFO.field[id]?.[0] || id; f.tip = INFO.field[id]?.[1] || "";
+    f.label = INFO.field[id]?.[0] || id; f.tip = [INFO.field[id]?.[1], f.tipX?.()].filter(Boolean).join(" ");
     const i = reg({ t: "field", label: f.label, tip: f.tip, id });
     let ctl0;
     if (f.range) ctl0 = `<input type="range" min="0.2" max="1" step="0.05" value="${f.get()}" data-rfield="${id}" aria-label="${esc(f.label)}">`;
     else if (f.num) ctl0 = `<input type="number" min="0.3" max="3" step="0.05" value="${f.get()}" data-rfield="${id}" aria-label="${esc(f.label)}" ${dis}>`;
+    else if (f.mm) ctl0 = `<input type="number" min="2" max="20" step="0.1" value="${f.get()}" data-rfield="${id}" aria-label="${esc(f.label)}" title="${esc(f.tip)}" ${dis}>`;
     else if (f.text) ctl0 = `<input type="text" maxlength="3" size="4" value="${esc(f.get())}" data-rfield="${id}" aria-label="${esc(f.label)}" ${dis}>`;
     else ctl0 = `<select data-rfield="${id}" aria-label="${esc(f.label)}" ${dis}>${f.opts().map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(f.get()) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
     return `<label class="tr-rfield${mode === "line" ? " line" : ""}" data-ri="${i}"><span>${esc(f.label)}</span>${ctl0}</label>`;
@@ -242,7 +256,7 @@ export function mountRibbon(E) {
           c.load >= 0 ? tn("trc.rib.competitorsExpected", c.load) : t("trc.rib.competitorsUnknown")];
       }
       case "control": {
-        const c = ctl(); if (!c) return [];
+        const c = ctl(); if (!c) return [t("trc.rib.noControl"), t("trc.rib.noControlHow")];
         const used = M.coursesUsing(ev, E.sel.control).map((x) => ev.courses[x].name), load = M.controlLoad(ev, E.sel.control);
         let next = "";
         if (E.cd.course && E.sel.cc) { const v = E.layout?.view, i = v ? v.controls.findIndex((x) => x.ccs.includes(E.sel.cc)) : -1; if (i >= 0 && v.controls[i].legLen?.length) next = t("trc.rib.toNext", { m: nf(v.controls[i].legLen[0]) }); }
@@ -322,8 +336,9 @@ export function mountRibbon(E) {
       const b = tb.badge ? badgeOf(tb.badge) : null;
       return `<button type="button" role="tab" class="tr-rtab${tb.backstage ? " file" : ""}" data-rtab="${tb.id}" aria-selected="${!tb.backstage && R.tab === tb.id}" ${E.blank && !tb.backstage && tb.id !== "home" ? 'data-blank="1"' : ""}>${esc(tb.label)}${b ? ` <span class="tr-rbadge${softBadge(tb.badge) ? " soft" : ""}" title="${esc(tb.badge === "issues" ? t("trc.rib.badgeIssues") : t("trc.rib.badgeComments"))}">${b}</span>` : ""}</button>`;
     };
-    const ctx = R.ctx ? CONTEXT[R.ctx] : null;
-    return `${tabs().map(tab).join("")}${ctx ? `<span class="tr-rctx${R.pulse ? " new" : ""}"><span class="tr-rctx-h">${esc(ctx.head)}</span><button type="button" role="tab" class="tr-rtab" data-rtab="ctx:${R.ctx}" aria-selected="${R.tab === `ctx:${R.ctx}`}">${esc(ctx.label)}</button></span>` : ""}`;
+    const ctxTab = (k) => { const c = CONTEXT[k]; return `<span class="tr-rctx${R.pulse && k === R.ctx ? " new" : ""}"><span class="tr-rctx-h">${esc(c.head)}</span><button type="button" role="tab" class="tr-rtab" data-rtab="ctx:${k}" aria-selected="${R.tab === `ctx:${k}`}">${esc(c.label)}</button></span>`; };
+    const ctxs = [...(E.blank ? [] : ["control"]), ...(R.ctx && R.ctx !== "control" ? [R.ctx] : []), ...(E.blank && R.ctx === "control" ? ["control"] : [])];
+    return `${tabs().map(tab).join("")}${ctxs.map(ctxTab).join("")}`;
   }
   function render() {
     hideTip();                                                   // its button may be drawn again
@@ -372,7 +387,7 @@ export function mountRibbon(E) {
     const ctx = ctxKind(E), key = selKey();
     if (key !== R.ctxKey) {
       R.ctxKey = key; R.ctx = ctx; R.pulse = false;
-      if (!ctx) { if (R.tab.startsWith("ctx:")) R.tab = R.prevTab || "home"; }
+      if (!ctx) { if (R.tab.startsWith("ctx:") && (R.tab !== "ctx:control" || E.blank)) R.tab = R.prevTab || "home"; }
       else if (R.tab.startsWith("ctx:")) R.tab = `ctx:${ctx}`;
       // chosen with the Sélection tool from « Tracer » (not just placed with a tool), or a shape being drawn: its tab opens
       else if (R.tab === "home" && (E.tool === "select" || ctx === "drawing")) { R.prevTab = R.tab; R.tab = `ctx:${ctx}`; }
@@ -531,6 +546,7 @@ export function mountRibbon(E) {
   function setField(id, el) {
     const f = FIELDS[id];
     if (!f || f.range) return;
+    if (f.mm) { const v = Number(String(el.value).replace(",", ".")); if (!(v >= 2 && v <= 20)) { el.value = f.get(); E.toast(t("trc.rib.mmRange")); return; } f.set(Math.round(v * 10) / 10); return; }
     if (f.num) { const v = Number(String(el.value).replace(",", ".")); if (!(v > 0.2 && v <= 5)) { el.value = f.get(); E.toast(t("trc.rib.proportion")); return; } f.set(Math.round(v * 100) / 100); return; }
     f.set(f.text ? el.value.trim() : el.value, el);
   }

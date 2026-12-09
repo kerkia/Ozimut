@@ -255,6 +255,8 @@ export async function action(E, act, btn, at = {}) {
     case "auto-desc": { E.opts.autoDesc = !E.opts.autoDesc; try { const o = JSON.parse(localStorage.getItem(PREFS) || "{}"); o.autoDesc = E.opts.autoDesc; localStorage.setItem(PREFS, JSON.stringify(o)); } catch (e) { /* this visit */ }
       E.toast(t(E.opts.autoDesc ? "trc.ad.on" : "trc.ad.off"), 5000); E.ribbon?.update(); break; }
     case "desc-table": if (!ro()) (await import("./autodesc.js")).tableDialog(E); break;
+    case "desc-auto": if (!ro()) (await import("./autodesc.js")).fillDialog(E); break;
+    case "desc-read": if (!ro() && s?.control) (await import("./autodesc.js")).readOne(E, s.control); break;
     case "punch": if (!ro()) (await lazy.more()).punchPatterns(E); break;
     case "georef": (await lazy.more()).georef(E); break;
     case "load": if (!ro()) loads(E); break;

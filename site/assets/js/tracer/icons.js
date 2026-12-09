@@ -177,7 +177,7 @@ export const ACT_ICON = {
   inset: "inset", mask: "mask", "event-discipline": "bike", "mask-hole": "mask", "mask-holes-clear": "trash",
   // the route analyzer, the relief, the backgrounds, the presets, the descriptions read from the map (2026-11-16)
   routes: "routes", "route-calc": "routes", "route-table": "speed", "rep-routes": "list", profile: "profile", dem: "dem", backdrop: "backdrop",
-  "import-track": "track", "look-here": "lookhere", canvases: "preset", "auto-desc": "wand", "desc-table": "table", "export-garmin": "globe", "qr-code": "qr",
+  "import-track": "track", "look-here": "lookhere", canvases: "preset", "auto-desc": "wand", "desc-auto": "wand", "desc-read": "wand", "desc-table": "table", "export-garmin": "globe", "qr-code": "qr",
   "classes-csv": "table", "tune-print": "regmark",
 };
 /** A menu entry's icon (an empty slot of the same width when it has none, so the labels line up). */

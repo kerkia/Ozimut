@@ -30,6 +30,7 @@ export function applies(E, act, kind, at = {}) {
   const corners = sp && !M.POINT_SPECIALS.includes(sp.kind) && !FRAMES.includes(sp.kind);
   switch (act) {
     case "control-props": return !!c && (c.kind === "normal" || c.kind === "start");
+    case "desc-read": return c?.kind === "normal";
     case "toggle-exchange": return inCourse && c?.kind === "normal";
     case "toggle-flip": return inCourse && c?.kind === "normal" && ev.descStandard !== "2004";
     case "var-fork": case "var-loop": case "var-phi": return kind !== "control" || inCourse;

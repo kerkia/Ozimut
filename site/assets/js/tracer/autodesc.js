@@ -183,4 +183,46 @@ export async function tableDialog(E) {
   }, t("trc.ad.undo"));
   if (ids.length) E.toast(tn("trc.ad.filled", filled, { of: ids.length }), 6000);
 }
+
+// ---- « Définitions automatiques… »: the controls already placed -------------------------------------------------------------------
+/** Reads one control's description on the map into it: columns D to F replaced by what the map gives, column G kept unless read. */
+function readInto(E, x, id) {
+  const c = x.controls[id], r = describeAt(E, x, [c.x, c.y], null);
+  if (!r) return null;
+  c.symbols = c.symbols || [null, null, null, null, null, null];
+  for (const box of [1, 2, 3]) c.symbols[box] = r.symbols[box] || null;
+  if (r.symbols[4]) c.symbols[4] = r.symbols[4];
+  if (r.symbols[3]) c.colF = null;
+  return r;
+}
+/** The dialog: the controls without a description, or all of them; and whether controls placed from now on read the map too. */
+export async function fillDialog(E) {
+  const ev = E.ev;
+  if (E.map?.kind !== "vector" || !E.map.vmap) { E.toast(t("trc.ad.needVector")); return; }
+  const normal = Object.keys(ev.controls).map(Number).filter((id) => ev.controls[id].kind === "normal");
+  const empty = normal.filter((id) => !ev.controls[id].symbols?.[1]);
+  if (!normal.length) { E.toast(t("trc.ad.noControls")); return; }
+  const v = await modal(E, { title: t("trc.ad.fillTitle"), ok: t("trc.ad.fillOk"), extra: `<button type="button" class="btn" data-table>${esc(t("trc.ad.openTable"))}</button>`, body: `
+    <p>${esc(t("trc.ad.fillIntro"))}</p>
+    <label class="tr-check"><input type="radio" name="which" value="empty" ${empty.length ? "checked" : "disabled"} data-fresh> ${esc(tn("trc.ad.whichEmpty", empty.length))}</label>
+    <label class="tr-check"><input type="radio" name="which" value="all" ${empty.length ? "" : "checked"} data-fresh> ${esc(tn("trc.ad.whichAll", normal.length))}</label>
+    <label class="tr-check"><input type="checkbox" name="fresh" ${E.opts.autoDesc ? "checked" : ""} data-fresh> ${esc(t("trc.ad.forNew"))}</label>
+    <p class="tr-hint">${esc(t("trc.ad.fillFoot"))}</p>`,
+  onOpen: (f) => f.querySelector("[data-table]").addEventListener("click", () => { f.querySelector('[data-x="cancel"]')?.click(); setTimeout(() => tableDialog(E), 0); }) });
+  if (!v) return;
+  if (!!v.fresh !== !!E.opts.autoDesc) await import("./dialogs.js").then((d) => d.action(E, "auto-desc"));
+  const ids = v.which === "all" ? normal : empty;
+  if (!ids.length) return;
+  let filled = 0;
+  E.change((x) => { for (const id of ids) if (readInto(E, x, id)) filled++; }, t("trc.ad.undoFill"));
+  E.toast(tn("trc.ad.filled", filled, { of: ids.length }), 6000);
+}
+/** « Lire la définition sur la carte » for the control chosen (the « Poste » tab). */
+export function readOne(E, id) {
+  if (E.map?.kind !== "vector" || !E.map.vmap) { E.toast(t("trc.ad.needVector")); return; }
+  const c = E.ev.controls[id], r = c ? describeAt(E, E.ev, [c.x, c.y], null) : null;
+  if (!r) { E.toast(t("trc.ad.readNone"), 5000); return; }
+  E.change((x) => { readInto(E, x, id); }, t("trc.ad.undoFill"));
+  E.toast(t("trc.ad.readDone", { what: r.what }), 5000);
+}
 void symbol; void ctrlName;

@@ -1258,7 +1258,7 @@ export function build(X) {
           <p>Auf einer OCAD- oder Mapper-Karte füllt ${W("auto-desc")} die Postenbeschreibung eines neuen Postens aus dem Kartenobjekt darunter aus: ein Stein,
             eine Senke, ein Gebäude, eine Wegverzweigung. Setze den Posten mit <b>Ziehen</b>: Die Ziehrichtung sagt, auf welcher Seite des Objekts die Flagge
             steht (Spalte G). ${W("desc-table")} zeigt die Zuordnung zwischen den Kartensymbolen und den Beschreibungsobjekten, für deine Karte anzupassen, und
-            füllt die Posten aus, die noch keine Postenbeschreibung haben. Höhenlinien haben keine Zuordnung: Rinne oder Nase, die Linie ist dieselbe.</p>
+            füllt die Posten aus, die noch keine Postenbeschreibung haben. Höhenlinien haben keine Zuordnung: Rinne oder Nase, die Linie ist dieselbe. ${W("desc-auto")} macht dasselbe für die bereits gesetzten Posten, die ohne Beschreibung oder alle; ${W("desc-read")} im Reiter Posten für den gewählten Posten.</p>
           <p><b>ISCD 2024</b> ist die Norm neuer Bahnlegungen: Sie bringt die Eisenbahn oder Straßenbahn und das Wenden der Karte (Rechtsklick auf einen
             Posten der Bahn: Die doppelseitige Karte wird dort gewendet), erlaubt einen Startcode in Spalte B („S1“, „S2“) und verlangt Felder von 5 bis 7 mm,
             was die Prüfung der Bahnlegung kontrolliert. Auf der Kartenseite regeln die Normen für Ski (ISSkiOM 2019) und MTB (ISMTBOM 2022) die Größe von Kreisen, Start, Ziel und Linien.</p>

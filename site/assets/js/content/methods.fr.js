@@ -1257,7 +1257,7 @@ export function build(X) {
           <p>Sur une carte OCAD ou Mapper, ${W("auto-desc")} remplit la définition d'un nouveau poste d'après l'objet de la carte placé dessous : un rocher, une
             dépression, un bâtiment, une jonction de chemins. Posez le poste en <b>glissant</b> : la direction du glissé dit de quel côté de l'élément se trouve
             la balise (colonne G). ${W("desc-table")} montre la correspondance entre les symboles de la carte et les éléments de définition, à ajuster pour votre
-            carte, et remplit les postes encore sans définition. Les courbes de niveau n'ont pas de correspondance : rentrant ou éperon, la ligne est la même.</p>
+            carte, et remplit les postes encore sans définition. Les courbes de niveau n'ont pas de correspondance : rentrant ou éperon, la ligne est la même. ${W("desc-auto")} fait de même pour les postes déjà posés, ceux sans définition ou tous ; ${W("desc-read")}, dans l'onglet Poste, pour le poste choisi.</p>
           <p><b>ISCD 2024</b> est la norme des nouveaux tracés : elle ajoute la voie ferrée ou le tramway et le retournement de carte (clic droit sur un
             poste du circuit : la carte recto verso se retourne là), accepte un code de départ en colonne B (« S1 », « S2 ») et demande des cases de 5 à 7 mm,
             que le contrôle vérifie. Côté carte, les normes de ski (ISSkiOM 2019) et de VTT (ISMTBOM 2022) règlent la taille des cercles, du départ, de l'arrivée et des traits.</p>
