@@ -5,8 +5,10 @@
 // a `code` ("notOzmap", "newer"); the pages word them.
 
 import { FFLATE } from "../vendor.js";
+import { encode as encodeV2, decode as decodeV2 } from "./ozmap2.js";
 
-export const EXT = ".ozmap", FORMAT = "ozimut-map", VERSION = 1, TYPE = "application/x-ozimut-map";
+// VERSION: the version written (1 until the owner approves version 2, docs/mapper/format-v2.md); READ: the newest read.
+export const EXT = ".ozmap", FORMAT = "ozimut-map", VERSION = 1, READ = 2, TYPE = "application/x-ozimut-map";
 export const isOzmapName = (name) => /\.ozmap$/i.test(String(name || ""));
 /** A zip whose first entry is map.json (writeOzmap writes it first). */
 export const isOzmapBytes = (u8) => !!u8 && u8.length > 38 && u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 3 && u8[3] === 4
@@ -24,9 +26,16 @@ function zipLib() {
 }
 const fail = (code) => Object.assign(new Error(code), { code });
 
-/** The .ozmap's bytes: the document, the OCAD source, the files ({ sha: { bytes } }). */
-export async function writeOzmap(json, { source = null, files = {} } = {}) {
+/** The .ozmap's bytes: the document, the OCAD source, the files ({ sha: { bytes } }). `version` 2: the new layout (ozmap2.js). */
+export async function writeOzmap(json, { source = null, files = {}, version = VERSION } = {}) {
   const Z = await zipLib();
+  if (version === 2) {
+    const entries = { ...encodeV2({ ...json, format: FORMAT }) };
+    if (source) entries["source.ocd"] = [source, { level: 0 }];
+    for (const [sha, f] of Object.entries(files || {})) entries[`files/${sha}`] = [f.bytes, { level: 0 }];
+    for (const k of Object.keys(entries)) if (k.startsWith("images/")) entries[k] = [entries[k], { level: 0 }];
+    return Z.zipSync(entries, { level: 6 });
+  }
   const enc = new TextEncoder(), live = (k, v) => (k === "inst" || k === "cellKeys" || k === "__rec" ? undefined : v);   // a live document's render objects
   const entries = { "map.json": enc.encode(JSON.stringify({ ...json, format: FORMAT, version: VERSION, saved: new Date().toISOString(), app: "Ozimut — https://ozimut.com" }, live)) };
   if (source) entries["source.ocd"] = [source, { level: 0 }];
@@ -39,9 +48,10 @@ export async function readOzmap(bytes) {
   let z;
   try { z = Z.unzipSync(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes)); } catch (e) { throw fail("notOzmap"); }
   if (!z["map.json"]) throw fail("notOzmap");
-  const doc = JSON.parse(new TextDecoder().decode(z["map.json"]));
+  let doc = JSON.parse(new TextDecoder().decode(z["map.json"]));
   if (doc.format !== FORMAT) throw fail("notOzmap");
-  if (doc.version > VERSION) throw fail("newer");
+  if (doc.version > READ) throw fail("newer");
+  if (doc.version === 2) doc = decodeV2(z);                // the in-memory form stays version 1's
   const files = {};
   for (const [k, v] of Object.entries(z)) if (k.startsWith("files/")) files[k.slice(6)] = { bytes: v };
   return { doc, source: z["source.ocd"] || null, files };

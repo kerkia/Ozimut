@@ -47,7 +47,7 @@ export function fromOcad(bytes, title = "") {
     return r;
   });
   doc.params = records.params.map((p) => ({ ...p }));
-  doc.layoutImages = (map.layoutImages || []).length;     // kept in their parameter strings (type 27), counted here
+  doc.layoutImages = [];                                   // the file's own stay in their parameter strings (type 27); this lists those added here
   spotsFromParams(doc);                                    // the spot inks and each colour's share of them
   return doc;
 }

@@ -423,7 +423,7 @@ function paramList(doc, v, carry, src) {
   // layout images given with their bytes and not yet among the strings (none of type 27 at their place): OCAD 11 and later
   // keep them in the file (« F »)
   const placed = params.filter((p) => p.type === 27).map((p) => parseParam(p.str ?? "", 27).codes);
-  if (v >= 11) for (const im of doc.layoutImages || []) {
+  if (v >= 11) for (const im of addedImages(doc)) {
     if (!(im?.data instanceof Uint8Array)) continue;
     if (placed.some((c) => c.F && sameNum(c.x, im.x) && sameNum(c.y, im.y))) continue;
     out.push({ type: 27, objIndex: 0, str: `${im.name || im.file || "image"}\tr1\ts1\tx${num(im.x)}\ty${num(im.y)}\tu${num(im.u)}\tv${num(im.v)}\tF${base64(im.data)}` });
@@ -447,10 +447,12 @@ function base64(bytes) {
 const rawOf = (src, rec) => (src && Array.isArray(rec?.rawAt) && rec.rawAt[0] > 0 && rec.rawAt[1] > 0 && rec.rawAt[0] + rec.rawAt[1] <= src.u8.length
   ? src.u8.subarray(rec.rawAt[0], rec.rawAt[0] + rec.rawAt[1]) : null);
 /** True when the document is its source as read: every record clean, in the source's order, nothing else changed. */
+/** The layout images added in Cartographier (a document read from OCAD before 2026-12-09 kept the count of the file's own there). */
+const addedImages = (doc) => (Array.isArray(doc.layoutImages) ? doc.layoutImages : []);
 function unchanged(doc, src) {
   const d = doc.dirty || {};
   if (d.colors || d.georef || d.print) return false;
-  if ((doc.layoutImages || []).some((im) => im?.data instanceof Uint8Array)) return false;
+  if (addedImages(doc).some((im) => im?.data instanceof Uint8Array)) return false;
   const list = (recs, positions) => recs.length === positions.length && recs.every((r, i) => r && !r.dirty && Array.isArray(r.rawAt) && r.rawAt[0] === positions[i]);
   const params = (doc.params || []).filter((p) => p && p.type > 0);
   return list(doc.symbols || [], src.symbols) && list(doc.objects || [], src.objects) && list(params, src.params);

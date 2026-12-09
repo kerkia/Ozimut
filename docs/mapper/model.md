@@ -73,7 +73,8 @@ Between Ozimut's tools a Carto map travels as its document, an `.ozmap`; OCAD is
 `mapper/ozfile.js` holds the container (`readOzmap`, `writeOzmap`, `isOzmapBytes`) and `published(doc)` — the map without the
 mapper's work in progress: drafts, helper symbols (900 and up), backgrounds. `mapper/doc.js vmapOf(doc)` draws a document without
 the editor (the VMap with `spots`, each colour's `spot`, `mapObjects`), so that Compoz (`tracer/mapsrc.js`) reads an `.ozmap` as it
-reads an OCAD file; `mapsrc.ocadOf` writes the OCAD an export needs. The next format version: `docs/mapper/format-v2.md`.
+reads an OCAD file; `mapsrc.ocadOf` writes the OCAD an export needs. The next format version: `format-v2.md` (its codec
+`ozmap2.js`, read by `ozfile.readOzmap`, not yet written).
 
 ## Modules
 

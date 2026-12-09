@@ -279,7 +279,13 @@ the format plan, `docs/mapper/format-v2.md`): Compoz keeps a Carto map — one's
 `mapsrc.formatName`), and writes OCAD only when a file leaves for other software (`mapsrc.ocadOf`: the OCAD course files' zip
 holds the map's `.ocd` as their template, the Purple Pen export is a zip of the `.ppen` and that `.ocd`); the analyses, Virtuoz
 and a club map's download still get OCAD (`cartoFile`'s `tool`). Checked on Desquinemarre: the `.ozmap` and the OCAD written from
-it draw pixel for pixel alike. The competition, kind and day come from the event once the tie holds (`takeEvent`: the event's `race_key` and date,
+it draw pixel for pixel alike. **Version 2 of the `.ozmap`** (`docs/mapper/format-v2.md`, a draft for the owner's approval):
+`map.json` without OCAD's records, the objects as columns of varints in `objects.bin` (points as differences), OCAD's own data in
+`ocad.json` and `ocad.*` streams, logos as image files; codec `mapper/ozmap2.js` (`encode` / `decode` to the in-memory version 1
+form), read by `ozfile.readOzmap`, written only with `writeOzmap(…, { version: 2 })` — nothing writes it yet. Test
+`tools/mapper/t_ozmap2.mjs <file.ocd>…`: exact round trip and byte-identical OCAD on 10 OCAD files and the local Carto maps,
+43-54 % of OCAD's size (Desquinemarre 524 KB → 167 KB). Found on the way: a Carto map imported from an OCAD file with logos
+could not be written back to OCAD (`doc.layoutImages` held a count; `fromOcad` now keeps it a list, `ocadout.addedImages`). The competition, kind and day come from the event once the tie holds (`takeEvent`: the event's `race_key` and date,
 what was there kept in `beforeTie` and given back by an untie or a refusal). **The tie**:
 a course setting's owner alone ties it to any event (Équipe et course › Événement › « Événement associé », `tracer/handover.js`
 `tieDialog`: one of the events of the owner's teams, or the event's address its organisers send; `PUT /api/tracer/<id> { event }`),
