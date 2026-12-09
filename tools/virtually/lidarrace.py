@@ -577,7 +577,8 @@ log("north lines", len(north_x))
 # ---- an OCAD file of the same map, for an organiser to edit before building (Cartographier's own writer, mkocd.mjs) -------------
 def editable_ocd():
     """map_objects.json in mkocd's shape (map mm, y up): the contours, the vegetation as areas, OpenStreetMap's ways and areas,
-    the boulders, knolls and depressions — then lidar.ocd, ISOM 2017-2 at 1:10 000, in the race's grid."""
+    the boulders, knolls and depressions — then lidar.ocd (for OCAD) and lidar.ozmap (for Carto), ISOM 2017-2 at 1:10 000, in the
+    race's grid."""
     import rasterio.features
     from rasterio.transform import Affine
     from shapely.geometry import shape
@@ -631,9 +632,10 @@ def editable_ocd():
     J = {"title": f"{A.race} (LiDAR)", "scale": SCALE, "set": "isom2017-2", "realWorld": {"x": GX0, "y": GY0, "epsg": EPSG}, "objects": out}
     json.dump(J, open(RD / "map_objects.json", "w"))
     shim = (ROOT / "tools" / "mapper" / "shim.mjs").as_uri()
-    r = subprocess.run(["node", "--import", shim, str(ROOT / "tools" / "virtually" / "mkocd.mjs"), str(RD / "map_objects.json"),
-                        str(RD / "lidar.ocd")], cwd=ROOT / "tools" / "virtually", capture_output=True, text=True, encoding="utf-8", errors="replace")
-    log("editable OCAD:", (r.stdout or r.stderr).strip()[-300:])
+    for out in ("lidar.ocd", "lidar.ozmap"):
+        r = subprocess.run(["node", "--import", shim, str(ROOT / "tools" / "virtually" / "mkocd.mjs"), str(RD / "map_objects.json"),
+                            str(RD / out)], cwd=ROOT / "tools" / "virtually", capture_output=True, text=True, encoding="utf-8", errors="replace")
+        log(f"editable map ({out}):", (r.stdout or r.stderr).strip()[-300:])
 
 
 try:

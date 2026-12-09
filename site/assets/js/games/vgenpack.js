@@ -1,9 +1,9 @@
 // Pixel's invented terrain in the browser: a world made in a worker (games/vgenworker.js), turned into what games/vworld.js's
 // loadRace returns for a package — race.json, heights, classes, vegetation, the ground's picture, rocks and cliffs, the map as
-// an OCAD file (games/vgenmap.js) — so that games/virtually.js plays it as any map (mount's `load`).
+// an .ozmap (games/vgenmap.js) — so that games/virtually.js plays it as any map (mount's `load`).
 
 import { raceOf, seedOf, TYPES } from "./vgen.js";
-import { mapBytes, isomSet, isprSet } from "./vgenmap.js";
+import { mapFile, isomSet, isprSet } from "./vgenmap.js";
 import { loadPhotos } from "./vforest.js";
 
 /** The world and its courses: { world, courses, ms, seed }. onStep(step, share) while it is made. opts: the generator's, and for
@@ -30,14 +30,14 @@ async function inline(opts, onStep) {
   return build(opts, onStep);
 }
 
-/** What the game plays: { race, W, H, h, cls, veg, groundImg, feats, trees, photos, ocd, mapImage, town }. */
+/** What the game plays: { race, W, H, h, cls, veg, groundImg, feats, trees, photos, ocd (the map file's bytes), mapImage, town }. */
 export async function packageOf({ world, courses }, { id, title = "" } = {}) {
   if (world.town) return townPackage({ world, courses }, { id, title });
   const race = raceOf(world, { id, courses });
   const [set, photos, groundImg] = await Promise.all([isomSet(), loadPhotos(race.biome?.textures),
     createImageBitmap(new ImageData(world.ground, world.W, world.H))]);
   return { race, W: world.W, H: world.H, h: world.h, cls: world.cls, veg: world.veg, groundImg, feats: world.feats, trees: null, photos,
-    ocd: mapBytes(world, set, { title }), mapImage: null, town: null };
+    ocd: await mapFile(world, set, { title }), mapImage: null, town: null };
 }
 
 /** An invented town's package (games/vtowngen.js): the town's buildings and lines handed to games/vtown.js as a package's
@@ -52,7 +52,7 @@ async function townPackage({ world, courses }, { id, title }) {
     createImageBitmap(new ImageData(world.ground, W * world.gres, H * world.gres)), createImageBitmap(new ImageData(surfRGBA, W, H), raw), townGrains()]);
   return { race, W, H, h: world.h, cls: world.cls, veg: world.veg, groundImg, feats: world.feats, photos,
     trees: new DataView(world.trees.buffer, world.trees.byteOffset, world.trees.byteLength),
-    ocd: mapBytes(world, set, { title, scale: 4000, setId: "issprom2019-2" }), mapImage: null,
+    ocd: await mapFile(world, set, { title, scale: 4000, setId: "issprom2019-2" }), mapImage: null,
     town: { meta: world.town.meta, arrays: world.town.arrays, surf, tex: null, grain, Town } };
 }
 

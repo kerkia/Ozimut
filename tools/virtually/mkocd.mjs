@@ -1,14 +1,17 @@
-// An OCAD map from town_map.py's objects, with Cartographier's own modules (a blank document of the ISSprOM 2019-2 or ISOM 2017-2
-// set at the map's scale, the objects added, written as OCAD 2018): the file the game draws and build.py reads.
-//   node --import ../mapper/shim.mjs mkocd.mjs <objects.json> <out.ocd>      (from tools/virtually)
+// A map from town_map.py's (or lidarrace.py's) objects, with Cartographier's own modules (a blank document of the ISSprOM 2019-2 or
+// ISOM 2017-2 set at the map's scale, the objects added): written as an .ozmap — Carto's document, the file the game draws and
+// dump.mjs reads (owner, 2026-12-09: between Ozimut's tools the Carto format) — or, for a file that leaves for OCAD (an organiser's
+// lidar.ocd), as OCAD 2018, by the output's extension.
+//   node --import ../mapper/shim.mjs mkocd.mjs <objects.json> <out.ozmap|out.ocd>      (from tools/virtually)
 // objects.json: { title, scale, set, realWorld: { x, y, epsg }, objects: [{ sym, otp, ang?, rings: [[[x, y]…]…] (map mm, y up),
 // text?, curve? }] } — an area's first ring is its outline, the others its holes; a line or a point has one ring; a line with
 // `curve` is written as OCAD Bézier curves through its points (Catmull-Rom tangents: each segment's two handles a sixth of the
 // way along its neighbours' chord; a closed line keeps its tangent across the join).
 import { readFileSync, writeFileSync } from "node:fs";
 import * as D from "../../site/assets/js/mapper/doc.js";
-import { scaled } from "../../site/assets/js/mapper/layout.js";
+import { scaled } from "../../site/assets/js/mapper/symscale.js";
 import { writeOcadDoc } from "../../site/assets/js/mapper/ocadout.js";
+import { writeOzmap } from "../../site/assets/js/mapper/ozfile.js";
 import { areaCoords, ocad, bezier } from "../../site/assets/js/mapper/data/frame.js";
 
 const [, , inFile, outFile] = process.argv;
@@ -41,6 +44,6 @@ L.transact("town", () => {
     L.add(rec); n++;
   }
 });
-const bytes = writeOcadDoc(L.toJSON(), null, { version: 2018 });
+const bytes = /\.ozmap$/i.test(outFile) ? await writeOzmap(L.toJSON()) : writeOcadDoc(L.toJSON(), null, { version: 2018 });
 writeFileSync(outFile, bytes);
 console.log(outFile, n, "objects", bytes.length, "bytes", Object.keys(missing).length ? "missing symbols " + JSON.stringify(missing) : "");

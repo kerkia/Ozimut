@@ -1,10 +1,10 @@
-// An invented world's orienteering map as an OCAD 2018 file (games/vgen.js's objects, ISOM 2017-2 at 1:10 000; an invented town's,
-// games/vtowngen.js, ISSprOM 2019-2 at 1:4000), written with
-// Cartographier's own writer, as tools/virtually/mkocd.mjs writes a town's map: the game draws it as any OCAD race's map, and
-// the offline races keep it as their map.ocd. The world's metres (x right, z down) become map mm from the frame's top left:
-// x / k, (H − z) / k, k = scale / 1000 m a mm (race.json's mm0 = [0, H / k]).
+// An invented world's orienteering map as Carto's document (games/vgen.js's objects, ISOM 2017-2 at 1:10 000; an invented town's,
+// games/vtowngen.js, ISSprOM 2019-2 at 1:4000), handed to the game as an .ozmap (owner, 2026-12-09: between Ozimut's tools the
+// Carto format, OCAD only at the edges; before, an OCAD 2018 file): the game draws it as any race's map (mapper/readmap.js), and
+// the offline races keep it as their map.ozmap (tools/virtually/gen.mjs). The world's metres (x right, z down) become map mm
+// from the frame's top left: x / k, (H − z) / k, k = scale / 1000 m a mm (race.json's mm0 = [0, H / k]).
 
-import { writeOcadDoc } from "../mapper/ocadout.js";
+import { writeOzmap } from "../mapper/ozfile.js";
 import { scaled } from "../mapper/symscale.js";
 
 const sets = {};
@@ -18,8 +18,9 @@ export const isprSet = () => setOf("issprom2019-2");
 // OCAD's coordinate pair: hundredths of a mm shifted by 8 bits, the low byte the flags (y 2: the first point of a hole)
 const ocad = (xmm, ymm, fy = 0) => ({ x: Math.round(xmm * 100) << 8, y: (Math.round(ymm * 100) << 8) | fy });
 
-/** The OCAD file's bytes (Uint8Array) of a world from games/vgen.js. set: the ISOM set (isomSet()); title: the map's name. */
-export function mapBytes(world, set, { scale = 10000, title = "", setId = "isom2017-2" } = {}) {
+/** The map's document (Carto's, version 1's in-memory form) of a world from games/vgen.js. set: the symbol set (isomSet());
+ *  title: the map's name. */
+export function mapDoc(world, set, { scale = 10000, title = "", setId = "isom2017-2" } = {}) {
   const k = scale / 1000, H = world.H;
   const mm = ([x, z], fy = 0) => ocad(x / k, (H - z) / k, fy);
   const symbols = scaled(set, scale).map((s) => ({ ...s, set: setId }));
@@ -39,8 +40,9 @@ export function mapBytes(world, set, { scale = 10000, title = "", setId = "isom2
     }
     objects.push({ sym: o.sym, otp: o.otp, ang: o.ang || 0, coords, e: { objType: o.otp, status: 1, viewType: 0 }, id: id++, dirty: true });
   }
-  const doc = { format: "ozmap", version: 1, title, ocad: null, scale, printScale: scale, printArea: null, realWorld: null, declination: 0,
+  return { format: "ozimut-map", version: 1, title, ocad: null, scale, printScale: scale, printArea: null, realWorld: null, declination: 0,
     standard: set.standard || "ISOM2017-2", colors: JSON.parse(JSON.stringify(set.colors)), symbols, objects, params: [],
     parts: [{ id: "p1", name: "", hidden: false, locked: false }], backgrounds: [], layoutImages: [], dirty: {} };
-  return writeOcadDoc(doc, null, { version: 2018 });
 }
+/** The map as an .ozmap's bytes (Uint8Array), as a race package holds it. */
+export const mapFile = (world, set, opts) => writeOzmap(mapDoc(world, set, opts), { stamp: false });   // the same world, the same bytes (games/vmapcache.js)

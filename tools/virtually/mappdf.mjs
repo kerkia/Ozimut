@@ -13,13 +13,14 @@ const [race, out] = process.argv.slice(2);
 const RD = path.join(DATA, race);
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".woff2": "font/woff2", ".woff": "font/woff" };
 const PAGE = `<!doctype html><meta charset="utf-8"><body><script type="module">
-import { readOcad } from "/assets/js/tracer/vmap/ocad.js";
+import { vmapFromBytes } from "/assets/js/mapper/readmap.js";
 import { PdfTarget } from "/assets/js/tracer/vmap/target.js";
 import { Matrix } from "/assets/js/tracer/vmap/geom.js";
 import { pdfLib, makeFonts } from "/assets/js/tracer/pdf.js";
+// the race's map: map.ozmap (since 2026-12-09), else map.ocd
+const mapAt = async (f) => { for (const n of f ? [f] : ["map.ozmap", "map.ocd"]) { const r = await fetch("/race/" + n); if (r.ok) return new Uint8Array(await r.arrayBuffer()); } throw new Error("no map"); };
 try {
-const { map } = readOcad(new Uint8Array(await (await fetch("/race/map.ocd")).arrayBuffer()));
-await map.ready;
+const map = await vmapFromBytes(await mapAt());
 const leg = await (await fetch("/race/src/legibility.json")).json().catch(() => null);
 const rw = map.realWorld || {};
 const b = map.bounds(), M = 5, r = [b[0] - M, b[1] - M, b[2] + M, b[3] + M];
@@ -27,7 +28,7 @@ const pt = 72 / 25.4, W = (r[2] - r[0]) * pt, H = (r[3] - r[1]) * pt;
 const L = await pdfLib(), doc = await L.PDFDocument.create();
 doc.setTitle(${JSON.stringify(race)} + " — 1:" + map.scale); doc.setCreator("Ozimut");
 const fonts = await makeFonts(doc, L);
-const skip = new Set(map.symdefs.map((d) => d.id).filter((id) => parseInt(id, 10) >= 900));
+const skip = new Set(map.symdefs.map((d) => d.id).filter((id) => { const n = parseInt(id, 10); return n >= 900 && n <= 999; }));
 const errs = [];
 if (leg) for (const [k, e] of Object.entries(leg.entries || {})) if (e.sev === "error" && e.left) for (const p of (e.places || [])) errs.push({ k, ...p });
 const mmPerM = 1000 / map.scale;

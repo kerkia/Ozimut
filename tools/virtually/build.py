@@ -759,9 +759,11 @@ json.dump({"rocks": rocks, "walls": walls, "points": other,
                                       "cairn", "mini", "vegspec", "bigtree", "manmade", "tower", "waterhole", "cave", "landform",
                                       "fountain", "bush", "monument")]},
           open(OUT / "feats.json", "w"))
-for old in ("map.ocd", "map.webp"):
+for old in ("map.ocd", "map.ozmap", "map.webp"):
     (OUT / old).unlink(missing_ok=True)
-MAPFILE = "map.webp" if LIDAR_ONLY else "map.ocd"
+# the player's map: the image of a race from the LiDAR alone, else Carto's document (map.ozmap: mkocd.mjs, convmap.mjs — between
+# Ozimut's tools the Carto format since 2026-12-09), else the OCAD file of a race made before
+MAPFILE = "map.webp" if LIDAR_ONLY else "map.ozmap" if (RD / "map.ozmap").exists() else "map.ocd"
 shutil.copy(RD / MAPFILE, OUT / MAPFILE)
 
 # the map's frame for the game: world = (mm - [X0, Y1]) * K, z down; the map drawn from its own mm
@@ -771,6 +773,7 @@ race.update({"id": RACE, "scale": SCALE, "std": STD, "W": W, "H": H, "res": 1, "
              "vegK": [TREE_K, BUSH_K, LOW_K], "biome": BIOME,
              "lonlat": list(TO_LL.transform(*world_to_proj(W / 2, H / 2))),
              # the player's map: the club's OCAD file, or the generated map's image over the world (0.5 m a pixel)
-             "map": "webp" if LIDAR_ONLY else "ocd", **({"mapPx": 0.5, "credits": D.get("sources", {})} if LIDAR_ONLY else {})})
+             "map": "webp" if LIDAR_ONLY else MAPFILE.split(".")[1], **({} if LIDAR_ONLY else {"mapFile": MAPFILE}),
+             **({"mapPx": 0.5, "credits": D.get("sources", {})} if LIDAR_ONLY else {})})
 json.dump(race, open(OUT / "race.json", "w"), indent=1)
 log("done:", {f.name: f"{f.stat().st_size / 1e6:.1f} MB" for f in OUT.iterdir()})

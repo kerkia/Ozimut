@@ -1,7 +1,7 @@
 # The Ozimut map format, version 2 (`.ozmap`)
 
-Draft of 2026-12-09, for the owner's approval. Version 1 is described in `model.md`. The prototype codec is
-`site/assets/js/mapper/ozmap2.js`; `mapper/ozfile.js` already reads version 2 files but still writes version 1.
+Adopted on 2026-12-09 (owner): every `.ozmap` Ozimut writes is version 2. Version 1 is described in `model.md` and stays readable.
+The codec is `site/assets/js/mapper/ozmap2.js`, the container `mapper/ozfile.js`.
 Test: `node --import ./tools/mapper/shim.mjs tools/mapper/t_ozmap2.mjs <file.ocd>…`.
 
 ## Why
@@ -166,23 +166,29 @@ Written only when objects carry them: objects read from OCAD, or edited from suc
 
 A course-setting file with five logos weighs 682 KB in version 2 (1,061 KB in OCAD): the JPEGs themselves are 655 KB of it.
 
-## Open questions (the owner's)
+## Decisions (owner, 2026-12-09)
 
-1. **The symbols in Ozimut's own names and units.** Today a symbol is OCAD's record, with about 110 fields in OCAD's names,
-   in hundredths of a mm and tenths of a degree. Proposed: a version 2.1 renames them per kind, with lengths in mm and angles
-   in degrees. The table would be published here, generated from the code, and converted on reading and writing, so the
-   renderer and the OCAD writer stay unchanged. This brings independence in the file's terms, not in size: symbols are 2-5 % of
-   a map.
-2. **`source.ocd`.** Today the original OCAD file is kept so that what Ozimut does not read survives byte for byte: symbol
-   icons, OCAD 12's object dates and ids, database links, reserved bytes. Server storage keeps it once per map, not per version.
-   - Keeping it costs 1.1 MB for Desquinemarre.
-   - Dropping it gives an OCAD export that is complete and correct but not byte-identical: OCAD-internal data lost.
+1. **Symbols keep OCAD's field names and units.** Renaming them would bring no size and nothing a user sees.
+2. **`source.ocd` is kept** where a map came from an OCAD file, so that what Ozimut does not read survives byte for byte: symbol
+   icons, OCAD 12's object dates and ids, database links. Carto's storage keeps it once per map (R2 `mapper/<id>/source`), not
+   per version; an `.ozmap` file carries it.
+3. **Version 2 is written wherever Ozimut keeps or passes a map:**
+   - Carto's document on the server (R2 `mapper/<id>/doc`, `ozfile.docBytes`: an `.ozmap` without its source and files) and its
+     versions (`v/<n>`); the loader tells the former gzip JSON from the zip by its first bytes (`ozfile.docFrom`);
+   - the field mode's copies on the device (IndexedDB `ocn-mapper`, `ozmap` bytes in the place of the document);
+   - the `.ozmap` export, Carto's « Vers le tracé », Compoz's copy of a Carto or club map, Virtuoz's copy of a club map linked to
+     Carto;
+   - Virtuoz's race packages (`map.ozmap`, race.json `mapFile`): the town and LiDAR generators (`tools/virtually/mkocd.mjs`
+     writes by the output's extension), the invented terrains (`games/vgenmap.js mapFile`, and `gen.mjs` offline), an organiser's
+     OCAD map converted for the game (`convmap.mjs`); `dump.mjs` reads either, the game draws either (`mapper/readmap.js`). The
+     packages made before keep their `map.ocd`.
 
-   Recommended: keep it while a map has been imported from OCAD and not yet fully rewritten. In `.ozmap` files, offer « sans le
-   fichier OCAD d'origine » for sharing.
-3. **When to switch writing to version 2.** Each of these is one change in `ozfile.js` / `store.js`: Carto's storage (R2
-   `mapper/<id>/doc` becomes the zip, the loader telling gzip from zip by its first bytes), its versions, the `.ozmap` export, and
-   Compoz's copy. Version 1 stays readable, so old versions and files keep opening.
+   OCAD stays where a file leaves for or comes from other software: OCAD and Purple Pen exports, an organiser's own OCAD map and
+   course setting, the LiDAR map offered to an organiser to correct (`lidar.ocd`, beside `lidar.ozmap` for Carto), the analyses'
+   circuits and a club map's download.
+
+**Helper symbols** are numbered 900 to 999 (`ozfile.isHelperSym`): a map's own symbols numbered 1000 and up, which OCAD allows,
+are part of the map. Until 2026-12-09 the hand-overs, Carto's printing and the game took every number from 900 up for a helper.
 
 ## Room for what comes next
 

@@ -14,14 +14,15 @@ const RD = path.join(DATA, race);
 const crops = specs.map((s) => { const [name, e, n, size, ppm = "40"] = s.split(":"); return { name, e: +e, n: +n, size: +size, ppm: +ppm }; });
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".woff2": "font/woff2" };
 const PAGE = `<!doctype html><meta charset="utf-8"><body><script type="module">
-import { readOcad } from "/assets/js/tracer/vmap/ocad.js";
+import { vmapFromBytes } from "/assets/js/mapper/readmap.js";
 import { CanvasTarget } from "/assets/js/tracer/vmap/target.js";
 import { Matrix } from "/assets/js/tracer/vmap/geom.js";
+// the race's map: map.ozmap (since 2026-12-09), else map.ocd
+const mapAt = async (f) => { for (const n of f ? [f] : ["map.ozmap", "map.ocd"]) { const r = await fetch("/race/" + n); if (r.ok) return new Uint8Array(await r.arrayBuffer()); } throw new Error("no map"); };
 try {
-const { map } = readOcad(new Uint8Array(await (await fetch("/race/" + (new URLSearchParams(location.search).get("f") || "map.ocd"))).arrayBuffer()));
-await map.ready;
+const map = await vmapFromBytes(await mapAt(new URLSearchParams(location.search).get("f")));
 const rw = map.realWorld, k = 1000 / map.scale;
-const skip = new Set(map.symdefs.map((d) => d.id).filter((id) => parseInt(id, 10) >= 900));
+const skip = new Set(map.symdefs.map((d) => d.id).filter((id) => { const n = parseInt(id, 10); return n >= 900 && n <= 999; }));
 window.out = ${JSON.stringify(crops)}.map((c) => {
   const cx = (c.e - rw.x) * k, cy = (c.n - rw.y) * k, h = c.size * k / 2, px = Math.round(2 * h * c.ppm);
   const cv = document.createElement("canvas"); cv.width = cv.height = px;

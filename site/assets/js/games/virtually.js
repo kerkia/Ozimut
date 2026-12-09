@@ -1228,7 +1228,8 @@ export function drawOverprint(g, course, mPer, mm, corridor = null) {
   });
 }
 
-/** The orienteering map, drawn once from the OCAD file over the world's rectangle: { canvas, ppm }. The file's own course
+/** The orienteering map, drawn once from the map file (an .ozmap, or the OCAD file of a package made before 2026-12-09:
+ *  mapper/readmap.js) over the world's rectangle: { canvas, ppm }. The file's own course
  *  overprint (7xx symbols but the out-of-bounds 709) is left out; the game draws its course. `layer` one of the map options'
  *  (games/vmapopt.js: nopaths, noveg, relief, contours) leaves out its symbols too; a generated map (an image) is drawn whole. */
 export async function drawMap(data, layer = "full") {
@@ -1243,14 +1244,13 @@ export async function drawMap(data, layer = "full") {
   const MC = await import("./vmapcache.js"), key = await MC.mapKey(data.ocd, `${layer}|${ppm}|${r.W}x${r.H}|${r.k}|${r.mm0}`).catch(() => null);
   const kept = key && (await MC.getMap(key));
   if (kept) return kept;
-  const [{ readOcad }, { CanvasTarget }, { Matrix }] = await Promise.all([import("../tracer/vmap/ocad.js"), import("../tracer/vmap/target.js"), import("../tracer/vmap/geom.js")]);
-  const { map } = readOcad(data.ocd);
-  await map.ready;
+  const [{ vmapFromBytes }, { CanvasTarget }, { Matrix }] = await Promise.all([import("../mapper/readmap.js"), import("../tracer/vmap/target.js"), import("../tracer/vmap/geom.js")]);
+  const map = await vmapFromBytes(data.ocd);
   const c = document.createElement("canvas"); c.width = Math.round(wmm * ppm); c.height = Math.round(hmm * ppm);
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
   const [X0, Y1] = r.mm0, l = X0, top = Y1, b = Y1 - hmm, rr = X0 + wmm;
-  // the course's own symbols, and the mapper's helpers (900 and up: a boundary to confirm…), are not the race's map
-  const skip = new Set(map.symdefs.map((d) => d.id).filter((id) => { const n = parseInt(id, 10); return (n >= 700 && n <= 799 && n !== 709) || n >= 900; }));
+  // the course's own symbols, and the mapper's helpers (900-999: a boundary to confirm…), are not the race's map
+  const skip = new Set(map.symdefs.map((d) => d.id).filter((id) => { const n = parseInt(id, 10); return (n >= 700 && n <= 799 && n !== 709) || (n >= 900 && n <= 999); }));
   if (layer !== "full") {
     const { presetSymbols } = await import("../tracer/vmap/presets.js");
     const syms = map.symdefs.filter((d) => d.kind !== "image" && d.id != null && d.id !== "").map((d) => ({ id: d.id, n: Math.floor(parseFloat(d.id)), kind: d.kind }));

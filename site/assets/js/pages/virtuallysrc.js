@@ -211,6 +211,6 @@ export async function drawRaceMap(race) {
   const full = await (await get("race.json")).json();
   const m = full.map === "webp"
     ? await drawMap({ race: full, mapImage: await createImageBitmap(await (await get("map.webp")).blob()) })
-    : await drawMap({ race: full, ocd: new Uint8Array(await (await get("map.ocd")).arrayBuffer()) });
+    : await drawMap({ race: full, ocd: new Uint8Array(await (await get(full.mapFile || "map.ocd")).arrayBuffer()) });
   return { ...m, k: full.k, W: full.W, H: full.H, lonlat: Array.isArray(full.lonlat) ? full.lonlat : null };
 }

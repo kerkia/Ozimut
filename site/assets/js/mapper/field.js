@@ -4,6 +4,7 @@
 // backgrounds; saves made offline wait there and go when the network returns, with the usual version check).
 
 import * as S from "./store.js";
+import { docBytes, docFrom } from "./ozfile.js";
 import { modal, field } from "../tracer/dialogs.js";
 import { t, locale } from "./lang.js";
 import { catalogueFiles } from "../i18n.js";
@@ -41,7 +42,7 @@ async function prepareSite() {
 }
 export async function keepMap(E) {
   await prepareSite();
-  await idbPut("maps", E.id, { card: E.card, role: E.role, doc: E.live.toJSON(), version: E.version, source: E.source, files: await filesOf(E), at: Date.now() });
+  await idbPut("maps", E.id, { card: E.card, role: E.role, title: E.doc.title || "", ozmap: await docBytes(E.live.toJSON()), version: E.version, source: E.source, files: await filesOf(E), at: Date.now() });
   try { localStorage.setItem(`ocn.mp.offline.${E.id}`, "1"); } catch (e) { /* the copy stays */ }
 }
 async function filesOf(E) {
@@ -49,12 +50,14 @@ async function filesOf(E) {
   for (const b of E.doc.backgrounds || []) if (b.file) { const f = E.files[b.file] || (await S.loadFile(E.id, b.file).catch(() => null)); if (f) out[b.file] = f; }
   return out;
 }
-export const keptMap = (id) => idbGet("maps", id);
+// the copies on this device hold the document as version 2's bytes (`ozmap`; `doc` before 2026-12-09): given back as `doc`
+const withDoc = async (m) => (m && m.ozmap && !m.doc ? { ...m, doc: await docFrom(m.ozmap) } : m);
+export const keptMap = async (id) => withDoc(await idbGet("maps", id));
 export const isKept = (id) => { try { return localStorage.getItem(`ocn.mp.offline.${id}`) === "1"; } catch (e) { return false; } };
-export async function savePending(E) { await idbPut("pending", E.id, { doc: E.live.toJSON(), base: E.version, at: Date.now() }); }
-export const pendingOf = (id) => idbGet("pending", id);
+export async function savePending(E) { await idbPut("pending", E.id, { ozmap: await docBytes(E.live.toJSON()), base: E.version, at: Date.now() }); }
+export const pendingOf = async (id) => withDoc(await idbGet("pending", id));
 export const clearPending = (id) => idbDel("pending", id);
-export async function keptMaps() { const ks = await idbKeys("maps"); const out = []; for (const k of ks) { const m = await idbGet("maps", k); if (m) out.push({ id: k, title: m.card?.title || m.doc?.title || "", at: m.at, offline: true }); } return out; }
+export async function keptMaps() { const ks = await idbKeys("maps"); const out = []; for (const k of ks) { const m = await idbGet("maps", k); if (m) out.push({ id: k, title: m.card?.title || m.title || m.doc?.title || "", at: m.at, offline: true }); } return out; }
 
 // ---- the GPS -------------------------------------------------------------------------------------------------------------------------
 const dist = (m) => (m >= 1000 ? `${(m / 1000).toLocaleString(locale(), { maximumFractionDigits: 1 })} km` : `${Math.round(m)} m`);

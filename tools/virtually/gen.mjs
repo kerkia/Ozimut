@@ -6,13 +6,13 @@
 // then  py genpack.py <race>  (the package's pictures: h.png, cls.png, veg.png, ground.jpg, race.json, feats.json)
 //       node thumb.mjs <race>  (pkg/thumb.webp, PowerShell)   and   py upload.py <race> [--remote]
 // Writes DATA/<race>/gen/: world.json (race.json without the pictures, feats.json), h.f32, cls.u8, veg.u8, ground.u8; and
-// DATA/<race>/pkg/map.ocd (the map, games/vgenmap.js).
+// DATA/<race>/pkg/map.ozmap (the map, games/vgenmap.js; map.ocd before 2026-12-09).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { generate, raceOf, CL, SPEED, TYPES } from "../../site/assets/js/games/vgen.js";
 import { setCourses, GEN_LEVELS } from "../../site/assets/js/games/vcourse.js";
-import { mapBytes } from "../../site/assets/js/games/vgenmap.js";
+import { mapFile } from "../../site/assets/js/games/vgenmap.js";
 import { ISOM_MINS } from "../../site/assets/js/games/vcheck.js";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)/, "$1");
@@ -36,8 +36,8 @@ say("courses", courses.map((c) => `${c.id} ${c.controls.length - 2} / ${(c.lengt
 const set = JSON.parse(readFileSync(path.resolve(HERE, "../../site/assets/js/mapper/sets/isom2017-2.json"), "utf8"));
 const gen = path.join(DATA, race, "gen"), pkg = path.join(DATA, race, "pkg");
 mkdirSync(gen, { recursive: true }); mkdirSync(pkg, { recursive: true });
-writeFileSync(path.join(pkg, "map.ocd"), mapBytes(world, set, { title: race }));
-const raceJ = raceOf(world, { id: race, courses });
+writeFileSync(path.join(pkg, "map.ozmap"), await mapFile(world, set, { title: race }));
+const raceJ = { ...raceOf(world, { id: race, courses }), mapFile: "map.ozmap" };
 writeFileSync(path.join(gen, "world.json"), JSON.stringify({ race: raceJ, feats: world.feats }));
 writeFileSync(path.join(gen, "h.f32"), Buffer.from(world.h.buffer));
 writeFileSync(path.join(gen, "cls.u8"), Buffer.from(world.cls.buffer));

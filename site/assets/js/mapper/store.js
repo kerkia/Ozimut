@@ -1,5 +1,5 @@
-// Cartographier's storage (/api/mapper, functions/api/mapper/[[path]].js) and its file (.ozmap). The document travels as
-// gzip-compressed JSON (map.json, docs/mapper/model.md); the OCAD file it came from as it was (an OCAD export carries what was
+// Cartographier's storage (/api/mapper, functions/api/mapper/[[path]].js) and its file (.ozmap). The document travels as an
+// .ozmap of version 2 without its source (docs/mapper/format-v2.md; gzip-compressed JSON before 2026-12-09, still read); the OCAD file it came from as it was (an OCAD export carries what was
 // not changed through); backgrounds and images once each, by their SHA-256. Saves name the version they were made on (409 when
 // a teammate saved since). The .ozmap is a zip: map.json, source.ocd, files/<sha>.
 
@@ -47,13 +47,12 @@ export const remove = (id) => api(`/${id}`, { method: "DELETE" });
 export async function loadDoc(id) {
   const r = await api(`/${id}/doc`, { raw: true }).catch((e) => { if (e.status === 404) return null; throw e; });
   if (!r) return { doc: null, version: 0 };
-  const text = await gunzip(await r.arrayBuffer());
-  return { doc: JSON.parse(text), version: Number(r.headers.get("X-Version") || 0) };
+  return { doc: await docFrom(await r.arrayBuffer()), version: Number(r.headers.get("X-Version") || 0) };
 }
 /** Save the document; `base` the version it was opened or last saved at. Returns the new version (throws 409 on a conflict). */
 export async function saveDoc(id, json, base, objects) {
-  const body = await gzip(JSON.stringify(json));
-  const r = await api(`/${id}/doc`, { method: "PUT", body, type: "application/gzip", headers: { "X-Base-Version": String(base ?? -1), "X-Objects": String(objects ?? 0) } });
+  const body = await F.docBytes(json);
+  const r = await api(`/${id}/doc`, { method: "PUT", body, type: F.TYPE, headers: { "X-Base-Version": String(base ?? -1), "X-Objects": String(objects ?? 0) } });
   return r.version;
 }
 export async function loadSource(id) {
@@ -75,12 +74,12 @@ export async function saveFile(id, bytes, type = "application/octet-stream") {
 }
 export const versions = (id) => api(`/${id}/versions`);
 export async function saveVersion(id, json, note = "") {
-  const body = await gzip(JSON.stringify(json));
-  return api(`/${id}/versions`, { method: "POST", body, type: "application/gzip", headers: { "X-Note": encodeURIComponent(note) } });
+  const body = await F.docBytes(json);
+  return api(`/${id}/versions`, { method: "POST", body, type: F.TYPE, headers: { "X-Note": encodeURIComponent(note) } });
 }
 export async function loadVersion(id, n) {
   const r = await api(`/${id}/versions/${n}`, { raw: true });
-  return JSON.parse(await gunzip(await r.arrayBuffer()));
+  return docFrom(await r.arrayBuffer());
 }
 /** Several mappers at once (collab.js): one's presence, pointer and sector; the others' in return, and the map's version. */
 export const presence = (id, { sector = null, at = null } = {}) => api(`/${id}/presence`, { method: "POST", body: { sector, at } });
@@ -93,6 +92,9 @@ export async function comments(id) { const d = await api(`/${id}/comments`); ret
 export const saveComments = (id, list) => api(`/${id}/comments`, { method: "PUT", body: { list } });
 export const savePhoto = (id, pid, blob) => api(`/${id}/photo/${pid}`, { method: "PUT", body: blob, type: "image/jpeg" });
 export const photoUrl = (id, pid) => `api/mapper/${id}/photo/${pid}`;
+
+// the document as stored (version 2, or version 1's gzip JSON of before)
+const docFrom = (bytes) => F.docFrom(bytes).catch((e) => { throw new Error(t(e?.code === "newer" ? "map.file.newer" : "map.file.notOzmap")); });
 
 // ---- the .ozmap file (ozfile.js) ---------------------------------------------------------------------------------------------
 export { writeOzmap } from "./ozfile.js";

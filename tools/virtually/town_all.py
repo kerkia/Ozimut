@@ -1,5 +1,5 @@
 """A town (sprint) race of « Virtually », every step after town_fetch.py:   py town_all.py <race> [--courses] [--from <step>]
-map (town_map.py) → ocd (mkocd.mjs) → dump (dump.mjs) → build (build.py) → 3d (town_3d.py) → courses (course_sprint.py, with
+map (town_map.py) → ocd (mkocd.mjs: map.ozmap, Carto's document) → dump (dump.mjs) → build (build.py) → 3d (town_3d.py) → courses (course_sprint.py, with
 --courses or when the package has none). Python: the venv with laspy, shapely, rasterio, scikit-image (see build.py)."""
 import json, os, subprocess, sys
 from pathlib import Path
@@ -12,8 +12,8 @@ RD = DATA / race
 steps = ["map", "ocd", "dump", "build", "3d", "courses"]
 first = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "map"
 py, node = sys.executable, ["node", "--import", "../mapper/shim.mjs"]
-CMD = {"map": [py, "town_map.py", race], "ocd": node + ["mkocd.mjs", str(RD / "map_objects.json"), str(RD / "map.ocd")],
-       "dump": node + ["dump.mjs", str(RD / "map.ocd"), str(RD / "map.json")], "build": [py, "build.py", race],
+CMD = {"map": [py, "town_map.py", race], "ocd": node + ["mkocd.mjs", str(RD / "map_objects.json"), str(RD / "map.ozmap")],
+       "dump": node + ["dump.mjs", str(RD / "map.ozmap"), str(RD / "map.json")], "build": [py, "build.py", race],
        "3d": [py, "town_3d.py", race], "courses": [py, "course_sprint.py", race]}
 for s in steps[steps.index(first):]:
     if s == "courses" and "--courses" not in sys.argv:

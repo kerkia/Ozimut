@@ -27,7 +27,7 @@ if leg.exists():
     shutil.copyfile(leg, pkg / "legibility.json")             # the list goes with the package, errors or none
 # the package as published (pkggz.py): town.bin and map.ocd also gzipped, race.json naming them, uploaded last
 from pkggz import publish_list
-NAMES = ("h.png", "cls.png", "veg.png", "ground.jpg", "feats.json", "trees.bin", "map.ocd", "map.webp", "thumb.webp", "town.json", "town.bin", "surf.png", "facades.webp", "legibility.json", "race.json")
+NAMES = ("h.png", "cls.png", "veg.png", "ground.jpg", "feats.json", "trees.bin", "map.ozmap", "map.ocd", "map.webp", "thumb.webp", "town.json", "town.bin", "surf.png", "facades.webp", "legibility.json", "race.json")
 for name, f in publish_list(pkg, DATA / race / "publish", NAMES):
     cmd = f'npx wrangler r2 object put "cn-state/virtual/{race}/{name}" {where} --file "{f}"'
     for attempt in range(3):                                   # the local store is sometimes busy (the dev server): again

@@ -5,7 +5,8 @@
   python tools/virtually/ci.py --reqs <folder of the requests> --work <work folder> --kp <pullauta>
   (env BUCKET=s3://cn-state, R2=<endpoint>: the aws CLI's address; AWS_* as lidarmap.yml)
 
-An organiser's event: their OCAD map (virtual-events/<id>/map.ocd, never published but as the game's map) through dump.mjs and
+An organiser's event: their OCAD or Carto map (virtual-events/<id>/map.ocd or map.ozmap, never published but as the game's map —
+the package's map.ozmap, convmap.mjs) through dump.mjs and
 build.py — in France with IGN's LiDAR HD under it when there is some (the ground and the trees), elsewhere the map's relief —,
 then the courses: the organiser's own (coursefile.mjs + filecourses.py) or six proposed (course.py). An administrator's event
 from the LiDAR alone (area { lat, lon, size }): mapgen's tiles (karttapullautin + OpenStreetMap) and lidarrace.py first."""
@@ -179,24 +180,33 @@ def build_one(req: dict, work: Path, kp: str):
     ev = json.load(open(ev_path, encoding="utf-8"))
     prog("files")
     extra = None
-    # a race from the LiDAR alone whose organiser sent back the generated OCAD map, edited: built from that map as any OCAD event
-    edited = ev.get("source") == "lidar" and get(f"virtual-events/{eid}/map.ocd", rd / "map.ocd")
+    # the organiser's map: an OCAD file or a Carto map (map.ozmap, since 2026-12-09), whichever was sent last (the API keeps one)
+    def their_map():
+        return any(get(f"virtual-events/{eid}/{f}", rd / f) for f in ("map.ozmap", "map.ocd"))
+    # a race from the LiDAR alone whose organiser sent back the generated map, edited: built from that map as any OCAD event
+    edited = ev.get("source") == "lidar" and their_map()
     if ev.get("source") == "lidar" and not edited:
         a = ev["area"]
         prog("lidar", 0, "mapgen")
         run([PY, HERE / "lidarrace.py", eid, str(a["lat"]), str(a["lon"]), str(a.get("size", 2000)), "--kp", kp,
              "--work", work / "mapgen"], prog, "lidar", est=900, env=env)
         prog("map", 1)
-        if (rd / "lidar.ocd").exists():                   # the same map as an OCAD file, for the organiser to edit (never published)
-            aws("cp", str(rd / "lidar.ocd"), f"{BUCKET}/virtual-events/{eid}/lidar.ocd")
+        for f in ("lidar.ocd", "lidar.ozmap"):            # the same map to edit, in OCAD or in Carto (never published)
+            if (rd / f).exists():
+                aws("cp", str(rd / f), f"{BUCKET}/virtual-events/{eid}/{f}")
     else:
-        if not edited and not get(f"virtual-events/{eid}/map.ocd", rd / "map.ocd"):
+        if not edited and not their_map():
             raise RuntimeError("no map")
         for f in ("courses.xml", "courses.ocd"):
             if get(f"virtual-events/{eid}/{f}", rd / f):
                 extra = rd / f
         prog("map", 0)
-        run(["node", "--import", (ROOT / "tools/mapper/shim.mjs").as_uri(), HERE / "dump.mjs", rd / "map.ocd", rd / "map.json"], prog, "map", est=30)
+        shim = (ROOT / "tools/mapper/shim.mjs").as_uri()
+        if (rd / "map.ozmap").exists():                   # a Carto map: its OCAD file for coursefile.mjs (a course setting comes apart)
+            run(["node", "--import", shim, HERE / "convmap.mjs", rd / "map.ozmap", rd / "map.ocd"], prog, "map", est=20)
+        else:                                             # an OCAD map: the game's map as Carto's document (build.py takes map.ozmap)
+            run(["node", "--import", shim, HERE / "convmap.mjs", rd / "map.ocd", rd / "map.ozmap"], prog, "map", est=20)
+        run(["node", "--import", shim, HERE / "dump.mjs", rd / "map.ozmap", rd / "map.json"], prog, "map", est=30)
         corners = map_corners(rd)
         if corners and in_france(*corners[0]):
             prog("lidar", 0, "IGN LiDAR HD")
@@ -225,7 +235,7 @@ def build_one(req: dict, work: Path, kp: str):
     if not race.get("courses"):
         raise RuntimeError("no course could be set on this map")
     prog("upload", 0)
-    # as published (pkggz.py): map.ocd also gzipped, race.json naming it, uploaded last
+    # as published (pkggz.py): town.bin and a map.ocd of before also gzipped, race.json naming them, uploaded last
     from pkggz import publish_list
     for name, f in publish_list(rd / "pkg", rd / "publish"):
         aws("cp", str(f), f"{BUCKET}/virtual-ev/{eid}/{name}")
@@ -235,7 +245,7 @@ def build_one(req: dict, work: Path, kp: str):
     ev.update(status="ready", error="", std=race.get("std", ""), scale=race.get("scale", 0), lonlat=race.get("lonlat"),
               courses=[{"id": c["id"], "name": c.get("name", ""), "controls": c["controls"], "length": c.get("length", 0),
                         "climb": c.get("climb", 0)} for c in race["courses"]],
-              thumb=(rd / "pkg" / "thumb.webp").exists(), lidarOcd=bool(ev.get("lidarOcd") or (rd / "lidar.ocd").exists()),
+              thumb=(rd / "pkg" / "thumb.webp").exists(), lidarOcd=bool(ev.get("lidarOcd") or (rd / "lidar.ocd").exists()), lidarOzmap=bool(ev.get("lidarOzmap") or (rd / "lidar.ozmap").exists()),
               edited=bool(edited), built=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
     return ev
 

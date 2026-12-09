@@ -55,15 +55,16 @@ export async function loadRace(base, onFile = () => {}, opts = {}) {
   const race = await get("race.json", "json");
   sizes = race.bytes || {};
   if (typeof DecompressionStream === "function") gz = new Set(race.gz || []);
-  // the player's map: the club's OCAD file, or (a race from the LiDAR alone, tools/virtually/lidarrace.py) the generated map's image
-  const webp = race.map === "webp", T = race.town || {};
+  // the player's map: an .ozmap (race.json `mapFile`, since 2026-12-09), the OCAD file of a package made before, or (a race from the
+  // LiDAR alone, tools/virtually/lidarrace.py) the generated map's image
+  const webp = race.map === "webp", T = race.town || {}, mapName = race.mapFile || "map.ocd";
   // what will be asked for, its size known from the start when race.json gives it
-  for (const f of ["h.png", "cls.png", "veg.png", "ground.jpg", "feats.json", race.lidarTrees && "trees.bin", webp ? "map.webp" : "map.ocd", T.file, T.bin, T.surf, T.tex]) {
+  for (const f of ["h.png", "cls.png", "veg.png", "ground.jpg", "feats.json", race.lidarTrees && "trees.bin", webp ? "map.webp" : mapName, T.file, T.bin, T.surf, T.tex]) {
     if (f) got.set(f, [0, sizes[gz.has(f) ? `${f}.gz` : f] || 0]);
   }
   // the photo textures of the race's set (its biome's « textures »), beside the package
   const photos = loadPhotos(race.biome?.textures).catch(() => ({}));
-  const mapP = (webp ? get("map.webp").then(async (b) => ({ race, mapImage: await createImageBitmap(b) })) : get("map.ocd", "buf").then((b) => ({ race, ocd: new Uint8Array(b) })))
+  const mapP = (webp ? get("map.webp").then(async (b) => ({ race, mapImage: await createImageBitmap(b) })) : get(mapName, "buf").then((b) => ({ race, ocd: new Uint8Array(b) })))
     .then((m) => { opts.onMap?.(m); return m; });
   // a sprint race's town (games/vtown.js: buildings, walls, street furniture), when the package has one: at once, beside the rest
   // (its files asked for at once, not once its module has come)

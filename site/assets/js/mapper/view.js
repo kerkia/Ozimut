@@ -6,6 +6,7 @@
 // frame, the centre first). Map mm, y up; the view: its centre (cx, cy) in mm, k device pixels per mm, an optional rotation.
 
 import { CanvasTarget } from "../tracer/vmap/target.js";
+import { isHelperSym } from "./ozfile.js";
 import { Matrix } from "../tracer/vmap/geom.js";
 
 const TILE = 256, MAX_TILES = 360, BUDGET_MS = 12;
@@ -222,7 +223,7 @@ export class View {
 export function drawRect(live, g, rect, { minRes = 0.05, hide = null, overprint = false, print = false } = {}) {
   const map = live.map, ro = { minRes, metric: map.metric, view: rect, skip: null };
   const groups = new Map();
-  const add = (s) => { if (!s || s.visible === false || (print && s.__rec?.sym >= 900000) || !s.bbox || !(s.bbox[0] <= rect[2] && s.bbox[2] >= rect[0] && s.bbox[1] <= rect[3] && s.bbox[3] >= rect[1])) return; let l = groups.get(s.def); if (!l) groups.set(s.def, (l = [])); l.push(s); };
+  const add = (s) => { if (!s || s.visible === false || (print && isHelperSym(s.__rec?.sym)) || !s.bbox || !(s.bbox[0] <= rect[2] && s.bbox[2] >= rect[0] && s.bbox[1] <= rect[3] && s.bbox[3] >= rect[1])) return; let l = groups.get(s.def); if (!l) groups.set(s.def, (l = [])); l.push(s); };
   for (const o of live.near(rect)) add(o.inst);
   for (const b of live.layoutImages || []) add(b);
   for (const l of groups.values()) l.sort((a, b) => (a.__rec?.ord ?? 0) - (b.__rec?.ord ?? 0));

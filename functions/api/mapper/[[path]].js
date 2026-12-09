@@ -2,7 +2,7 @@
 // Tracer keeps its events:
 //   mapper-meta/<id>.json        the map's card: title, owner, team, scale, standard, place (its summary also in the object's
 //                                custom metadata, so the list is one R2 list)
-//   mapper/<id>/doc              the map document (map.json of docs/mapper/model.md, gzip-compressed by the browser)
+//   mapper/<id>/doc              the map document (an .ozmap of version 2 without its source, docs/mapper/format-v2.md; gzip JSON before 2026-12-09)
 //   mapper/<id>/source           the OCAD file it came from, byte for byte (an OCAD export carries what was not changed through)
 //   mapper/<id>/files/<sha>      backgrounds and images, stored once by their SHA-256 (the browser checks it)
 //   mapper/<id>/v/<n>            saved versions (author, time, note in the metadata)

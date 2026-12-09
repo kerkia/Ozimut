@@ -9,7 +9,8 @@
 //   PUT    events/<id> { name, type, from, to, published, env, mapOpt, ghosts, format }   its settings; env { weather, time, lamp, season } the race's
 //                                         conditions (owner, 2026-11-12: clear | overcast | rain | fog | snow; day | dusk | night;
 //                                         a night's headlamp normal | strong), drawn by games/vweather.js
-//   PUT    events/<id>/file/<map.ocd|courses.ocd|courses.xml>        the organiser's files (the body), kept privately in R2
+//   PUT    events/<id>/file/<map.ocd|map.ozmap|courses.ocd|courses.xml> the organiser's files (the body), kept privately in R2; the
+//                                         map an OCAD file or a Carto map (.ozmap, 2026-12-09), the one sent last replacing the other
 //   PUT    events/<id> { orgMap: { org, map, version } | null }      its map a club's (docs/clubs/design.md §2): the account may use
 //                                         that map in Pixel, its use written down (rights.pixel); sent after its map.ocd (which
 //                                         clears it)
@@ -41,13 +42,15 @@ import { parisDate } from "../../../../site/assets/js/games/vweekid.js";
 const EV = "virtual-events/", PKG = "virtual-ev/", REQ = "virtual-build/", RUNS = "virtual-runs/";
 const ID = /^e[a-z0-9]{9}$/, COURSE = /^[a-z0-9_]{1,24}$/;
 const TEX_ROLES = ["floor", "path", "rock", "bark", "grass", "leaves"], TEX_MAX = 700000;
-const PFILES = /^(race\.json|h\.png|cls\.png|veg\.png|ground\.jpg|feats\.json|trees\.bin|map\.ocd|map\.ocd\.gz|map\.webp|thumb\.webp|tex-(floor|path|rock|bark|grass|leaves)\.webp)$/;
+const PFILES = /^(race\.json|h\.png|cls\.png|veg\.png|ground\.jpg|feats\.json|trees\.bin|map\.ozmap|map\.ocd|map\.ocd\.gz|map\.webp|thumb\.webp|tex-(floor|path|rock|bark|grass|leaves)\.webp)$/;
 const FORMATS = ["", "ld", "md", "sprint"];
 const cleanFormat = (s) => (FORMATS.includes(s) ? s : "");
 /** A competition's dates fit for publishing: both, in order. */
 const datesOk = (ev) => !!ev.from && !!ev.to && ev.from <= ev.to;
-const INPUTS = { "map.ocd": 40e6, "courses.ocd": 40e6, "courses.xml": 5e6 };
-const TYPES = { json: "application/json", png: "image/png", jpg: "image/jpeg", webp: "image/webp", bin: "application/octet-stream", ocd: "application/octet-stream", gz: "application/gzip" };
+const INPUTS = { "map.ocd": 40e6, "map.ozmap": 40e6, "courses.ocd": 40e6, "courses.xml": 5e6 };
+const MAPS = ["map.ocd", "map.ozmap"];
+const hasMap = async (env, id) => (await Promise.all(MAPS.map((f) => env.BUCKET.head(`${EV}${id}/${f}`)))).some(Boolean);
+const TYPES = { json: "application/json", png: "image/png", jpg: "image/jpeg", webp: "image/webp", bin: "application/octet-stream", ocd: "application/octet-stream", ozmap: "application/x-ozimut-map", gz: "application/gzip" };
 const MAX_EVENTS = 20;                       // an account's events (an administrator: no limit)
 
 const isOrganiser = (env, user, ev) => !!user && (ev.by === user.id || isAdmin(env, user));
@@ -146,16 +149,16 @@ export async function onRequestGet(ctx) {
       extra.error = ev.error || "";
       extra.files = Object.fromEntries(await Promise.all(Object.keys(INPUTS).map(async (f) => [f, (await env.BUCKET.head(`${EV}${ev.id}/${f}`))?.size || 0])));
       extra.area = ev.area || null; extra.coursesFrom = ev.coursesFrom || "proposed";
-      extra.lidarOcd = !!ev.lidarOcd; extra.edited = !!ev.edited;
+      extra.lidarOcd = !!ev.lidarOcd; extra.lidarOzmap = !!ev.lidarOzmap; extra.edited = !!ev.edited;
     }
     return json(view(ev, extra), 200, { "Cache-Control": "private, no-store" });
   }
-  // the generated map as an OCAD file (a race from the LiDAR alone), for its organisers to edit before building again
-  if (path[1] === "file" && path.length === 3 && path[2] === "lidar.ocd") {
+  // the generated map as an OCAD file or a Carto map (a race from the LiDAR alone), for its organisers to edit before building again
+  if (path[1] === "file" && path.length === 3 && (path[2] === "lidar.ocd" || path[2] === "lidar.ozmap")) {
     if (!isOrganiser(env, user, ev)) return json({ error: "forbidden" }, 403);
-    const o = await env.BUCKET.get(`${EV}${ev.id}/lidar.ocd`);
+    const o = await env.BUCKET.get(`${EV}${ev.id}/${path[2]}`);
     if (!o) return json({ error: "not found" }, 404);
-    const name = `${ev.name.replace(/[^\p{L}\p{N} _-]+/gu, "").trim().replace(/\s+/g, "-") || ev.id}-lidar.ocd`;
+    const name = `${ev.name.replace(/[^\p{L}\p{N} _-]+/gu, "").trim().replace(/\s+/g, "-") || ev.id}-${path[2]}`;
     return new Response(o.body, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "private, no-store",
       "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}` } });
   }
@@ -216,7 +219,7 @@ export async function onRequestPost(ctx) {
   if (!ev) return json({ error: "not found" }, 404);
   if (path[1] === "build" && path.length === 2) {
     if (!isOrganiser(env, user, ev)) return json({ error: "forbidden" }, 403);
-    if (ev.source === "ocad" && !(await env.BUCKET.head(`${EV}${ev.id}/map.ocd`))) return json({ error: "no map" }, 400);
+    if (ev.source === "ocad" && !(await hasMap(env, ev.id))) return json({ error: "no map" }, 400);
     if (ev.coursesFrom === "file" && !(await env.BUCKET.head(`${EV}${ev.id}/courses.ocd`)) && !(await env.BUCKET.head(`${EV}${ev.id}/courses.xml`))
       && !(await env.BUCKET.head(`${EV}${ev.id}/map.ocd`))) return json({ error: "no courses" }, 400);
     if (!(await allow(env, `vbuild:${user.id}`, admin ? 50 : 6, 86400))) return json({ error: "rate" }, 429);
@@ -280,13 +283,16 @@ export async function onRequestPut(ctx) {
     return json({ ok: true, tex: ev.tex });
   }
   if (path[1] === "file" && path.length === 3 && INPUTS[path[2]]) {
-    // a race from the LiDAR alone takes back its generated map, edited (map.ocd only)
-    if (ev.source !== "ocad" && !(ev.source === "lidar" && path[2] === "map.ocd")) return json({ error: "bad request" }, 400);
+    // a race from the LiDAR alone takes back its generated map, edited (the map only)
+    if (ev.source !== "ocad" && !(ev.source === "lidar" && MAPS.includes(path[2]))) return json({ error: "bad request" }, 400);
     const size = Number(request.headers.get("Content-Length") || 0);
     if (!size || size > INPUTS[path[2]]) return json({ error: "size", max: INPUTS[path[2]] }, 413);
     await env.BUCKET.put(`${EV}${ev.id}/${path[2]}`, request.body, { httpMetadata: { contentType: "application/octet-stream" } });
-    if (path[2] !== "map.ocd") ev.coursesFrom = "file";
-    else delete ev.orgMap;                               // another map: no longer the club's (PUT { orgMap } says it again)
+    if (!MAPS.includes(path[2])) ev.coursesFrom = "file";
+    else {
+      delete ev.orgMap;                                  // another map: no longer the club's (PUT { orgMap } says it again)
+      for (const f of MAPS) if (f !== path[2]) await env.BUCKET.delete(`${EV}${ev.id}/${f}`);   // the map sent last is the map
+    }
     ev.status = ev.status === "ready" ? "stale" : ev.status === "failed" ? "draft" : ev.status;
     await putEvent(env, ev);
     return json({ ok: true, size });

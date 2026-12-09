@@ -25,20 +25,15 @@ export async function usable(tool, tracer = "") {
   cache.set(ck, { at: Date.now(), maps });
   return maps;
 }
-async function gunzip(buf) {
-  const a = new Uint8Array(buf);
-  if (!(a[0] === 0x1f && a[1] === 0x8b)) return new TextDecoder().decode(a);
-  return await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-}
 /**
- * A club map linked to a Cartographier document, as a file: for Compoz (`tool` "tracer") the document itself (« <name>.ozmap »),
- * for the other uses (analyses, pixel) and for a download or the card's pictures (no `tool`) an OCAD file, as Cartographier's own
+ * A club map linked to a Cartographier document, as a file: for Compoz and Virtuoz (`tool` "tracer", "pixel") the document itself
+ * (« <name>.ozmap »), for the analyses and for a download or the card's pictures (no `tool`) an OCAD file, as Cartographier's own
  * export writes it (mapper/ocadout.js: the OCAD file it came from carried through, else OCAD 2018). `org`, `id` the club map.
  */
 export async function cartoFile(org, id, name, tool = "", tracer = "") {
   const q = tool ? `?use=${encodeURIComponent(tool)}${tracer ? `&tracer=${encodeURIComponent(tracer)}` : ""}` : "";
   const b = `api/orgmaps/${org}/maps/${id}/carto`;
-  return tool === "tracer" ? ozmapFrom(b, q, name) : ocadFrom(b, q, name);
+  return tool === "tracer" || tool === "pixel" ? ozmapFrom(b, q, name) : ocadFrom(b, q, name);
 }
 /** One's own Cartographier map (its team's member), for Compoz's « Une de mes cartes »: the document as an .ozmap. */
 export const myCartoFile = (id, name) => ozmapFrom(`api/mapper/${encodeURIComponent(id)}`, "", name);
@@ -61,8 +56,8 @@ async function cartoDoc(b, q) {
   const [d, s] = await Promise.all([get("doc"), get("source")]);
   if (!d.ok) throw Object.assign(new Error("orgmap"), { code: d.status === 404 ? "carto_gone" : "orgmap" });
   // not the mapper's work in progress: drafts, helper symbols, backgrounds (ozfile.js published; only drafts: carto_drafts)
-  const { published } = await import("./mapper/ozfile.js");
-  const doc = published(JSON.parse(await gunzip(await d.arrayBuffer())));
+  const { published, docFrom } = await import("./mapper/ozfile.js");
+  const doc = published(await docFrom(await d.arrayBuffer()));
   return { doc, source: s.ok ? new Uint8Array(await s.arrayBuffer()) : null };
 }
 

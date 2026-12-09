@@ -17,7 +17,10 @@ import * as W from "../games/vweather.js";
 import { bindPicker, sourceOf } from "../orgmapuse.js";
 
 const API = "/api/virtual/events";
-const MAX_MB = { "map.ocd": 40, "courses.ocd": 40, "courses.xml": 5 };
+const MAX_MB = { "map.ocd": 40, "map.ozmap": 40, "courses.ocd": 40, "courses.xml": 5 };
+// the event's map: an OCAD file, or a Carto map (.ozmap, since 2026-12-09: Carto's document, read by the build as it is)
+const mapName = (x) => (x.kind === "ozmap" ? "map.ozmap" : "map.ocd");
+const IS_MAP = /\.(ocd|ozmap)$/i;
 const FORMATS = ["", "ld", "md", "sprint"];
 const SEASONS = W.SEASONS || ["", "spring", "summer", "autumn", "winter"];
 
@@ -82,6 +85,15 @@ async function readFile(f) {
         names: (map.courseSetting?.courses || []).map((c) => c.name).filter(Boolean), tpl: tpl ? baseName(tpl.file) : "" };
     } catch (e) { return { f, bad: "ocd" }; }
   }
+  if (low.endsWith(".ozmap")) {
+    if (f.size > MAX_MB["map.ozmap"] * 1e6) return { f, bad: "size", mb: MAX_MB["map.ozmap"] };
+    try {
+      const F = await import("../mapper/ozfile.js");
+      const doc = F.published((await F.readOzmap(new Uint8Array(await f.arrayBuffer()))).doc);
+      const objs = doc.objects.filter((o) => { const n = Math.floor((o.sym || 0) / 1000); return n > 0 && (n < 700 || n > 799); }).length;
+      return { f, kind: "ozmap", objs, holds: objs >= 50, scale: doc.scale || 0, names: [], tpl: "" };
+    } catch (e) { return { f, bad: e?.code === "carto_drafts" ? "drafts" : "ocd" }; }
+  }
   return { f, bad: "file" };
 }
 
@@ -92,7 +104,7 @@ async function readFile(f) {
  * unused, ignored, scale }.
  */
 function understand(items) {
-  const ocds = items.filter((x) => x.kind === "ocd"), xml = items.filter((x) => x.kind === "xml").pop() || null;
+  const ocds = items.filter((x) => x.kind === "ocd" || x.kind === "ozmap"), xml = items.filter((x) => x.kind === "xml").pop() || null;
   const courseOcd = ocds.filter((x) => x.names.length).sort((a, b) => a.objs - b.objs)[0] || null;
   const others = ocds.filter((x) => x !== courseOcd).sort((a, b) => b.objs - a.objs);
   let map = null;
@@ -154,9 +166,9 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
       <div class="card"><div class="card-body vo-form">
         <h2>${t("vo.new")} ${offers.mark("pixelOwnMap")}</h2>
         <p class="muted">${t("vo.drop.lede")}</p>
-        ${touch ? html`<div class="vo-pick"><label class="btn btn-primary">${t("vo.drop.pick")}<input type="file" id="vo-files" multiple accept="${fileAccept(".ocd,.xml")}" hidden></label>
+        ${touch ? html`<div class="vo-pick"><label class="btn btn-primary">${t("vo.drop.pick")}<input type="file" id="vo-files" multiple accept="${fileAccept(".ocd,.ozmap,.xml")}" hidden></label>
             <span class="muted">${t("vo.drop.hint")}</span></div>`
-          : html`<label class="dropzone an-drop vo-drop"><input type="file" id="vo-files" multiple accept=".ocd,.xml" hidden>
+          : html`<label class="dropzone an-drop vo-drop"><input type="file" id="vo-files" multiple accept=".ocd,.ozmap,.xml" hidden>
             <strong>${t("vo.drop.title")}</strong><span class="muted">${t("vo.drop.hint")}</span>
             <span class="btn btn-sm">${t("vo.drop.pick")}</span></label>`}
         <div class="om-pick" id="vo-club" hidden></div>
@@ -212,7 +224,7 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
     drop?.addEventListener("dragleave", () => drop.classList.remove("over"));
     drop?.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer?.files || []); });
     // « Une carte du club » (docs/clubs/design.md §2): its OCAD file read as if dropped, its source kept (rights.pixel)
-    bindPicker($("#vo-club", el), "pixel", async (files, src) => take(files.slice(0, 1), src), { only: (n) => /\.ocd$/i.test(n) });
+    bindPicker($("#vo-club", el), "pixel", async (files, src) => take(files.slice(0, 1), src), { only: (n) => IS_MAP.test(n) });
 
     $("#vo-create", el).addEventListener("click", async () => {
       const plan = understand(items);
@@ -228,7 +240,7 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
       let ev;
       try { ev = await post(API, body); } catch (e) { say(errText(e)); btn.disabled = false; return; }
       onChange?.();
-      const sends = [["map.ocd", plan.map.f]];
+      const sends = [[mapName(plan.map), plan.map.f]];
       if (plan.courses) sends.push([plan.courses.kind === "xml" ? "courses.xml" : "courses.ocd", plan.courses.f]);
       const total = sends.reduce((s, [, f]) => s + f.size, 0) || 1;
       const box = $("#vo-send", el);
@@ -244,7 +256,7 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
             setBar(pbar, frac);
             label.textContent = t("vo.sending", { name: f.name }) + leftText(sendAt, frac);
           });
-          if (file === "map.ocd" && plan.map.src) await post(`${API}/${ev.id}`, { orgMap: sourceOf(plan.map.src) }, "PUT").catch(() => {});
+          if (file.startsWith("map.") && plan.map.src) await post(`${API}/${ev.id}`, { orgMap: sourceOf(plan.map.src) }, "PUT").catch(() => {});
         } catch (e) { failed = errText(e); break; }
         done += f.size; setBar(pbar, done / total);
       }
@@ -265,6 +277,7 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
     const format = ev.format || (ev.scale && ev.scale <= 5000 ? "sprint" : "");
     const opt = (v, cur, label) => html`<option value="${v}" ${raw(v === cur ? "selected" : "")}>${label}</option>`;
     const cfile = files["courses.ocd"] ? "courses.ocd" : files["courses.xml"] ? "courses.xml" : "";
+    const mapSize = files["map.ocd"] || files["map.ozmap"] || 0;
     el.innerHTML = html`<p class="vtp-back"><button type="button" class="btn btn-sm" id="vo-back">${t("vo.back")}</button></p>
       <div class="card"><div class="card-body vo-form">
         <h2>${ev.name} <span class="tag vo-comp">${t("vo.type.competition")}</span></h2>
@@ -276,7 +289,7 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
         <h3>${t("vo.files")}</h3>
         ${ev.source === "ocad" ? html`
           <div class="vo-files">
-            ${fileRow("map.ocd", t("vo.file.map"), files["map.ocd"] ? t("vo.file.sent", { mb: fmt(files["map.ocd"] / 1e6, 1) }) : t("vo.file.none"), !!files["map.ocd"], fileAccept(".ocd"))}
+            ${fileRow("map.ocd", t("vo.file.map"), mapSize ? t("vo.file.sent", { mb: fmt(mapSize / 1e6, 1) }) : t("vo.file.none"), !!mapSize, fileAccept(".ocd,.ozmap"))}
             ${ev.orgMap ? html`<p class="muted">${t("om.pick.pixelUsed", { name: ev.orgMap.name })}</p>` : ""}
             <div class="om-pick" id="vo-club" hidden></div>
             ${fileRow("courses", t("vo.file.courses"), cfile ? t("vo.file.sentAs", { mb: fmt(files[cfile] / 1e6, 1), kind: t(cfile === "courses.xml" ? "vo.file.kindXml" : "vo.file.kindOcd") })
@@ -285,9 +298,10 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
           </div>
           <p class="muted">${t("vo.privacy")}</p>` : html`<p class="muted">${t("vo.lidarArea", { lat: fmt(ev.area?.lat ?? 0, 5), lon: fmt(ev.area?.lon ?? 0, 5), km: fmt((ev.area?.size || 0) / 1000, 1) })}</p>
           ${ev.lidarOcd ? html`<h3>${t("vo.lidarOcd.title")}</h3>
-            <p><a class="btn btn-sm" href="${API}/${ev.id}/file/lidar.ocd" download>${t("vo.lidarOcd.get")}</a></p>
-            <p class="muted">${t(files["map.ocd"] ? "vo.lidarOcd.using" : "vo.lidarOcd.hint")}</p>
-            <div class="vo-files">${fileRow("map.ocd", t("vo.lidarOcd.edited"), files["map.ocd"] ? t("vo.file.sent", { mb: fmt(files["map.ocd"] / 1e6, 1) }) : t("vo.file.none"), !!files["map.ocd"], fileAccept(".ocd"))}</div>` : ""}`}
+            <p><a class="btn btn-sm" href="${API}/${ev.id}/file/lidar.ocd" download>${t("vo.lidarOcd.get")}</a>
+              ${ev.lidarOzmap ? html`<a class="btn btn-sm" href="${API}/${ev.id}/file/lidar.ozmap" download>${t("vo.lidarOzmap.get")}</a>` : ""}</p>
+            <p class="muted">${t(mapSize ? "vo.lidarOcd.using" : "vo.lidarOcd.hint")}</p>
+            <div class="vo-files">${fileRow("map.ocd", t("vo.lidarOcd.edited"), mapSize ? t("vo.file.sent", { mb: fmt(mapSize / 1e6, 1) }) : t("vo.file.none"), !!mapSize, fileAccept(".ocd,.ozmap"))}</div>` : ""}`}
 
         <h3>${t("vo.settings")}</h3>
         <label>${t("vo.f.name")} <input type="text" id="vo-name" maxlength="80" value="${ev.name}"></label>
@@ -346,7 +360,8 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
       if (slot === "courses") {
         if (!x.names.length) { st.textContent = was; return say(t("vo.bad.noCourses", { name: f.name })); }
         name = x.kind === "xml" ? "courses.xml" : "courses.ocd";
-      } else if (x.kind !== "ocd") { st.textContent = was; return say(t("vo.bad.ocd", { name: f.name })); }
+      } else if (x.kind !== "ocd" && x.kind !== "ozmap") { st.textContent = was; return say(t("vo.bad.ocd", { name: f.name })); }
+      else name = mapName(x);
       st.innerHTML = bar(0);
       try {
         const sendAt = performance.now();
@@ -356,14 +371,14 @@ export async function renderOrga(el, { onPlay, onChange } = {}) {
     }));
     // « Une carte du club » (docs/clubs/design.md §2): its OCAD file sent as the event's map, its source kept (rights.pixel)
     bindPicker($("#vo-club", el), "pixel", async (fl, src) => {
-      const f = fl[0];
-      if (f.size > MAX_MB["map.ocd"] * 1e6) return say(t("vo.err.size", { mb: MAX_MB["map.ocd"] }));
+      const f = fl[0], name = /\.ozmap$/i.test(f.name) ? "map.ozmap" : "map.ocd";
+      if (f.size > MAX_MB[name] * 1e6) return say(t("vo.err.size", { mb: MAX_MB[name] }));
       try {
-        await upload(`${API}/${id}/file/map.ocd`, f);
+        await upload(`${API}/${id}/file/${name}`, f);
         await post(`${API}/${id}`, { orgMap: sourceOf(src) }, "PUT");
         detail(id);
       } catch (e) { say(errText(e)); }
-    }, { only: (n) => /\.ocd$/i.test(n) });
+    }, { only: (n) => IS_MAP.test(n) });
 
     $("#vo-save", el).addEventListener("click", async () => {
       const s = settings(), bad = checkDates(s, ev.published);
