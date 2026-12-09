@@ -1,7 +1,7 @@
 // Cartographier's checks (« Vérifier »): what the IOF's specifications ask of a map that the eye misses — areas and lines under
 // their symbol's minimum size (the symbol's `min`, else the specifications' table sets/minimums.json), contours drawn closer than
-// can be read, objects whose symbol the map no longer has, the same object twice, objects with too few points, drafts not yet
-// accepted; on a sprint map the legibility rules of sets/legibility.json, which the town map generator checks too
+// can be read, objects whose symbol the map no longer has, the same object twice, objects with too few points (drafts not yet
+// accepted are one line above the list, not findings); on a sprint map the legibility rules of sets/legibility.json, which the town map generator checks too
 // (tools/virtually/legibility.py): impassable features closer than 0.4 mm, a path drawn on paving, a stairway off it. Each finding leads to its place (« Suivant » goes through them); the counts by symbol, part and source (« Statistiques »).
 
 import * as G from "./geom.js";
@@ -32,7 +32,6 @@ export function run(E) {
     if ((o.otp === 2 && plain < 2) || (o.otp === 3 && plain < 3)) { out.push({ kind: "points", o, msg: t("map.chk.points") }); continue; }
     const key = `${o.sym}|${o.otp}|${o.coords.map((c) => `${c.x},${c.y}`).join(";")}`;
     if (seen.has(key)) out.push({ kind: "dup", o, msg: t("map.chk.dup") }); else seen.set(key, o);
-    if (o.draft) out.push({ kind: "draft", o, msg: t("map.chk.draft"), soft: true });
     const m = minOf(o.sym);
     if (!m || !parts.length) continue;
     if (o.otp === 3 && m.area) {
@@ -260,8 +259,12 @@ export function go(E, x) {
 }
 export function issuesHtml(E) {
   const list = E.issues || [];
-  if (!list.length) return `<p class="mp-empty">${esc(t("map.chk.none"))}</p><button type="button" class="btn btn-sm" data-sact="check-run">${esc(t("map.rib.check-run"))}</button>`;
-  return `<p class="mp-hint">${esc(tn("map.chk.found", list.length))}</p><ol class="mp-issues">${list.map((x, i) => `<li class="${x.soft ? "soft" : ""}"><button type="button" data-issue="${i}">${esc(x.msg)}</button></li>`).join("")}</ol>
+  // the objects an import brought and nobody accepted yet: one line, not one finding each (owner, 2026-12-09: hundreds of
+  // « Encore en brouillon » hid the real problems)
+  const nd = E.doc.objects.filter((o) => o.draft).length;
+  const drafts = nd ? `<p class="mp-hint">${esc(tn("map.chk.draftNote", nd))}</p>` : "";
+  if (!list.length) return `${drafts}<p class="mp-empty">${esc(t("map.chk.none"))}</p><button type="button" class="btn btn-sm" data-sact="check-run">${esc(t("map.rib.check-run"))}</button>`;
+  return `${drafts}<p class="mp-hint">${esc(tn("map.chk.found", list.length))}</p><ol class="mp-issues">${list.map((x, i) => `<li class="${x.soft ? "soft" : ""}"><button type="button" data-issue="${i}">${esc(x.msg)}</button></li>`).join("")}</ol>
     <button type="button" class="btn btn-sm" data-sact="check-run">${esc(t("map.chk.again"))}</button>`;
 }
 async function stats(E) {
