@@ -781,6 +781,7 @@ export default {
   "trc.page.noCartoMap": "Vous n'avez pas de carte dans Carto.",
   "trc.page.cartoLoading": "Lecture de « {name} »…",
   "trc.page.cartoTaken": "« {name} » : la carte est prise, et le tracé suivra ses nouvelles versions.",
+  "trc.page.cartoDrafts": "Cette carte ne contient encore que des brouillons : acceptez-les d'abord dans Carto (Données › Brouillon › Accepter).",
   "trc.page.cartoErr": "La carte n'a pas pu être lue.",
   "trc.page.noTie": "aucun événement associé",
   "trc.page.tiePending": "{name} (en attente)",

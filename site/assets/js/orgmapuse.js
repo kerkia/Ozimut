@@ -45,6 +45,12 @@ async function ocadFrom(b, q, name) {
   const [d, s] = await Promise.all([get("doc"), get("source")]);
   if (!d.ok) throw Object.assign(new Error("orgmap"), { code: d.status === 404 ? "carto_gone" : "orgmap" });
   const doc = JSON.parse(await gunzip(await d.arrayBuffer()));
+  // Not the mapper's work in progress (owner, 2026-12-09): the drafts not yet accepted and the helper symbols (900 and up:
+  // boundaries to confirm, LiDAR helper contours, OpenStreetMap's helpers), which Carto itself never prints.
+  const all = doc.objects || [];
+  doc.objects = all.filter((o) => o && !o.draft && !(o.sym >= 900000));
+  // nothing accepted yet (a map just generated: everything waits in « Brouillon »): said, not handed over blank
+  if (!doc.objects.length && all.some((o) => o?.draft)) throw Object.assign(new Error("drafts"), { code: "carto_drafts" });
   const source = s.ok ? new Uint8Array(await s.arrayBuffer()) : null;
   const { writeOcadDoc } = await import("./mapper/ocadout.js");
   const bytes = writeOcadDoc(doc, source, { version: source && doc.ocad?.version >= 9 ? doc.ocad.version : 2018 });
@@ -95,7 +101,7 @@ export async function bindPicker(box, tool, onFiles, { only = null, empty = fals
       const src = { org: m.org, map: m.id, version: m.version, name: m.name, lent: !!m.lent, files: files.map((f) => f.name) };
       msg.textContent = m.lent ? t("om.pick.lent", { name: m.name }) : t("om.pick.taken", { name: m.name });
       await onFiles(files, src);
-    } catch (err) { msg.textContent = t(err?.code === "carto_gone" ? "om.pick.cartoGone" : "om.pick.err"); }
+    } catch (err) { msg.textContent = t(err?.code === "carto_gone" ? "om.pick.cartoGone" : err?.code === "carto_drafts" ? "om.pick.cartoDrafts" : "om.pick.err"); }
     e.target.disabled = false;
   });
 }

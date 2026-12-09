@@ -165,6 +165,7 @@ export default {
   "om.pick.lent": "“{name}”: the club's map is lent to you — no print or export of the map.",
   "om.pick.lentTag": "lent",
   "om.pick.err": "The club's map could not be loaded.",
+  "om.pick.cartoDrafts": "This map holds only drafts so far: accept them in Carto first (Data › Draft › Accept).",
   "om.pick.cartoGone": "The Mapping document linked to this map no longer exists.",
   "om.pick.pixelUsed": "Club map: “{name}”",
   "om.err.other": "That did not work. Try again.",

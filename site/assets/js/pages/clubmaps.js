@@ -394,7 +394,7 @@ async function mapPage(panel, org, id, back) {
   if ($("#om-notes", panel)) notesBlock($("#om-notes", panel), org, m).catch(() => {});
   // a Cartographier map: written as an OCAD file here, to download or to make its pictures again
   const cmsg = (s) => { const n = $("#om-cmsg", panel); if (n) n.textContent = s || ""; };
-  const cartoErr = (e) => cmsg(t(e?.code === "carto_gone" ? "om.pick.cartoGone" : "om.err.other"));
+  const cartoErr = (e) => cmsg(t(e?.code === "carto_gone" ? "om.pick.cartoGone" : e?.code === "carto_drafts" ? "om.pick.cartoDrafts" : "om.err.other"));
   $("#om-cdl", panel)?.addEventListener("click", async (e) => {
     e.target.disabled = true; cmsg(t("om.carto.converting"));
     try { const { cartoFile } = await import("../orgmapuse.js"); save(await cartoFile(org.id, m.id, m.name)); cmsg(""); }

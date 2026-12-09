@@ -781,6 +781,7 @@ export default {
   "trc.page.noCartoMap": "You have no map in Carto.",
   "trc.page.cartoLoading": "Reading “{name}”…",
   "trc.page.cartoTaken": "“{name}”: the map is taken, and the course setting will follow its new versions.",
+  "trc.page.cartoDrafts": "This map holds only drafts so far: accept them in Carto first (Data › Draft › Accept).",
   "trc.page.cartoErr": "The map could not be read.",
   "trc.page.noTie": "no linked event",
   "trc.page.tiePending": "{name} (waiting)",

@@ -782,6 +782,7 @@ export default {
   "trc.page.noCartoMap": "Du hast keine Karte in Carto.",
   "trc.page.cartoLoading": "„{name}“ wird gelesen…",
   "trc.page.cartoTaken": "„{name}“: Die Karte ist übernommen, und die Bahnlegung folgt ihren neuen Versionen.",
+  "trc.page.cartoDrafts": "Diese Karte enthält bisher nur Entwürfe: Übernimm sie zuerst in Carto (Daten › Entwurf › Übernehmen).",
   "trc.page.cartoErr": "Die Karte konnte nicht gelesen werden.",
   "trc.page.noTie": "keine verknüpfte Veranstaltung",
   "trc.page.tiePending": "{name} (ausstehend)",

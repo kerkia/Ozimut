@@ -270,7 +270,8 @@ the event, not the club » — setters are not always of the organising club). C
 nothing in Orga opens, starts or imports a course setting (its creation's « Et ensuite ? » no longer offers « Tracé »). **A new course setting asks only its name** (owner, the same day:
 not necessarily the event's; no competition or training to choose, no date — `POST /api/tracer { title }`, kind « training », date
 empty) and its map: dropped, « Une carte du club » (said when none, `bindPicker`'s `empty`) or « Une de mes cartes (Carto) »
-(`pages/tracer.js cartoPicker`, `/api/mapper` with `version`, `orgmapuse.myCartoFile`: the document written as OCAD, followed as
+(`pages/tracer.js cartoPicker`, `/api/mapper` with `version`, `orgmapuse.myCartoFile`: the document written as OCAD without its drafts nor its 900+ helper symbols — a map holding nothing
+but drafts is refused with « accept them first », `carto_drafts`; club maps too —, followed as
 `cartoMap`). The competition, kind and day come from the event once the tie holds (`takeEvent`: the event's `race_key` and date,
 what was there kept in `beforeTie` and given back by an untie or a refusal). **The tie**:
 a course setting's owner alone ties it to any event (Équipe et course › Événement › « Événement associé », `tracer/handover.js`

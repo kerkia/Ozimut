@@ -165,6 +165,7 @@ export default {
   "om.pick.lent": "«{name}»: el mapa del club se te presta: sin imprimir ni exportar el mapa.",
   "om.pick.lentTag": "prestado",
   "om.pick.err": "No se ha podido cargar el mapa del club.",
+  "om.pick.cartoDrafts": "Este mapa solo contiene borradores por ahora: acéptalos primero en Carto (Datos › Borrador › Aceptar).",
   "om.pick.cartoGone": "El documento de Cartografiar enlazado a este mapa ya no existe.",
   "om.pick.pixelUsed": "Mapa del club: «{name}»",
   "om.err.other": "No ha funcionado. Inténtalo de nuevo.",

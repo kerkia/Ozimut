@@ -165,6 +165,7 @@ export default {
   "om.pick.lent": "« {name} » : la carte du club vous est prêtée — ni impression ni export de la carte.",
   "om.pick.lentTag": "prêtée",
   "om.pick.err": "La carte du club n'a pas pu être chargée.",
+  "om.pick.cartoDrafts": "Cette carte ne contient encore que des brouillons : acceptez-les d'abord dans Carto (Données › Brouillon › Accepter).",
   "om.pick.cartoGone": "Le document de Cartographier lié à cette carte n'existe plus.",
   "om.pick.pixelUsed": "Carte du club : « {name} »",
   "om.err.other": "L'opération a échoué. Réessayez.",

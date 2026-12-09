@@ -782,6 +782,7 @@ export default {
   "trc.page.noCartoMap": "No tienes ningún mapa en Carto.",
   "trc.page.cartoLoading": "Leyendo «{name}»…",
   "trc.page.cartoTaken": "«{name}»: el mapa está tomado, y el trazado seguirá sus nuevas versiones.",
+  "trc.page.cartoDrafts": "Este mapa solo contiene borradores por ahora: acéptalos primero en Carto (Datos › Borrador › Aceptar).",
   "trc.page.cartoErr": "No se pudo leer el mapa.",
   "trc.page.noTie": "ningún evento vinculado",
   "trc.page.tiePending": "{name} (en espera)",

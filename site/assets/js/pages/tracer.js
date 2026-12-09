@@ -647,7 +647,7 @@ async function cartoPicker(box, onFile) {
       const { myCartoFile } = await import("../orgmapuse.js");
       await onFile(await myCartoFile(m.id, m.title), m);
       msg.textContent = t("trc.page.cartoTaken", { name: m.title });
-    } catch (err) { msg.textContent = t("trc.page.cartoErr"); }
+    } catch (err) { msg.textContent = t(err?.code === "carto_drafts" ? "trc.page.cartoDrafts" : "trc.page.cartoErr"); }
     e.target.disabled = false;
   });
 }

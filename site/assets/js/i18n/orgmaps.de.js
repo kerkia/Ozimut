@@ -165,6 +165,7 @@ export default {
   "om.pick.lent": "„{name}“: Die Karte des Vereins wird dir geliehen – kein Druck und kein Export der Karte.",
   "om.pick.lentTag": "geliehen",
   "om.pick.err": "Die Karte des Vereins konnte nicht geladen werden.",
+  "om.pick.cartoDrafts": "Diese Karte enthält bisher nur Entwürfe: Übernimm sie zuerst in Carto (Daten › Entwurf › Übernehmen).",
   "om.pick.cartoGone": "Das mit dieser Karte verknüpfte Dokument aus „Kartieren“ gibt es nicht mehr.",
   "om.pick.pixelUsed": "Karte des Vereins: „{name}“",
   "om.err.other": "Das hat nicht geklappt. Versuch es noch einmal.",
