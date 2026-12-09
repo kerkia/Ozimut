@@ -25,6 +25,8 @@ export async function render(main, r) {
   // the editor at once, empty; the beta notice over it; then the map a link names, else the start screen
   const notice = betaNotice("mapper");
   await openBlank();
+  // opened in full window, as the analyses (owner, 2026-12-09); ⤡ or Échap brings the site's bar back
+  if (!leaving) setFull(true);
   notice.then(async () => {
     if (leaving) return;
     if (r.query.id && r.query.invite) { try { await S.join(r.query.id, r.query.invite); } catch (e) { toastErr(e); } history.replaceState(null, "", `#/orga-carto?id=${r.query.id}`); }
