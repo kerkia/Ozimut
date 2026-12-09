@@ -4035,7 +4035,9 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   **Beta** (owner, 2026-10-16): see « Beta notices » below; the Tracer's notice says it is not yet advised for real competitions,
   fine for training maps.
   **French wording** (owner, 2026-10-15): « le tracé » (des circuits), never « le Tracer » — « Tracer » is the menu's verb, as
-  « Déposer »; « la page « Tracer » » when the page is meant.
+  « Déposer »; « la page « Tracer » » when the page is meant. **What the Tracer opens is « un tracé »** (owner, 2026-12-09; course setting, Bahnlegung, trazado), never « un événement »:
+  « événement » is Orga's event alone (the « ‹ Événement » button, the event an analysis or a course setting is tied to). The Tracer
+  opens in full window with the whole ribbon; « ‹ Événement » goes back to the event's « Tracé » tab in Orga; new / open / import are Fichier's.
   « Analyse solo » ↗ passes its files' IndexedDB key and `play=1` (`fullwin.setTabParams`): the new tab goes on with the playback. Files read back there (or after a reload) keep the race, circuit and runner of the address: no new match from the trace (`take`'s `remember`), and a runner is looked for in the address's document first (owner, 2026-10-18: a runner chosen by hand was replaced by the matched one, whose calibration was not the one kept, and the tab stopped at the calibration).
   **Third pass (owner, 2026-10-15: « fix the small gaps, then the big ones »): OCAD and Mapper.** `tracer/vmap/` ports Purple
   Pen's MapModel (BSD): `ocad.js` reads OCAD 6-12 and 2018, `oom.js` OpenOrienteering Mapper (.omap/.xmap), into `map.js` (colours

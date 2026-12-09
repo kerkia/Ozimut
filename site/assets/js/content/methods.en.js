@@ -828,15 +828,15 @@ export function build(X) {
     ];
     // what each menu entry does (the menus come from tracer/icons.js, as in the editor)
     const MENU_HELP = {
-      "start-new": "Create another event, on its map (the first of the three choices the page offers when it opens).",
-      "start-open": "Open another of your events (those you created and those whose team includes you).",
-      "start-import": "An event taken from an Ozimut file (.ozmt, which holds its map) or a Purple Pen file (.ppen, with its map): a new event, alongside this one.",
+      "start-new": "Create another course setting, on its map (the first of the three choices the page offers when it opens).",
+      "start-open": "Open another of your course settings (those you created and those whose team includes you).",
+      "start-import": "A course setting taken from an Ozimut file (.ozmt, which holds its map) or a Purple Pen file (.ppen, with its map): a new course setting, alongside this one.",
       save: "Saves straight away; saving also happens on its own, a few seconds after each change.",
       "version-save": "Keeps the current state under a name, to come back to it later.",
       versions: "The list of versions (a version is also kept every 30 minutes of work): see what has changed, reopen one.",
-      "export-ocn": "The whole event in a single Ozimut file (.ozmt), its map included if you wish: a copy, an archive, or the event for another club; it reopens with “Import event”.",
-      "export-ppen": "The event's file for Purple Pen, to put next to the map.",
-      "import-ppen": "Replaces the event's courses with those of a Purple Pen file; the map stays the event's own.",
+      "export-ocn": "The whole course setting in a single Ozimut file (.ozmt), its map included if you wish: a copy, an archive, or the course setting for another club; it reopens with “Import course setting”.",
+      "export-ppen": "The course setting's file for Purple Pen, to put next to the map.",
+      "import-ppen": "Replaces the course setting's courses with those of a Purple Pen file; the map stays the course setting's own.",
       "pdf-courses": "The course maps to print.", "pdf-descriptions": "The descriptions alone, several per page.",
       "pdf-punch": "The punch cards, with a box for each control.",
       "export-iof3": "The courses for timing software: controls, order, lengths, and the relay teams.",
@@ -848,8 +848,8 @@ export function build(X) {
       publish: "After the race: the courses in the analysis, where the runners upload their GPS tracks.",
       "send-results": "From the day of the race: each course's length, climb and controls sent to the site's results.",
       "map-change": "Another map (a corrected version, a better scan, the OCAD file): the controls keep their place.",
-      offline: "Keep the event on this device to open it without a network.",
-      "event-props": "The title, the map's scale (and an image's resolution), the print scale of “All controls”, the language of text descriptions, notes.",
+      offline: "Keep the course setting on this device to open it without a network.",
+      "course setting-props": "The title, the map's scale (and an image's resolution), the print scale of “All controls”, the language of text descriptions, notes.",
       appearance: "The size of the circles, the width of the lines, the font and size of the numbers, the purple and how it sits on the map.",
       standards: "The description standard (IOF 2004 or 2018/2024) and the map standard (ISOM 2017, ISSprOM 2019, ISOM 2000), which sets the size of the symbols.",
       numbering: "The first code given to new controls, and whether to avoid codes that also read upside down (66, 99…).",
@@ -859,7 +859,7 @@ export function build(X) {
       "custom-text": "Change the text that text descriptions give a symbol.", punch: "The pattern of each control's punch, to check the punch cards.",
       load: "The number of competitors on each course (taken from the official entries when there are any), for the controls' load.",
       georef: "Place the map on the Earth: clicked points, a world file, a KMZ.", team: "The team's members and their role.",
-      encryption: "Encrypt the event with a team passphrase.",
+      encryption: "Encrypt the course setting with a team passphrase.",
       "course-new": "A new course (also: the “+” at the end of the tabs).",
       "course-props": "The name, the type (normal, score or intervals), the classes, the climb, the length, the print scale, the descriptions, the numbering, the expected competitors.",
       "course-dup": "A copy of the course, to make another one from it.", "course-delete": "Delete the course; its controls stay in “All controls”.",
@@ -907,7 +907,7 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="The course-setting screen, its areas numbered">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${icon("folder", 13, 11, 0.55)}${txt(32, 22, "Events", 'style="fill:var(--ink)"')}
+        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Event", 'style="fill:var(--ink)"')}
         <text x="112" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Training</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BETA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
@@ -953,10 +953,10 @@ export function build(X) {
           <h2>Setting courses in the browser</h2>
           <p class="mx-lead">Course setting, opened from an event's “Course setting” tab in Orga, is for preparing the courses of a race or a training session, from the blank map to the printed maps:
             placing the controls, building the courses, filling in the descriptions, checking, printing, preparing the files for timing. Nothing to install:
-            everything happens in the browser, and the event is saved on the site.</p>
+            everything happens in the browser, and the course setting is saved on the site.</p>
           <p>It follows the course-setting rules and the file format of <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,
-            Peter Golde's free course-setting software, which many clubs know: an event can go from one to the other, both ways. It also has its
-            own file, the Ozimut file (.ozmt), which keeps the whole event and its map in a single file. You don't need to know Purple Pen to
+            Peter Golde's free course-setting software, which many clubs know: a course setting can go from one to the other, both ways. It also has its
+            own file, the Ozimut file (.ozmt), which keeps the whole course setting and its map in a single file. You don't need to know Purple Pen to
             use it: this guide explains everything.</p>
           <div class="mx-callout"><b>Beta version.</b> The course-setting tool has only just been built and has had little testing so far: try it, and tell us what goes
             wrong through the “Contact us” page (the menu under your name). It is not yet advised for preparing a real competition; it is very well suited to training
@@ -973,16 +973,16 @@ export function build(X) {
           <h3>The three choices</h3>
           <p>From an event's “Course setting” tab, the “Course setting” page opens straight on its course setting. Opened otherwise (a link, an invitation), it shows the course-setting screen straight away, empty, and over it three choices:</p>
           <ul class="mx-list">
-            <li><b>New event</b>: set the courses of a competition of your club or of a training session. You need the map.</li>
-            <li><b>Import event</b>: take up an event prepared elsewhere, on another account, in another club in Purple Pen or in OCAD. You need an
+            <li><b>New course setting</b>: set the courses of a competition of your club or of a training session. You need the map.</li>
+            <li><b>Import course setting</b>: take up a course setting prepared elsewhere, on another account, in another club in Purple Pen or in OCAD. You need an
               Ozimut file (.ozmt), which already holds the map, a Purple Pen file (.ppen) and its map file, or the OCAD course file and its map's.</li>
-            <li><b>Open event</b>: one of those you created or whose team includes you, from the list.</li>
+            <li><b>Open course setting</b>: one of those you created or whose team includes you, from the list.</li>
           </ul>
-          <p>Files dropped on this screen choose for you: a map alone starts a new event, a .ozmt, a .ppen or an OCAD file holding courses an import. The
-            “Events” button, top left, and the File menu (New, Open, Import) bring these three choices back at any time; Esc closes them. A link that names an event opens it
+          <p>Files dropped on this screen choose for you: a map alone starts a new course setting, a .ozmt, a .ppen or an OCAD file holding courses an import. The
+            File menu (New, Open, Import) brings these three choices back at any time; Esc closes them. A link that names a course setting opens it
             directly.</p>
-          <h3>Creating an event</h3>
-          <p>“New event” asks for:</p>
+          <h3>Creating a course setting</h3>
+          <p>“New course setting” asks for:</p>
           <ul class="mx-list">
             <li><b>A competition or a training session.</b> A competition is chosen from the list of upcoming races and those of the last 60 days organised by your
               club (the club of your latest race): only its members can create it. A training session can be created by anyone, with a title and a date.</li>
@@ -990,7 +990,7 @@ export function build(X) {
             <li><b>The map's scale</b> (read from the OCAD or Mapper file) and its <b>standard</b>: forest (ISOM 2017) or sprint (ISSprOM 2019), which sets the size
               of the circles and numbers.</li>
           </ul>
-          <p>“Import event” asks for the same details (competition or training session) and the file: an Ozimut file (.ozmt) reopens just as it was
+          <p>“Import course setting” asks for the same details (competition or training session) and the file: an Ozimut file (.ozmt) reopens just as it was
             saved, with its map (a file saved earlier as .ocnt opens the same way); a Purple Pen file (.ppen) with its map; an OCAD file prepared
             with its course-setting module, with its map: the OCAD file it shows underneath, which the box names (not needed when map and courses
             are in one file). Its controls, their descriptions and its courses are taken, and a course that comes back to its start gets a
@@ -1006,7 +1006,7 @@ export function build(X) {
               keeps only unreadable data. A lost passphrase cannot be recovered: first export an Ozimut file (${W("export-ocn")}), which
               is not encrypted.</p></div>
           </div>
-          <p class="tr-steps-doc">An event still empty shows <b>“First steps”</b> in the left pane: place the start, the controls and the finish, create a course, click its controls in order, then check and print — each step with the button that does it, ticked once done. The cross hides it.</p>
+          <p class="tr-steps-doc">A course setting still empty shows <b>“First steps”</b> in the left pane: place the start, the controls and the finish, create a course, click its controls in order, then check and print — each step with the button that does it, ticked once done. The cross hides it.</p>
         </section>`,
       carte: () => html`
         <section class="mx-slide" id="tr-carte">
@@ -1023,7 +1023,7 @@ export function build(X) {
               distances come from its <b>resolution</b>: at 300 dots per inch, 1 mm of map is 11.8 dots.</p></div>
           </div>
           <p>An image's resolution is read from the file when the file gives it; otherwise you are asked for it. To check it, measure a known distance
-            (${W("rep-legs")}); ${W("event-props")} corrects it. An OCAD map can call on other files as a background
+            (${W("rep-legs")}); ${W("course setting-props")} corrects it. An OCAD map can call on other files as a background
             (“templates”, an aerial photo): they are not drawn.</p>
           <p>The slider under the zoom buttons (or Map › View › Intensity) fades the map, to see the course better. ${W("map-change")} puts in another one (a corrected version,
             a better scan, the OCAD file instead of an image): the controls keep their place on the sheet, their coordinates (a new version of the same
@@ -1065,14 +1065,14 @@ export function build(X) {
             <li><b>The national maps and aerial photos</b> where Ozimut knows them: France, Switzerland, the United States, New Zealand.</li>
             <li>In France, <b>IGN's LiDAR HD</b>: the bare ground shaded (banks, ditches, old paths, platforms), the vegetation's height (felled areas, young
               plantations, clearings) and the points by kind (ground, vegetation, buildings).</li>
-            <li><b>The shading and the slopes</b> of the event's elevation model, everywhere.</li>
+            <li><b>The shading and the slopes</b> of the course setting's elevation model, everywhere.</li>
           </ul>
           <p>Each background has its tick box and its opacity; the last line sets the intensity of the map itself, to see through it. The choice is kept for the
-            event, on this device. Backgrounds are not printed — except the one chosen as the “printed background” in the print area.</p>
+            course setting, on this device. Backgrounds are not printed — except the one chosen as the “printed background” in the print area.</p>
           <h3>The elevation model</h3>
-          <p>The climb, the profile, the routes, the shading and the 3D view read the same heights: the event's elevation model (${W("dem")}). Ozimut loads it by
+          <p>The climb, the profile, the routes, the shading and the 3D view read the same heights: the course setting's elevation model (${W("dem")}). Ozimut loads it by
             itself the first time it is needed — IGN's RGE ALTI in France, the national models in Switzerland, the United States, Canada and New Zealand, the
-            worldwide relief elsewhere — then keeps it with the event: the whole team reads the same heights, even offline, and the Ozimut file (.ozmt) carries
+            worldwide relief elsewhere — then keeps it with the course setting: the whole team reads the same heights, even offline, and the Ozimut file (.ozmt) carries
             them. You have better? “Use my file” takes a GeoTIFF or an ASCII grid: a 1 m LiDAR terrain model, for instance.</p>
           <p>${W("rep-climb")} gives each course's climb in three ways: <b>between the controls</b> (the sum of the net ascents from one control to the next),
             <b>along the legs</b> (every rise of the straight line) and <b>along the routes</b> (the IOF's rule: the ascent of the fastest route). Click the
@@ -1086,8 +1086,8 @@ export function build(X) {
           <p>A right click on the map, then “Look here on…”, opens the place clicked in OpenStreetMap, Google Maps and Street View, IGN's Géoportail and
             “Remonter le temps” in France, the national map in Switzerland, Mapy.cz or Mapillary, or copies its coordinates.</p>
           <h3>No map: setting courses on OpenStreetMap</h3>
-          <p>For a park, a district or a schoolyard with no orienteering map, “New event” offers “No map? Set courses on OpenStreetMap”: give the centre (its
-            coordinates, or “My position”), the sheet and the scale. The event opens on OpenStreetMap, georeferenced; the background is printed under the
+          <p>For a park, a district or a schoolyard with no orienteering map, “New course setting” offers “No map? Set courses on OpenStreetMap”: give the centre (its
+            coordinates, or “My position”), the sheet and the scale. The course setting opens on OpenStreetMap, georeferenced; the background is printed under the
             courses, with its credit. The route computation, which reads an orienteering map, is not available there: draw the routes by hand.</p>
         </section>`,
       ecran: () => html`
@@ -1096,9 +1096,9 @@ export function build(X) {
           <h2>The screen</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>The top bar</b>“Events” brings back the three choices (open another event, create or import one); the title;
-              the quick-access bar: undo, redo, the PDF of the current course, the event audit, the course properties. On the right, the command search, the save status, ▭ (the
-              ribbon's display), ⤢ (full window) and ↗ (a separate tab).</div>
+            <div class="mx-step"><b>The top bar</b>“‹ Event” goes back to the event's page in Orga, on its “Course setting” tab; the title;
+              the quick-access bar: undo, redo, the PDF of the current course, the course setting audit, the course properties. On the right, the command search, the save status, ▭ (the
+              ribbon's display), ⤢ (full window, where course setting opens, with the full ribbon) and ↗ (a separate tab).</div>
             <div class="mx-step"><b>The ribbon's tabs</b>File, then one tab per stage of the work: Course setting, Courses, Map, Check, Print, Team and
               race. A number on Check: the problems found; on Team and race: the comments still open.</div>
             <div class="mx-step"><b>The ribbon</b>The tab's commands, in groups: large buttons for the most common ones, small ones stacked in threes,
@@ -1116,7 +1116,7 @@ export function build(X) {
           <p>The tabs follow the work: <b>Course setting</b> to place the controls and items, <b>Courses</b> to build the courses, their variations and their
             printing, <b>Map</b> for the map itself (changing it, aligning it, georeferencing it, how the purple sits on it), <b>Check</b>, <b>Print</b>
             (the PDFs and every file to export), <b>Team and race</b> (the team, the field, after the race). The <b>File</b> page gathers what is
-            seldom needed: the event's information, new, open, import, save and the versions, each file to export with what it is for,
+            seldom needed: the course setting's information, new, open, import, save and the versions, each file to export with what it is for,
             sharing, offline and the options.</p>
           <p>A greyed-out button says why in its tooltip (“Choose a course first”, “from the day of the race”…): you never come across a command that
             refuses. Each button's tooltip also says what it does and its key; F1 opens the guide at its chapter.
@@ -1131,7 +1131,7 @@ export function build(X) {
             (“Add bend”, “Cut the circle”) then ask for a click on the map; Esc gives up.</p>
           <h3>The quick-access bar</h3>
           <p>Next to the title, whatever the tab, it keeps the most used commands one click away: undo, redo, the PDF of the
-            current course (to print a proof, with the latest settings), the event audit and the course properties. Its ▾ adds
+            current course (to print a proof, with the latest settings), the course setting audit and the course properties. Its ▾ adds
             or removes others (save, the PDF of all courses, the print area, IOF XML, the versions, the comments, field
             mode…); a right-click on any ribbon button adds it, a right-click in the bar removes it. It is kept on this browser.</p>
           <h3>Finding a command</h3>
@@ -1160,7 +1160,7 @@ export function build(X) {
           <h3>The keyboard</h3>
           <div class="table-wrap"><table class="data compact tr-doc-tools"><thead><tr><th>Key</th><th>Effect</th></tr></thead><tbody>
             ${KEYS.map(([k, v]) => html`<tr><td style="white-space:nowrap"><b>${k}</b></td><td>${v}</td></tr>`)}</tbody></table></div>
-          <p>Only one team member edits at a time: the others see the event read-only, with a “Take over” button.</p>
+          <p>Only one team member edits at a time: the others see the course setting read-only, with a “Take over” button.</p>
         </section>`,
       postes: () => html`
         <section class="mx-slide" id="tr-postes">
@@ -1170,7 +1170,7 @@ export function build(X) {
             ${TOOLS.map(([k, n, key, v]) => html`<tr><td class="tr-doc-ico">${ic(k, 20)}</td><td style="white-space:nowrap"><b>${n}</b></td><td>${key}</td><td>${v}</td></tr>`)}
           </tbody></table></div>
           <h3>“All controls” and the courses</h3>
-          <p>The <b>All controls</b> tab gathers all the event's controls, with their codes. A control placed there does not yet belong to any course. A
+          <p>The <b>All controls</b> tab gathers all the course setting's controls, with their codes. A control placed there does not yet belong to any course. A
             control placed in a course is in that course as well. The same control can serve several courses: in a course, the other courses' controls are shown faintly
             when the Control tool is active (or always, with ${W("view-all")}); a click on one of them adds it to the course.</p>
           <h3>Where a new control goes</h3>
@@ -1243,7 +1243,7 @@ export function build(X) {
             <li>A <b>second click on a box</b> opens the symbols of that column; type a few letters to filter (“gul” gives “Erosion gully”). Column F
               also accepts the feature's size (“2 m”, “3 × 4”).</li>
             <li><b>With the keyboard</b>, once the sheet is selected: ↑ ↓ change line, ← → change box, Enter or a letter opens the symbols, Del clears the box.</li>
-            <li>A click on the <b>code</b> box changes the code; on the <b>title</b>, changes the event's title; on the <b>header</b> (length, climb),
+            <li>A click on the <b>code</b> box changes the code; on the <b>title</b>, changes the course setting's title; on the <b>header</b> (length, climb),
               opens the course properties.</li>
             <li>The <b>finish</b> line (and those of the mandatory crossing points and the map issue point) gives the flagging to the finish: a click chooses its shape.</li>
             <li>A <b>line of text</b> before or after a control (the Control tab › Descriptions, or right-clicking the control) adds an instruction (“Through the village”).</li>
@@ -1257,7 +1257,7 @@ export function build(X) {
             path junction. Place the control with a <b>drag</b>: the drag's direction says on which side of the feature the flag is (column G).
             ${W("desc-table")} shows the correspondence between the map's symbols and the description features, to adjust for your map, and fills the controls
             still without a description. Contours have no correspondence: re-entrant or spur, the line is the same.</p>
-          <p><b>ISCD 2024</b> is the standard of new events: it adds the railway or tramway and the map flip (right click on a control of the course: the
+          <p><b>ISCD 2024</b> is the standard of new course settings: it adds the railway or tramway and the map flip (right click on a control of the course: the
             double-sided map is turned over there), accepts a start code in column B (“S1”, “S2”) and asks for boxes of 5 to 7 mm, which the audit checks. On
             the map's side, the ski (ISSkiOM 2019) and MTB (ISMTBOM 2022) standards set the size of the circles, the start, the finish and the lines.</p>
         </section>`,
@@ -1276,7 +1276,7 @@ export function build(X) {
           </div>
           <p>An item is shown on every course, or only on those chosen (the Item tab › Courses, or the right-click). Its corners can be
             dragged; the Item tab (or the right-click) adds or removes a corner. The <b>white-out</b> erases a piece of map under the course (an
-            outdated legend, a detail to hide). An out-of-bounds area crossed by a leg is reported by the event audit.</p>
+            outdated legend, a detail to hide). An out-of-bounds area crossed by a leg is reported by the course setting audit.</p>
         </section>`,
       sorties: () => html`
         <section class="mx-slide" id="tr-sorties">
@@ -1301,9 +1301,9 @@ export function build(X) {
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("globe", 18)} GPS and online maps</h3><p>GPX of the controls, KML of the courses, course
               images (PNG, JPEG, GIF) with their world file, RouteGadget files: a georeferenced map is needed.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("layers", 18)} OCAD and Mapper</h3><p>Each course as an OCAD (9 to 12, 2018) or Mapper map, in
-              course symbols, with the event's map as background: to finish or print the course with that software.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut and Purple Pen</h3><p>The Ozimut file (.ozmt) keeps the whole event, and its
-              map if you wish, in a single file: a copy, an archive, the event for another club; it reopens with “Import event”. The
+              course symbols, with the course setting's map as background: to finish or print the course with that software.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut and Purple Pen</h3><p>The Ozimut file (.ozmt) keeps the whole course setting, and its
+              map if you wish, in a single file: a copy, an archive, the course setting for another club; it reopens with “Import course setting”. The
               .ppen opens in Purple Pen next to the map; it keeps everything except what Purple Pen does not know about (routes, for example).</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("table", 18)} Tables</h3><p>The reports as CSV (separator “;”), for a spreadsheet.</p></div>
           </div>
@@ -1320,7 +1320,7 @@ export function build(X) {
             The courses' PDF can start each course on a front side: a blank page is slipped in where needed, and the two sides of a map to flip come back to back.</p>
           <p><b>Overprinting maps already printed</b>: the printer's offset, a fine scale (99 to 101% make up for the paper's shrinkage) and mirror printing,
             in the courses' PDF.</p>
-          <p><b>QR code</b>: among the special items, a QR code placed on the map takes the runner to the event's results, start times or analyses on Ozimut,
+          <p><b>QR code</b>: among the special items, a QR code placed on the map takes the runner to the course setting's results, start times or analyses on Ozimut,
             or to the address you choose. <b>Garmin map</b>: ${W("export-garmin")} cuts the map, alone or with a course, into tiles of 1024 × 1024 pixels at
             most, for Garmin watches and GPS units.</p>
         </section>`,
@@ -1328,13 +1328,13 @@ export function build(X) {
         <section class="mx-slide" id="tr-verifier">
           <p class="mx-kicker">${K}</p>
           <h2>Checking</h2>
-          <p>The Check tab gives, for the whole event:</p>
+          <p>The Check tab gives, for the whole course setting:</p>
           <ul class="mx-list">
             <li><b>Course summary</b>: length, climb, number of controls;</li>
             <li><b>Leg lengths</b>, course by course;</li>
             <li><b>Cross-reference</b>: which courses visit which control;</li>
             <li><b>Control and leg load</b>: the number of competitors expected at each control, to put several control units where they are needed;</li>
-            <li><b>Event audit</b>: unused controls, incomplete descriptions, codes below 31 or that read upside down, controls too close to one
+            <li><b>Course setting audit</b>: unused controls, incomplete descriptions, codes below 31 or that read upside down, controls too close to one
               another (at least 30 m between two controls in forest, 15 m in sprint, and clearly different features within 60 m, 30 m in sprint), legs that
               cross an out-of-bounds area or an uncrossable boundary, or pass through another control's circle, dog-legs, legs that are too short, courses that leave the same start for the same first control or in almost the same direction.</li>
           </ul>
@@ -1372,7 +1372,7 @@ export function build(X) {
             sprint's rule, where the length announced is the ideal route's. It then keeps itself up to date. ${W("rep-routes")} gives it all as a text — each
             leg with its routes, each course with its extra —, to print or as CSV, and applies every course at once.</p>
           <h3>Settings</h3>
-          <p>The settings (the panel's sliders button) are the event's and shared by the team: the default pace, the number of alternatives, what a metre
+          <p>The settings (the panel's sliders button) are the course setting's and shared by the team: the default pace, the number of alternatives, what a metre
             climbed is worth, the caution away from handrails, the time to cross a bank or a fence, and each ground's speed in % of runnable forest. On an OCAD
             or Mapper map, ${W("route-table")} goes further: symbol by symbol, what it is worth to the computation — its kind (path, green, impassable,
             ignored…) and its speed —, with a reset to Ozimut's values. A map whose light green runs badly, a home-made symbol: that is the place.</p>
@@ -1391,7 +1391,7 @@ export function build(X) {
               (“control 34 moved 40 m”), and reopening it.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("phone", 18)} Field mode</h3><p>On the phone, the georeferenced map with your GPS position, the
               nearest control, its distance and its direction; each control marked as put out, checked, collected or with a problem, with a photo.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Offline</h3><p>${W("offline")} keeps the event on the device:
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Offline</h3><p>${W("offline")} keeps the course setting on the device:
               it opens without a network, and the changes are sent when the network comes back.</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("box", 18)} Collection</h3><p>${W("rep-pickup")}: when each control can be
               collected, and each collector's order of collection.</p></div>
@@ -1401,7 +1401,7 @@ export function build(X) {
           <p>The control tour starts at the start, a control or the best-placed one, and ends at the finish, back at its starting point or
             anywhere; it counts the pace chosen and the time spent at each control. The map is read as for the analyses' computed routes (an OCAD or
             Mapper map by its symbols, any other by its colours), the setter's out-of-bounds areas and boundaries closed, the relief counted when the
-            map is georeferenced; the order is the fastest found (exact up to 10 controls). “Create the course” makes it a course of the event, its controls in the tour's order (a test course, out of the reports):
+            map is georeferenced; the order is the fastest found (exact up to 10 controls). “Create the course” makes it a course of the course setting, its controls in the tour's order (a test course, out of the reports):
             the panel then prints its map, description sheet and punch card.</p>
           <p>Also: ${W("import-course")} takes the controls of a printed course (a PDF or a photo of a past race), to be checked afterwards;
             ${W("view-others")} shows other courses faintly, to avoid crossings and controls too close together.</p>
@@ -1418,17 +1418,17 @@ export function build(X) {
             course setter can:</p>
           <ul class="mx-list">
             <li><b>publish the courses to the analysis</b> (${W("publish")}): each course arrives there with its map and its calibration, and the runners only have to upload
-              their GPS track. The same dialog sets the whole analysis: its name (which may differ from the event's), its date, who opens it (every account, with or without
+              their GPS track. The same dialog sets the whole analysis: its name (which may differ from the course setting's), its date, who opens it (every account, with or without
               visitors, the club, a password), the runners' action rights; then “Publish”, or “Save as draft” (only its organisers see it). A window follows the
               progress — each course is printed on its map, then sent — and then opens the analysis in one click, or its management page (the event's “Analysis” tab, in Orga, where
-              everything can still be changed). A new publication creates another analysis or, as chosen, updates one of those already published from the event (its
+              everything can still be changed). A new publication creates another analysis or, as chosen, updates one of those already published from the course setting (its
               courses and settings replaced, the shared tracks kept); a competition has only one analysis;</li>
             <li><b>send the courses to “Results”</b> (${W("send-results")}): a complement to the results, not results. The results file exported by the timing
               software (MeOS, OE…) as IOF XML already gives each course's length, climb and controls: with it, this sends nothing new. It helps when the published results
               come from elsewhere — a PDF, liveresultat, WinSplits, O'Live, an HTML page without course headers — and lack that information. The setter's courses (as
               IOF XML) are then matched to the results' courses by their name (“Course A” = “A”) or by their controls, and only the missing values are filled in, never
               times or places: the race's results page shows the length and climb, “Arena › Analysis” names the controls by their codes, and the climb of past races
-              feeds the winning-time estimates of courses still to be set. It needs an event linked to a competition, membership of the organising club and consent to
+              feeds the winning-time estimates of courses still to be set. It needs a course setting linked to a competition, membership of the organising club and consent to
               publication; nothing shows before the day after the race, and a new send replaces the previous one;</li>
             <li>read the <b>review</b> (${W("rep-after")}): for each leg, the best time and the median time, the share of runners who made
               a mistake on it, the missing punches (a control unit to check?), and the <b>routes</b> taken, from the tracks shared on the analysis.</li>
@@ -1456,7 +1456,7 @@ export function build(X) {
           <h3 class="tr-doc-mh">${ic("file", 20)}<span>The File menu</span></h3>
           ${TRD.BACKSTAGE.map((sec) => html`<h4 class="tr-doc-gh">${sec.label}</h4><dl class="tr-doc-menu">${
             sec.act ? html`<dt>${raw(TR.actIcon(sec.act, 16))}<span>${sec.label}</span></dt><dd>${MENU_HELP[sec.act] || ""}</dd>`
-              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Info</span></dt><dd>The event: its map, its courses, your role, the encryption; its properties, its team.</dd>`
+              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Info</span></dt><dd>The course setting: its map, its courses, your role, the encryption; its properties, its team.</dd>`
                 : sec.id === "options" ? html`<dt>${ic("sliders", 16)}<span>Options</span></dt><dd>The full ribbon, on one line or its tabs alone; the quick-access bar; multiple files.</dd>`
                   : [...(sec.items || []), ...(sec.groups || []).flatMap((x) => x[1])].map(([act, l, d]) => html`<dt>${raw(TR.actIcon(act, 16))}<span>${l}</span></dt><dd>${d}</dd>`)}</dl>`)}
         </section>`;
@@ -1472,8 +1472,8 @@ export function build(X) {
           <h3>Coming from another program</h3>
           <p>${W("import-courses")} takes the controls, courses, classes and relay teams of an IOF XML file (3.0 or 2.0.3) exported from
             Condes, OCAD, Purple Pen or a timing program, or the courses of an OCAD map prepared with its
-            course-setting module (checked on an OCAD 2018 file: controls, descriptions, start, courses). An IOF XML dropped with its map on “Import an event”
-            creates the event. Variations arrive as courses of their own.</p>
+            course-setting module (checked on an OCAD 2018 file: controls, descriptions, start, courses). An IOF XML dropped with its map on “Import a course setting”
+            creates the course setting. Variations arrive as courses of their own.</p>
           <h3>Classes</h3>
           <p>${W("classes")}: each class, its course and its expected entries. A course's class list and entries follow from them, and
             with them the controls' loads.</p>
@@ -1495,7 +1495,7 @@ export function build(X) {
           <h3>Controls and descriptions</h3>
           <p>A control's properties add its other units, a lock (it no longer moves when dragged) and, in trail-O, its flags (“A–E”, in
             column B) and right answer. A description box can carry a second symbol (tick “2nd symbol” when choosing it);
-            ${W("my-symbols")} adds symbols of your own, taken from SVG drawings; the event's properties put its date after the title.</p>
+            ${W("my-symbols")} adds symbols of your own, taken from SVG drawings; the course setting's properties put its date after the title.</p>
           <h3>Checking and measuring</h3>
           <p>${W("view-angles")} shows the turn at each control (in red beyond 120°), ${W("view-nearest")} rings the controls too close;
             ${W("rep-controls")} gives each control with its units and its nearest control, ${W("trail-answer")} the right answers. A leg
@@ -1514,7 +1514,7 @@ export function build(X) {
           <p>${W("export-geotiff")}, SVG (each object named), KMZ with the map, MapRun, OCAD's text of the courses, IOF XML 2.0.3 with each
             variation as a course, and a package for Livelox's import page (a direct upload to Livelox needs an agreement with Livelox).</p>
           <h3>Maps</h3>
-          <p>${W("maps")}: other maps in the event, placed on the first (by their georeferencing, the same frame, or two points on each),
+          <p>${W("maps")}: other maps in the course setting, placed on the first (by their georeferencing, the same frame, or two points on each),
             and the map of each part of a course. ${W("map-templates")} shows the
             templates of an OCAD map you give it. ${W("field-states")} names the controls' states in field mode.</p>
         </section>`,

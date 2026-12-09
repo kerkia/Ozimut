@@ -828,15 +828,15 @@ export function build(X) {
     ];
     // what each menu entry does (the menus come from tracer/icons.js, as in the editor)
     const MENU_HELP = {
-      "start-new": "Eine weitere Veranstaltung anlegen, auf ihrer Karte (die erste der drei Möglichkeiten, die die Seite beim Öffnen anbietet).",
-      "start-open": "Eine andere deiner Veranstaltungen öffnen (die du angelegt hast und die, zu deren Team du gehörst).",
-      "start-import": "Eine Veranstaltung aus einer Ozimut-Datei (.ozmt, die ihre Karte enthält) oder einer Purple-Pen-Datei (.ppen, mit ihrer Karte): eine neue Veranstaltung, neben dieser.",
+      "start-new": "Eine weitere Bahnlegung anlegen, auf ihrer Karte (die erste der drei Möglichkeiten, die die Seite beim Öffnen anbietet).",
+      "start-open": "Eine andere deiner Bahnlegungen öffnen (die du angelegt hast und die, zu deren Team du gehörst).",
+      "start-import": "Eine Bahnlegung aus einer Ozimut-Datei (.ozmt, die ihre Karte enthält) oder einer Purple-Pen-Datei (.ppen, mit ihrer Karte): eine neue Bahnlegung, neben dieser.",
       save: "Speichert sofort; gespeichert wird auch von selbst, wenige Sekunden nach jeder Änderung.",
       "version-save": "Behält den aktuellen Stand unter einem Namen, um später darauf zurückzukommen.",
       versions: "Die Liste der Versionen (alle 30 Minuten Arbeit wird ebenfalls eine Version behalten): sehen, was sich geändert hat, eine davon wieder öffnen.",
-      "export-ocn": "Die ganze Veranstaltung in einer einzigen Ozimut-Datei (.ozmt), auf Wunsch mit Karte: eine Kopie, ein Archiv oder die Veranstaltung für einen anderen Verein; sie lässt sich mit „Veranstaltung importieren“ wieder öffnen.",
-      "export-ppen": "Die Veranstaltungsdatei für Purple Pen, neben die Karte zu legen.",
-      "import-ppen": "Ersetzt die Bahnen der Veranstaltung durch die einer Purple-Pen-Datei; die Karte bleibt die der Veranstaltung.",
+      "export-ocn": "Die ganze Bahnlegung in einer einzigen Ozimut-Datei (.ozmt), auf Wunsch mit Karte: eine Kopie, ein Archiv oder die Bahnlegung für einen anderen Verein; sie lässt sich mit „Bahnlegung importieren“ wieder öffnen.",
+      "export-ppen": "Die Bahnlegungsdatei für Purple Pen, neben die Karte zu legen.",
+      "import-ppen": "Ersetzt die Bahnen der Bahnlegung durch die einer Purple-Pen-Datei; die Karte bleibt die der Bahnlegung.",
       "pdf-courses": "Die Bahnkarten zum Drucken.", "pdf-descriptions": "Nur die Postenbeschreibungen, mehrere pro Seite.",
       "pdf-punch": "Die Kontrollkarten, mit einem Feld pro Posten.",
       "export-iof3": "Die Bahnen für die Zeitmessungssoftware: Posten, Reihenfolge, Längen und die Staffelteams.",
@@ -848,7 +848,7 @@ export function build(X) {
       publish: "Nach dem Lauf: die Bahnen in der Analyse, wo die Läufer ihre GPS-Tracks hochladen.",
       "send-results": "Ab dem Lauftag: Länge, Steigung und Posten jeder Bahn werden an die Ergebnisse der Website geschickt.",
       "map-change": "Eine andere Karte (eine korrigierte Fassung, ein besserer Scan, die OCAD-Datei): Die Posten behalten ihren Platz.",
-      offline: "Die Veranstaltung auf diesem Gerät behalten, um sie ohne Netz zu öffnen.",
+      offline: "Die Bahnlegung auf diesem Gerät behalten, um sie ohne Netz zu öffnen.",
       "event-props": "Der Titel, der Kartenmaßstab (und die Auflösung eines Bildes), der Druckmaßstab von „Alle Posten“, die Sprache der Textbeschreibungen, Notizen.",
       appearance: "Die Größe der Kreise, die Strichstärke, Schrift und Größe der Nummern, das Violett und wie es auf der Karte liegt.",
       standards: "Die Norm der Postenbeschreibungen (IOF 2004 oder 2018/2024) und die der Karte (ISOM 2017, ISSprOM 2019, ISOM 2000), die die Größe der Symbole festlegt.",
@@ -859,7 +859,7 @@ export function build(X) {
       "custom-text": "Den Text ändern, den die Textbeschreibungen einem Symbol geben.", punch: "Das Zangenmuster jedes Postens, um die Kontrollkarten zu prüfen.",
       load: "Die Zahl der Teilnehmer jeder Bahn (aus den offiziellen Anmeldungen übernommen, wenn es welche gibt), für die Belastung der Posten.",
       georef: "Die Karte auf der Erde verorten: angeklickte Punkte, ein World-File, ein KMZ.", team: "Die Mitglieder des Teams und ihre Rolle.",
-      encryption: "Die Veranstaltung mit einer Passphrase des Teams verschlüsseln.",
+      encryption: "Die Bahnlegung mit einer Passphrase des Teams verschlüsseln.",
       "course-new": "Eine neue Bahn (auch: das „+“ am Ende der Registerkarten).",
       "course-props": "Der Name, der Typ (normal, Score oder Intervalle), die Kategorien, die Steigung, die Länge, der Druckmaßstab, die Postenbeschreibungen, die Nummerierung, die erwarteten Teilnehmer.",
       "course-dup": "Eine Kopie der Bahn, um daraus eine andere abzuleiten.", "course-delete": "Die Bahn löschen; ihre Posten bleiben in „Alle Posten“.",
@@ -907,7 +907,7 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="Der Bildschirm der Bahnlegung, seine Bereiche nummeriert">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="120" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${icon("folder", 13, 11, 0.55)}${txt(32, 22, "Veranstaltungen", 'style="fill:var(--ink)"')}
+        <rect x="8" y="7" width="120" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Veranstaltung", 'style="fill:var(--ink)"')}
         <text x="136" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Training</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BETA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
@@ -953,10 +953,10 @@ export function build(X) {
           <h2>Bahnen im Browser legen</h2>
           <p class="mx-lead">Die Bahnlegung, die du im Reiter „Bahnlegung“ einer Veranstaltung in Orga öffnest, dient dazu, die Bahnen eines Laufs oder eines Trainings vorzubereiten, von der leeren Karte bis zu den gedruckten Karten:
             Posten setzen, Bahnen zusammenstellen, Postenbeschreibungen ausfüllen, prüfen, drucken, die Dateien für die Zeitmessung vorbereiten. Nichts zu installieren:
-            Alles läuft im Browser, und die Veranstaltung wird auf der Website gespeichert.</p>
+            Alles läuft im Browser, und die Bahnlegung wird auf der Website gespeichert.</p>
           <p>Sie übernimmt die Regeln der Bahnlegung und das Dateiformat von <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,
-            der freien Bahnlegungssoftware von Peter Golde, die viele Vereine kennen: Eine Veranstaltung wechselt von einem zum anderen, in beide Richtungen. Sie hat auch ihre
-            eigene Datei, die Ozimut-Datei (.ozmt), die die ganze Veranstaltung samt Karte in einer einzigen Datei hält. Du musst Purple Pen nicht kennen, um sie zu
+            der freien Bahnlegungssoftware von Peter Golde, die viele Vereine kennen: Eine Bahnlegung wechselt von einem zum anderen, in beide Richtungen. Sie hat auch ihre
+            eigene Datei, die Ozimut-Datei (.ozmt), die die ganze Bahnlegung samt Karte in einer einzigen Datei hält. Du musst Purple Pen nicht kennen, um sie zu
             nutzen: Diese Anleitung erklärt alles.</p>
           <div class="mx-callout"><b>Beta-Version.</b> Die Bahnlegung ist gerade erst entstanden und wurde noch wenig getestet: Probier sie aus und melde uns, was nicht
             funktioniert, über die Seite „Kontakt“ (das Menü unter deinem Namen). Für die Vorbereitung eines echten Wettkampfs wird sie noch nicht empfohlen; für Trainingskarten
@@ -973,16 +973,16 @@ export function build(X) {
           <h3>Die drei Möglichkeiten</h3>
           <p>Aus dem Reiter „Bahnlegung“ einer Veranstaltung öffnet sich die Seite „Bahnlegung“ direkt mit ihrer Bahnlegung. Anders geöffnet (über einen Link, eine Einladung), zeigt sie sofort den Bildschirm der Bahnlegung, leer, und darüber drei Möglichkeiten:</p>
           <ul class="mx-list">
-            <li><b>Neue Veranstaltung</b>: die Bahnen eines Wettkampfs deines Vereins oder eines Trainings legen. Dafür brauchst du die Karte.</li>
-            <li><b>Veranstaltung importieren</b>: eine anderswo vorbereitete Veranstaltung übernehmen, aus einem anderen Konto, einem anderen Verein aus Purple Pen oder aus OCAD. Dafür brauchst du eine
+            <li><b>Neue Bahnlegung</b>: die Bahnen eines Wettkampfs deines Vereins oder eines Trainings legen. Dafür brauchst du die Karte.</li>
+            <li><b>Bahnlegung importieren</b>: eine anderswo vorbereitete Bahnlegung übernehmen, aus einem anderen Konto, einem anderen Verein aus Purple Pen oder aus OCAD. Dafür brauchst du eine
               Ozimut-Datei (.ozmt), die die Karte schon enthält, eine Purple-Pen-Datei (.ppen) und die Datei ihrer Karte oder die OCAD-Bahnendatei und die ihrer Karte.</li>
-            <li><b>Veranstaltung öffnen</b>: eine von denen, die du angelegt hast oder zu deren Team du gehörst, aus der Liste.</li>
+            <li><b>Bahnlegung öffnen</b>: eine von denen, die du angelegt hast oder zu deren Team du gehörst, aus der Liste.</li>
           </ul>
-          <p>Auf diesem Bildschirm abgelegte Dateien wählen für dich: eine Karte allein beginnt eine neue Veranstaltung, eine .ozmt- oder .ppen-Datei oder eine OCAD-Datei mit Bahnen einen Import. Der Button
-            „Veranstaltungen“ oben links und das Menü Datei (Neu, Öffnen, Importieren) bringen diese drei Möglichkeiten jederzeit zurück; Esc schließt sie. Ein Link, der eine Veranstaltung nennt, öffnet sie
+          <p>Auf diesem Bildschirm abgelegte Dateien wählen für dich: eine Karte allein beginnt eine neue Bahnlegung, eine .ozmt- oder .ppen-Datei oder eine OCAD-Datei mit Bahnen einen Import. Das Menü
+            Datei (Neu, Öffnen, Importieren) bringt diese drei Möglichkeiten jederzeit zurück; Esc schließt sie. Ein Link, der eine Bahnlegung nennt, öffnet sie
             direkt.</p>
-          <h3>Eine Veranstaltung anlegen</h3>
-          <p>„Neue Veranstaltung“ fragt nach:</p>
+          <h3>Eine Bahnlegung anlegen</h3>
+          <p>„Neue Bahnlegung“ fragt nach:</p>
           <ul class="mx-list">
             <li><b>Einem Wettkampf oder einem Training.</b> Ein Wettkampf wird aus der Liste der kommenden und der in den letzten 60 Tagen von deinem
               Verein (dem Verein deines letzten Laufs) organisierten Läufe gewählt: Nur seine Mitglieder können ihn anlegen. Ein Training kann jeder anlegen, mit einem Titel und einem Datum.</li>
@@ -990,7 +990,7 @@ export function build(X) {
             <li><b>Dem Kartenmaßstab</b> (aus der OCAD- oder Mapper-Datei gelesen) und ihrer <b>Norm</b>: Wald (ISOM 2017) oder Sprint (ISSprOM 2019), die die Größe
               der Kreise und Nummern festlegt.</li>
           </ul>
-          <p>„Veranstaltung importieren“ fragt nach denselben Angaben (Wettkampf oder Training) und nach der Datei: Eine Ozimut-Datei (.ozmt) öffnet sich so, wie sie
+          <p>„Bahnlegung importieren“ fragt nach denselben Angaben (Wettkampf oder Training) und nach der Datei: Eine Ozimut-Datei (.ozmt) öffnet sich so, wie sie
             gespeichert wurde, mit ihrer Karte (eine früher als .ocnt gespeicherte Datei öffnet sich ebenso); eine Purple-Pen-Datei (.ppen)
             mit ihrer Karte; eine mit OCADs Bahnlegungsmodul vorbereitete OCAD-Datei mit ihrer Karte: der OCAD-Datei, die sie darunter zeigt
             und die das Fenster nennt (unnötig, wenn Karte und Bahnen in einer Datei sind). Ihre Posten, deren Postenbeschreibungen und ihre
@@ -1007,7 +1007,7 @@ export function build(X) {
               nur unlesbare Daten. Geht sie verloren, lässt sie sich nicht wiederfinden: Exportiere zuerst eine Ozimut-Datei (${W("export-ocn")}), die ihrerseits
               nicht verschlüsselt ist.</p></div>
           </div>
-          <p class="tr-steps-doc">Eine noch leere Veranstaltung zeigt im linken Bereich <b>„Erste Schritte“</b>: Start, Posten und Ziel setzen, eine Bahn anlegen, ihre Posten der Reihe nach anklicken, dann prüfen und drucken — jeder Schritt mit dem Knopf, der ihn ausführt, abgehakt, sobald er erledigt ist. Das Kreuz blendet sie aus.</p>
+          <p class="tr-steps-doc">Eine noch leere Bahnlegung zeigt im linken Bereich <b>„Erste Schritte“</b>: Start, Posten und Ziel setzen, eine Bahn anlegen, ihre Posten der Reihe nach anklicken, dann prüfen und drucken — jeder Schritt mit dem Knopf, der ihn ausführt, abgehakt, sobald er erledigt ist. Das Kreuz blendet sie aus.</p>
         </section>`,
       carte: () => html`
         <section class="mx-slide" id="tr-carte">
@@ -1066,14 +1066,14 @@ export function build(X) {
             <li><b>Die nationalen Karten und Luftbilder</b>, wo Ozimut sie kennt: Frankreich, Schweiz, USA, Neuseeland.</li>
             <li>In Frankreich <b>das LiDAR HD des IGN</b>: der nackte Boden schattiert (Böschungen, Gräben, alte Wege, Plattformen), die Vegetationshöhe
               (Schläge, Jungwuchs, Lichtungen) und die Punkte nach Art (Boden, Vegetation, Gebäude).</li>
-            <li><b>Schummerung und Hangneigung</b> des Höhenmodells der Veranstaltung, überall.</li>
+            <li><b>Schummerung und Hangneigung</b> des Höhenmodells der Bahnlegung, überall.</li>
           </ul>
           <p>Jeder Hintergrund hat sein Kästchen und seine Deckkraft; die letzte Zeile regelt die Intensität der Karte selbst, um hindurchzusehen. Die Wahl wird
-            für die Veranstaltung auf diesem Gerät gespeichert. Hintergründe werden nicht gedruckt — außer dem, der im Druckbereich als „gedruckter Hintergrund“ gewählt ist.</p>
+            für die Bahnlegung auf diesem Gerät gespeichert. Hintergründe werden nicht gedruckt — außer dem, der im Druckbereich als „gedruckter Hintergrund“ gewählt ist.</p>
           <h3>Das Höhenmodell</h3>
-          <p>Steigung, Profil, Routen, Schummerung und 3D-Ansicht lesen dieselben Höhen: das Höhenmodell der Veranstaltung (${W("dem")}). Ozimut lädt es beim
+          <p>Steigung, Profil, Routen, Schummerung und 3D-Ansicht lesen dieselben Höhen: das Höhenmodell der Bahnlegung (${W("dem")}). Ozimut lädt es beim
             ersten Bedarf von selbst — das RGE ALTI des IGN in Frankreich, die nationalen Modelle in der Schweiz, den USA, Kanada und Neuseeland, das weltweite
-            Relief anderswo — und speichert es dann mit der Veranstaltung: Das ganze Team liest dieselben Höhen, auch offline, und die Ozimut-Datei (.ozmt)
+            Relief anderswo — und speichert es dann mit der Bahnlegung: Das ganze Team liest dieselben Höhen, auch offline, und die Ozimut-Datei (.ozmt)
             nimmt sie mit. Hast du Besseres? „Meine Datei verwenden“ nimmt ein GeoTIFF oder ein ASCII-Raster: zum Beispiel ein 1-m-Geländemodell aus LiDAR.</p>
           <p>${W("rep-climb")} gibt die Steigung jeder Bahn auf drei Arten an: <b>zwischen den Posten</b> (die Summe der Nettoaufstiege von Posten zu Posten),
             <b>entlang der Teilstrecken</b> (alle Anstiege der Luftlinie) und <b>entlang der Routen</b> (die Regel der IOF: der Aufstieg der schnellsten Route).
@@ -1087,8 +1087,8 @@ export function build(X) {
           <p>Ein Rechtsklick auf die Karte, dann „Hier ansehen auf…“, öffnet die angeklickte Stelle in OpenStreetMap, Google Maps und Street View, im
             Géoportail und in „Remonter le temps“ des IGN in Frankreich, in der Landeskarte der Schweiz, in Mapy.cz oder Mapillary, oder kopiert ihre Koordinaten.</p>
           <h3>Ohne Karte: auf OpenStreetMap Bahnen legen</h3>
-          <p>Für einen Park, ein Viertel oder einen Schulhof ohne OL-Karte bietet „Neue Veranstaltung“ „Keine Karte? Auf OpenStreetMap Bahnen legen“ an: Gib das
-            Zentrum (seine Koordinaten oder „Mein Standort“), das Blatt und den Maßstab an. Die Veranstaltung öffnet sich auf OpenStreetMap, georeferenziert;
+          <p>Für einen Park, ein Viertel oder einen Schulhof ohne OL-Karte bietet „Neue Bahnlegung“ „Keine Karte? Auf OpenStreetMap Bahnen legen“ an: Gib das
+            Zentrum (seine Koordinaten oder „Mein Standort“), das Blatt und den Maßstab an. Die Bahnlegung öffnet sich auf OpenStreetMap, georeferenziert;
             der Hintergrund wird unter den Bahnen gedruckt, mit Quellenangabe. Die Routenberechnung, die eine OL-Karte liest, steht dort nicht zur Verfügung:
             Zeichne die Routen von Hand.</p>
         </section>`,
@@ -1098,9 +1098,9 @@ export function build(X) {
           <h2>Der Bildschirm</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>Die obere Leiste</b>„Veranstaltungen“ bringt die drei Möglichkeiten zurück (eine andere Veranstaltung öffnen, eine erstellen oder importieren); der Titel;
-              die Schnellzugriffsleiste: Rückgängig, Wiederholen, das PDF der aktuellen Bahn, die Veranstaltungsprüfung, die Eigenschaften der Bahn. Rechts die Befehlssuche, der Speicherstatus, ▭ (die Anzeige des
-              Menübands), ⤢ (ganzes Fenster) und ↗ (ein eigener Tab).</div>
+            <div class="mx-step"><b>Die obere Leiste</b>„‹ Veranstaltung“ führt zur Seite der Veranstaltung in Orga zurück, auf ihren Reiter „Bahnlegung“; der Titel;
+              die Schnellzugriffsleiste: Rückgängig, Wiederholen, das PDF der aktuellen Bahn, die Prüfung der Bahnlegung, die Eigenschaften der Bahn. Rechts die Befehlssuche, der Speicherstatus, ▭ (die Anzeige des
+              Menübands), ⤢ (ganzes Fenster, in dem sich die Bahnlegung öffnet, mit dem ganzen Menüband) und ↗ (ein eigener Tab).</div>
             <div class="mx-step"><b>Die Registerkarten des Menübands</b>Datei, dann eine Registerkarte je Arbeitsschritt: Bahnlegung, Bahnen, Karte, Prüfen, Drucken, Team und
               Lauf. Eine Zahl auf Prüfen: die gefundenen Probleme; auf Team und Lauf: die noch offenen Kommentare.</div>
             <div class="mx-step"><b>Das Menüband</b>Die Befehle der Registerkarte, in Gruppen: große Knöpfe für die häufigsten, kleine zu dritt gestapelt,
@@ -1118,7 +1118,7 @@ export function build(X) {
           <p>Die Registerkarten folgen der Arbeit: <b>Bahnlegung</b>, um die Posten und Objekte zu platzieren, <b>Bahnen</b>, um die Bahnen, ihre Varianten und ihren
             Druck zusammenzustellen, <b>Karte</b> für die Karte selbst (sie wechseln, ausrichten, georeferenzieren, die Art, wie das Violett darauf liegt), <b>Prüfen</b>, <b>Drucken</b>
             (die PDFs und alle zu exportierenden Dateien), <b>Team und Lauf</b> (das Team, das Gelände, die Zeit nach dem Lauf). Die Seite <b>Datei</b> versammelt, was
-            selten gebraucht wird: die Angaben zur Veranstaltung, Neu, Öffnen, Importieren, Speichern und die Versionen, jede zu exportierende Datei mit ihrem Zweck,
+            selten gebraucht wird: die Angaben zur Bahnlegung, Neu, Öffnen, Importieren, Speichern und die Versionen, jede zu exportierende Datei mit ihrem Zweck,
             Teilen, Offline und die Optionen.</p>
           <p>Ein ausgegrauter Knopf sagt in seinem Tooltip, warum („Wähle zuerst eine Bahn“, „ab dem Lauftag“…): Du stößt nie auf einen Befehl, der sich
             verweigert. Der Tooltip jedes Knopfs sagt auch, was er tut, und seine Taste; F1 öffnet die Anleitung bei seinem Kapitel.
@@ -1133,7 +1133,7 @@ export function build(X) {
             („Knick hinzufügen“, „Kreis unterbrechen“), verlangen danach einen Klick auf die Karte; Esc bricht ab.</p>
           <h3>Die Schnellzugriffsleiste</h3>
           <p>Neben dem Titel hält sie, gleich welche Registerkarte offen ist, die am häufigsten gebrauchten Befehle einen Klick entfernt: Rückgängig, Wiederholen, das PDF der
-            aktuellen Bahn (um einen Probedruck mit den letzten Einstellungen zu machen), die Veranstaltungsprüfung und die Eigenschaften der Bahn. Ihr ▾ fügt
+            aktuellen Bahn (um einen Probedruck mit den letzten Einstellungen zu machen), die Prüfung der Bahnlegung und die Eigenschaften der Bahn. Ihr ▾ fügt
             weitere hinzu oder entfernt sie (Speichern, das PDF aller Bahnen, den Druckbereich, IOF XML, die Versionen, die Kommentare, den
             Geländemodus…); ein Rechtsklick auf einen beliebigen Knopf des Menübands fügt ihn hinzu, ein Rechtsklick in der Leiste entfernt ihn. Sie wird in diesem Browser gespeichert.</p>
           <h3>Einen Befehl finden</h3>
@@ -1162,7 +1162,7 @@ export function build(X) {
           <h3>Die Tastatur</h3>
           <div class="table-wrap"><table class="data compact tr-doc-tools"><thead><tr><th>Taste</th><th>Wirkung</th></tr></thead><tbody>
             ${KEYS.map(([k, v]) => html`<tr><td style="white-space:nowrap"><b>${k}</b></td><td>${v}</td></tr>`)}</tbody></table></div>
-          <p>Nur ein Teammitglied bearbeitet zur gleichen Zeit: Die anderen sehen die Veranstaltung schreibgeschützt, mit einem Knopf „Übernehmen“.</p>
+          <p>Nur ein Teammitglied bearbeitet zur gleichen Zeit: Die anderen sehen die Bahnlegung schreibgeschützt, mit einem Knopf „Übernehmen“.</p>
         </section>`,
       postes: () => html`
         <section class="mx-slide" id="tr-postes">
@@ -1172,7 +1172,7 @@ export function build(X) {
             ${TOOLS.map(([k, n, key, v]) => html`<tr><td class="tr-doc-ico">${ic(k, 20)}</td><td style="white-space:nowrap"><b>${n}</b></td><td>${key}</td><td>${v}</td></tr>`)}
           </tbody></table></div>
           <h3>„Alle Posten“ und die Bahnen</h3>
-          <p>Die Registerkarte <b>Alle Posten</b> versammelt alle Posten der Veranstaltung mit ihren Codes. Ein dort platzierter Posten gehört noch zu keiner Bahn. Ein
+          <p>Die Registerkarte <b>Alle Posten</b> versammelt alle Posten der Bahnlegung mit ihren Codes. Ein dort platzierter Posten gehört noch zu keiner Bahn. Ein
             in einer Bahn platzierter Posten kommt auch in sie. Derselbe Posten dient mehreren Bahnen: In einer Bahn werden die Posten der anderen Bahnen blass angezeigt,
             wenn das Werkzeug Posten aktiv ist (oder immer, mit ${W("view-all")}); ein Klick auf einen von ihnen fügt ihn der Bahn hinzu.</p>
           <h3>Wohin ein neuer Posten kommt</h3>
@@ -1245,7 +1245,7 @@ export function build(X) {
             <li>Ein <b>zweiter Klick auf ein Feld</b> öffnet die Symbole dieser Spalte; tippe ein paar Buchstaben, um zu filtern („gra“ ergibt „Graben“). Die Spalte F
               nimmt auch die Größe des Objekts an („2 m“, „3 × 4“).</li>
             <li><b>Mit der Tastatur</b>, sobald das Blatt gewählt ist: ↑ ↓ wechseln die Zeile, ← → das Feld, Eingabe oder ein Buchstabe öffnet die Symbole, Entf leert das Feld.</li>
-            <li>Ein Klick auf das Feld des <b>Codes</b> ändert ihn; auf den <b>Titel</b> ändert er den Titel der Veranstaltung; auf den <b>Kopf</b> (Länge, Steigung)
+            <li>Ein Klick auf das Feld des <b>Codes</b> ändert ihn; auf den <b>Titel</b> ändert er den Titel der Bahnlegung; auf den <b>Kopf</b> (Länge, Steigung)
               öffnet er die Eigenschaften der Bahn.</li>
             <li>Die Zeile des <b>Ziels</b> (und die der Pflichtdurchgänge und der Kartenausgabe) gibt die Markierung bis zum Ziel an: Ein Klick wählt ihre Form.</li>
             <li>Eine <b>Textzeile</b> vor oder nach einem Posten (die Registerkarte Posten › Postenbeschreibung, oder der Rechtsklick auf den Posten) fügt eine Anweisung hinzu („Durch das Dorf“).</li>
@@ -1259,9 +1259,9 @@ export function build(X) {
             eine Senke, ein Gebäude, eine Wegverzweigung. Setze den Posten mit <b>Ziehen</b>: Die Ziehrichtung sagt, auf welcher Seite des Objekts die Flagge
             steht (Spalte G). ${W("desc-table")} zeigt die Zuordnung zwischen den Kartensymbolen und den Beschreibungsobjekten, für deine Karte anzupassen, und
             füllt die Posten aus, die noch keine Postenbeschreibung haben. Höhenlinien haben keine Zuordnung: Rinne oder Nase, die Linie ist dieselbe.</p>
-          <p><b>ISCD 2024</b> ist die Norm neuer Veranstaltungen: Sie bringt die Eisenbahn oder Straßenbahn und das Wenden der Karte (Rechtsklick auf einen
+          <p><b>ISCD 2024</b> ist die Norm neuer Bahnlegungen: Sie bringt die Eisenbahn oder Straßenbahn und das Wenden der Karte (Rechtsklick auf einen
             Posten der Bahn: Die doppelseitige Karte wird dort gewendet), erlaubt einen Startcode in Spalte B („S1“, „S2“) und verlangt Felder von 5 bis 7 mm,
-            was die Veranstaltungsprüfung kontrolliert. Auf der Kartenseite regeln die Normen für Ski (ISSkiOM 2019) und MTB (ISMTBOM 2022) die Größe von Kreisen, Start, Ziel und Linien.</p>
+            was die Prüfung der Bahnlegung kontrolliert. Auf der Kartenseite regeln die Normen für Ski (ISSkiOM 2019) und MTB (ISMTBOM 2022) die Größe von Kreisen, Start, Ziel und Linien.</p>
         </section>`,
       speciaux: () => html`
         <section class="mx-slide" id="tr-speciaux">
@@ -1278,7 +1278,7 @@ export function build(X) {
           </div>
           <p>Ein Objekt erscheint auf allen Bahnen oder nur auf den gewählten (die Registerkarte Objekt › Bahnen, oder der Rechtsklick). Seine Eckpunkte lassen sich
             ziehen; die Registerkarte Objekt (oder der Rechtsklick) fügt einen Eckpunkt hinzu oder entfernt ihn. Die <b>weiße Abdeckung</b> löscht ein Stück Karte unter der Bahn (eine
-            veraltete Legende, ein zu verbergendes Detail). Ein Sperrgebiet, das eine Teilstrecke durchquert, meldet die Veranstaltungsprüfung.</p>
+            veraltete Legende, ein zu verbergendes Detail). Ein Sperrgebiet, das eine Teilstrecke durchquert, meldet die Prüfung der Bahnlegung.</p>
         </section>`,
       sorties: () => html`
         <section class="mx-slide" id="tr-sorties">
@@ -1303,9 +1303,9 @@ export function build(X) {
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("globe", 18)} GPS und Online-Karten</h3><p>GPX der Posten, KML der Bahnen, Bilder der
               Bahnen (PNG, JPEG, GIF) mit ihrem World-File, RouteGadget-Dateien: Dafür braucht es eine georeferenzierte Karte.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("layers", 18)} OCAD und Mapper</h3><p>Jede Bahn als OCAD-Karte (9 bis 12, 2018) oder Mapper-Karte, in
-              Bahnsymbolen, mit der Karte der Veranstaltung als Hintergrund: um die Bahn mit diesen Programmen fertigzustellen oder zu drucken.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut und Purple Pen</h3><p>Die Ozimut-Datei (.ozmt) bewahrt die ganze Veranstaltung und, wenn du willst,
-              ihre Karte in einer einzigen Datei: eine Kopie, ein Archiv, die Veranstaltung für einen anderen Verein; sie wird über „Veranstaltung importieren“ wieder geöffnet. Die
+              Bahnsymbolen, mit der Karte der Bahnlegung als Hintergrund: um die Bahn mit diesen Programmen fertigzustellen oder zu drucken.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut und Purple Pen</h3><p>Die Ozimut-Datei (.ozmt) bewahrt die ganze Bahnlegung und, wenn du willst,
+              ihre Karte in einer einzigen Datei: eine Kopie, ein Archiv, die Bahnlegung für einen anderen Verein; sie wird über „Bahnlegung importieren“ wieder geöffnet. Die
               .ppen-Datei öffnet sich in Purple Pen neben der Karte; sie bewahrt alles außer dem, was Purple Pen nicht kennt (zum Beispiel die Routen).</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("table", 18)} Tabellen</h3><p>Die Berichte als CSV (Trennzeichen „;“), für eine Tabellenkalkulation.</p></div>
           </div>
@@ -1324,20 +1324,20 @@ export function build(X) {
           <p><b>Bereits gedruckte Karten überdrucken</b>: der Druckerversatz, ein feiner Maßstab (99 bis 101 % gleichen den Papierverzug aus) und der
             Spiegeldruck, im PDF der Bahnen.</p>
           <p><b>QR-Code</b>: Unter den Sonderobjekten führt ein QR-Code auf der Karte den Läufer zu den Ergebnissen, den Startzeiten oder den Analysen der
-            Veranstaltung auf Ozimut oder zu einer Adresse deiner Wahl. <b>Garmin-Karte</b>: ${W("export-garmin")} zerlegt die Karte, allein oder mit einer Bahn,
+            Bahnlegung auf Ozimut oder zu einer Adresse deiner Wahl. <b>Garmin-Karte</b>: ${W("export-garmin")} zerlegt die Karte, allein oder mit einer Bahn,
             in Kacheln von höchstens 1024 × 1024 Pixeln, für Garmin-Uhren und -GPS-Geräte.</p>
         </section>`,
       verifier: () => html`
         <section class="mx-slide" id="tr-verifier">
           <p class="mx-kicker">${K}</p>
           <h2>Prüfen</h2>
-          <p>Die Registerkarte Prüfen liefert für die ganze Veranstaltung:</p>
+          <p>Die Registerkarte Prüfen liefert für die ganze Bahnlegung:</p>
           <ul class="mx-list">
             <li><b>Bahnübersicht</b>: Länge, Steigung, Anzahl der Posten;</li>
             <li><b>Längen der Teilstrecken</b>, Bahn für Bahn;</li>
             <li><b>Querverweise</b>: welche Bahnen welchen Posten anlaufen;</li>
             <li><b>Belastung der Posten und Teilstrecken</b>: die Zahl der an jedem Posten erwarteten Teilnehmer, um dort, wo es nötig ist, mehrere Stationen aufzustellen;</li>
-            <li><b>Veranstaltungsprüfung</b>: ungenutzte Posten, unvollständige Postenbeschreibungen, Codes unter 31 oder verkehrt herum lesbar, Posten zu nah
+            <li><b>Prüfung der Bahnlegung</b>: ungenutzte Posten, unvollständige Postenbeschreibungen, Codes unter 31 oder verkehrt herum lesbar, Posten zu nah
               beieinander (mindestens 30 m zwischen zwei Posten im Wald, 15 m im Sprint, und deutlich unterschiedliche Objekte unter 60 m, 30 m im Sprint), Teilstrecken, die
               ein Sperrgebiet oder eine unpassierbare Grenze durchqueren oder durch den Kreis eines anderen Postens führen, Doglegs, zu kurze Teilstrecken, Bahnen, die vom selben Start zum selben ersten Posten oder in fast dieselbe Richtung führen.</li>
           </ul>
@@ -1348,7 +1348,7 @@ export function build(X) {
           <p>${W("rep-climb")} gibt die Steigung jeder Bahn aus dem Höhenmodell an — zwischen den Posten, entlang der Teilstrecken oder entlang der Routen (Kapitel „Hintergründe und Relief“); hake die Bahnen an, um sie in ihre Eigenschaften zu übernehmen. ${W("rep-times")} gibt für jede Bahn die erwartete Siegerzeit an, nach den Ergebnissen der letzten beiden
             Saisons, und die Länge, die eine angestrebte Zeit ergibt (Kapitel „Die Berechnungen“).</p>
           <p>Die Belastung ergibt sich aus der Teilnehmerzahl jeder Bahn: ${W("load")} übernimmt sie aus den offiziellen Anmeldungen, wenn der Lauf dort aufgeführt ist.</p>
-          <p>Die Veranstaltungsprüfung meldet außerdem: eine Bahn ohne Start, ohne Ziel oder ohne Steigung; zwei identische Bahnen; im Sprint Posten mit weniger als 25 m
+          <p>Die Prüfung der Bahnlegung meldet außerdem: eine Bahn ohne Start, ohne Ziel oder ohne Steigung; zwei identische Bahnen; im Sprint Posten mit weniger als 25 m
             Luftlinie, auf der Laufroute zu prüfen; in beiden Richtungen gelaufene Teilstrecken; eine Postenbeschreibung ohne Spalte D oder zwei Objekte (D und
             E) ohne Kreuzung oder Verzweigung, die sagt, wie sie sich treffen; eine zweimal eingetragene Nummer einer Stempeleinheit oder eine, die dem Code
             eines anderen Postens gleicht; Felder der Postenbeschreibung außerhalb der 5 bis 7 mm der Norm. Die Routen, ihr Bericht und das Profil: Kapitel „Die Routen“.</p>
@@ -1375,7 +1375,7 @@ export function build(X) {
             folgen: die Sprintregel, nach der die Länge der Idealroute angegeben wird. Sie hält sich danach selbst aktuell. ${W("rep-routes")} gibt alles als
             Text aus — jede Teilstrecke mit ihren Routen, jede Bahn mit ihrem Zuschlag —, zum Drucken oder als CSV, und überträgt alle Bahnen auf einmal.</p>
           <h3>Einstellungen</h3>
-          <p>Die Einstellungen (der Regler-Knopf des Panels) gelten für die Veranstaltung und werden vom Team geteilt: das Standardtempo, die Zahl der
+          <p>Die Einstellungen (der Regler-Knopf des Panels) gelten für die Bahnlegung und werden vom Team geteilt: das Standardtempo, die Zahl der
             Varianten, was ein Meter Steigung wert ist, die Vorsicht abseits von Leitlinien, die Zeit für das Überqueren einer Böschung oder eines Zauns und
             das Tempo jedes Geländes in % des gut belaufbaren Walds. Auf einer OCAD- oder Mapper-Karte geht ${W("route-table")} weiter: Symbol für Symbol, was
             es für die Berechnung bedeutet — seine Art (Weg, Grün, unpassierbar, ignoriert…) und sein Tempo —, mit Zurücksetzen auf die Werte von Ozimut. Eine
@@ -1395,7 +1395,7 @@ export function build(X) {
               („Posten 34 um 40 m verschoben“), und sie wieder öffnen.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("phone", 18)} Geländemodus</h3><p>Auf dem Telefon die georeferenzierte Karte mit deiner GPS-Position, der
               nächste Posten, seine Entfernung und seine Richtung; jeder Posten als gesetzt, geprüft, eingesammelt oder mit Problem vermerkt, mit einem Foto.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Offline</h3><p>${W("offline")} behält die Veranstaltung auf dem Gerät:
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Offline</h3><p>${W("offline")} behält die Bahnlegung auf dem Gerät:
               Sie öffnet sich ohne Netz, und die Änderungen werden gesendet, sobald das Netz zurück ist.</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("box", 18)} Einsammeln</h3><p>${W("rep-pickup")}: ab wann jeder Posten
               eingesammelt werden kann, und die Reihenfolge jedes Einsammlers.</p></div>
@@ -1405,7 +1405,7 @@ export function build(X) {
           <p>Die Postenrunde beginnt am Start, an einem Posten oder am günstigsten, und endet im Ziel, am Ausgangspunkt oder irgendwo; sie rechnet
             mit dem gewählten Tempo und der Zeit an jedem Posten. Die Karte wird gelesen wie für die berechneten Routen der Analysen (eine OCAD- oder
             Mapper-Karte über ihre Symbole, jede andere über ihre Farben), die Sperrgebiete und Begrenzungen des Bahnlegers sind geschlossen, das Relief
-            zählt, wenn die Karte georeferenziert ist; die Reihenfolge ist die schnellste gefundene (exakt bis 10 Posten). „Bahn erstellen“ macht daraus eine Bahn der Veranstaltung, ihre Posten in der Reihenfolge der Runde (eine Testbahn, nicht in den
+            zählt, wenn die Karte georeferenziert ist; die Reihenfolge ist die schnellste gefundene (exakt bis 10 Posten). „Bahn erstellen“ macht daraus eine Bahn der Bahnlegung, ihre Posten in der Reihenfolge der Runde (eine Testbahn, nicht in den
             Berichten): Das Feld druckt dann ihre Karte, ihre Postenbeschreibung und ihre Kontrollkarte.</p>
           <p>Außerdem: ${W("import-course")} übernimmt die Posten einer gedruckten Bahn (ein PDF oder ein Foto eines vergangenen Laufs), danach zu prüfen;
             ${W("view-others")} zeigt andere Bahnen blass an, um Kreuzungen und zu nahe Posten zu vermeiden.</p>
@@ -1423,11 +1423,11 @@ export function build(X) {
             Bahnleger:</p>
           <ul class="mx-list">
             <li><b>die Bahnen in die Analyse übertragen</b> (${W("publish")}): Jede Bahn kommt dort mit ihrer Karte und ihrer Kalibrierung an, die Läufer müssen nur noch
-              ihren GPS-Track hochladen. Dasselbe Fenster stellt die ganze Analyse ein: ihren Namen (der vom Namen der Veranstaltung abweichen kann), ihr Datum, wer sie
+              ihren GPS-Track hochladen. Dasselbe Fenster stellt die ganze Analyse ein: ihren Namen (der vom Namen der Bahnlegung abweichen kann), ihr Datum, wer sie
               öffnet (alle Konten, mit oder ohne Besucher, der Verein, ein Passwort), die für die Läufer aktivierten Aktionen; dann „Veröffentlichen“ oder „Als Entwurf
               speichern“ (nur ihre Veranstalter sehen sie). Ein Fenster zeigt den Fortschritt — jede Bahn wird auf ihre Karte gedruckt und gesendet — und öffnet danach
               die Analyse mit einem Klick, ebenso ihre Verwaltungsseite (Reiter „Analyse“ der Veranstaltung, in Orga, wo alles änderbar bleibt). Eine neue Veröffentlichung legt eine weitere
-              Analyse an oder aktualisiert, nach Wahl, eine der aus der Veranstaltung schon veröffentlichten (ihre Bahnen und Einstellungen ersetzt, die geteilten Tracks
+              Analyse an oder aktualisiert, nach Wahl, eine der aus der Bahnlegung schon veröffentlichten (ihre Bahnen und Einstellungen ersetzt, die geteilten Tracks
               bleiben); ein Wettkampf hat nur eine Analyse;</li>
             <li><b>die Bahnen an „Ergebnisse“ senden</b> (${W("send-results")}): eine Ergänzung der Ergebnisse, keine Ergebnisse. Die Ergebnisdatei, die die
               Zeitnahme-Software (MeOS, OE…) als IOF XML exportiert, enthält bereits Länge, Steigung und Posten jeder Bahn: mit ihr bringt diese Übertragung nichts.
@@ -1435,7 +1435,7 @@ export function build(X) {
               Angaben fehlen. Die Bahnen der Bahnlegung (als IOF XML) werden dann den Bahnen der Ergebnisse über ihren Namen („Bahn A“ = „A“) oder ihre Posten zugeordnet,
               und nur fehlende Werte werden ergänzt, nie Zeiten oder Plätze: Die Ergebnisseite des Laufs zeigt Länge und Steigung, „Arena › Analyse“ benennt die Posten
               mit ihren Codes, und die Steigung vergangener Läufe fließt in die Schätzung der Siegerzeiten künftiger Bahnen ein. Nötig sind eine mit einem Wettkampf
-              verknüpfte Veranstaltung, die Mitgliedschaft im ausrichtenden Verein und die Zustimmung zur Veröffentlichung; vor dem Tag nach dem Lauf erscheint nichts,
+              verknüpfte Bahnlegung, die Mitgliedschaft im ausrichtenden Verein und die Zustimmung zur Veröffentlichung; vor dem Tag nach dem Lauf erscheint nichts,
               und eine neue Übertragung ersetzt die vorige;</li>
             <li>die <b>Bilanz</b> lesen (${W("rep-after")}): für jede Teilstrecke die Bestzeit und die Medianzeit, der Anteil der Läufer, die sich dort
               verlaufen haben, die Fehlstempel (eine Station zu prüfen?) und die gewählten <b>Routen</b>, nach den in der Analyse geteilten Tracks.</li>
@@ -1463,7 +1463,7 @@ export function build(X) {
           <h3 class="tr-doc-mh">${ic("file", 20)}<span>Das Menü Datei</span></h3>
           ${TRD.BACKSTAGE.map((sec) => html`<h4 class="tr-doc-gh">${sec.label}</h4><dl class="tr-doc-menu">${
             sec.act ? html`<dt>${raw(TR.actIcon(sec.act, 16))}<span>${sec.label}</span></dt><dd>${MENU_HELP[sec.act] || ""}</dd>`
-              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Informationen</span></dt><dd>Die Veranstaltung: ihre Karte, ihre Bahnen, deine Rolle, die Verschlüsselung; ihre Eigenschaften, ihr Team.</dd>`
+              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Informationen</span></dt><dd>Die Bahnlegung: ihre Karte, ihre Bahnen, deine Rolle, die Verschlüsselung; ihre Eigenschaften, ihr Team.</dd>`
                 : sec.id === "options" ? html`<dt>${ic("sliders", 16)}<span>Optionen</span></dt><dd>Das vollständige Menüband, auf einer Zeile oder nur seine Registerkarten; die Symbolleiste für den Schnellzugriff; mehrere Dateien.</dd>`
                   : [...(sec.items || []), ...(sec.groups || []).flatMap((x) => x[1])].map(([act, l, d]) => html`<dt>${raw(TR.actIcon(act, 16))}<span>${l}</span></dt><dd>${d}</dd>`)}</dl>`)}
         </section>`;
@@ -1481,7 +1481,7 @@ export function build(X) {
           <p>${W("import-courses")} übernimmt die Posten, die Bahnen, die Kategorien und die Staffelteams aus einem IOF XML (3.0 oder
             2.0.3), exportiert aus Condes, OCAD, Purple Pen oder einer Zeitmessungssoftware, oder die Bahnen einer OCAD-Karte, die
             mit dessen Bahnlegungsmodul vorbereitet wurde (geprüft an einer Datei aus OCAD 2018: Posten, Postenbeschreibungen, Start, Bahnen). Ein IOF XML,
-            mit seiner Karte unter „Veranstaltung importieren“ abgelegt, erstellt die Veranstaltung. Die Varianten kommen als eigene Bahnen an.</p>
+            mit seiner Karte unter „Bahnlegung importieren“ abgelegt, erstellt die Bahnlegung. Die Varianten kommen als eigene Bahnen an.</p>
           <h3>Die Kategorien</h3>
           <p>${W("classes")}: jede Kategorie, ihre Bahn und ihre erwarteten Teilnehmer. Die Liste der Kategorien einer Bahn und ihre
             Teilnehmer ergeben sich daraus, und mit ihnen die Belastung der Posten.</p>
@@ -1505,7 +1505,7 @@ export function build(X) {
           <p>Die Eigenschaften eines Postens fügen seine weiteren Stationen hinzu, eine Sperre (er bewegt sich beim Ziehen nicht mehr) und, beim Trail-O, seine
             Postenflaggen („A–E“, in Spalte B) und seine richtige Antwort. Ein Feld der Postenbeschreibung kann ein zweites Symbol tragen (beim Wählen
             „2. Symbol“ ankreuzen); ${W("my-symbols")} fügt eigene Symbole hinzu, aus SVG-Zeichnungen gewonnen; die Eigenschaften der
-            Veranstaltung setzen ihr Datum hinter den Titel.</p>
+            Bahnlegung setzen ihr Datum hinter den Titel.</p>
           <h3>Prüfen und messen</h3>
           <p>${W("view-angles")} zeigt den Richtungswechsel an jedem Posten (rot über 120°), ${W("view-nearest")} kreist zu nahe
             Posten ein; ${W("rep-controls")} gibt jeden Posten mit seinen Stationen und dem nächstgelegenen Posten an, ${W("trail-answer")} die
@@ -1527,7 +1527,7 @@ export function build(X) {
             jeder Variante als eigener Bahn, und ein Paket für die Importseite von Livelox (das direkte Senden an Livelox erfordert eine Vereinbarung mit
             Livelox).</p>
           <h3>Karten</h3>
-          <p>${W("maps")}: weitere Karten in der Veranstaltung, auf die erste ausgerichtet (über ihre Georeferenzierungen, denselben Rahmen oder zwei
+          <p>${W("maps")}: weitere Karten in der Bahnlegung, auf die erste ausgerichtet (über ihre Georeferenzierungen, denselben Rahmen oder zwei
             Punkte auf jeder), und die Karte jedes Teils einer Bahn. ${W("map-templates")} zeigt die Hintergrundkarten einer OCAD-Karte, die man ihr gibt. ${W("field-states")} benennt die Zustände der
             Posten im Feldmodus.</p>
         </section>`,

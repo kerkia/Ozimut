@@ -828,15 +828,15 @@ export function build(X) {
     ];
     // what each menu entry does (the menus come from tracer/icons.js, as in the editor)
     const MENU_HELP = {
-      "start-new": "Créer un autre événement, sur sa carte (le premier des trois choix qu'offre la page à son ouverture).",
-      "start-open": "Ouvrir un autre de vos événements (ceux que vous avez créés et ceux dont l'équipe vous compte).",
-      "start-import": "Un événement pris dans un fichier Ozimut (.ozmt, qui contient sa carte) ou Purple Pen (.ppen, avec sa carte) : un nouvel événement, à côté de celui-ci.",
+      "start-new": "Créer un autre tracé, sur sa carte (le premier des trois choix qu'offre la page à son ouverture).",
+      "start-open": "Ouvrir un autre de vos tracés (ceux que vous avez créés et ceux dont l'équipe vous compte).",
+      "start-import": "Un tracé pris dans un fichier Ozimut (.ozmt, qui contient sa carte) ou Purple Pen (.ppen, avec sa carte) : un nouveau tracé, à côté de celui-ci.",
       save: "Enregistre tout de suite ; l'enregistrement se fait aussi tout seul, quelques secondes après chaque changement.",
       "version-save": "Garde l'état actuel sous un nom, pour y revenir plus tard.",
       versions: "La liste des versions (une version est aussi gardée toutes les 30 minutes de travail) : voir ce qui a changé, en rouvrir une.",
-      "export-ocn": "Tout l'événement en un seul fichier Ozimut (.ozmt), sa carte comprise si on le veut : une copie, une archive, ou l'événement pour un autre club ; il se rouvre par « Importer un événement ».",
-      "export-ppen": "Le fichier de l'événement pour Purple Pen, à mettre à côté de la carte.",
-      "import-ppen": "Remplace les circuits de l'événement par ceux d'un fichier Purple Pen ; la carte reste celle de l'événement.",
+      "export-ocn": "Tout le tracé en un seul fichier Ozimut (.ozmt), sa carte comprise si on le veut : une copie, une archive, ou le tracé pour un autre club ; il se rouvre par « Importer un tracé ».",
+      "export-ppen": "Le fichier du tracé pour Purple Pen, à mettre à côté de la carte.",
+      "import-ppen": "Remplace les circuits du tracé par ceux d'un fichier Purple Pen ; la carte reste celle du tracé.",
       "pdf-courses": "Les cartes des circuits à imprimer.", "pdf-descriptions": "Les définitions seules, plusieurs par page.",
       "pdf-punch": "Les cartons de contrôle, avec une case par poste.",
       "export-iof3": "Les circuits pour les logiciels de chronométrage : postes, ordre, longueurs, et les équipes des relais.",
@@ -848,7 +848,7 @@ export function build(X) {
       publish: "Après la course : les circuits dans l'analyse, où les coureurs déposent leurs traces GPS.",
       "send-results": "À partir du jour de la course : longueurs, dénivelés et postes de chaque circuit envoyés aux résultats du site.",
       "map-change": "Une autre carte (une version corrigée, un meilleur scan, le fichier OCAD) : les postes gardent leur place.",
-      offline: "Garder l'événement sur cet appareil pour l'ouvrir sans réseau.",
+      offline: "Garder le tracé sur cet appareil pour l'ouvrir sans réseau.",
       "event-props": "Le titre, l'échelle de la carte (et la résolution d'une image), l'échelle d'impression de « Tous les postes », la langue des définitions en texte, des notes.",
       appearance: "La taille des cercles, l'épaisseur des traits, la police et la taille des numéros, le violet et sa façon de se poser sur la carte.",
       standards: "La norme des définitions (IOF 2004 ou 2018/2024) et celle de la carte (ISOM 2017, ISSprOM 2019, ISOM 2000), qui fixe la taille des symboles.",
@@ -859,7 +859,7 @@ export function build(X) {
       "custom-text": "Changer le texte que les définitions en texte donnent à un symbole.", punch: "Le dessin de la pince de chaque poste, pour vérifier les cartons.",
       load: "Le nombre de concurrents de chaque circuit (repris des inscriptions officielles quand il y en a), pour la charge des postes.",
       georef: "Situer la carte sur la Terre : des points cliqués, un fichier de calage, un KMZ.", team: "Les membres de l'équipe et leur rôle.",
-      encryption: "Chiffrer l'événement avec une phrase de passe de l'équipe.",
+      encryption: "Chiffrer le tracé avec une phrase de passe de l'équipe.",
       "course-new": "Un nouveau circuit (aussi : le « + » au bout des onglets).",
       "course-props": "Le nom, le type (normal, au score ou par intervalles), les catégories, le dénivelé, la longueur, l'échelle d'impression, les définitions, la numérotation, les concurrents attendus.",
       "course-dup": "Une copie du circuit, pour en dériver un autre.", "course-delete": "Supprimer le circuit ; ses postes restent dans « Tous les postes ».",
@@ -907,7 +907,7 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="L'écran du tracé, ses zones numérotées">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${icon("folder", 13, 11, 0.55)}${txt(32, 22, "Événements", 'style="fill:var(--ink)"')}
+        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Événement", 'style="fill:var(--ink)"')}
         <text x="112" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Entraînement</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BÊTA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
@@ -953,10 +953,10 @@ export function build(X) {
           <h2>Tracer les circuits dans le navigateur</h2>
           <p class="mx-lead">Le tracé, qui s'ouvre depuis l'onglet « Tracé » d'un événement dans Orga, sert à préparer les circuits d'une course ou d'un entraînement, de la carte vierge aux cartes imprimées :
             placer les postes, composer les circuits, remplir les définitions, vérifier, imprimer, préparer les fichiers du chronométrage. Rien à installer :
-            tout se passe dans le navigateur, et l'événement est enregistré sur le site.</p>
+            tout se passe dans le navigateur, et le tracé est enregistré sur le site.</p>
           <p>Il reprend les règles de traçage et le format de fichier de <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,
-            le logiciel libre de traçage de Peter Golde, que beaucoup de clubs connaissent : un événement passe de l'un à l'autre, dans les deux sens. Il a aussi son
-            propre fichier, le fichier Ozimut (.ozmt), qui garde tout l'événement et sa carte en un seul fichier. On n'a pas besoin de connaître Purple Pen pour s'en
+            le logiciel libre de traçage de Peter Golde, que beaucoup de clubs connaissent : un tracé passe de l'un à l'autre, dans les deux sens. Il a aussi son
+            propre fichier, le fichier Ozimut (.ozmt), qui garde tout le tracé et sa carte en un seul fichier. On n'a pas besoin de connaître Purple Pen pour s'en
             servir : ce guide explique tout.</p>
           <div class="mx-callout"><b>Version bêta.</b> Le tracé vient d'être réalisé et n'a encore été que peu testé : essayez-le, et signalez-nous ce qui ne va
             pas par la page « Nous écrire » (le menu de votre nom). Il n'est pas encore conseillé pour préparer une vraie compétition ; il convient très bien aux cartes
@@ -973,16 +973,16 @@ export function build(X) {
           <h3>Les trois choix</h3>
           <p>Depuis l'onglet « Tracé » d'un événement, la page « Tracer » s'ouvre directement sur son tracé. Ouverte autrement (un lien, une invitation), elle montre tout de suite l'écran du tracé, vide, et par-dessus trois choix :</p>
           <ul class="mx-list">
-            <li><b>Nouvel événement</b> : tracer les circuits d'une compétition de votre club ou d'un entraînement. Il faut la carte.</li>
-            <li><b>Importer un événement</b> : reprendre un événement préparé ailleurs, sur un autre compte, dans un autre club dans Purple Pen ou dans OCAD. Il faut un fichier
+            <li><b>Nouveau tracé</b> : tracer les circuits d'une compétition de votre club ou d'un entraînement. Il faut la carte.</li>
+            <li><b>Importer un tracé</b> : reprendre un tracé préparé ailleurs, sur un autre compte, dans un autre club dans Purple Pen ou dans OCAD. Il faut un fichier
               Ozimut (.ozmt), qui contient déjà la carte, un fichier Purple Pen (.ppen) et le fichier de sa carte, ou le fichier OCAD des circuits et celui de sa carte.</li>
-            <li><b>Ouvrir un événement</b> : un de ceux que vous avez créés ou dont l'équipe vous compte, dans la liste.</li>
+            <li><b>Ouvrir un tracé</b> : un de ceux que vous avez créés ou dont l'équipe vous compte, dans la liste.</li>
           </ul>
-          <p>Des fichiers déposés sur cet écran choisissent pour vous : une carte seule commence un nouvel événement, un .ozmt, un .ppen ou un fichier OCAD qui contient des circuits un import. Le bouton
-            « Événements », en haut à gauche, et le menu Fichier (Nouveau, Ouvrir, Importer) ramènent ces trois choix à tout moment ; Échap les ferme. Un lien qui nomme un événement l'ouvre
+          <p>Des fichiers déposés sur cet écran choisissent pour vous : une carte seule commence un nouveau tracé, un .ozmt, un .ppen ou un fichier OCAD qui contient des circuits un import. Le menu
+            Fichier (Nouveau, Ouvrir, Importer) ramène ces trois choix à tout moment ; Échap les ferme. Un lien qui nomme un tracé l'ouvre
             directement.</p>
-          <h3>Créer un événement</h3>
-          <p>« Nouvel événement » demande :</p>
+          <h3>Créer un tracé</h3>
+          <p>« Nouveau tracé » demande :</p>
           <ul class="mx-list">
             <li><b>Une compétition ou un entraînement.</b> Une compétition se choisit dans la liste des courses à venir et des 60 derniers jours organisées par votre
               club (le club de votre dernière course) : seuls ses membres la créent. Un entraînement, n'importe qui le crée, avec un titre et une date.</li>
@@ -990,7 +990,7 @@ export function build(X) {
             <li><b>L'échelle de la carte</b> (lue dans le fichier OCAD ou Mapper) et sa <b>norme</b> : forêt (ISOM 2017) ou sprint (ISSprOM 2019), qui fixe la taille
               des cercles et des numéros.</li>
           </ul>
-          <p>« Importer un événement » demande les mêmes renseignements (compétition ou entraînement) et le fichier : un fichier Ozimut (.ozmt) se rouvre tel qu'il a
+          <p>« Importer un tracé » demande les mêmes renseignements (compétition ou entraînement) et le fichier : un fichier Ozimut (.ozmt) se rouvre tel qu'il a
             été enregistré, avec sa carte (un fichier enregistré plus tôt en .ocnt s'ouvre de même) ; un fichier Purple Pen (.ppen)
             avec sa carte ; un fichier OCAD préparé avec son module de traçage, avec sa carte : le fichier OCAD qu'il affiche dessous, que
             la boîte nomme (inutile quand carte et circuits sont dans un même fichier). Ses postes, leurs définitions et ses circuits sont
@@ -1007,7 +1007,7 @@ export function build(X) {
               garde que des données illisibles. Perdue, elle ne se retrouve pas : exportez d'abord un fichier Ozimut (${W("export-ocn")}), qui, lui,
               n'est pas chiffré.</p></div>
           </div>
-          <p class="tr-steps-doc">Un événement encore vide affiche <b>« Premiers pas »</b> dans le panneau de gauche : poser le départ, les postes et l'arrivée, créer un circuit, cliquer ses postes dans l'ordre, puis vérifier et imprimer — chaque étape avec le bouton qui la fait, cochée une fois faite. La croix le masque.</p>
+          <p class="tr-steps-doc">Un tracé encore vide affiche <b>« Premiers pas »</b> dans le panneau de gauche : poser le départ, les postes et l'arrivée, créer un circuit, cliquer ses postes dans l'ordre, puis vérifier et imprimer — chaque étape avec le bouton qui la fait, cochée une fois faite. La croix le masque.</p>
         </section>`,
       carte: () => html`
         <section class="mx-slide" id="tr-carte">
@@ -1066,14 +1066,14 @@ export function build(X) {
             <li><b>Les cartes et photos aériennes nationales</b> là où Ozimut les connaît : France, Suisse, États-Unis, Nouvelle-Zélande.</li>
             <li>En France, <b>le LiDAR HD de l'IGN</b> : le sol nu ombré (talus, fossés, anciens chemins, plateformes), la hauteur de la végétation (coupes,
               jeunes plantations, clairières) et la nature des points (sol, végétation, bâti).</li>
-            <li><b>L'ombrage et les pentes</b> du modèle d'altitude de l'événement, partout.</li>
+            <li><b>L'ombrage et les pentes</b> du modèle d'altitude du tracé, partout.</li>
           </ul>
           <p>Chaque fond a sa case et son opacité ; la dernière ligne règle l'intensité de la carte elle-même, pour voir à travers. Le choix est gardé pour
-            l'événement, sur cet appareil. Les fonds ne s'impriment pas — sauf celui choisi comme « fond imprimé » dans la zone d'impression.</p>
+            le tracé, sur cet appareil. Les fonds ne s'impriment pas — sauf celui choisi comme « fond imprimé » dans la zone d'impression.</p>
           <h3>Le modèle d'altitude</h3>
-          <p>Le dénivelé, le profil, les itinéraires, l'ombrage et la vue 3D lisent les mêmes altitudes : le modèle d'altitude de l'événement (${W("dem")}).
+          <p>Le dénivelé, le profil, les itinéraires, l'ombrage et la vue 3D lisent les mêmes altitudes : le modèle d'altitude du tracé (${W("dem")}).
             Ozimut le charge de lui-même à la première demande — le RGE ALTI de l'IGN en France, les modèles nationaux en Suisse, aux États-Unis, au Canada et
-            en Nouvelle-Zélande, le relief mondial ailleurs — puis le garde avec l'événement : toute l'équipe lit les mêmes altitudes, même hors ligne, et le
+            en Nouvelle-Zélande, le relief mondial ailleurs — puis le garde avec le tracé : toute l'équipe lit les mêmes altitudes, même hors ligne, et le
             fichier Ozimut (.ozmt) les emporte. Vous avez mieux ? « Utiliser mon fichier » prend un GeoTIFF ou une grille ASCII : un MNT du LiDAR à 1 m, par exemple.</p>
           <p>${W("rep-climb")} donne le dénivelé de chaque circuit de trois façons : <b>entre les postes</b> (la somme des montées nettes d'un poste au suivant),
             <b>le long des interpostes</b> (toutes les montées de la ligne droite) et <b>le long des itinéraires</b> (la règle de l'IOF : la montée de
@@ -1087,8 +1087,8 @@ export function build(X) {
           <p>Un clic droit sur la carte, puis « Voir ici sur… », ouvre l'endroit cliqué dans OpenStreetMap, Google Maps et Street View, le Géoportail et
             « Remonter le temps » de l'IGN en France, la carte nationale en Suisse, Mapy.cz ou Mapillary, ou copie ses coordonnées.</p>
           <h3>Sans carte : tracer sur OpenStreetMap</h3>
-          <p>Pour un parc, un quartier ou une cour d'école sans carte d'orientation, « Nouvel événement » propose « Pas de carte ? Tracer sur OpenStreetMap » :
-            donnez le centre (ses coordonnées, ou « Ma position »), la feuille et l'échelle. L'événement s'ouvre sur OpenStreetMap, géoréférencé ; le fond
+          <p>Pour un parc, un quartier ou une cour d'école sans carte d'orientation, « Nouveau tracé » propose « Pas de carte ? Tracer sur OpenStreetMap » :
+            donnez le centre (ses coordonnées, ou « Ma position »), la feuille et l'échelle. Le tracé s'ouvre sur OpenStreetMap, géoréférencé ; le fond
             s'imprime sous les circuits, avec son crédit. Le calcul des itinéraires, qui lit une carte d'orientation, n'y est pas disponible : dessinez-les à la main.</p>
         </section>`,
       ecran: () => html`
@@ -1097,9 +1097,9 @@ export function build(X) {
           <h2>L'écran</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>La barre du haut</b>« Événements » ramène les trois choix (ouvrir un autre événement, en créer ou en importer un) ; le titre ;
-              la barre d'accès rapide : annuler, rétablir, le PDF du circuit en cours, le contrôle de l'événement, les propriétés du circuit. À droite, la recherche d'une commande, l'état de l'enregistrement, ▭ (l'affichage du
-              ruban), ⤢ (toute la fenêtre) et ↗ (un onglet à part).</div>
+            <div class="mx-step"><b>La barre du haut</b>« ‹ Événement » ramène à la page de l'événement dans Orga, sur son onglet « Tracé » ; le titre ;
+              la barre d'accès rapide : annuler, rétablir, le PDF du circuit en cours, le contrôle du tracé, les propriétés du circuit. À droite, la recherche d'une commande, l'état de l'enregistrement, ▭ (l'affichage du
+              ruban), ⤢ (toute la fenêtre, où le tracé s'ouvre, le ruban complet) et ↗ (un onglet à part).</div>
             <div class="mx-step"><b>Les onglets du ruban</b>Fichier, puis un onglet par étape du travail : Tracer, Circuits, Carte, Vérifier, Imprimer, Équipe et
               course. Un chiffre sur Vérifier : les problèmes trouvés ; sur Équipe et course : les commentaires encore ouverts.</div>
             <div class="mx-step"><b>Le ruban</b>Les commandes de l'onglet, par groupes : de grands boutons pour les plus courantes, de petits empilés par trois, des
@@ -1117,7 +1117,7 @@ export function build(X) {
           <p>Les onglets suivent le travail : <b>Tracer</b> pour poser les postes et les objets, <b>Circuits</b> pour composer les circuits, leurs variantes et leur
             impression, <b>Carte</b> pour la carte elle-même (la changer, la caler, la géoréférencer, la façon dont le violet s'y pose), <b>Vérifier</b>, <b>Imprimer</b>
             (les PDF et tous les fichiers à exporter), <b>Équipe et course</b> (l'équipe, le terrain, l'après-course). La page <b>Fichier</b> réunit ce qui sert
-            rarement : les informations de l'événement, nouveau, ouvrir, importer, enregistrer et les versions, chaque fichier à exporter avec ce à quoi il sert,
+            rarement : les informations du tracé, nouveau, ouvrir, importer, enregistrer et les versions, chaque fichier à exporter avec ce à quoi il sert,
             partager, hors ligne et les options.</p>
           <p>Un bouton grisé dit pourquoi dans sa bulle (« Choisissez d'abord un circuit », « à partir du jour de la course »…) : on ne tombe pas sur une commande qui
             refuse. La bulle de chaque bouton dit aussi ce qu'il fait et sa touche ; F1 ouvre le guide à son chapitre.
@@ -1132,7 +1132,7 @@ export function build(X) {
             (« Ajouter un coude », « Couper le cercle ») demandent ensuite un clic sur la carte ; Échap y renonce.</p>
           <h3>La barre d'accès rapide</h3>
           <p>À côté du titre, elle garde à portée de clic, quel que soit l'onglet, les commandes qui servent le plus souvent : annuler, rétablir, le PDF du
-            circuit en cours (pour imprimer une épreuve, avec les derniers réglages), le contrôle de l'événement et les propriétés du circuit. Son ▾ en ajoute
+            circuit en cours (pour imprimer une épreuve, avec les derniers réglages), le contrôle du tracé et les propriétés du circuit. Son ▾ en ajoute
             ou en retire d'autres (enregistrer, le PDF de tous les circuits, la zone d'impression, l'IOF XML, les versions, les commentaires, le mode
             terrain…) ; un clic droit sur n'importe quel bouton du ruban l'y ajoute, un clic droit dans la barre l'en retire. Elle est gardée sur ce navigateur.</p>
           <h3>Trouver une commande</h3>
@@ -1161,7 +1161,7 @@ export function build(X) {
           <h3>Le clavier</h3>
           <div class="table-wrap"><table class="data compact tr-doc-tools"><thead><tr><th>Touche</th><th>Effet</th></tr></thead><tbody>
             ${KEYS.map(([k, v]) => html`<tr><td style="white-space:nowrap"><b>${k}</b></td><td>${v}</td></tr>`)}</tbody></table></div>
-          <p>Un seul membre de l'équipe modifie à la fois : les autres voient l'événement en lecture seule, avec un bouton « Prendre la main ».</p>
+          <p>Un seul membre de l'équipe modifie à la fois : les autres voient le tracé en lecture seule, avec un bouton « Prendre la main ».</p>
         </section>`,
       postes: () => html`
         <section class="mx-slide" id="tr-postes">
@@ -1171,7 +1171,7 @@ export function build(X) {
             ${TOOLS.map(([k, n, key, v]) => html`<tr><td class="tr-doc-ico">${ic(k, 20)}</td><td style="white-space:nowrap"><b>${n}</b></td><td>${key}</td><td>${v}</td></tr>`)}
           </tbody></table></div>
           <h3>« Tous les postes » et les circuits</h3>
-          <p>L'onglet <b>Tous les postes</b> rassemble tous les postes de l'événement, avec leurs codes. Un poste posé là n'appartient encore à aucun circuit. Un
+          <p>L'onglet <b>Tous les postes</b> rassemble tous les postes du tracé, avec leurs codes. Un poste posé là n'appartient encore à aucun circuit. Un
             poste posé dans un circuit y entre aussi. Un même poste sert à plusieurs circuits : dans un circuit, les postes des autres circuits s'affichent en pâle
             quand l'outil Poste est actif (ou toujours, avec ${W("view-all")}) ; un clic sur l'un d'eux l'ajoute au circuit.</p>
           <h3>Où va un nouveau poste</h3>
@@ -1244,7 +1244,7 @@ export function build(X) {
             <li>Un <b>second clic sur une case</b> ouvre les symboles de cette colonne ; tapez quelques lettres pour filtrer (« rav » donne « Ravine »). La colonne F
               accepte aussi la taille du détail (« 2 m », « 3 × 4 »).</li>
             <li><b>Au clavier</b>, la feuille choisie : ↑ ↓ changent de ligne, ← → de case, Entrée ou une lettre ouvre les symboles, Suppr vide la case.</li>
-            <li>Un clic sur la case du <b>code</b> le change ; sur le <b>titre</b>, change le titre de l'événement ; sur l'<b>en-tête</b> (longueur, dénivelé),
+            <li>Un clic sur la case du <b>code</b> le change ; sur le <b>titre</b>, change le titre du tracé ; sur l'<b>en-tête</b> (longueur, dénivelé),
               ouvre les propriétés du circuit.</li>
             <li>La ligne de l'<b>arrivée</b> (et celles des passages obligatoires et de la remise de carte) donne le balisage jusqu'à l'arrivée : un clic choisit sa forme.</li>
             <li>Une <b>ligne de texte</b> avant ou après un poste (l'onglet Poste › Définitions, ou le clic droit sur le poste) ajoute une consigne (« Passage dans le village »).</li>
@@ -1258,7 +1258,7 @@ export function build(X) {
             dépression, un bâtiment, une jonction de chemins. Posez le poste en <b>glissant</b> : la direction du glissé dit de quel côté de l'élément se trouve
             la balise (colonne G). ${W("desc-table")} montre la correspondance entre les symboles de la carte et les éléments de définition, à ajuster pour votre
             carte, et remplit les postes encore sans définition. Les courbes de niveau n'ont pas de correspondance : rentrant ou éperon, la ligne est la même.</p>
-          <p><b>ISCD 2024</b> est la norme des nouveaux événements : elle ajoute la voie ferrée ou le tramway et le retournement de carte (clic droit sur un
+          <p><b>ISCD 2024</b> est la norme des nouveaux tracés : elle ajoute la voie ferrée ou le tramway et le retournement de carte (clic droit sur un
             poste du circuit : la carte recto verso se retourne là), accepte un code de départ en colonne B (« S1 », « S2 ») et demande des cases de 5 à 7 mm,
             que le contrôle vérifie. Côté carte, les normes de ski (ISSkiOM 2019) et de VTT (ISMTBOM 2022) règlent la taille des cercles, du départ, de l'arrivée et des traits.</p>
         </section>`,
@@ -1277,7 +1277,7 @@ export function build(X) {
           </div>
           <p>Un objet s'affiche sur tous les circuits, ou seulement sur ceux choisis (l'onglet Objet › Circuits, ou le clic droit). Ses sommets se
             glissent ; l'onglet Objet (ou le clic droit) ajoute ou retire un sommet. Le <b>masque blanc</b> efface un morceau de carte sous le circuit (une
-            légende obsolète, un détail à cacher). Une zone interdite traversée par un interposte est signalée par le contrôle de l'événement.</p>
+            légende obsolète, un détail à cacher). Une zone interdite traversée par un interposte est signalée par le contrôle du tracé.</p>
         </section>`,
       sorties: () => html`
         <section class="mx-slide" id="tr-sorties">
@@ -1302,9 +1302,9 @@ export function build(X) {
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("globe", 18)} GPS et cartes en ligne</h3><p>GPX des postes, KML des circuits, images des
               circuits (PNG, JPEG, GIF) avec leur fichier de calage, fichiers RouteGadget : il faut une carte géoréférencée.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("layers", 18)} OCAD et Mapper</h3><p>Chaque circuit en carte OCAD (9 à 12, 2018) ou Mapper, en
-              symboles de circuit, avec la carte de l'événement en fond : pour finir ou imprimer le circuit avec ces logiciels.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut et Purple Pen</h3><p>Le fichier Ozimut (.ozmt) garde tout l'événement, et sa
-              carte si on le veut, en un seul fichier : une copie, une archive, l'événement pour un autre club ; il se rouvre par « Importer un événement ». Le
+              symboles de circuit, avec la carte du tracé en fond : pour finir ou imprimer le circuit avec ces logiciels.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut et Purple Pen</h3><p>Le fichier Ozimut (.ozmt) garde tout le tracé, et sa
+              carte si on le veut, en un seul fichier : une copie, une archive, le tracé pour un autre club ; il se rouvre par « Importer un tracé ». Le
               .ppen s'ouvre dans Purple Pen à côté de la carte ; il garde tout, sauf ce que Purple Pen ne connaît pas (les itinéraires, par exemple).</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("table", 18)} Tableaux</h3><p>Les rapports en CSV (séparateur « ; »), pour un tableur.</p></div>
           </div>
@@ -1322,21 +1322,21 @@ export function build(X) {
             à retourner tombent dos à dos.</p>
           <p><b>Surimprimer des cartes déjà imprimées</b> : le décalage de l'imprimante, une échelle fine (99 à 101 % rattrapent le retrait du papier) et
             l'impression en miroir, dans le PDF des circuits.</p>
-          <p><b>QR code</b> : parmi les objets spéciaux, un QR code posé sur la carte mène le coureur aux résultats, aux horaires de départ ou aux analyses de
-            l'événement sur Ozimut, ou à l'adresse de votre choix. <b>Carte Garmin</b> : ${W("export-garmin")} découpe la carte, seule ou avec un circuit, en
+          <p><b>QR code</b> : parmi les objets spéciaux, un QR code posé sur la carte mène le coureur aux résultats, aux horaires de départ ou aux analyses du
+            tracé sur Ozimut, ou à l'adresse de votre choix. <b>Carte Garmin</b> : ${W("export-garmin")} découpe la carte, seule ou avec un circuit, en
             dalles de 1024 × 1024 pixels au plus, pour les montres et GPS Garmin.</p>
         </section>`,
       verifier: () => html`
         <section class="mx-slide" id="tr-verifier">
           <p class="mx-kicker">${K}</p>
           <h2>Vérifier</h2>
-          <p>L'onglet Vérifier donne, pour l'événement entier :</p>
+          <p>L'onglet Vérifier donne, pour le tracé entier :</p>
           <ul class="mx-list">
             <li><b>Résumé des circuits</b> : longueur, dénivelé, nombre de postes ;</li>
             <li><b>Longueurs des interpostes</b>, circuit par circuit ;</li>
             <li><b>Références croisées</b> : quels circuits passent à quel poste ;</li>
             <li><b>Charge des postes et des interpostes</b> : le nombre de concurrents attendus à chaque poste, pour placer plusieurs boîtiers là où il le faut ;</li>
-            <li><b>Contrôle de l'événement</b> : postes inutilisés, définitions incomplètes, codes inférieurs à 31 ou lisibles à l'envers, postes trop près les uns des
+            <li><b>Contrôle du tracé</b> : postes inutilisés, définitions incomplètes, codes inférieurs à 31 ou lisibles à l'envers, postes trop près les uns des
               autres (au moins 30 m entre deux postes en forêt, 15 m en sprint, et des détails nettement différents à moins de 60 m, 30 m en sprint), interpostes qui
               traversent une zone interdite ou une limite infranchissable, qui passent dans le cercle d'un autre poste, allers-retours, interpostes trop courts, circuits qui partent du même départ vers le même premier poste ou dans presque la même direction.</li>
           </ul>
@@ -1375,7 +1375,7 @@ export function build(X) {
             d'elle-même. ${W("rep-routes")} donne le tout en un texte — chaque interposte avec ses itinéraires, chaque circuit avec son supplément —, à imprimer
             ou en CSV, et reporte tous les circuits d'un coup.</p>
           <h3>Réglages</h3>
-          <p>Les réglages (la roue du panneau) valent pour l'événement et sont partagés par l'équipe : l'allure par défaut, le nombre de variantes, ce que vaut
+          <p>Les réglages (la roue du panneau) valent pour le tracé et sont partagés par l'équipe : l'allure par défaut, le nombre de variantes, ce que vaut
             un mètre de montée, la prudence loin des lignes, le temps pour franchir un talus ou une clôture, et la vitesse de chaque terrain en % de la forêt
             courante. Sur une carte OCAD ou Mapper, ${W("route-table")} va plus loin : symbole par symbole, ce qu'il vaut pour le calcul — sa nature (chemin,
             vert, infranchissable, ignoré…) et sa vitesse —, avec un retour aux valeurs d'Ozimut. Une carte où le vert clair se court mal, un symbole maison : c'est là.</p>
@@ -1394,7 +1394,7 @@ export function build(X) {
               (« poste 34 déplacé de 40 m »), et la rouvrir.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("phone", 18)} Mode terrain</h3><p>Sur le téléphone, la carte géoréférencée avec sa position GPS, le
               poste le plus proche, sa distance et sa direction ; chaque poste noté posé, vérifié, ramassé ou à problème, avec une photo.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Hors ligne</h3><p>${W("offline")} garde l'événement sur l'appareil :
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Hors ligne</h3><p>${W("offline")} gardu tracé sur l'appareil :
               il s'ouvre sans réseau, et les modifications partent quand le réseau revient.</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("box", 18)} Ramassage</h3><p>${W("rep-pickup")} : à quelle heure chaque poste peut être
               ramassé, et l'ordre de ramassage de chaque ramasseur.</p></div>
@@ -1404,7 +1404,7 @@ export function build(X) {
           <p>La tournée des postes part du départ, d'un poste ou du mieux placé, et finit à l'arrivée, au point de départ ou n'importe où ; elle
             compte l'allure choisie et le temps passé à chaque poste. La carte est lue comme pour les itinéraires calculés des analyses (une carte OCAD
             ou Mapper par ses symboles, les autres par leurs couleurs), les zones interdites et limites du traceur fermées, le relief compté quand la
-            carte est géoréférencée ; l'ordre est le plus rapide trouvé (exact jusqu'à 10 postes). « Créer le circuit » en fait un circuit de l'événement, ses postes dans l'ordre de la tournée (un circuit d'essai, hors des
+            carte est géoréférencée ; l'ordre est le plus rapide trouvé (exact jusqu'à 10 postes). « Créer le circuit » en fait un circuit du tracé, ses postes dans l'ordre de la tournée (un circuit d'essai, hors des
             rapports) : le panneau imprime alors sa carte, ses définitions et son carton de contrôle.</p>
           <p>Aussi : ${W("import-course")} reprend les postes d'un circuit imprimé (un PDF ou une photo d'une course passée), à vérifier ensuite ;
             ${W("view-others")} montre d'autres circuits en pâle, pour éviter les croisements et les postes trop proches.</p>
@@ -1421,18 +1421,18 @@ export function build(X) {
             traceur peut :</p>
           <ul class="mx-list">
             <li><b>publier les circuits vers l'analyse</b> (${W("publish")}) : chaque circuit y arrive avec sa carte et son calage, les coureurs n'ont plus qu'à déposer
-              leur trace GPS. La même fenêtre règle toute l'analyse : son nom (qui peut différer de celui de l'événement), sa date, qui l'ouvre (tous les comptes, avec ou
+              leur trace GPS. La même fenêtre règle toute l'analyse : son nom (qui peut différer de celui du tracé), sa date, qui l'ouvre (tous les comptes, avec ou
               sans les visiteurs, le club, un mot de passe), les actions activées pour les coureurs ; puis « Publier », ou « Enregistrer en brouillon » (seuls ses
               organisateurs la voient). Une fenêtre suit l'avancement — chaque circuit est imprimé sur sa carte puis envoyé —, puis ouvre l'analyse d'un clic, ou sa
               page de gestion (l'onglet « Analyse » de l'événement, dans Orga, où tout reste modifiable). Une nouvelle publication crée une autre analyse, ou met à jour, au choix, l'une de
-              celles déjà publiées depuis l'événement (ses circuits et ses réglages remplacés, les traces partagées gardées) ; une compétition n'a qu'une analyse ;</li>
+              celles déjà publiées depuis le tracé (ses circuits et ses réglages remplacés, les traces partagées gardées) ; une compétition n'a qu'une analyse ;</li>
             <li><b>envoyer les circuits à « Résultats »</b> (${W("send-results")}) : un complément aux résultats, pas des résultats. Le fichier de résultats exporté
               par le logiciel de chronométrage (MeOS, OE…) en IOF XML donne déjà la longueur, le dénivelé et les postes de chaque circuit : avec lui, cet envoi n'apporte
               rien. Il sert quand les résultats publiés viennent d'ailleurs — un PDF, liveresultat, WinSplits, O'Live, une page HTML sans en-tête de circuit — et n'ont
               pas ces informations. Les circuits du tracé (en IOF XML) sont alors rapprochés de ceux des résultats par leur nom (« Circuit A » = « A ») ou par leurs postes,
               et seules les valeurs manquantes sont complétées, jamais les temps ni les places : la page de résultats de la course affiche la longueur et le dénivelé,
               « Arena › Analyse » numérote les postes par leurs codes, et le dénivelé des courses passées sert aux estimations de temps du vainqueur des tracés à venir.
-              Il faut un événement lié à une compétition, être membre du club organisateur et accepter la publication ; rien n'apparaît avant le lendemain de la course,
+              Il faut un tracé lié à une compétition, être membre du club organisateur et accepter la publication ; rien n'apparaît avant le lendemain de la course,
               et un nouvel envoi remplace le précédent ;</li>
             <li>lire le <b>bilan</b> (${W("rep-after")}) : pour chaque interposte, le meilleur temps et le temps médian, la part des coureurs qui s'y sont
               trompés, les postes manquants (un boîtier à vérifier ?), et les <b>itinéraires</b> pris, d'après les traces partagées sur l'analyse.</li>
@@ -1460,7 +1460,7 @@ export function build(X) {
           <h3 class="tr-doc-mh">${ic("file", 20)}<span>Le menu Fichier</span></h3>
           ${TRD.BACKSTAGE.map((sec) => html`<h4 class="tr-doc-gh">${sec.label}</h4><dl class="tr-doc-menu">${
             sec.act ? html`<dt>${raw(TR.actIcon(sec.act, 16))}<span>${sec.label}</span></dt><dd>${MENU_HELP[sec.act] || ""}</dd>`
-              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Informations</span></dt><dd>L'événement : sa carte, ses circuits, votre rôle, le chiffrement ; ses propriétés, son équipe.</dd>`
+              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Informations</span></dt><dd>Le tracé : sa carte, ses circuits, votre rôle, le chiffrement ; ses propriétés, son équipe.</dd>`
                 : sec.id === "options" ? html`<dt>${ic("sliders", 16)}<span>Options</span></dt><dd>Le ruban complet, sur une ligne ou ses onglets seuls ; la barre d'accès rapide ; les fichiers multiples.</dd>`
                   : [...(sec.items || []), ...(sec.groups || []).flatMap((x) => x[1])].map(([act, l, d]) => html`<dt>${raw(TR.actIcon(act, 16))}<span>${l}</span></dt><dd>${d}</dd>`)}</dl>`)}
         </section>`;
@@ -1478,7 +1478,7 @@ export function build(X) {
           <p>${W("import-courses")} reprend les postes, les circuits, les catégories et les équipes de relais d'un IOF XML (3.0 ou
             2.0.3) exporté de Condes, d'OCAD, de Purple Pen ou d'un logiciel de chronométrage, ou les circuits d'une carte OCAD préparée
             avec son module de traçage (vérifié sur un fichier d'OCAD 2018 : postes, définitions, départ, circuits). Un IOF XML
-            déposé avec sa carte sur « Importer un événement » crée l'événement. Les variantes arrivent comme des circuits à part.</p>
+            déposé avec sa carte sur « Importer un tracé » crée le tracé. Les variantes arrivent comme des circuits à part.</p>
           <h3>Les catégories</h3>
           <p>${W("classes")} : chaque catégorie, son circuit et ses concurrents attendus. La liste des catégories d'un circuit et ses
             concurrents en découlent, et avec eux la charge des postes.</p>
@@ -1501,8 +1501,8 @@ export function build(X) {
           <h3>Postes et définitions</h3>
           <p>Les propriétés d'un poste ajoutent ses autres boîtiers, un verrou (il ne bouge plus quand on le glisse) et, en trail-O, ses
             balises (« A–E », en colonne B) et sa bonne réponse. Une case de définition peut porter un second symbole (cocher
-            « 2ᵉ symbole » en le choisissant) ; ${W("my-symbols")} ajoute des symboles à vous, tirés de dessins SVG ; les propriétés de
-            l'événement mettent sa date après le titre.</p>
+            « 2ᵉ symbole » en le choisissant) ; ${W("my-symbols")} ajoute des symboles à vous, tirés de dessins SVG ; les propriétés du
+            tracé mettent sa date après le titre.</p>
           <h3>Vérifier et mesurer</h3>
           <p>${W("view-angles")} montre le virage à chaque poste (en rouge au-delà de 120°), ${W("view-nearest")} entoure les postes
             trop proches ; ${W("rep-controls")} donne chaque poste avec ses boîtiers et le poste le plus proche, ${W("trail-answer")} les
@@ -1524,7 +1524,7 @@ export function build(X) {
             chaque variante comme un circuit, et un paquet pour la page d'import de Livelox (l'envoi direct à Livelox demande un accord avec
             Livelox).</p>
           <h3>Cartes</h3>
-          <p>${W("maps")} : d'autres cartes dans l'événement, calées sur la première (par leurs géoréférencements, le même cadre, ou deux
+          <p>${W("maps")} : d'autres cartes dans le tracé, calées sur la première (par leurs géoréférencements, le même cadre, ou deux
             points sur chacune), et la carte de chaque partie d'un circuit. ${W("map-templates")} montre les modèles d'une carte OCAD qu'on lui donne. ${W("field-states")} nomme les états des
             postes en mode terrain.</p>
         </section>`,

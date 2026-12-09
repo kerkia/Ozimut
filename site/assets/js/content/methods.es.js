@@ -828,15 +828,15 @@ export function build(X) {
     ];
     // what each menu entry does (the menus come from tracer/icons.js, as in the editor)
     const MENU_HELP = {
-      "start-new": "Crear otro evento, sobre su mapa (la primera de las tres opciones que ofrece la página al abrirse).",
-      "start-open": "Abrir otro de tus eventos (los que has creado y aquellos cuyo equipo te incluye).",
-      "start-import": "Un evento tomado de un archivo Ozimut (.ozmt, que contiene su mapa) o Purple Pen (.ppen, con su mapa): un evento nuevo, junto a este.",
+      "start-new": "Crear otro trazado, sobre su mapa (la primera de las tres opciones que ofrece la página al abrirse).",
+      "start-open": "Abrir otro de tus trazados (los que has creado y aquellos cuyo equipo te incluye).",
+      "start-import": "Un trazado tomado de un archivo Ozimut (.ozmt, que contiene su mapa) o Purple Pen (.ppen, con su mapa): un trazado nuevo, junto a este.",
       save: "Guarda enseguida; el guardado también se hace solo, unos segundos después de cada cambio.",
       "version-save": "Guarda el estado actual con un nombre, para volver a él más tarde.",
       versions: "La lista de versiones (también se guarda una versión cada 30 minutos de trabajo): ver qué ha cambiado, volver a abrir una.",
-      "export-ocn": "Todo el evento en un solo archivo Ozimut (.ozmt), con su mapa si quieres: una copia, un archivo de respaldo o el evento para otro club; se vuelve a abrir con «Importar un evento».",
-      "export-ppen": "El archivo del evento para Purple Pen, para poner junto al mapa.",
-      "import-ppen": "Sustituye los recorridos del evento por los de un archivo Purple Pen; el mapa sigue siendo el del evento.",
+      "export-ocn": "Todo el trazado en un solo archivo Ozimut (.ozmt), con su mapa si quieres: una copia, un archivo de respaldo o el trazado para otro club; se vuelve a abrir con «Importar un trazado».",
+      "export-ppen": "El archivo del trazado para Purple Pen, para poner junto al mapa.",
+      "import-ppen": "Sustituye los recorridos del trazado por los de un archivo Purple Pen; el mapa sigue siendo el del trazado.",
       "pdf-courses": "Los mapas de los recorridos para imprimir.", "pdf-descriptions": "Las descripciones solas, varias por página.",
       "pdf-punch": "Las tarjetas de control, con una casilla por control.",
       "export-iof3": "Los recorridos para los programas de cronometraje: controles, orden, longitudes y los equipos de relevos.",
@@ -848,7 +848,7 @@ export function build(X) {
       publish: "Después de la carrera: los recorridos en el análisis, donde los corredores suben sus tracks GPS.",
       "send-results": "A partir del día de la carrera: longitud, desnivel y controles de cada recorrido enviados a los resultados del sitio.",
       "map-change": "Otro mapa (una versión corregida, un escaneo mejor, el archivo OCAD): los controles conservan su lugar.",
-      offline: "Guardar el evento en este dispositivo para abrirlo sin conexión.",
+      offline: "Guardar el trazado en este dispositivo para abrirlo sin conexión.",
       "event-props": "El título, la escala del mapa (y la resolución de una imagen), la escala de impresión de «Todos los controles», el idioma de las descripciones en texto, notas.",
       appearance: "El tamaño de los círculos, el grosor de las líneas, la fuente y el tamaño de los números, el violeta y su forma de superponerse al mapa.",
       standards: "La norma de las descripciones (IOF 2004 o 2018/2024) y la del mapa (ISOM 2017, ISSprOM 2019, ISOM 2000), que fija el tamaño de los símbolos.",
@@ -859,7 +859,7 @@ export function build(X) {
       "custom-text": "Cambiar el texto que las descripciones en texto dan a un símbolo.", punch: "El dibujo de la pinza de cada control, para comprobar las tarjetas.",
       load: "El número de participantes de cada recorrido (tomado de las inscripciones oficiales cuando las hay), para la carga de los controles.",
       georef: "Situar el mapa en la Tierra: puntos marcados con clic, un archivo de georreferencia, un KMZ.", team: "Los miembros del equipo y su función.",
-      encryption: "Cifrar el evento con una frase de contraseña del equipo.",
+      encryption: "Cifrar el trazado con una frase de contraseña del equipo.",
       "course-new": "Un recorrido nuevo (también: el «+» al final de las pestañas).",
       "course-props": "El nombre, el tipo (normal, score o por intervalos), las categorías, el desnivel, la longitud, la escala de impresión, las descripciones, la numeración, los participantes esperados.",
       "course-dup": "Una copia del recorrido, para derivar otro de él.", "course-delete": "Eliminar el recorrido; sus controles se quedan en «Todos los controles».",
@@ -907,7 +907,7 @@ export function build(X) {
       const sheet = rows.map(([n, c, t], i) => `${i === 3 ? `<rect x="12" y="${182 + i * 20}" width="210" height="20" fill="#fff59d"/>` : ""}<text x="22" y="${196 + i * 20}" font-size="11" font-weight="700" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${n}</text><text x="38" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#111" : "var(--ink)"}">${c}</text><text x="64" y="${196 + i * 20}" font-size="10.5" style="fill:${i === 3 ? "#333" : "var(--ink-2)"}">${t}</text><line x1="12" y1="${202 + i * 20}" x2="222" y2="${202 + i * 20}" stroke="${line}"/>`).join("");
       return `<svg viewBox="0 0 760 486" role="img" aria-label="La pantalla del trazado, con sus zonas numeradas">
         <rect x="0.5" y="0.5" width="759" height="485" rx="9" fill="var(--surface)" stroke="${line}"/>
-        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${icon("folder", 13, 11, 0.55)}${txt(32, 22, "Eventos", 'style="fill:var(--ink)"')}
+        <rect x="8" y="7" width="94" height="22" rx="5" fill="var(--surface-2)" stroke="${line}"/>${txt(16, 22, "‹ Evento", 'style="fill:var(--ink)"')}
         <text x="112" y="23" font-size="12.5" font-weight="700" style="fill:var(--ink)">Entrenamiento</text>
         <rect x="196" y="11" width="34" height="15" rx="7.5" fill="var(--flag)"/><text x="213" y="22" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:#fff">BETA</text>
         <line x1="240" y1="10" x2="240" y2="27" stroke="${line}"/>${icon("undo", 248, 9, 0.62)}${icon("redo", 270, 9, 0.62)}${icon("printer", 292, 9, 0.62)}${icon("shield", 314, 9, 0.62)}${icon("pencil", 336, 9, 0.62)}<text x="358" y="22" font-size="8" style="fill:var(--ink-3)">▾</text>
@@ -953,10 +953,10 @@ export function build(X) {
           <h2>Trazar los recorridos en el navegador</h2>
           <p class="mx-lead">El trazado, que se abre desde la pestaña «Trazado» de un evento en Orga, sirve para preparar los recorridos de una carrera o de un entrenamiento, del mapa en blanco a los mapas impresos:
             colocar los controles, componer los recorridos, rellenar las descripciones, verificar, imprimir, preparar los archivos del cronometraje. Nada que instalar:
-            todo ocurre en el navegador, y el evento se guarda en el sitio.</p>
+            todo ocurre en el navegador, y el trazado se guarda en el sitio.</p>
           <p>Retoma las reglas de trazado y el formato de archivo de <a href="https://purple-pen.org/" target="_blank" rel="noopener">Purple Pen</a>,
-            el programa libre de trazado de Peter Golde, que muchos clubes conocen: un evento pasa de uno a otro, en ambos sentidos. También tiene su
-            propio archivo, el archivo Ozimut (.ozmt), que guarda todo el evento y su mapa en un solo archivo. No hace falta conocer Purple Pen para
+            el programa libre de trazado de Peter Golde, que muchos clubes conocen: un trazado pasa de uno a otro, en ambos sentidos. También tiene su
+            propio archivo, el archivo Ozimut (.ozmt), que guarda todo el trazado y su mapa en un solo archivo. No hace falta conocer Purple Pen para
             usarlo: esta guía lo explica todo.</p>
           <div class="mx-callout"><b>Versión beta.</b> El trazado se acaba de crear y apenas se ha probado: pruébalo y cuéntanos lo que no funcione
             desde la página «Contacto» (el menú de tu nombre). Todavía no se recomienda para preparar una competición real; va muy bien para los mapas
@@ -973,16 +973,16 @@ export function build(X) {
           <h3>Las tres opciones</h3>
           <p>Desde la pestaña «Trazado» de un evento, la página «Trazado» se abre directamente en su trazado. Abierta de otro modo (un enlace, una invitación), muestra enseguida la pantalla del trazado, vacía, y encima tres opciones:</p>
           <ul class="mx-list">
-            <li><b>Nuevo evento</b>: trazar los recorridos de una competición de tu club o de un entrenamiento. Hace falta el mapa.</li>
-            <li><b>Importar un evento</b>: retomar un evento preparado en otro sitio, en otra cuenta, en otro club en Purple Pen o en OCAD. Hace falta un archivo
+            <li><b>Nuevo trazado</b>: trazar los recorridos de una competición de tu club o de un entrenamiento. Hace falta el mapa.</li>
+            <li><b>Importar un trazado</b>: retomar un trazado preparado en otro sitio, en otra cuenta, en otro club en Purple Pen o en OCAD. Hace falta un archivo
               Ozimut (.ozmt), que ya contiene el mapa, un archivo Purple Pen (.ppen) y el archivo de su mapa, o el archivo de recorridos de OCAD y el de su mapa.</li>
-            <li><b>Abrir un evento</b>: uno de los que has creado o cuyo equipo te incluye, en la lista.</li>
+            <li><b>Abrir un trazado</b>: uno de los que has creado o cuyo equipo te incluye, en la lista.</li>
           </ul>
-          <p>Los archivos que sueltes en esta pantalla eligen por ti: un mapa solo empieza un evento nuevo, un .ozmt, un .ppen o un archivo OCAD con recorridos una importación. El botón
-            «Eventos», arriba a la izquierda, y el menú Archivo (Nuevo, Abrir, Importar) vuelven a mostrar estas tres opciones en cualquier momento; Esc las cierra. Un enlace que nombra un evento lo abre
+          <p>Los archivos que sueltes en esta pantalla eligen por ti: un mapa solo empieza un trazado nuevo, un .ozmt, un .ppen o un archivo OCAD con recorridos una importación. El menú
+            Archivo (Nuevo, Abrir, Importar) vuelve a mostrar estas tres opciones en cualquier momento; Esc las cierra. Un enlace que nombra un trazado lo abre
             directamente.</p>
-          <h3>Crear un evento</h3>
-          <p>«Nuevo evento» pide:</p>
+          <h3>Crear un trazado</h3>
+          <p>«Nuevo trazado» pide:</p>
           <ul class="mx-list">
             <li><b>Una competición o un entrenamiento.</b> Una competición se elige en la lista de las carreras próximas y de los últimos 60 días organizadas por tu
               club (el club de tu última carrera): solo sus miembros la crean. Un entrenamiento lo puede crear cualquiera, con un título y una fecha.</li>
@@ -990,7 +990,7 @@ export function build(X) {
             <li><b>La escala del mapa</b> (leída en el archivo OCAD o Mapper) y su <b>norma</b>: bosque (ISOM 2017) o sprint (ISSprOM 2019), que fija el tamaño
               de los círculos y los números.</li>
           </ul>
-          <p>«Importar un evento» pide los mismos datos (competición o entrenamiento) y el archivo: un archivo Ozimut (.ozmt) se vuelve a abrir tal como se
+          <p>«Importar un trazado» pide los mismos datos (competición o entrenamiento) y el archivo: un archivo Ozimut (.ozmt) se vuelve a abrir tal como se
             guardó, con su mapa (un archivo guardado antes como .ocnt se abre igual); un archivo Purple Pen (.ppen)
             con su mapa; un archivo OCAD preparado con su módulo de trazado, con su mapa: el archivo OCAD que muestra debajo, que la ventana
             nombra (no hace falta si mapa y recorridos están en un mismo archivo). Se toman sus controles, sus descripciones y sus recorridos, y
@@ -1007,7 +1007,7 @@ export function build(X) {
               guarda datos ilegibles. Si se pierde, no se puede recuperar: exporta primero un archivo Ozimut (${W("export-ocn")}), que
               no está cifrado.</p></div>
           </div>
-          <p class="tr-steps-doc">Un evento aún vacío muestra <b>«Primeros pasos»</b> en el panel izquierdo: colocar la salida, los controles y la meta, crear un recorrido, hacer clic en sus controles en orden, y luego revisar e imprimir — cada paso con el botón que lo hace, marcado cuando está hecho. La cruz lo oculta.</p>
+          <p class="tr-steps-doc">Un trazado aún vacío muestra <b>«Primeros pasos»</b> en el panel izquierdo: colocar la salida, los controles y la meta, crear un recorrido, hacer clic en sus controles en orden, y luego revisar e imprimir — cada paso con el botón que lo hace, marcado cuando está hecho. La cruz lo oculta.</p>
         </section>`,
       carte: () => html`
         <section class="mx-slide" id="tr-carte">
@@ -1066,14 +1066,14 @@ export function build(X) {
             <li><b>Los mapas y fotos aéreas nacionales</b> donde Ozimut los conoce: Francia, Suiza, Estados Unidos, Nueva Zelanda.</li>
             <li>En Francia, <b>el LiDAR HD del IGN</b>: el suelo desnudo sombreado (taludes, zanjas, caminos antiguos, plataformas), la altura de la vegetación
               (talas, plantaciones jóvenes, claros) y los puntos por tipo (suelo, vegetación, edificios).</li>
-            <li><b>El sombreado y las pendientes</b> del modelo de elevación del evento, en todas partes.</li>
+            <li><b>El sombreado y las pendientes</b> del modelo de elevación del trazado, en todas partes.</li>
           </ul>
           <p>Cada fondo tiene su casilla y su opacidad; la última línea ajusta la intensidad del propio mapa, para ver a través de él. La elección se guarda
-            para el evento, en este dispositivo. Los fondos no se imprimen — salvo el elegido como «fondo impreso» en el área de impresión.</p>
+            para el trazado, en este dispositivo. Los fondos no se imprimen — salvo el elegido como «fondo impreso» en el área de impresión.</p>
           <h3>El modelo de elevación</h3>
-          <p>El desnivel, el perfil, las rutas, el sombreado y la vista 3D leen las mismas altitudes: el modelo de elevación del evento (${W("dem")}). Ozimut lo
+          <p>El desnivel, el perfil, las rutas, el sombreado y la vista 3D leen las mismas altitudes: el modelo de elevación del trazado (${W("dem")}). Ozimut lo
             carga por sí solo la primera vez que hace falta — el RGE ALTI del IGN en Francia, los modelos nacionales en Suiza, Estados Unidos, Canadá y Nueva
-            Zelanda, el relieve mundial en otros lugares — y luego lo guarda con el evento: todo el equipo lee las mismas altitudes, incluso sin conexión, y
+            Zelanda, el relieve mundial en otros lugares — y luego lo guarda con el trazado: todo el equipo lee las mismas altitudes, incluso sin conexión, y
             el archivo Ozimut (.ozmt) las lleva consigo. ¿Tienes algo mejor? «Usar mi archivo» acepta un GeoTIFF o una malla ASCII: un MDT LiDAR de 1 m, por ejemplo.</p>
           <p>${W("rep-climb")} da el desnivel de cada recorrido de tres maneras: <b>entre los controles</b> (la suma de las subidas netas de un control al
             siguiente), <b>a lo largo de los tramos</b> (todas las subidas de la línea recta) y <b>a lo largo de las rutas</b> (la regla de la IOF: la subida
@@ -1087,8 +1087,8 @@ export function build(X) {
           <p>Un clic derecho en el mapa y luego «Ver aquí en…» abre el lugar en OpenStreetMap, Google Maps y Street View, el Géoportail y «Remonter le temps»
             del IGN en Francia, el mapa nacional en Suiza, Mapy.cz o Mapillary, o copia sus coordenadas.</p>
           <h3>Sin mapa: trazar sobre OpenStreetMap</h3>
-          <p>Para un parque, un barrio o un patio de colegio sin mapa de orientación, «Nuevo evento» ofrece «¿Sin mapa? Trazar sobre OpenStreetMap»: indica el
-            centro (sus coordenadas, o «Mi posición»), la hoja y la escala. El evento se abre sobre OpenStreetMap, georreferenciado; el fondo se imprime bajo
+          <p>Para un parque, un barrio o un patio de colegio sin mapa de orientación, «Nuevo trazado» ofrece «¿Sin mapa? Trazar sobre OpenStreetMap»: indica el
+            centro (sus coordenadas, o «Mi posición»), la hoja y la escala. El trazado se abre sobre OpenStreetMap, georreferenciado; el fondo se imprime bajo
             los recorridos, con su crédito. El cálculo de rutas, que lee un mapa de orientación, no está disponible ahí: dibújalas a mano.</p>
         </section>`,
       ecran: () => html`
@@ -1097,9 +1097,9 @@ export function build(X) {
           <h2>La pantalla</h2>
           <figure class="mx-fig">${raw(screenFig())}</figure>
           <div class="mx-steps" style="--c:#a7179b">
-            <div class="mx-step"><b>La barra superior</b>«Eventos» devuelve las tres opciones (abrir otro evento, crear o importar uno); el título;
-              la barra de acceso rápido: deshacer, rehacer, el PDF del recorrido actual, la revisión del evento, las propiedades del recorrido. A la derecha, la búsqueda de un comando, el estado del guardado, ▭ (la presentación de la
-              cinta), ⤢ (toda la ventana) y ↗ (una pestaña aparte).</div>
+            <div class="mx-step"><b>La barra superior</b>«‹ Evento» vuelve a la página del evento en Orga, en su pestaña «Trazado»; el título;
+              la barra de acceso rápido: deshacer, rehacer, el PDF del recorrido actual, la revisión del trazado, las propiedades del recorrido. A la derecha, la búsqueda de un comando, el estado del guardado, ▭ (la presentación de la
+              cinta), ⤢ (toda la ventana, donde se abre el trazado, con la cinta completa) y ↗ (una pestaña aparte).</div>
             <div class="mx-step"><b>Las pestañas de la cinta</b>Archivo, y luego una pestaña por etapa del trabajo: Trazado, Recorridos, Mapa, Revisar, Imprimir, Equipo y
               carrera. Un número en Revisar: los problemas encontrados; en Equipo y carrera: los comentarios aún abiertos.</div>
             <div class="mx-step"><b>La cinta</b>Los comandos de la pestaña, por grupos: botones grandes para los más habituales, pequeños apilados de tres en tres,
@@ -1117,7 +1117,7 @@ export function build(X) {
           <p>Las pestañas siguen el trabajo: <b>Trazado</b> para colocar los controles y los objetos, <b>Recorridos</b> para componer los recorridos, sus variantes y su
             impresión, <b>Mapa</b> para el propio mapa (cambiarlo, alinearlo, georreferenciarlo, cómo se coloca el violeta sobre él), <b>Revisar</b>, <b>Imprimir</b>
             (los PDF y todos los archivos que exportar), <b>Equipo y carrera</b> (el equipo, el terreno, después de la carrera). La página <b>Archivo</b> reúne lo que se usa
-            pocas veces: la información del evento, nuevo, abrir, importar, guardar y las versiones, cada archivo que exportar con aquello para lo que sirve,
+            pocas veces: la información del trazado, nuevo, abrir, importar, guardar y las versiones, cada archivo que exportar con aquello para lo que sirve,
             compartir, sin conexión y las opciones.</p>
           <p>Un botón en gris dice por qué en su globo de ayuda («Elige primero un recorrido», «a partir del día de la carrera»…): nunca te encuentras con un comando que
             se niega. El globo de cada botón dice también lo que hace y su tecla; F1 abre la guía en su capítulo.
@@ -1132,7 +1132,7 @@ export function build(X) {
             («Añadir un codo», «Cortar el círculo») piden después un clic en el mapa; Esc los cancela.</p>
           <h3>La barra de acceso rápido</h3>
           <p>Junto al título, mantiene a un clic, sea cual sea la pestaña, los comandos que más se usan: deshacer, rehacer, el PDF del
-            recorrido actual (para imprimir una prueba, con los últimos ajustes), la revisión del evento y las propiedades del recorrido. Su ▾ añade
+            recorrido actual (para imprimir una prueba, con los últimos ajustes), la revisión del trazado y las propiedades del recorrido. Su ▾ añade
             o quita otros (guardar, el PDF de todos los recorridos, el área de impresión, el IOF XML, las versiones, los comentarios, el modo
             terreno…); un clic derecho en cualquier botón de la cinta lo añade, un clic derecho en la barra lo quita. Se guarda en este navegador.</p>
           <h3>Encontrar un comando</h3>
@@ -1161,7 +1161,7 @@ export function build(X) {
           <h3>El teclado</h3>
           <div class="table-wrap"><table class="data compact tr-doc-tools"><thead><tr><th>Tecla</th><th>Efecto</th></tr></thead><tbody>
             ${KEYS.map(([k, v]) => html`<tr><td style="white-space:nowrap"><b>${k}</b></td><td>${v}</td></tr>`)}</tbody></table></div>
-          <p>Solo un miembro del equipo edita a la vez: los demás ven el evento en solo lectura, con un botón «Tomar el control».</p>
+          <p>Solo un miembro del equipo edita a la vez: los demás ven el trazado en solo lectura, con un botón «Tomar el control».</p>
         </section>`,
       postes: () => html`
         <section class="mx-slide" id="tr-postes">
@@ -1171,7 +1171,7 @@ export function build(X) {
             ${TOOLS.map(([k, n, key, v]) => html`<tr><td class="tr-doc-ico">${ic(k, 20)}</td><td style="white-space:nowrap"><b>${n}</b></td><td>${key}</td><td>${v}</td></tr>`)}
           </tbody></table></div>
           <h3>«Todos los controles» y los recorridos</h3>
-          <p>La pestaña <b>Todos los controles</b> reúne todos los controles del evento, con sus códigos. Un control colocado ahí aún no pertenece a ningún recorrido. Un
+          <p>La pestaña <b>Todos los controles</b> reúne todos los controles del trazado, con sus códigos. Un control colocado ahí aún no pertenece a ningún recorrido. Un
             control colocado en un recorrido entra también en él. Un mismo control sirve para varios recorridos: en un recorrido, los controles de los demás recorridos se muestran en tono pálido
             cuando la herramienta Control está activa (o siempre, con ${W("view-all")}); un clic en uno de ellos lo añade al recorrido.</p>
           <h3>Adónde va un control nuevo</h3>
@@ -1244,7 +1244,7 @@ export function build(X) {
             <li>Un <b>segundo clic en una casilla</b> abre los símbolos de esa columna; escribe unas letras para filtrar («cár» da «Cárcava»). La columna F
               acepta también el tamaño del elemento («2 m», «3 × 4»).</li>
             <li><b>Con el teclado</b>, una vez seleccionada la hoja: ↑ ↓ cambian de línea, ← → de casilla, Intro o una letra abre los símbolos, Supr vacía la casilla.</li>
-            <li>Un clic en la casilla del <b>código</b> lo cambia; en el <b>título</b>, cambia el título del evento; en la <b>cabecera</b> (longitud, desnivel),
+            <li>Un clic en la casilla del <b>código</b> lo cambia; en el <b>título</b>, cambia el título del trazado; en la <b>cabecera</b> (longitud, desnivel),
               abre las propiedades del recorrido.</li>
             <li>La línea de la <b>meta</b> (y las de los pasos obligatorios y la entrega de mapa) indica el balizamiento hasta la meta: un clic elige su forma.</li>
             <li>Una <b>línea de texto</b> antes o después de un control (la pestaña Control › Descripciones, o el clic derecho en el control) añade una indicación («Paso por el pueblo»).</li>
@@ -1258,7 +1258,7 @@ export function build(X) {
             depresión, un edificio, una unión de caminos. Coloca el control <b>arrastrando</b>: la dirección del arrastre dice de qué lado del elemento está la
             baliza (columna G). ${W("desc-table")} muestra la correspondencia entre los símbolos del mapa y los elementos de descripción, para ajustarla a tu
             mapa, y rellena los controles aún sin descripción. Las curvas de nivel no tienen correspondencia: vaguada o espolón, la línea es la misma.</p>
-          <p><b>ISCD 2024</b> es la norma de los eventos nuevos: añade la vía férrea o el tranvía y el volteo del mapa (clic derecho en un control del
+          <p><b>ISCD 2024</b> es la norma de los trazados nuevos: añade la vía férrea o el tranvía y el volteo del mapa (clic derecho en un control del
             recorrido: el mapa a doble cara se da la vuelta ahí), acepta un código de salida en la columna B («S1», «S2») y pide casillas de 5 a 7 mm, que la
             revisión comprueba. Del lado del mapa, las normas de esquí (ISSkiOM 2019) y de BTT (ISMTBOM 2022) fijan el tamaño de los círculos, la salida, la
             meta y las líneas.</p>
@@ -1278,7 +1278,7 @@ export function build(X) {
           </div>
           <p>Un objeto se muestra en todos los recorridos, o solo en los elegidos (la pestaña Objeto › Recorridos, o el clic derecho). Sus vértices se
             arrastran; la pestaña Objeto (o el clic derecho) añade o quita un vértice. La <b>máscara blanca</b> borra un trozo de mapa bajo el recorrido (una
-            leyenda obsoleta, un detalle que ocultar). Una zona prohibida atravesada por un tramo queda señalada por la revisión del evento.</p>
+            leyenda obsoleta, un detalle que ocultar). Una zona prohibida atravesada por un tramo queda señalada por la revisión del trazado.</p>
         </section>`,
       sorties: () => html`
         <section class="mx-slide" id="tr-sorties">
@@ -1303,9 +1303,9 @@ export function build(X) {
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("globe", 18)} GPS y mapas en línea</h3><p>GPX de los controles, KML de los recorridos, imágenes de los
               recorridos (PNG, JPEG, GIF) con su archivo de georreferencia, archivos RouteGadget: hace falta un mapa georreferenciado.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("layers", 18)} OCAD y Mapper</h3><p>Cada recorrido como mapa OCAD (9 a 12, 2018) o Mapper, en
-              símbolos de recorrido, con el mapa del evento de fondo: para terminar o imprimir el recorrido con esos programas.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut y Purple Pen</h3><p>El archivo Ozimut (.ozmt) guarda todo el evento, y su
-              mapa si quieres, en un solo archivo: una copia, un archivo histórico, el evento para otro club; se vuelve a abrir con «Importar un evento». El
+              símbolos de recorrido, con el mapa del trazado de fondo: para terminar o imprimir el recorrido con esos programas.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("export", 18)} Ozimut y Purple Pen</h3><p>El archivo Ozimut (.ozmt) guarda todo el trazado, y su
+              mapa si quieres, en un solo archivo: una copia, un archivo histórico, el trazado para otro club; se vuelve a abrir con «Importar un trazado». El
               .ppen se abre en Purple Pen junto al mapa; lo guarda todo, salvo lo que Purple Pen no conoce (los itinerarios, por ejemplo).</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("table", 18)} Tablas</h3><p>Los informes en CSV (separador «;»), para una hoja de cálculo.</p></div>
           </div>
@@ -1324,20 +1324,20 @@ export function build(X) {
           <p><b>Sobreimprimir mapas ya impresos</b>: el desplazamiento de la impresora, una escala fina (del 99 al 101 % compensan la contracción del papel)
             y la impresión en espejo, en el PDF de los recorridos.</p>
           <p><b>Código QR</b>: entre los objetos especiales, un código QR colocado en el mapa lleva al corredor a los resultados, las horas de salida o los
-            análisis del evento en Ozimut, o a la dirección que elijas. <b>Mapa Garmin</b>: ${W("export-garmin")} corta el mapa, solo o con un recorrido, en
+            análisis del trazado en Ozimut, o a la dirección que elijas. <b>Mapa Garmin</b>: ${W("export-garmin")} corta el mapa, solo o con un recorrido, en
             teselas de 1024 × 1024 píxeles como máximo, para relojes y GPS Garmin.</p>
         </section>`,
       verifier: () => html`
         <section class="mx-slide" id="tr-verifier">
           <p class="mx-kicker">${K}</p>
           <h2>Revisar</h2>
-          <p>La pestaña Revisar da, para todo el evento:</p>
+          <p>La pestaña Revisar da, para todo el trazado:</p>
           <ul class="mx-list">
             <li><b>Resumen de los recorridos</b>: longitud, desnivel, número de controles;</li>
             <li><b>Longitudes de los tramos</b>, recorrido por recorrido;</li>
             <li><b>Referencias cruzadas</b>: qué recorridos pasan por qué control;</li>
             <li><b>Carga de los controles y de los tramos</b>: el número de participantes esperados en cada control, para colocar varias estaciones donde haga falta;</li>
-            <li><b>Revisión del evento</b>: controles sin usar, descripciones incompletas, códigos inferiores a 31 o legibles del revés, controles demasiado cerca unos de
+            <li><b>Revisión del trazado</b>: controles sin usar, descripciones incompletas, códigos inferiores a 31 o legibles del revés, controles demasiado cerca unos de
               otros (al menos 30 m entre dos controles en bosque, 15 m en sprint, y elementos claramente distintos a menos de 60 m, 30 m en sprint), tramos que
               atraviesan una zona prohibida o un límite infranqueable, que pasan por el círculo de otro control, idas y vueltas, tramos demasiado cortos, recorridos que salen de la misma salida hacia el mismo primer control o casi en la misma dirección.</li>
           </ul>
@@ -1375,7 +1375,7 @@ export function build(X) {
             rutas: es la regla del sprint, donde la longitud anunciada es la de la ruta ideal. Después se actualiza sola. ${W("rep-routes")} lo da todo en un
             texto — cada tramo con sus rutas, cada recorrido con su suplemento —, para imprimir o en CSV, y aplica todos los recorridos de una vez.</p>
           <h3>Ajustes</h3>
-          <p>Los ajustes (el botón de reguladores del panel) valen para el evento y los comparte el equipo: el ritmo por defecto, el número de alternativas,
+          <p>Los ajustes (el botón de reguladores del panel) valen para el trazado y los comparte el equipo: el ritmo por defecto, el número de alternativas,
             lo que vale un metro de subida, la prudencia lejos de las líneas, el tiempo para cruzar un talud o una valla, y la velocidad de cada terreno en %
             del bosque corrible. En un mapa OCAD o Mapper, ${W("route-table")} va más lejos: símbolo por símbolo, lo que vale para el cálculo — su tipo
             (camino, verde, infranqueable, ignorado…) y su velocidad —, con vuelta a los valores de Ozimut. Un mapa cuyo verde claro se corre mal, un símbolo
@@ -1395,7 +1395,7 @@ export function build(X) {
               («control 34 movido 40 m»), y volver a abrirla.</p></div>
             <div class="mx-box" style="--c:var(--s4)"><h3>${ic("phone", 18)} Modo terreno</h3><p>En el teléfono, el mapa georreferenciado con tu posición GPS, el
               control más cercano, su distancia y su dirección; cada control marcado como colocado, verificado, recogido o con problema, con una foto.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Sin conexión</h3><p>${W("offline")} guarda el evento en el dispositivo:
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("offline", 18)} Sin conexión</h3><p>${W("offline")} guarda el trazado en el dispositivo:
               se abre sin red, y los cambios se envían cuando vuelve la red.</p></div>
             <div class="mx-box" style="--c:var(--s6)"><h3>${ic("box", 18)} Recogida</h3><p>${W("rep-pickup")}: a qué hora se puede recoger cada
               control, y el orden de recogida de cada recogedor.</p></div>
@@ -1405,7 +1405,7 @@ export function build(X) {
           <p>La ruta de controles sale de la salida, de un control o del mejor situado, y termina en la meta, en su punto de salida o en cualquier
             sitio; cuenta el ritmo elegido y el tiempo en cada control. El mapa se lee como para los itinerarios calculados de los análisis (un mapa OCAD
             o Mapper por sus símbolos, cualquier otro por sus colores), con las zonas prohibidas y límites del trazador cerrados y el relieve contado
-            cuando el mapa está georreferenciado; el orden es el más rápido encontrado (exacto hasta 10 controles). «Crear el recorrido» la convierte en un recorrido del evento, con sus controles en el orden de la ruta (un recorrido de prueba,
+            cuando el mapa está georreferenciado; el orden es el más rápido encontrado (exacto hasta 10 controles). «Crear el recorrido» la convierte en un recorrido del trazado, con sus controles en el orden de la ruta (un recorrido de prueba,
             fuera de los informes): el panel imprime entonces su mapa, su descripción de controles y su tarjeta de control.</p>
           <p>Además: ${W("import-course")} toma los controles de un recorrido impreso (un PDF o una foto de una carrera pasada), para revisarlos después;
             ${W("view-others")} muestra otros recorridos en tono pálido, para evitar cruces y controles demasiado cercanos.</p>
@@ -1422,18 +1422,18 @@ export function build(X) {
             trazador puede:</p>
           <ul class="mx-list">
             <li><b>publicar los recorridos en el análisis</b> (${W("publish")}): cada recorrido llega con su mapa y su calibración, y los corredores solo tienen que subir
-              su track GPS. La misma ventana ajusta todo el análisis: su nombre (que puede ser distinto del del evento), su fecha, quién lo abre (todas las cuentas, con o sin
+              su track GPS. La misma ventana ajusta todo el análisis: su nombre (que puede ser distinto del del trazado), su fecha, quién lo abre (todas las cuentas, con o sin
               visitantes, el club, una contraseña), las acciones activadas para los corredores; después «Publicar», o «Guardar como borrador» (solo lo ven sus
               organizadores). Una ventana sigue el avance — cada recorrido se imprime en su mapa y se envía — y luego abre el análisis con un clic, igual que su página de
               gestión (pestaña «Análisis» del evento, en Orga, donde todo sigue siendo modificable). Una nueva publicación crea otro análisis o, a elección, actualiza uno de los ya
-              publicados desde el evento (sus recorridos y ajustes reemplazados, los tracks compartidos conservados); una competición tiene un solo análisis;</li>
+              publicados desde el trazado (sus recorridos y ajustes reemplazados, los tracks compartidos conservados); una competición tiene un solo análisis;</li>
             <li><b>enviar los recorridos a «Resultados»</b> (${W("send-results")}): un complemento de los resultados, no resultados. El archivo de resultados que
               exporta el software de cronometraje (MeOS, OE…) en IOF XML ya da la longitud, el desnivel y los controles de cada recorrido: con él, este envío no aporta
               nada. Sirve cuando los resultados publicados vienen de otra parte — un PDF, liveresultat, WinSplits, O'Live, una página HTML sin cabecera de recorrido — y
               no tienen esos datos. Los recorridos del trazado (en IOF XML) se asocian entonces a los de los resultados por su nombre («Recorrido A» = «A») o por sus
               controles, y solo se completan los valores que faltan, nunca los tiempos ni los puestos: la página de resultados de la carrera muestra la longitud y el
               desnivel, «Arena › Análisis» nombra los controles por sus códigos, y el desnivel de las carreras pasadas alimenta las estimaciones del tiempo del
-              ganador de los recorridos por trazar. Hace falta un evento vinculado a una competición, ser miembro del club organizador y aceptar la publicación; nada
+              ganador de los recorridos por trazar. Hace falta un trazado vinculado a una competición, ser miembro del club organizador y aceptar la publicación; nada
               aparece antes del día siguiente a la carrera, y un nuevo envío sustituye al anterior;</li>
             <li>leer el <b>balance</b> (${W("rep-after")}): para cada tramo, el mejor tiempo y el tiempo mediano, la proporción de corredores que se
               equivocaron en él, los errores de tarjeta (¿una estación que revisar?), y las <b>rutas</b> elegidas, según los tracks compartidos en el análisis.</li>
@@ -1461,7 +1461,7 @@ export function build(X) {
           <h3 class="tr-doc-mh">${ic("file", 20)}<span>El menú Archivo</span></h3>
           ${TRD.BACKSTAGE.map((sec) => html`<h4 class="tr-doc-gh">${sec.label}</h4><dl class="tr-doc-menu">${
             sec.act ? html`<dt>${raw(TR.actIcon(sec.act, 16))}<span>${sec.label}</span></dt><dd>${MENU_HELP[sec.act] || ""}</dd>`
-              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Información</span></dt><dd>El evento: su mapa, sus recorridos, tu rol, el cifrado; sus propiedades, su equipo.</dd>`
+              : sec.id === "info" ? html`<dt>${ic("sliders", 16)}<span>Información</span></dt><dd>El trazado: su mapa, sus recorridos, tu rol, el cifrado; sus propiedades, su equipo.</dd>`
                 : sec.id === "options" ? html`<dt>${ic("sliders", 16)}<span>Opciones</span></dt><dd>La cinta completa, en una línea o solo sus pestañas; la barra de acceso rápido; los archivos múltiples.</dd>`
                   : [...(sec.items || []), ...(sec.groups || []).flatMap((x) => x[1])].map(([act, l, d]) => html`<dt>${raw(TR.actIcon(act, 16))}<span>${l}</span></dt><dd>${d}</dd>`)}</dl>`)}
         </section>`;
@@ -1479,7 +1479,7 @@ export function build(X) {
           <p>${W("import-courses")} toma los controles, los recorridos, las categorías y los equipos de relevos de un IOF XML (3.0 o
             2.0.3) exportado de Condes, de OCAD, de Purple Pen o de un programa de cronometraje, o los recorridos de un mapa de OCAD preparado
             con su módulo de trazado (comprobado con un archivo de OCAD 2018: controles, descripciones, salida, recorridos). Un IOF XML
-            depositado con su mapa en «Importar un evento» crea el evento. Las variantes llegan como recorridos aparte.</p>
+            depositado con su mapa en «Importar un trazado» crea el trazado. Las variantes llegan como recorridos aparte.</p>
           <h3>Las categorías</h3>
           <p>${W("classes")}: cada categoría, su recorrido y sus participantes previstos. De ahí se deducen la lista de categorías de un recorrido y sus
             participantes, y con ellos la carga de los controles.</p>
@@ -1503,7 +1503,7 @@ export function build(X) {
           <p>Las propiedades de un control añaden sus otras estaciones, un bloqueo (ya no se mueve al arrastrarlo) y, en trail-O, sus
             balizas («A–E», en la columna B) y su respuesta correcta. Una casilla de la descripción puede llevar un segundo símbolo (marcando
             «2.º símbolo» al elegirlo); ${W("my-symbols")} añade símbolos tuyos, sacados de dibujos SVG; las propiedades del
-            evento ponen su fecha tras el título.</p>
+            trazado ponen su fecha tras el título.</p>
           <h3>Comprobar y medir</h3>
           <p>${W("view-angles")} muestra el giro en cada control (en rojo por encima de 120°), ${W("view-nearest")} rodea los controles
             demasiado cercanos; ${W("rep-controls")} da cada control con sus estaciones y el control más cercano, ${W("trail-answer")} las
@@ -1524,7 +1524,7 @@ export function build(X) {
             cada variante como un recorrido, y un paquete para la página de importación de Livelox (el envío directo a Livelox requiere un acuerdo con
             Livelox).</p>
           <h3>Mapas</h3>
-          <p>${W("maps")}: otros mapas en el evento, alineados con el primero (por sus georreferencias, el mismo marco o dos
+          <p>${W("maps")}: otros mapas en el trazado, alineados con el primero (por sus georreferencias, el mismo marco o dos
             puntos en cada uno), y el mapa de cada parte de un recorrido. ${W("map-templates")} muestra las plantillas que se le dan a un mapa de OCAD. ${W("field-states")} da nombre a los estados de los
             controles en el modo de campo.</p>
         </section>`,
