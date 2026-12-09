@@ -1,4 +1,4 @@
-// /api/chrono/<event>/… — Chronoz's cloud side (owner, 2026-11-17; administrators only while it is being tried):
+// /api/chrono/<event>/… — Chronoz's cloud side (owner, 2026-11-17; every event's team since 2026-12-09, an alpha):
 // the copy of a timed race's operations, so that another computer can take the race over and nothing is lost if the
 // timing computer dies. R2 only (no D1 table): `chrono/<event>/meta.json` (what is held of each station, the batches) and
 // `chrono/<event>/b/<key>.json` (batches of operations, appended as they come). github.com/kerkia/Chronoz docs/design.md.
@@ -12,7 +12,7 @@
 // (public, a few an hour an address); POST /api/chrono/link/<code> by the signed-in page #/chronoz (pages/chronolink.js) says
 // yes; GET /api/chrono/link/<code>?p=<poll> gives the app its device key once; GET /api/chrono/events (that key) the events it
 // may time; DELETE /api/chrono/key forgets the key. A device key opens what the account's session opens here.
-// Who: an administrator's session (or the app's device key, `Authorization: Bearer`), or the event's token in `X-Chrono-Token` (CORS open for it: the app's page is served
+// Who: an administrator's or the event's team's session (or the app's device key, `Authorization: Bearer`), or the event's token in `X-Chrono-Token` (CORS open for it: the app's page is served
 // from the hub's own address). The operations hold the entries of a race — names, clubs, licence and card numbers, start
 // times, punches: nothing here is public. An Orga event's log (« e<event id> ») also opens to the event's team (docs/clubs/
 // design.md §5), whose entries the server station `ozimut` writes to it and reads the desk back from (_lib/entrychrono.js).
@@ -20,6 +20,7 @@
 import { isAdmin, json, readBody, allow, clientIp, siteUrl, nowIso } from "../../_lib/api.js";
 import { startLink, approve, poll, linkState, userOf, revoke, nameOf, CODE } from "../../_lib/chronokeys.js";
 import { kindOf, formOf } from "../../_lib/events.js";
+import { rightsIndex, settingsOf } from "../../_lib/orgs.js";
 import { broadcasts, liveDir, newMopKey } from "../../_lib/live.js";
 import { readMeta, writeMeta, sync } from "../../_lib/chronolog.js";
 import { loadEvent, teamMay } from "../../_lib/entries.js";
@@ -81,8 +82,14 @@ async function live(env, ev, body, asker, waitUntil) {
   return out({ ok: r.ok, id: Number(id) }, r.ok ? 200 : 502);
 }
 
-/** Timing an event is the administrators' for now (pages/chrono.js): the app lists events to them alone. */
-const timer = (env, user) => !!user && isAdmin(env, user);
+/** Any signed-in account may link the app (owner, 2026-12-09: Chronoz open to all, an alpha); it lists the events the account
+ *  may time — an administrator every one, else those of its teams and of the clubs whose organisers are on their events' teams. */
+const timer = (env, user) => !!user && !user.demo_until;
+async function clubsOf(env, user) {
+  const clubs = new Set();
+  try { for (const [oid, R] of await rightsIndex(env, user)) if (R.organise && (await settingsOf(env, oid)).default_team) clubs.add(oid); } catch (e) { /* none */ }
+  return clubs;
+}
 
 /** The app's link to an account and the events it lists (_lib/chronokeys.js). */
 async function account(request, env, what, code) {
@@ -102,7 +109,7 @@ async function account(request, env, what, code) {
     if (request.method !== "POST") return out({ error: "method" }, 405);
     const user = await userOf(request, env);
     if (!user) return out({ error: "login required" }, 401);
-    if (!timer(env, user)) return out({ error: "admin" }, 403);
+    if (!timer(env, user)) return out({ error: "demo" }, 403);
     const body = await readBody(request);
     return out({ result: await approve(env, code, user, body?.label || "") });
   }
@@ -115,13 +122,15 @@ async function account(request, env, what, code) {
   }
   // the events the account may time: from a fortnight ago to a year ahead, the nearest first
   if (request.method !== "GET") return out({ error: "method" }, 405);
-  if (!timer(env, user)) return out({ error: "admin" }, 403);
+  if (!timer(env, user)) return out({ error: "demo" }, 403);
   if (!env.DB) return out({ error: "not ready" }, 503);
   const from = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10), to = new Date(Date.now() + 366 * 864e5).toISOString().slice(0, 10);
   const { results } = await env.DB.prepare(`SELECT e.*, EXISTS (SELECT 1 FROM event_members x WHERE x.event_id = e.id AND x.user_id = ?) AS me
     FROM events e WHERE e.status = 'active' AND e.date >= ? AND e.date <= ? ORDER BY e.date, e.name LIMIT 300`).bind(user.id, from, to).all();
+  const admin = isAdmin(env, user), clubs = admin ? null : await clubsOf(env, user);
+  const mayTime = (e) => admin || e.me || (e.org_id && clubs.has(e.org_id));
   return out({ name: nameOf(user), now: nowIso(),
-    events: (results || []).map((e) => ({ ev: `e${e.id}`, id: e.id, name: e.name, date: e.date, country: e.country, type: e.type, kind: kindOf(e.type), form: formOf(e.type),
+    events: (results || []).filter(mayTime).map((e) => ({ ev: `e${e.id}`, id: e.id, name: e.name, date: e.date, country: e.country, type: e.type, kind: kindOf(e.type), form: formOf(e.type),
       club: e.club, place: e.place, race: e.race_key || null, mine: !!e.me })) });
 }
 

@@ -584,8 +584,8 @@ async function eventPage(main, id, q) {
   const [D, mine] = await Promise.all([api(`/${id}`), api("").catch(() => ({ events: [] }))]);
   if (!D.member && !D.admin) return joinScreen(main, D);
   const ev = D.event, tabs = [...tabsOf(ev)];
-  // « Chrono » (2026-11-17, owner: Ozimut's race timing, administrators only while it is being tried), before « Équipe »
-  if (auth.session()?.admin) tabs.splice(tabs.indexOf("equipe"), 0, "chrono");
+  // « Chrono » (2026-11-17, owner: Ozimut's race timing; every team's since 2026-12-09, marked alpha), before « Équipe »
+  if (tabs.includes("equipe")) tabs.splice(tabs.indexOf("equipe"), 0, "chrono");
   const tab = tabs.includes(q.onglet) ? q.onglet : defaultTab(ev);
   // the events the account works on (its teams', its club's), and always the one shown (owner, 2026-12-01: an event opened from
   // « Tous les événements » by an administrator outside its team was missing, and the chooser showed the first one in its place)

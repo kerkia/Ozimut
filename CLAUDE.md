@@ -789,13 +789,14 @@ Ozimut's mark unchanged in a stopwatch's case — a crown on top, a pusher at 45
   `css/base.css` is for the app's own page, not loaded here) and the app's documentation (`chrono/doc/app.<lang>.js`, shown
   in Orga's guide, chapter « L'application Chronoz »). `tools/i18n_check.mjs` and the site's catalogues leave it alone.
 - `pages/chrono.js` — the site's side (closed): the tab « Chrono » of an Orga event (`pages/manage.js` adds it before
-  « Équipe »), **administrators only** for now; it loads the copy for the event (`e<id>`) and stops it when the tab is left.
+  « Équipe »), **every event's team since 2026-12-09** (owner: « available to all, with the Alpha mention »; the tab's
+  « alpha » mark, Chronoz's own `chr.beta` line); it loads the copy for the event (`e<id>`) and stops it when the tab is left.
 - `functions/api/chrono/[[path]].js` — the cloud side (closed; R2 `chrono/<event>/`: `sync`, `token`, `live`), an
-  administrator's session or the event's own key; results published through `/api/upload`. In Chrono these calls are its
+  administrator's or the event's team's session, the app's device key or the event's own key; results published through `/api/upload`. In Chrono these calls are its
   optional « Ozimut connector » (`src/ui/net.js`, `close.js`): the app works without them.
 - `tools/chrono/t_mop_live.mjs` — the one test left here: what Chrono's MOP writer sends, read by the live relay
   (`live/src/mop.js`).
-- Orga's guide chapters « Chronoz » and « L'application Chronoz » (`content/guide.*.js`, administrators only): since 2026-12-05
+- Orga's guide chapters « Chronoz » and « L'application Chronoz » (`content/guide.*.js`, everyone's since 2026-12-09, an « Version alpha » callout): since 2026-12-05
   both are Chronoz's own manual, `chrono/doc/app.<lang>.js`, organised by station (`appDoc(kicker, parts)`: « Chronoz » an intro
   slide then the parts posts and more, the other the parts start and app) — describe a station there, in Chronoz; and the
   privacy page's « Chronométrage ».
@@ -803,10 +804,16 @@ Ozimut's mark unchanged in a stopwatch's case — a crown on top, a pusher at 45
   (`POST /api/chrono/link` → a code; the signed-in page `#/chronoz?lien=<code>`, route `chronoLink`, `pages/chronolink.js`, its
   texts Chronoz's own `chr.link.*`, says yes; the app's poll gets a device key once), R2 `chrono-link/<code>.json` (10 min) and
   `chrono-keys/<uid>/<sha>.json` (dropped by account deletion); `GET /api/chrono/events` lists the events the key's account may
-  time (administrators only, as the tab), and the key opens `/api/chrono/<ev>/token|sync|live` as the session would. The gate
+  time (an administrator every event; anyone else its teams' and those of the clubs whose organisers are on their events' teams;
+  any signed-in account but a demo one links the app), and the key opens `/api/chrono/<ev>/token|sync|live` as the session would. The gate
   compares paths in lower case: its pattern for `/api/chrono/link/<code>` is lower case. The Chrono tab's « Lancer Chronoz »
   (`pages/chrono.js launch`) opens `chronoz://open?ev=&base=&token=&seed=` (the event's key from `…/token`), which the installed
   app (0.4+) takes; Chronoz's docs/design.md « The app and Ozimut » is the contract.
+
+**Orga's descriptions name it** (owner, 2026-12-09: « the GEC part, Chrono, should be added »): the home page's Orga
+section (`tour.orga.lede`, `tour.mod.orga.lede`) and pricing row (`tour.f.orga.orga.10`), the modules page's Orga card
+(`hub.js` `STEPS`, `hub.orga.step.chrono`, tagged alpha), the documentation's Orga lede (`content/guide.*.js` `LEDE.orga`), the
+privacy page's « Chronométrage ».
 
 Gone from here (2026-11-21): `chrono-app/`, `tools/chrono/t_*.mjs`, `docs/chrono/`, `i18n/chrono.*.js`,
 `content/chronoapp.*.js`, `site/assets/chrono.css`, the workflow `chrono-app.yml` and its rolling release (the download

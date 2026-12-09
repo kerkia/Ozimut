@@ -28,7 +28,7 @@ export function build(X) {
     arena: html`Die Wettkämpfe: der Kalender, die Ergebnisse der Veranstalter, die Live-Ergebnisse und die Analyse der Zwischenzeiten.`,
     coach: owner ? html`Trainieren: die Analysen von GPS-Tracks, die Postenbeschreibungen, die Kartensymbole, die Spiele und die MAG.`
       : html`Trainieren: die Analysen von GPS-Tracks, die Spiele und die MAG.`,
-    orga: html`Die Veranstaltungen des Ausrichters, jede ein Lauf oder ein Training: die Bahnlegung, die Starts, Live, die Ergebnisse, die Analyse und das Team.`,
+    orga: html`Die Veranstaltungen des Ausrichters, jede ein Lauf oder ein Training: die Bahnlegung, die Starts, die Zeitmessung mit Chronoz, Live, die Ergebnisse, die Analyse und das Team.`,
     carto: html`OL-Karten im Browser zeichnen und aktualisieren: OCAD- und Mapper-Dateien, offene Daten und LiDAR, Aufnahme im Gelände mit dem Handy, Druck, Teamarbeit.`,
   };
 
@@ -554,8 +554,8 @@ export function build(X) {
   // ======================================================================================================
   const ORGA = [["qui", "Meine Veranstaltungen"], ["evenement", "Eine Veranstaltung anlegen"], ["trace", "Bahnlegung"], ["horaires", "Anmeldungen und Starts"],
     ["direct", "Live"], ["resultats", "Ergebnisse"], ["analyses", "Analyse"],
-    // Chronoz, the race timing: its tab is the administrators' only for now (pages/manage.js), and so are its chapters
-    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "Die Anwendung Chronoz"]] : []), ["equipe", "Das Team"],
+    // Chronoz, the race timing: every team's since 2026-12-09 (an alpha), as its tab
+    ["chrono", "Chronoz"], ["chrono-app", "Die Anwendung Chronoz"], ["equipe", "Das Team"],
     // the clubs' websites: their builder (« Mon club › Site web ») is the administrators' only for now (SITES_OPEN), and so is this chapter
     ...(admin ? [["siteweb", "Die Website des Vereins"]] : [])];
   function orga() {
@@ -710,8 +710,7 @@ export function build(X) {
             Veranstaltung, dann ihren Reiter „Chrono“, direkt vor „Team“. Die Reiter „Live“ und „Ergebnisse“ bleiben für alle, die mit einer
             anderen Software zeitmessen. Chronoz gibt es auch als Anwendung zum Installieren, um ohne Internet zu arbeiten und mehrere Computer
             zu verbinden: siehe ${CHAP("chrono-app", "Die Anwendung Chronoz")}.</p>
-          <div class="mx-callout"><b>In der Testphase, nur für Administratoren.</b> Der Reiter „Chrono“ wird vorerst nur den Administratoren von
-            Ozimut angezeigt. Chronoz wurde noch nie mit echten SPORTident- oder Emit-Stationen, einem Belegdrucker oder einem echten MeOS
+          <div class="mx-callout"><b>Alpha-Version.</b> Chronoz ist noch im Aufbau. Chronoz wurde noch nie mit echten SPORTident- oder Emit-Stationen, einem Belegdrucker oder einem echten MeOS
             ausprobiert, und keine seiner Dateien wurde bisher an einen Verband geschickt. Probiere es bei einem Training oder neben deiner
             gewohnten Software aus; vertraue ihm noch keinen Wettkampf allein an.</div>
           <p><b>Die Idee in drei Sätzen.</b> Jede Station — ein Computer oder ein Telefon, auf dem Chronoz geöffnet ist — schreibt, was sie tut

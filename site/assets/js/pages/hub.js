@@ -9,7 +9,7 @@ import { html, raw, $, $$, nameParts } from "../util.js";
 import { t } from "../i18n.js";
 import * as auth from "../auth.js";
 import * as data from "../data.js";
-import { visibleModules, moduleShown, CREATOR_MODULES, moduleMenus, moduleHome, isPhone, leaveGuest, modBeta, betaSup } from "../app.js";
+import { visibleModules, moduleShown, CREATOR_MODULES, moduleMenus, moduleHome, isPhone, leaveGuest, modBeta, betaSup, alphaSup } from "../app.js";
 
 // one drawing a module, in the module's colour (currentColor)
 const ICONS = {
@@ -59,7 +59,7 @@ function quietLine() {
 // Arena is one page, the competitions: its card says what a competition chosen there offers (owner, 2026-10-30), not links
 const ARENA_STEPS = ["agenda", "results", "live", "splits"];      // (the GPS analyses are Coach's, owner 2026-10-30)
 // the modules of one page (owner, 2026-11-12): their cards say what they offer (hub.<module>.step.<key>)
-const STEPS = { arena: ARENA_STEPS, orga: ["events", "trace", "race", "team"], carto: ["draw", "data", "field", "export"],
+const STEPS = { arena: ARENA_STEPS, orga: ["events", "trace", "race", "chrono", "team"], carto: ["draw", "data", "field", "export"],
   pixel: ["maps", "race", "results", "analysis"] };
 const TAB_KEY = "ocn.hub.tab";                                    // the module tab shown on a phone, for the visit
 
@@ -75,7 +75,7 @@ function card(m) {
     ${guest && m === "stats" ? html`<p class="muted hub-note">${t("hub.stats.guest")}</p>` : ""}
     ${guest && m === "coach" ? html`<p class="muted hub-note">${t("hub.coach.guest")}</p>` : ""}
     ${locked ? html`<p class="muted hub-note">${locked.note}</p>${locked.action ? html`<div class="hub-actions">${locked.action}</div>` : ""}`
-      : html`<ul class="hub-pages">${STEPS[m] ? STEPS[m].map((k) => html`<li><span>${t(`hub.${m}.step.${k}`)}${m === "orga" && k === "trace" ? betaSup() : ""}</span></li>`)
+      : html`<ul class="hub-pages">${STEPS[m] ? STEPS[m].map((k) => html`<li><span>${t(`hub.${m}.step.${k}`)}${m === "orga" && k === "trace" ? betaSup() : m === "orga" && k === "chrono" ? alphaSup() : ""}</span></li>`)
         : items.map(([, href, text]) => html`<li><a href="${href}">${text}</a></li>`)}</ul>
         <div class="hub-actions"><a class="btn btn-primary" href="${moduleHome(m)}">${t("hub.open", { mod: t(`mod.${m}`) })}</a></div>`}
   </section>`;

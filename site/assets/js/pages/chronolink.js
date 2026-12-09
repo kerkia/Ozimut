@@ -1,7 +1,7 @@
 // #/chronoz?lien=<code> (owner, 2026-12-05): the desktop app Chronoz asks to see the account's events. The app opened this
 // page in the computer's browser with the code it shows; the signed-in account compares the two and says yes, and the app
 // then receives its device key (functions/_lib/chronokeys.js). Its texts are Chronoz's own catalogue (chrono/lib/i18n.js),
-// as the Chrono tab's. Administrators only, as timing is for now.
+// as the Chrono tab's. Any signed-in account (owner, 2026-12-09).
 
 import { html } from "../util.js";
 import * as auth from "../auth.js";
@@ -12,7 +12,7 @@ export async function render(main, { query = {} } = {}) {
   const card = (inner) => { main.innerHTML = html`<section class="card" style="max-width:560px;margin:24px auto"><div class="card-body stack">
     <h1>${ct("chr.link.title")}</h1>${inner}</div></section>`.toString(); };
   const me = auth.session();
-  if (!me?.admin) { card(html`<p class="notice">${ct("chr.adminOnly")}</p>`); return { title: ct("chr.link.title") }; }
+  if (!me) { card(html`<p class="notice">${ct("chr.adminOnly")}</p>`); return { title: ct("chr.link.title") }; }
   let state = "gone";
   try { const r = await fetch(`/api/chrono/link/${code}`, { cache: "no-store" }); if (r.ok) state = (await r.json()).state; } catch (e) { /* below */ }
   if (state !== "pending") { card(html`<p class="notice">${ct(state === "done" ? "chr.link.done" : "chr.link.gone")}</p>`); return { title: ct("chr.link.title") }; }

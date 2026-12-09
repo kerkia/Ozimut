@@ -49,7 +49,7 @@ const CAPS = {
   arena: { guest: seq("arena.guest", 10), account: [...seq("arena.account", 3), ...seq("arena.fed", 4)], orga: [] },
   stats: { guest: seq("stats.guest", 5), account: seq("stats.fed", 11), orga: [] },
   coach: { guest: seq("coach.guest", 8), account: [...seq("coach.account", 5), "coach.fed.1"], orga: [] },
-  orga: { guest: [], account: ["orga.account.1"], orga: ["orga.orga.1", "orga.fed.1", ...seq("orga.orga", 9).slice(1)] },
+  orga: { guest: [], account: ["orga.account.1"], orga: ["orga.orga.1", "orga.fed.1", ...seq("orga.orga", 10).slice(1)] },
   carto: { guest: [], account: [], orga: seq("carto.account", 4) },
   pixel: { guest: [], account: seq("pixel.account", 4), orga: [] },
 };

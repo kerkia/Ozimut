@@ -28,7 +28,7 @@ export function build(X) {
     arena: html`The competitions: the calendar, the organisers' results, live results and the split-time analysis.`,
     coach: owner ? html`Training: GPS track analyses, control descriptions, map symbols, games and the MAS.`
       : html`Training: GPS track analyses, games and the MAS.`,
-    orga: html`The organiser's events, one race or one training session each: course setting, starts, live results, results, analysis and team.`,
+    orga: html`The organiser's events, one race or one training session each: course setting, starts, timing with Chronoz, live results, results, analysis and team.`,
     carto: html`Drawing and updating orienteering maps in the browser: OCAD and Mapper files, open data and LiDAR, field work with your phone, printing, teamwork.`,
   };
 
@@ -527,8 +527,8 @@ export function build(X) {
   // ======================================================================================================
   const ORGA = [["qui", "My events"], ["evenement", "Creating an event"], ["trace", "Course setting"], ["horaires", "Entries and starts"], ["direct", "Live"],
     ["resultats", "Results"], ["analyses", "Analysis"],
-    // Chronoz, the race timing: its tab is the administrators' only for now (pages/manage.js), and so are its chapters
-    ...(admin ? [["chrono", "Chronoz"], ["chrono-app", "The Chronoz application"]] : []), ["equipe", "The team"],
+    // Chronoz, the race timing: every team's since 2026-12-09 (an alpha), as its tab
+    ["chrono", "Chronoz"], ["chrono-app", "The Chronoz application"], ["equipe", "The team"],
     // the clubs' websites: their builder (« Mon club › Site web ») is the administrators' only for now (SITES_OPEN), and so is this chapter
     ...(admin ? [["siteweb", "The club's website"]] : [])];
   function orga() {
@@ -671,8 +671,7 @@ export function build(X) {
             referee's work. It is in ${P("#/orga", "My events")}: open an event, then its “Chrono” tab, just before “Team”. The “Live” and
             “Results” tabs stay there for those who time with other software. Chronoz also exists as an application to install, to work without
             the Internet and link several computers: see ${CHAP("chrono-app", "The Chronoz application")}.</p>
-          <div class="mx-callout"><b>Being tested, administrators only.</b> For now the “Chrono” tab is shown to Ozimut's administrators only.
-            Chronoz has never yet been tried with real SPORTident or Emit stations, a receipt printer or a real MeOS, and none of its files has
+          <div class="mx-callout"><b>Alpha version.</b> Chronoz is still being built. Chronoz has never yet been tried with real SPORTident or Emit stations, a receipt printer or a real MeOS, and none of its files has
             yet been sent to a federation. Try it at a training session, or alongside your usual software; do not yet trust it alone with a
             competition.</div>
           <p><b>The idea, in three sentences.</b> Every station — a computer or a phone with Chronoz open — writes what it does (an entry, a card
