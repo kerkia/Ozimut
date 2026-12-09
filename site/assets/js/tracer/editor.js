@@ -757,10 +757,12 @@ function shell(E) {
     <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t("trc.ed.eventsTip"))}">‹ <span>${esc(t("trc.ed.events"))}</span></button>
     <span class="tr-title"></span><span class="beta-tag" title="${esc(t("trc.ed.betaTip"))}">${esc(t("trc.ed.beta"))}</span>
     <span class="tr-qat" role="toolbar" aria-label="${esc(t("trc.ed.qat"))}">
-      <button type="button" class="tr-icon" id="tr-undo" title="${esc(t("trc.ed.undoTip"))}" aria-label="${esc(t("trc.ed.undo"))}">${svg("undo")}</button>
-      <button type="button" class="tr-icon" id="tr-redo" title="${esc(t("trc.ed.redoTip"))}" aria-label="${esc(t("trc.ed.redo"))}">${svg("redo")}</button>
       <span class="tr-qatx" id="tr-qatx"></span>
       <button type="button" class="tr-icon tr-qatmore" id="tr-qatmore" title="${esc(t("trc.ed.qatCustom"))}" aria-label="${esc(t("trc.ed.qatCustom"))}" aria-haspopup="menu">▾</button>
+    </span>
+    <span class="tr-ur">
+      <button type="button" class="tr-icon" id="tr-undo" title="${esc(t("trc.ed.undoTip"))}" aria-label="${esc(t("trc.ed.undo"))}">${svg("undo")}</button>
+      <button type="button" class="tr-icon" id="tr-redo" title="${esc(t("trc.ed.redoTip"))}" aria-label="${esc(t("trc.ed.redo"))}">${svg("redo")}</button>
     </span>
     <span class="tr-search">${svg("search", 15)}<input id="tr-rsearch" type="search" placeholder="${esc(t("trc.ed.searchPh"))}" autocomplete="off" spellcheck="false" aria-label="${esc(t("trc.ed.search"))}">
       <div class="tr-rsearch-res" id="tr-rsearch-res" role="listbox" hidden></div></span>

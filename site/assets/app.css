@@ -3256,6 +3256,9 @@ div.tr-field { position: absolute; left: 50%; bottom: 34px; transform: translate
 .tr-rbody button:focus-visible, .tr-rtabs button:focus-visible { outline: 2px solid var(--focus); outline-offset: -1px; }
 .tr-app .tr-top { flex-wrap: nowrap; }
 .tr-qat { margin-left: 2px; padding-left: 6px; border-left: 1px solid var(--border); }
+/* undo and redo just left of the command search, as in Cartographier */
+.tr-ur { display: inline-flex; align-items: center; gap: 2px; margin-left: auto; margin-right: 4px; }
+.tr-ur + .tr-search { margin-left: 0; }
 .tr-app .tr-status { margin-left: 8px; }
 /* the advanced level (administrators for now, owner 2026-10-24): its buttons carry a small orange corner */
 .tr-rbody [data-pro] { position: relative; }
