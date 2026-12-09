@@ -5,7 +5,7 @@
 import { readOcad, makeContext, compileSymbol, compileObject, symId, applyParams } from "../tracer/vmap/ocad.js";
 import { VColor } from "../tracer/vmap/map.js";
 import * as G from "./geom.js";
-import { spotsFromParams } from "./colors.js";
+import { readInks } from "../tracer/vmap/inks.js";
 
 export const FORMAT = "ozimut-map", VERSION = 1;
 const CELL = 20;                                         // the index's cells, mm
@@ -48,8 +48,41 @@ export function fromOcad(bytes, title = "") {
   });
   doc.params = records.params.map((p) => ({ ...p }));
   doc.layoutImages = (map.layoutImages || []).length;     // kept in their parameter strings (type 27), counted here
-  spotsFromParams(doc);                                    // the spot inks and each colour's share of them (colors.js)
+  spotsFromParams(doc);                                    // the spot inks and each colour's share of them
   return doc;
+}
+
+/** The spot inks and each colour's share of them, from OCAD's parameter strings (types 9 and 10; tracer/vmap/inks.js). */
+export function spotsFromParams(doc) {
+  const { spots, byColour } = readInks(doc.params);
+  for (const c of doc.colors || []) if (byColour.has(c.num)) c.spot = byColour.get(c.num);
+  doc.spots = spots;
+  return doc;
+}
+
+/**
+ * The document drawn, not edited: its VMap (tracer/vmap/map.js) with what a map read from an OCAD file carries — the spot inks and
+ * each colour's share (map.spots, colour.spot), the objects of the map itself (mapObjects) — so that a tool reads a Carto map as
+ * it reads an OCAD one (Compoz since 2026-12-09: the map handed over as its document). OCAD 12's course-setting objects, which
+ * the OCAD reader leaves out (the tool draws the courses), are not drawn either.
+ */
+export async function vmapOf(doc) {
+  const live = new Live(doc), map = live.map;
+  const byNum = new Map((doc.colors || []).map((c) => [c.num, c]));
+  map.spots = (doc.spots || []).map((s) => ({ ...s }));
+  for (const c of map.colors) { const d = byNum.get(c.id); if (d?.spot?.length) c.spot = d.spot.map((x) => ({ ...x })); }
+  map.templates = [];
+  map.courseSetting = null;
+  const v12 = (doc.ocad?.version || 0) >= 12;
+  let own = 0;
+  for (const o of doc.objects) {
+    if (v12 && o.inst && ((o.e?.viewType >= 1 && o.e?.viewType <= 4) || o.objStrType === 1)) { o.inst.visible = false; continue; }
+    const n = o.sym > 0 ? Math.floor(o.sym / 1000) : 0;
+    if (n && (n < 700 || n > 799)) own++;
+  }
+  map.mapObjects = own;
+  await map.ready;
+  return map;
 }
 
 /** A live document: the records compiled, indexed, edited with undo. `doc.objects[i].inst` is the render object. */

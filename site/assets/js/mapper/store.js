@@ -3,10 +3,10 @@
 // not changed through); backgrounds and images once each, by their SHA-256. Saves name the version they were made on (409 when
 // a teammate saved since). The .ozmap is a zip: map.json, source.ocd, files/<sha>.
 
-import { FFLATE } from "../vendor.js";
+import * as F from "./ozfile.js";
 import { t } from "./lang.js";
 
-export const EXT = ".ozmap", FORMAT = "ozimut-map", VERSION = 1;
+export const { EXT, FORMAT, VERSION } = F;
 export const isOzmap = (f) => /\.ozmap$/i.test(f?.name || "");
 
 export async function api(path, { method = "GET", body, type, headers = {}, raw = false } = {}) {
@@ -94,28 +94,10 @@ export const saveComments = (id, list) => api(`/${id}/comments`, { method: "PUT"
 export const savePhoto = (id, pid, blob) => api(`/${id}/photo/${pid}`, { method: "PUT", body: blob, type: "image/jpeg" });
 export const photoUrl = (id, pid) => `api/mapper/${id}/photo/${pid}`;
 
-// ---- the .ozmap file ------------------------------------------------------------------------------------------------------
-function script(src) {
-  if (window.fflate) return Promise.resolve();
-  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("fflate")); document.head.appendChild(s); });
-}
-/** The .ozmap's bytes: the document, the OCAD source, the files ({ sha: { bytes } }). */
-export async function writeOzmap(json, { source = null, files = {} } = {}) {
-  await script(FFLATE);
-  const enc = new TextEncoder(), entries = { "map.json": enc.encode(JSON.stringify({ ...json, format: FORMAT, version: VERSION, saved: new Date().toISOString(), app: "Ozimut — https://ozimut.com" })) };
-  if (source) entries["source.ocd"] = [source, { level: 0 }];
-  for (const [sha, f] of Object.entries(files)) entries[`files/${sha}`] = [f.bytes, { level: 0 }];
-  return window.fflate.zipSync(entries, { level: 6 });
-}
+// ---- the .ozmap file (ozfile.js) ---------------------------------------------------------------------------------------------
+export { writeOzmap } from "./ozfile.js";
 /** { doc, source, files } from a .ozmap's bytes. */
 export async function readOzmap(bytes) {
-  await script(FFLATE);
-  const z = window.fflate.unzipSync(new Uint8Array(bytes));
-  if (!z["map.json"]) throw new Error(t("map.file.notOzmap"));
-  const doc = JSON.parse(new TextDecoder().decode(z["map.json"]));
-  if (doc.format !== FORMAT) throw new Error(t("map.file.notOzmap"));
-  if (doc.version > VERSION) throw new Error(t("map.file.newer"));
-  const files = {};
-  for (const [k, v] of Object.entries(z)) if (k.startsWith("files/")) files[k.slice(6)] = { bytes: v };
-  return { doc, source: z["source.ocd"] || null, files };
+  try { return await F.readOzmap(bytes); }
+  catch (e) { throw new Error(t(e?.code === "newer" ? "map.file.newer" : "map.file.notOzmap")); }
 }

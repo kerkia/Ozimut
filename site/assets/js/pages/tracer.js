@@ -13,7 +13,7 @@ import * as S from "../tracer/store.js";
 import * as M from "../tracer/model.js";
 import { readPpen } from "../tracer/ppen.js";
 import { readOcn, isOcnFile, ACCEPT as OCN_ACCEPT } from "../tracer/ocnfile.js";
-import { openMap, isMapFile, mimeOf, imageDpi, isPdf, isVectorMap, MAP_ACCEPT } from "../tracer/mapsrc.js";
+import { openMap, isMapFile, mimeOf, imageDpi, isPdf, isVectorMap, MAP_ACCEPT, formatName } from "../tracer/mapsrc.js";
 import { geoFromWorld } from "../tracer/geo.js";
 import { dropHtml, dropZone } from "../tracer/dialogs.js";
 import { centreOnMap } from "../tracer/calage.js";
@@ -282,7 +282,7 @@ async function openVectorFile(file) {
   src.geoInfo = await (await import("../tracer/vmap/georef.js")).geoFromVector(src.vmap, src).catch(() => null);
   return { src };
 }
-const vectorLabel = (src) => `${src.format === "oom" ? "OpenOrienteering Mapper" : `OCAD ${src.version}`}, 1:${fmtN(src.scale)}, ${fmtN(src.w)} × ${fmtN(src.h)} mm${src.geoInfo ? `, ${t("trc.page.georef", { name: src.geoInfo.name })}` : ""}`;
+const vectorLabel = (src) => `${formatName(src)}, 1:${fmtN(src.scale)}, ${fmtN(src.w)} × ${fmtN(src.h)} mm${src.geoInfo ? `, ${t("trc.page.georef", { name: src.geoInfo.name })}` : ""}`;
 const baseName = (n) => String(n || "").split(/[\\/]/).pop().replace(/\.[^.]+$/, "").toLowerCase();
 
 // ---- a new event: its map, dropped or chosen ----------------------------------------------------------------------------------

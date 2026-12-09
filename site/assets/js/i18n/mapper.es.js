@@ -3,6 +3,7 @@ export default {
   "map.page.title": "Cartografiar",
   "map.page.lede": "Dibuja y actualiza mapas de orientación en el navegador, solo o en equipo: a partir de tus archivos de OCAD u OpenOrienteering Mapper, o de un mapa nuevo preparado con LiDAR, curvas de nivel y OpenStreetMap.",
   "map.page.empty": "Este mapa está vacío en el servidor.",
+  "map.io.draftsOnly": "Este mapa solo contiene borradores por ahora: acéptalos primero (Datos › Borrador › Aceptar).",
   "map.start.new": "Mapa nuevo",
   "map.start.newDesc": "Un mapa de sprint o de bosque con el juego de símbolos de la IOF adecuado, georreferenciado en el lugar elegido; las curvas, las calles y edificios de OpenStreetMap y el LiDAR se pueden añadir como borrador.",
   "map.start.newBtn": "Crear un mapa",

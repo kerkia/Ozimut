@@ -14,21 +14,15 @@ import { modal, field, num } from "../tracer/dialogs.js";
 import { svg } from "../tracer/icons.js";
 import { drawRect } from "./view.js";
 import { t, tn } from "./lang.js";
-import { readInks, plates as platesOf, unprinted, spotPainter, platePainter, overprintGs, plateMarks } from "../tracer/vmap/inks.js";
+import { plates as platesOf, unprinted, spotPainter, platePainter, overprintGs, plateMarks } from "../tracer/vmap/inks.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const pct = (v) => Math.round(v * 1000) / 10;
 const css = (cmyk) => { const [C, M, Y, K] = cmyk || [0, 0, 0, 0]; return `rgb(${Math.round(255 * (1 - C) * (1 - K))},${Math.round(255 * (1 - M) * (1 - K))},${Math.round(255 * (1 - Y) * (1 - K))})`; };
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
-// ---- reading OCAD's spot inks ------------------------------------------------------------------------------------------------
-/** The spot inks and each colour's share of them, from OCAD's parameter strings (types 9 and 10). */
-export function spotsFromParams(doc) {
-  const { spots, byColour } = readInks(doc.params);
-  for (const c of doc.colors || []) if (byColour.has(c.num)) c.spot = byColour.get(c.num);
-  doc.spots = spots;
-  return doc;
-}
+// reading OCAD's spot inks: doc.js spotsFromParams (light: the tools that only draw a map need it, not this module)
+export { spotsFromParams } from "./doc.js";
 
 // ---- the colour table, edited --------------------------------------------------------------------------------------------------
 export async function editColors(E) {

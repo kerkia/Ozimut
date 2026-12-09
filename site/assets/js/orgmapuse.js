@@ -4,8 +4,9 @@
 // fetched (GET …/file/<name>?use=<tool>) and handed to the tool as if its files had been dropped, with its source { org, map,
 // version, name, lent, files } for the tool to record (the event's meta, the analysis's circuit, the Pixel event). A map lent
 // (the account may not download it) is said so: the Tracer then neither prints nor exports it. A map linked to a Cartographier
-// document (`carto`) has no stored file: the document is written as an OCAD file here (`cartoFile`, mapper/ocadout.js), as it
-// is the day the tool takes it.
+// document (`carto`) has no stored file: Compoz takes the document itself as an .ozmap (owner, 2026-12-09: between Ozimut's
+// tools the Carto format, OCAD only when a file leaves for other software), the other tools and a download an OCAD file written
+// here (mapper/ocadout.js); either way as it is the day the tool takes it, without the mapper's drafts and helper symbols.
 
 import { html, $, fmt } from "./util.js";
 import { t, loadArea } from "./i18n.js";
@@ -30,32 +31,39 @@ async function gunzip(buf) {
   return await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
 }
 /**
- * A club map linked to a Cartographier document, written as an OCAD file in the browser, as Cartographier's own « Envoyer au
- * tracé » writes it (mapper/ocadout.js: the OCAD file it came from carried through, else OCAD 2018). `org`, `id` the club map;
- * `tool` the use asked (tracer | analyses | pixel), none for a download or the card's pictures. -> File « <name>.ocd ».
+ * A club map linked to a Cartographier document, as a file: for Compoz (`tool` "tracer") the document itself (« <name>.ozmap »),
+ * for the other uses (analyses, pixel) and for a download or the card's pictures (no `tool`) an OCAD file, as Cartographier's own
+ * export writes it (mapper/ocadout.js: the OCAD file it came from carried through, else OCAD 2018). `org`, `id` the club map.
  */
 export async function cartoFile(org, id, name, tool = "", tracer = "") {
   const q = tool ? `?use=${encodeURIComponent(tool)}${tracer ? `&tracer=${encodeURIComponent(tracer)}` : ""}` : "";
-  return ocadFrom(`api/orgmaps/${org}/maps/${id}/carto`, q, name);
+  const b = `api/orgmaps/${org}/maps/${id}/carto`;
+  return tool === "tracer" ? ozmapFrom(b, q, name) : ocadFrom(b, q, name);
 }
-/** One's own Cartographier map (its team's member), written as an OCAD file (Compoz's « Une de mes cartes »). */
-export const myCartoFile = (id, name) => ocadFrom(`api/mapper/${encodeURIComponent(id)}`, "", name);
+/** One's own Cartographier map (its team's member), for Compoz's « Une de mes cartes »: the document as an .ozmap. */
+export const myCartoFile = (id, name) => ozmapFrom(`api/mapper/${encodeURIComponent(id)}`, "", name);
+const fileBase = (name) => String(name || "map").replace(/[\u0000-\u001f"<>|*?:\\/]+/g, "_").trim().slice(0, 100) || "map";
 async function ocadFrom(b, q, name) {
+  const { doc, source } = await cartoDoc(b, q);
+  const { writeOcadDoc } = await import("./mapper/ocadout.js");
+  const bytes = writeOcadDoc(doc, source, { version: source && doc.ocad?.version >= 9 ? doc.ocad.version : 2018 });
+  return new File([bytes], `${fileBase(name)}.ocd`, { type: "application/x-ocad" });
+}
+async function ozmapFrom(b, q, name) {
+  const { doc, source } = await cartoDoc(b, q);
+  const F = await import("./mapper/ozfile.js");
+  if (!doc.title) doc.title = String(name || "");
+  return new File([await F.writeOzmap(doc, { source })], `${fileBase(name)}${F.EXT}`, { type: F.TYPE });
+}
+/** A Cartographier document fetched, without what is the mapper's work in progress: { doc, source }. */
+async function cartoDoc(b, q) {
   const get = (w) => fetch(`${b}/${w}${q}`, { credentials: "same-origin", cache: "no-store" });
   const [d, s] = await Promise.all([get("doc"), get("source")]);
   if (!d.ok) throw Object.assign(new Error("orgmap"), { code: d.status === 404 ? "carto_gone" : "orgmap" });
-  const doc = JSON.parse(await gunzip(await d.arrayBuffer()));
-  // Not the mapper's work in progress (owner, 2026-12-09): the drafts not yet accepted and the helper symbols (900 and up:
-  // boundaries to confirm, LiDAR helper contours, OpenStreetMap's helpers), which Carto itself never prints.
-  const all = doc.objects || [];
-  doc.objects = all.filter((o) => o && !o.draft && !(o.sym >= 900000));
-  // nothing accepted yet (a map just generated: everything waits in « Brouillon »): said, not handed over blank
-  if (!doc.objects.length && all.some((o) => o?.draft)) throw Object.assign(new Error("drafts"), { code: "carto_drafts" });
-  const source = s.ok ? new Uint8Array(await s.arrayBuffer()) : null;
-  const { writeOcadDoc } = await import("./mapper/ocadout.js");
-  const bytes = writeOcadDoc(doc, source, { version: source && doc.ocad?.version >= 9 ? doc.ocad.version : 2018 });
-  const base = String(name || "map").replace(/[\u0000-\u001f"<>|*?:\\/]+/g, "_").trim().slice(0, 100) || "map";
-  return new File([bytes], `${base}.ocd`, { type: "application/x-ocad" });
+  // not the mapper's work in progress: drafts, helper symbols, backgrounds (ozfile.js published; only drafts: carto_drafts)
+  const { published } = await import("./mapper/ozfile.js");
+  const doc = published(JSON.parse(await gunzip(await d.arrayBuffer())));
+  return { doc, source: s.ok ? new Uint8Array(await s.arrayBuffer()) : null };
 }
 
 /** A map's files fetched for the tool, as Files. `only`: a test on the file's name (Pixel: its OCAD file). */

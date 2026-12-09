@@ -124,12 +124,14 @@ async function kmz(E, base) {
   if (!window.fflate) await new Promise((res, rej) => { const s = document.createElement("script"); s.src = FFLATE; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
   download(`${base}.kmz`, window.fflate.zipSync({ "doc.kml": new TextEncoder().encode(kml), "files/map.jpg": [jpg, { level: 0 }] }), "application/vnd.google-earth.kmz");
 }
-/** A new Tracer event on this map: the map written as OCAD 2018 and handed over, the Tracer's « Nouvel événement » opened with it. */
+/** A new course setting on this map: the document handed over as an .ozmap (owner, 2026-12-09: between Ozimut's tools the Carto
+ *  format; without the drafts, helper symbols and backgrounds), Compoz's « Nouveau tracé » opened with it. */
 async function toTracer(E) {
-  const { writeOcadDoc } = await import("./ocadout.js");
-  const bytes = writeOcadDoc(E.live.toJSON(), E.source, { version: E.source && E.doc.ocad?.version >= 9 ? E.doc.ocad.version : 2018 });
+  const F = await import("./ozfile.js");
+  let doc;
+  try { doc = F.published(E.live.toJSON()); } catch (e) { if (e?.code === "carto_drafts") { E.say(t("map.io.draftsOnly"), "bad"); return; } throw e; }
   const { handOver } = await import("../pwa.js").catch(() => ({}));
-  const file = new File([bytes], `${fileName(E.doc.title)}.ocd`, { type: "application/x-ocad" });
+  const file = new File([await F.writeOzmap(doc, { source: E.source })], `${fileName(E.doc.title)}${F.EXT}`, { type: F.TYPE });
   await E.save(true);
   // the document and its version go along, so that the course setting follows the map (the hand-over, owner 2026-12-09)
   if (handOver) await handOver([file], `#/tracer?${new URLSearchParams({ recu: "1", ...(E.id ? { carto: E.id, cv: String(E.version || 0) } : {}) })}`);

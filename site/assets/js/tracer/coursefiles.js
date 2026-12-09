@@ -194,6 +194,12 @@ async function prepareImages(models, fmt, ver) {
 async function mapTemplate(E, files) {
   const ev = E.ev;
   if (!E.map || ev.map.kind === "none") return null;
+  if (ev.map.kind === "ocad" && E.map?.format === "ozmap") {
+    // a Carto map (.ozmap): OCAD and Mapper cannot open it, so its OCAD file goes in the zip beside the courses
+    const o = await (await import("./mapsrc.js")).ocadOf(E.map, null, ev.map.file);
+    files[o.name] = o.bytes;
+    return { file: o.name, x: 0, y: 0, mmPerPx: 0 };
+  }
   if (ev.map.kind === "ocad") return { file: ev.map.file, x: 0, y: 0, mmPerPx: 0 };
   if (ev.map.kind === "bitmap") return { file: ev.map.file, x: ev.map.w / 2, y: ev.map.h / 2, mmPerPx: 25.4 / (ev.map.dpi || E.map.dpi || 254) };
   // a PDF: its page as an image at about 10 px per mm (254 dpi), at most 9000 px a side

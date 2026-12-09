@@ -825,7 +825,7 @@ export default {
   "trc.page.mb": "{n} MB",
   "trc.page.georef": "georeferenced ({name})",
   "trc.page.create": "Create",
-  "trc.page.newDrop": "Drop the map here — OCAD (.ocd), OpenOrienteering Mapper (.omap, .xmap), a PDF or an image (JPG, PNG, GIF, TIFF, BMP) — or click to choose it",
+  "trc.page.newDrop": "Drop the map here — Ozimut (.ozmap), OCAD (.ocd), OpenOrienteering Mapper (.omap, .xmap), a PDF or an image (JPG, PNG, GIF, TIFF, BMP) — or click to choose it",
   "trc.page.newMapHint": "The map's OCAD or Mapper file is the best choice: sharp at every scale, with its purple, its layers and its georeferencing. A PDF exported from OCAD or Mapper stays sharp too; an image (even a scan, or a photo taken flat) will do.",
   "trc.page.scaleLabel": "Map scale (1:…)",
   "trc.page.dpiLabel": "Image resolution (dpi)",

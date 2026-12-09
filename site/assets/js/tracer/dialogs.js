@@ -905,6 +905,14 @@ async function exportPpen(E) {
       <ul>${losses.map((l) => `<li>${esc(tn(`trc.pp.${l.key}`, l.n))}</li>`).join("")}</ul><p class="tr-hint">${esc(t("trc.dlg.ppenLossHint"))}</p>` });
     if (!v) return;
   }
+  if (E.map?.format === "ozmap") {
+    // a Carto map: Purple Pen opens OCAD, so the map's OCAD file goes with the .ppen, which names it
+    const o = await (await import("./mapsrc.js")).ocadOf(E.map, null, E.ev.map.file);
+    const ev = M.clone(E.ev); ev.map.file = o.name; ev.map.absolute = "";
+    await saveFiles(E, { [`${fileName(E.ev.title)}.ppen`]: new TextEncoder().encode(writePpen(ev)), [o.name]: o.bytes }, `${fileName(E.ev.title)} - Purple Pen.zip`);
+    E.toast(t("trc.dlg.ppenSaved", { map: o.name }), 7000);
+    return;
+  }
   download(`${fileName(E.ev.title)}.ppen`, writePpen(E.ev), "application/xml");
   E.toast(t("trc.dlg.ppenSaved", { map: E.ev.map.file || t("trc.dlg.mapPlaceholder") }), 7000);
 }

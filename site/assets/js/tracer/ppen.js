@@ -5,7 +5,7 @@
 //
 // A small XML reader and writer of their own (no DOM): the same code runs in the browser and in node for tests.
 
-import { newEvent, sanitize, fileOffset, shiftToFile, scalingOf } from "./model.js";
+import { newEvent, sanitize, fileOffset, shiftToFile, scalingOf, descBase } from "./model.js";
 
 // ---- XML ---------------------------------------------------------------------------------------------------------------
 const ENT = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
@@ -392,7 +392,7 @@ export function writePpen(ev, { mapPath = "" } = {}) {
         "ignore-missing-fonts": kind === "OCAD" ? bool(ev.map.ignoreMissingFonts) : null,
         "absolute-path": kind !== "none" ? (mapPath || ev.map.absolute || ev.map.file) : null }, kind !== "none" ? ev.map.file || "" : null);
       // Purple Pen knows the 2004 and 2018 descriptions (its 2018 holds ISCD 2024's symbols) and three map standards
-      w.el("standards", { map: ["2000", "2017", "Spr2019"].includes(ap.mapStandard) ? ap.mapStandard : "2017", description: M.descBase(ev.descStandard) });
+      w.el("standards", { map: ["2000", "2017", "Spr2019"].includes(ap.mapStandard) ? ap.mapStandard : "2017", description: descBase(ev.descStandard) });
       w.el("all-controls", { "print-scale": num(ev.allControls.printScale), "description-kind": ev.allControls.descKind });
       writePrintArea(w, ev.printArea);
       w.el("numbering", { start: String(ev.numbering.start), "disallow-invertible": bool(ev.numbering.noInvertible) });

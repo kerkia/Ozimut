@@ -3,6 +3,7 @@ export default {
   "map.page.title": "Mapping",
   "map.page.lede": "Draw and update orienteering maps in your browser, alone or as a team: from your OCAD or OpenOrienteering Mapper files, or from a new map prepared with LiDAR, contours and OpenStreetMap.",
   "map.page.empty": "This map is empty on the server.",
+  "map.io.draftsOnly": "This map holds only drafts so far: accept them first (Data › Draft › Accept).",
   "map.start.new": "New map",
   "map.start.newDesc": "A sprint or forest map with the right IOF symbol set, georeferenced where you choose; contours, OpenStreetMap's roads and buildings and the LiDAR can be added as drafts.",
   "map.start.newBtn": "Create a map",

@@ -67,6 +67,14 @@ came from when generated: `"osm"`, `"dem"`, `"lidar"`, `"bdtopo"`…, with `srcI
 A zip: `map.json`; `source.ocd` (the OCAD file it came from, byte for byte, when there is one); `files/<sha-256>` the
 backgrounds' and images' bytes. A newer `version` is refused with a plain message.
 
+## Other tools reading a Carto map (2026-12-09)
+
+Between Ozimut's tools a Carto map travels as its document, an `.ozmap`; OCAD is written only when a file leaves for other software.
+`mapper/ozfile.js` holds the container (`readOzmap`, `writeOzmap`, `isOzmapBytes`) and `published(doc)` — the map without the
+mapper's work in progress: drafts, helper symbols (900 and up), backgrounds. `mapper/doc.js vmapOf(doc)` draws a document without
+the editor (the VMap with `spots`, each colour's `spot`, `mapObjects`), so that Compoz (`tracer/mapsrc.js`) reads an `.ozmap` as it
+reads an OCAD file; `mapsrc.ocadOf` writes the OCAD an export needs. The next format version: `docs/mapper/format-v2.md`.
+
 ## Modules
 
 | Module | What |

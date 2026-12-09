@@ -6,6 +6,7 @@
 // that the bottom-left corner of what it draws is the origin (ox, oy: that corner in the file's coordinates).
 
 import { isTiff, decodeTiff, tiffDpi } from "./tiff.js";
+import { isOzmapBytes } from "../mapper/ozfile.js";
 
 import { PDFJS, PDFJS_WORKER } from "../vendor.js";
 let pdfjsLib = null;
@@ -16,11 +17,13 @@ async function pdfjs() {
   return pdfjsLib;
 }
 export const isPdf = (name, type) => /\.pdf$/i.test(name || "") || type === "application/pdf";
-export const isMapFile = (f) => /\.(png|jpe?g|gif|bmp|webp|tiff?|pdf|ocd|omap|xmap)$/i.test(f.name) || /^image\//.test(f.type) || f.type === "application/pdf";
+export const isMapFile = (f) => /\.(png|jpe?g|gif|bmp|webp|tiff?|pdf|ocd|omap|xmap|ozmap)$/i.test(f.name) || /^image\//.test(f.type) || f.type === "application/pdf";
 /** An OCAD or OpenOrienteering Mapper file (by its name, or its first bytes). */
-export const isVectorMap = (name, bytes) => /\.(ocd|omap|xmap)$/i.test(name || "") || (!!bytes && bytes.length > 4 && ((bytes[0] === 0xad && bytes[1] === 0x0c) || /<map[\s>][\s\S]*openorienteering|openorienteering[\s\S]*<map[\s>]/i.test(new TextDecoder().decode(bytes.subarray(0, 400)))));
+/** An Ozimut map (.ozmap, mapper/ozfile.js): Carto's document itself, drawn by the same engine (owner, 2026-12-09). */
+export const isOzmap = (name, bytes) => /\.ozmap$/i.test(name || "") || isOzmapBytes(bytes);
+export const isVectorMap = (name, bytes) => /\.(ocd|omap|xmap|ozmap)$/i.test(name || "") || isOzmapBytes(bytes) || (!!bytes && bytes.length > 4 && ((bytes[0] === 0xad && bytes[1] === 0x0c) || /<map[\s>][\s\S]*openorienteering|openorienteering[\s\S]*<map[\s>]/i.test(new TextDecoder().decode(bytes.subarray(0, 400)))));
 /** What a map file chooser accepts. */
-export const MAP_ACCEPT = ".pdf,image/*,.tif,.tiff,.ocd,.omap,.xmap";
+export const MAP_ACCEPT = ".pdf,image/*,.tif,.tiff,.ocd,.omap,.xmap,.ozmap";
 export const mimeOf = (name, type) => type && type !== "application/octet-stream" ? type
   : ({ png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", bmp: "image/bmp", webp: "image/webp", pdf: "application/pdf", tif: "image/tiff", tiff: "image/tiff", ocd: "application/x-ocad", omap: "application/x-openorienteering-mapper", xmap: "application/x-openorienteering-mapper" })[(String(name).split(".").pop() || "").toLowerCase()] || "application/octet-stream";
 
@@ -135,15 +138,26 @@ function makeLevels(image, pxW, pxH) {
 
 // ---- OCAD and OpenOrienteering Mapper maps (vmap/) -------------------------------------------------------------------------------
 /**
- * Open a vector map: { kind: "vector", format ("ocad"|"oom"), version, vmap, w, h, ox, oy, scale, pxW, pxH, image, levels,
+ * Open a vector map: { kind: "vector", format ("ocad"|"oom"|"ozmap"), version, vmap, w, h, ox, oy, scale, pxW, pxH, image, levels,
  * renderRegion(box, pxPerMm, signal, part, hide), setLayer(colourId | null), drawPdf(target, box, part, hide, overprint) }. part: "all",
  * "below" (the colours up to the course's lower purple layer) or "above" (the rest, on a transparent ground); hide: what of the
  * map a course leaves out ({ colors, symbols }, model.mapHideFor), else what the screen shows (setHidden).
  */
 async function openVector(u8, name, origin = null) {
-  const oom = !(u8[0] === 0xad && u8[1] === 0x0c);
-  const mod = oom ? await import("./vmap/oom.js") : await import("./vmap/ocad.js");
-  const { map, version } = oom ? mod.readOom(u8) : mod.readOcad(u8);
+  let map, version, format, ozmap = null;
+  if (isOzmap(name, u8)) {
+    // Carto's document (its OCAD records), drawn as Carto draws it; kept to write the OCAD file an export needs (ocadOf)
+    const F = await import("../mapper/ozfile.js"), D = await import("../mapper/doc.js");
+    const { doc, source } = await F.readOzmap(u8);
+    version = doc.ocad?.version >= 9 ? doc.ocad.version : 2018; format = "ozmap";
+    ozmap = { doc: JSON.parse(JSON.stringify(doc)), source };
+    map = await D.vmapOf(doc);
+  } else {
+    const oom = !(u8[0] === 0xad && u8[1] === 0x0c);
+    const mod = oom ? await import("./vmap/oom.js") : await import("./vmap/ocad.js");
+    ({ map, version } = oom ? mod.readOom(u8) : mod.readOcad(u8));
+    format = oom ? "oom" : "ocad";
+  }
   await map.ready;                                               // its layout images (logos) decoded: drawn from the first image on
   const { CanvasTarget } = await import("./vmap/target.js");
   const { Matrix } = await import("./vmap/geom.js");
@@ -152,7 +166,7 @@ async function openVector(u8, name, origin = null) {
   const ox = Number.isFinite(origin?.ox) ? origin.ox : Math.floor(b[0] - M), oy = Number.isFinite(origin?.oy) ? origin.oy : Math.floor(b[1] - M);
   const w = Math.max(10, Math.ceil(b[2] + M - ox)), h = Math.max(10, Math.ceil(b[3] + M - oy));
   const k = Math.min(12, 6000 / Math.max(w, h));                // the base image: at most 12 px per mm and 6000 px a side
-  const src = { kind: "vector", format: oom ? "oom" : "ocad", version, vmap: map, w, h, ox, oy, scale: map.scale, dpi: k * 25.4,
+  const src = { kind: "vector", format, ozmap, version, vmap: map, w, h, ox, oy, scale: map.scale, dpi: k * 25.4,
     pxW: Math.round(w * k), pxH: Math.round(h * k), layer: null, overprint: false, levels: [], hidden: new Set(), hiddenSyms: new Set() };
   const range = (part, hide) => {
     const cols = hide ? new Set(hide.colors || []) : src.hidden, syms = hide ? new Set(hide.symbols || []) : src.hiddenSyms;
@@ -207,3 +221,19 @@ async function openVector(u8, name, origin = null) {
   };
   return src;
 }
+
+/**
+ * The map as a file other software opens (OCAD, Purple Pen, the print shop): an OCAD or Mapper map as it is; an Ozimut map
+ * (.ozmap) written as OCAD from its document (mapper/ocadout.js: the OCAD file it came from carried through, else OCAD 2018).
+ * `src` the opened map, `bytes`/`name` the stored file. -> { bytes, name, type }.
+ */
+export async function ocadOf(src, bytes, name) {
+  if (src?.format !== "ozmap" || !src.ozmap) return { bytes, name, type: "" };
+  const { writeOcadDoc } = await import("../mapper/ocadout.js");
+  const { doc, source } = src.ozmap;
+  const out = writeOcadDoc(doc, source, { version: source && doc.ocad?.version >= 9 ? doc.ocad.version : 2018 });
+  return { bytes: out, name: String(name || "map").replace(/\.ozmap$/i, "") + ".ocd", type: "application/x-ocad" };
+}
+/** A vector map's format as named to the user: « Ozimut (Carto) », « OpenOrienteering Mapper » (« Mapper » short), « OCAD 2018 ». */
+export const formatName = (src, short = false) => src?.format === "ozmap" ? "Ozimut (Carto)" : src?.format === "oom" ? (short ? "Mapper" : "OpenOrienteering Mapper")
+  : short === "bare" ? "OCAD" : `OCAD ${src?.version || ""}`.trim();

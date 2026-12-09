@@ -825,7 +825,7 @@ export default {
   "trc.page.mb": "{n} Mo",
   "trc.page.georef": "géoréférencée ({name})",
   "trc.page.create": "Créer",
-  "trc.page.newDrop": "Déposez ici la carte — OCAD (.ocd), OpenOrienteering Mapper (.omap, .xmap), un PDF ou une image (JPG, PNG, GIF, TIFF, BMP) —, ou cliquez pour la choisir",
+  "trc.page.newDrop": "Déposez ici la carte — Ozimut (.ozmap), OCAD (.ocd), OpenOrienteering Mapper (.omap, .xmap), un PDF ou une image (JPG, PNG, GIF, TIFF, BMP) —, ou cliquez pour la choisir",
   "trc.page.newMapHint": "Le fichier OCAD ou Mapper de la carte est le meilleur choix : nette à toutes les échelles, avec son violet, ses couches et son géoréférencement. Un PDF exporté d'OCAD ou de Mapper reste net aussi ; une image (même un scan ou une photo prise bien à plat) convient.",
   "trc.page.scaleLabel": "Échelle de la carte (1:…)",
   "trc.page.dpiLabel": "Résolution de l'image (ppp)",

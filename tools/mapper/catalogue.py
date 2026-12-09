@@ -16,6 +16,10 @@ k("map.page.lede", "Dessiner et mettre à jour des cartes de course d'orientatio
   "Orientierungslaufkarten im Browser zeichnen und aktualisieren, allein oder im Team: aus deinen OCAD- oder OpenOrienteering-Mapper-Dateien oder aus einer neuen Karte, vorbereitet mit LiDAR, Höhenlinien und OpenStreetMap.",
   "Dibuja y actualiza mapas de orientación en el navegador, solo o en equipo: a partir de tus archivos de OCAD u OpenOrienteering Mapper, o de un mapa nuevo preparado con LiDAR, curvas de nivel y OpenStreetMap.")
 k("map.page.empty", "Cette carte est vide sur le serveur.", "This map is empty on the server.", "Diese Karte ist auf dem Server leer.", "Este mapa está vacío en el servidor.")
+k("map.io.draftsOnly", "Cette carte ne contient encore que des brouillons : acceptez-les d'abord (Données › Brouillon › Accepter).",
+  "This map holds only drafts so far: accept them first (Data › Draft › Accept).",
+  "Diese Karte enthält bisher nur Entwürfe: Übernimm sie zuerst (Daten › Entwurf › Übernehmen).",
+  "Este mapa solo contiene borradores por ahora: acéptalos primero (Datos › Borrador › Aceptar).")
 k("map.start.new", "Nouvelle carte", "New map", "Neue Karte", "Mapa nuevo")
 k("map.start.newDesc", "Une carte sprint ou forêt, au bon jeu de symboles de l'IOF, géoréférencée à l'endroit choisi ; les courbes, les routes et les bâtiments d'OpenStreetMap et le LiDAR peuvent y être ajoutés en brouillon.",
   "A sprint or forest map with the right IOF symbol set, georeferenced where you choose; contours, OpenStreetMap's roads and buildings and the LiDAR can be added as drafts.",

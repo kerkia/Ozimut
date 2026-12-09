@@ -7,7 +7,7 @@
 import * as M from "./model.js";
 import * as S from "./store.js";
 import * as G from "./geo.js";
-import { openMap, isMapFile, mimeOf, imageDpi, isPdf, MAP_ACCEPT } from "./mapsrc.js";
+import { openMap, isMapFile, mimeOf, imageDpi, isPdf, MAP_ACCEPT, formatName } from "./mapsrc.js";
 import { modal, field, sel, num, dropHtml, dropZone } from "./dialogs.js";
 import { symbol, symbolText, symbolName, symbolsFor, loadAllTexts } from "./symbols.js";
 import { ctrlName } from "./reports.js";
@@ -65,7 +65,7 @@ export async function changeMap(E, preset = null) {
         f.elements.scale.value = String(src.scale);
         src.geoInfo = await (await import("./vmap/georef.js")).geoFromVector(src.vmap, src).catch(() => null);
       }
-      const vfmt = src?.format === "oom" ? "OpenOrienteering Mapper" : `OCAD ${src?.version}`;
+      const vfmt = formatName(src);
       info.textContent = !src ? (err?.message && err.message !== "map" ? t("trc.ext.openFailWhy", { why: err.message }) : t("trc.ext.openFail")) : src.kind === "pdf"
         ? t("trc.ext.readPdf", { name, w: nf(src.w), h: nf(src.h), cw: nf(ev.map.w), ch: nf(ev.map.h) })
         : src.kind === "vector" ? (src.geoInfo ? t("trc.ext.readVectorGeo", { name, format: vfmt, scale: nf(src.scale), w: nf(src.w), h: nf(src.h), crs: src.geoInfo.name })
@@ -233,7 +233,7 @@ export async function georef(E, state = null) {
     <h3>${t("trc.ext.orFile")}</h3>
     ${field(t("trc.ext.geoFile"), '<input type="file" name="files" multiple accept=".jgw,.pgw,.tfw,.gfw,.wld,.prj,.kml,.kmz,.jpgw,.pngw">')}
     ${ev.map.kind === "pdf" ? `<p class="tr-hint">${t("trc.ext.geoPdfHint")}</p>` : ""}
-    ${E.map?.kind === "vector" ? `<label class="tr-check"><input type="checkbox" name="fromFile" ${E.map.vmap.realWorld ? "" : "disabled"}> ${t(E.map.vmap.realWorld ? "trc.ext.geoFromFile" : "trc.ext.geoFromFileNone", { format: E.map.format === "oom" ? "Mapper" : "OCAD" })}</label>` : ""}
+    ${E.map?.kind === "vector" ? `<label class="tr-check"><input type="checkbox" name="fromFile" ${E.map.vmap.realWorld ? "" : "disabled"}> ${t(E.map.vmap.realWorld ? "trc.ext.geoFromFile" : "trc.ext.geoFromFileNone", { format: formatName(E.map, "bare") })}</label>` : ""}
     ${has ? `<label class="tr-check"><input type="checkbox" name="remove"> ${t("trc.ext.geoRemove")}</label>` : ""}`,
   onOpen: (f, done) => {
     f.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", () => { st.pts.splice(Number(b.dataset.rm), 1); done({ again: true }); }));

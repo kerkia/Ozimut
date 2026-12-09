@@ -3,6 +3,7 @@ export default {
   "map.page.title": "Kartieren",
   "map.page.lede": "Orientierungslaufkarten im Browser zeichnen und aktualisieren, allein oder im Team: aus deinen OCAD- oder OpenOrienteering-Mapper-Dateien oder aus einer neuen Karte, vorbereitet mit LiDAR, Höhenlinien und OpenStreetMap.",
   "map.page.empty": "Diese Karte ist auf dem Server leer.",
+  "map.io.draftsOnly": "Diese Karte enthält bisher nur Entwürfe: Übernimm sie zuerst (Daten › Entwurf › Übernehmen).",
   "map.start.new": "Neue Karte",
   "map.start.newDesc": "Eine Sprint- oder Waldkarte mit dem passenden IOF-Signaturensatz, am gewählten Ort georeferenziert; Höhenlinien, Straßen und Gebäude aus OpenStreetMap und das LiDAR können als Entwurf hinzugefügt werden.",
   "map.start.newBtn": "Karte anlegen",

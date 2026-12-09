@@ -11,6 +11,7 @@
 // right-click menu share what applies to the selection (context.js).
 
 import * as M from "./model.js";
+import { formatName } from "./mapsrc.js";
 import * as S from "./store.js";
 import * as D from "./dialogs.js";
 import * as A from "./actions.js";
@@ -243,7 +244,7 @@ export function mountRibbon(E) {
       case "mapInfo": {
         const m = E.map, sc = `1:${nf(ev.map.scale)}`;
         if (!m) return [t("trc.rib.noMap", { scale: sc })];
-        return [m.kind === "vector" ? `${m.format === "oom" ? "Mapper" : `OCAD ${m.version || ""}`.trim()} · ${sc}` : m.kind === "pdf" ? `PDF · ${sc}` : t("trc.rib.imageDpi", { dpi: Math.round(ev.map.dpi || m.dpi || 0), scale: sc })];
+        return [m.kind === "vector" ? `${formatName(m, true)} · ${sc}` : m.kind === "pdf" ? `PDF · ${sc}` : t("trc.rib.imageDpi", { dpi: Math.round(ev.map.dpi || m.dpi || 0), scale: sc })];
       }
       case "geoInfo": return [hasGeo(ev) ? t("trc.rib.georefYes") : t("trc.rib.georefNo")];
       case "course": {
@@ -731,7 +732,7 @@ export function mountRibbon(E) {
       if (E.blank) return `<h3>${esc(t("trc.rib.bsNoEvent"))}</h3><p class="tr-bs-sub">${esc(t("trc.rib.bsNoEventSub"))}</p>
         <div class="tr-bs-cards">${card(["start-new", t("trc.rib.bsNewEvent"), t("trc.rib.bsNewEventDesc")])}${card(["start-open", t("trc.rib.bsOpenEvent"), t("trc.rib.bsOpenEventDesc")])}${card(["start-import", t("trc.rib.bsImportEvent"), t("trc.rib.bsImportEventDesc")])}</div>`;
       const ev = E.ev, m = E.meta || {}, n = Object.values(ev.controls).filter((c) => c.kind === "normal").length;
-      const map = E.map ? (E.map.kind === "vector" ? (E.map.format === "oom" ? "OpenOrienteering Mapper" : `OCAD ${E.map.version || ""}`) : E.map.kind === "pdf" ? "PDF" : t("trc.rib.mapImage")) : t("trc.rib.mapNone");
+      const map = E.map ? (E.map.kind === "vector" ? formatName(E.map) : E.map.kind === "pdf" ? "PDF" : t("trc.rib.mapImage")) : t("trc.rib.mapNone");
       const role = { owner: t("trc.rib.roleOwner"), setter: t("trc.rib.roleSetter"), controller: t("trc.rib.roleController"), viewer: t("trc.rib.roleViewer") }[E.role] || E.role || "";
       return `<h3>${esc(ev.title.replace(/\|/g, " ") || m.title || t("trc.rib.event"))}</h3><p class="tr-bs-sub">${esc(m.kind === "race" ? t("trc.rib.competition") : t("trc.rib.training"))}${m.date ? ` · ${new Date(m.date).toLocaleDateString(locale(), { dateStyle: "long" })}` : ""}</p>
         <dl class="tr-bs-info"><dt>${esc(t("trc.rib.bsMap"))}</dt><dd>${esc(ev.map.file || m.map?.name || "")} · ${esc(map)} · 1:${nf(ev.map.scale)}${hasGeo(ev) ? ` · ${esc(t("trc.rib.georefShort"))}` : ""}</dd>

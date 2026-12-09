@@ -18,7 +18,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const when = (iso) => { try { return new Date(iso).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return iso || ""; } };
 const day = (d) => { try { return new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { dateStyle: "medium" }); } catch (e) { return d || ""; } };
 const KNOWN = ["forbidden", "event", "orgmap", "carto", "frozen", "nolink", "org", "too many", "too big", "fields"];
-const errOf = (e) => (KNOWN.includes(e?.code) ? t(`trc.ho.err.${e.code.replace(" ", "")}`) : t("trc.ho.err.other", { err: e?.code || e?.message || "" }));
+const errOf = (e) => (e?.code === "carto_drafts" ? t("trc.page.cartoDrafts") : KNOWN.includes(e?.code) ? t(`trc.ho.err.${e.code.replace(" ", "")}`) : t("trc.ho.err.other", { err: e?.code || e?.message || "" }));
 const isSetter = (E) => E.role === "owner" || E.role === "setter";
 
 // ---- the tie to an event of Orga ----------------------------------------------------------------------------------------------
@@ -163,19 +163,12 @@ async function clubFiles(E, org, map) {
   const m = (await U.usable("tracer", E.meta.id)).find((x) => x.org === org && x.id === map);
   if (!m) throw Object.assign(new Error("orgmap"), { code: "orgmap" });
   const files = await U.filesOf(m, "tracer", null, E.meta.id);
-  return { file: files.find((x) => /\.(ocd|omap|xmap)$/i.test(x.name)) || files.find((x) => /\.(pdf|png|jpe?g|tiff?|gif|webp)$/i.test(x.name)) || files[0], m };
+  return { file: files.find((x) => /\.(ocd|omap|xmap|ozmap)$/i.test(x.name)) || files.find((x) => /\.(pdf|png|jpe?g|tiff?|gif|webp)$/i.test(x.name)) || files[0], m };
 }
-/** A Cartographier map's current document as an OCAD file (its team's member). */
+/** A Cartographier map's current document, as Compoz takes it (orgmapuse.js: an .ozmap, without the mapper's drafts). */
 async function cartoNow(id, title) {
-  const get = (w) => fetch(`api/mapper/${id}/${w}`, { credentials: "same-origin", cache: "no-store" });
-  const [d, s] = await Promise.all([get("doc"), get("source")]);
-  if (!d.ok) throw Object.assign(new Error("carto"), { code: "carto" });
-  const buf = new Uint8Array(await d.arrayBuffer());
-  const text = buf[0] === 0x1f && buf[1] === 0x8b ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(buf);
-  const doc = JSON.parse(text), source = s.ok ? new Uint8Array(await s.arrayBuffer()) : null;
-  const { writeOcadDoc } = await import("../mapper/ocadout.js");
-  const bytes = writeOcadDoc(doc, source, { version: source && doc.ocad?.version >= 9 ? doc.ocad.version : 2018 });
-  return new File([bytes], `${String(title || "map").replace(/[\\/:*?"<>|]+/g, "_").slice(0, 80) || "map"}.ocd`, { type: "application/x-ocad" });
+  const U = await import("../orgmapuse.js");
+  return U.myCartoFile(id, title).catch((e) => { throw Object.assign(new Error("carto"), { code: e?.code === "carto_drafts" ? "carto_drafts" : "carto" }); });
 }
 /** What changed round each control between the map in use and `file`: the controls concerned, a crop before and after. */
 async function changesNear(E, file) {

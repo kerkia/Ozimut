@@ -3,6 +3,7 @@ export default {
   "map.page.title": "Cartographier",
   "map.page.lede": "Dessiner et mettre à jour des cartes de course d'orientation dans le navigateur, seul ou en équipe : à partir de vos fichiers OCAD ou OpenOrienteering Mapper, ou d'une nouvelle carte préparée avec le LiDAR, les courbes de niveau et OpenStreetMap.",
   "map.page.empty": "Cette carte est vide sur le serveur.",
+  "map.io.draftsOnly": "Cette carte ne contient encore que des brouillons : acceptez-les d'abord (Données › Brouillon › Accepter).",
   "map.start.new": "Nouvelle carte",
   "map.start.newDesc": "Une carte sprint ou forêt, au bon jeu de symboles de l'IOF, géoréférencée à l'endroit choisi ; les courbes, les routes et les bâtiments d'OpenStreetMap et le LiDAR peuvent y être ajoutés en brouillon.",
   "map.start.newBtn": "Créer une carte",

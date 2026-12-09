@@ -270,9 +270,16 @@ the event, not the club » — setters are not always of the organising club). C
 nothing in Orga opens, starts or imports a course setting (its creation's « Et ensuite ? » no longer offers « Tracé »). **A new course setting asks only its name** (owner, the same day:
 not necessarily the event's; no competition or training to choose, no date — `POST /api/tracer { title }`, kind « training », date
 empty) and its map: dropped, « Une carte du club » (said when none, `bindPicker`'s `empty`) or « Une de mes cartes (Carto) »
-(`pages/tracer.js cartoPicker`, `/api/mapper` with `version`, `orgmapuse.myCartoFile`: the document written as OCAD without its drafts nor its 900+ helper symbols — a map holding nothing
-but drafts is refused with « accept them first », `carto_drafts`; club maps too —, followed as
-`cartoMap`). The competition, kind and day come from the event once the tie holds (`takeEvent`: the event's `race_key` and date,
+(`pages/tracer.js cartoPicker`, `/api/mapper` with `version`, `orgmapuse.myCartoFile`: the document itself as an `.ozmap`, without its drafts, its 900+ helper symbols and its backgrounds —
+`mapper/ozfile.js published`; a map holding nothing but drafts is refused with « accept them first », `carto_drafts`; club maps
+too —, followed as `cartoMap`). **Between Ozimut's tools the Carto format, OCAD only at the edges** (owner, 2026-12-09, stage 1 of
+the format plan, `docs/mapper/format-v2.md`): Compoz keeps a Carto map — one's own, a club map linked to a Carto document, Carto's
+« Vers le tracé » — as an `.ozmap` (`mapper/ozfile.js`, light: no texts, no page), drawn by `tracer/mapsrc.js` through
+`mapper/doc.js vmapOf` (the same engine as Carto, its spot inks kept; format « ozmap », named « Ozimut (Carto) »,
+`mapsrc.formatName`), and writes OCAD only when a file leaves for other software (`mapsrc.ocadOf`: the OCAD course files' zip
+holds the map's `.ocd` as their template, the Purple Pen export is a zip of the `.ppen` and that `.ocd`); the analyses, Virtuoz
+and a club map's download still get OCAD (`cartoFile`'s `tool`). Checked on Desquinemarre: the `.ozmap` and the OCAD written from
+it draw pixel for pixel alike. The competition, kind and day come from the event once the tie holds (`takeEvent`: the event's `race_key` and date,
 what was there kept in `beforeTie` and given back by an untie or a refusal). **The tie**:
 a course setting's owner alone ties it to any event (Équipe et course › Événement › « Événement associé », `tracer/handover.js`
 `tieDialog`: one of the events of the owner's teams, or the event's address its organisers send; `PUT /api/tracer/<id> { event }`),
