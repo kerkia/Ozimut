@@ -2718,7 +2718,7 @@ export default {
   "an.gen.btn": "Générer une carte d’après le LiDAR (essai)",
   "an.gen.hint": "Une carte faite automatiquement : relief, végétation et falaises tirés du LiDAR national (IGN en France, swisstopo en Suisse, USGS aux États-Unis, NRCan au Canada, LINZ en Nouvelle-Zélande) par karttapullautin, routes, chemins, bâtiments et eau d’OpenStreetMap. Elle aide à revoir un entraînement ; elle ne remplace pas la carte d’une course. Seule l’emprise de la trace est demandée, jamais la trace.",
   "an.gen.asking": "Demande envoyée…",
-  "an.gen.queued": "La carte se fait ({n} km²) : quelques minutes en France, jusqu’à une demi-heure ailleurs. {t}",
+  "an.gen.queued": "Création de la carte en cours ({n} km²) : quelques minutes en France, jusqu’à une demi-heure ailleurs. {t}",
   "an.gen.stage.lidar": "Téléchargement du LiDAR ({src}) : {done} sur {tiles}{part}… {t}",
   "an.gen.stage.kp": "Calcul du relief et de la végétation par karttapullautin ({tiles}{part})… {t}",
   "an.gen.stage.osm": "Routes, chemins et bâtiments d’OpenStreetMap ({tiles}{part})… {t}",

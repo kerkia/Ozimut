@@ -150,37 +150,52 @@ export function decode(vec) {
 }
 
 const same = (a, b, tol) => Math.abs(a[0] - b[0]) <= tol && Math.abs(a[1] - b[1]) <= tol;
-/** Lines of one layer and height whose ends meet (within tol m: the tiles' edges) joined into one. */
+/** Lines of one layer and height whose ends meet (within tol m: the tiles' edges) joined into one. Each line is grown at its
+ *  tail, then at its head, by the lines whose ends a grid of the ends finds within tol (2026-12-09: the scan of every pair, begun
+ *  again after each join, took 97 s for 3 000 pieces — a town's helper contours, all of one group without heights, stayed for
+ *  many minutes at « Lecture des dalles »). */
 export function joinLines(lines, tol = 0.6) {
   const groups = new Map();
   for (const l of lines) { const k = `${l.layer}|${l.z}`; (groups.get(k) || groups.set(k, []).get(k)).push({ ...l, pts: l.pts.slice() }); }
-  const out = [];
+  const out = [], cell = Math.max(tol, 1e-3), ck = (p) => `${Math.floor(p[0] / cell)},${Math.floor(p[1] / cell)}`;
+  const isLoop = (l, t) => same(l.pts[0], l.pts[l.pts.length - 1], t);
   for (const g of groups.values()) {
-    let merged = true;
-    while (merged) {
-      merged = false;
-      for (let i = 0; i < g.length && !merged; i++) {
-        const a = g[i];
-        if (same(a.pts[0], a.pts[a.pts.length - 1], 1e-6)) continue;            // a loop
-        for (let j = 0; j < g.length; j++) {
-          if (j === i) continue;
-          const b = g[j], a0 = a.pts[0], a1 = a.pts[a.pts.length - 1], b0 = b.pts[0], b1 = b.pts[b.pts.length - 1];
-          if (same(b0, b1, 1e-6)) continue;
-          let pts = null;
-          if (same(a1, b0, tol)) pts = a.pts.concat(b.pts.slice(1));
-          else if (same(a1, b1, tol)) pts = a.pts.concat(b.pts.slice(0, -1).reverse());
-          else if (same(a0, b1, tol)) pts = b.pts.concat(a.pts.slice(1));
-          else if (same(a0, b0, tol)) pts = b.pts.slice().reverse().concat(a.pts.slice(1));
-          if (!pts) continue;
-          a.pts = pts;
-          if (same(pts[0], pts[pts.length - 1], tol)) pts[pts.length - 1] = pts[0];
-          g.splice(j, 1);
-          merged = true;
-          break;
+    const alive = new Uint8Array(g.length).fill(1), grid = new Map();
+    const put = (i, p) => { const k = ck(p); (grid.get(k) || grid.set(k, []).get(k)).push(i); };
+    g.forEach((l, i) => { if (!isLoop(l, 1e-6)) { put(i, l.pts[0]); put(i, l.pts[l.pts.length - 1]); } });
+    // an open line other than `me` with an end within tol of p: [index, which end (0 first, 1 last)]
+    const near = (p, me) => {
+      const cx = Math.floor(p[0] / cell), cy = Math.floor(p[1] / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        for (const j of grid.get(`${cx + dx},${cy + dy}`) || []) {
+          if (j === me || !alive[j]) continue;
+          const b = g[j];
+          if (isLoop(b, 1e-6)) continue;
+          if (same(p, b.pts[0], tol)) return [j, 0];
+          if (same(p, b.pts[b.pts.length - 1], tol)) return [j, 1];
         }
       }
+      return null;
+    };
+    for (let i = 0; i < g.length; i++) {
+      if (!alive[i]) continue;
+      const a = g[i];
+      if (isLoop(a, 1e-6)) { out.push(a); continue; }
+      for (const tail of [true, false]) {
+        for (;;) {
+          if (isLoop(a, 1e-6)) break;
+          const hit = near(tail ? a.pts[a.pts.length - 1] : a.pts[0], i);
+          if (!hit) break;
+          const [j, end] = hit, b = g[j].pts;
+          alive[j] = 0;
+          if (tail) a.pts = a.pts.concat(end === 0 ? b.slice(1) : b.slice(0, -1).reverse());
+          else a.pts = (end === 1 ? b : b.slice().reverse()).concat(a.pts.slice(1));
+          if (isLoop(a, tol)) a.pts[a.pts.length - 1] = a.pts[0];
+          else put(i, tail ? a.pts[a.pts.length - 1] : a.pts[0]);
+        }
+      }
+      out.push(a);
     }
-    out.push(...g);
   }
   return out;
 }
