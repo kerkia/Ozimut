@@ -5,7 +5,7 @@
 //
 // A small XML reader and writer of their own (no DOM): the same code runs in the browser and in node for tests.
 
-import { newEvent, sanitize, fileOffset, shiftToFile } from "./model.js";
+import { newEvent, sanitize, fileOffset, shiftToFile, scalingOf } from "./model.js";
 
 // ---- XML ---------------------------------------------------------------------------------------------------------------
 const ENT = { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" };
@@ -92,8 +92,8 @@ export function readPpen(text) {
     for (const co of Object.values(ev.courses)) c.gaps[Math.round(co.printScale)] = g;
   }
   // gaps stored at the course's print scale by old versions while sizes scaled with the map (Fix 2)
-  if (!ev.appearance.gapsScaled && ["RelativeTo15000", "RelativeToMap"].includes(ev.appearance.itemScaling)) {
-    const to = ev.appearance.itemScaling === "RelativeTo15000" ? 15000 : Math.round(ev.map.scale);
+  if (!ev.appearance.gapsScaled && ["RelativeTo15000", "RelativeToMap"].includes(scalingOf(ev))) {
+    const to = scalingOf(ev) === "RelativeTo15000" ? 15000 : Math.round(ev.map.scale);
     for (const c of Object.values(ev.controls)) if (c.gaps && Object.keys(c.gaps).length && !c.gaps[to]) c.gaps[to] = c.gaps[Math.max(...Object.keys(c.gaps).map(Number))];
   }
   delete ev.appearance.gapsScaled;
@@ -402,7 +402,7 @@ export function writePpen(ev, { mapPath = "" } = {}) {
       if (ap.lineWidth !== 1) ca["line-width-ratio"] = num(ap.lineWidth);
       if (ap.centerDot) ca["center-dot-diameter"] = num(ap.centerDot);
       if (ap.numberHeight !== 1) ca["number-size-ratio"] = num(ap.numberHeight);
-      ca["scale-sizes"] = ap.itemScaling;
+      ca["scale-sizes"] = scalingOf(ev);                    // a sprint tracé « relative to 1:15 000 » is relative to its map
       ca["scale-sizes-circle-gaps"] = "true";
       if (ap.numberBold) ca["number-bold"] = "true";
       ca["number-font"] = ap.numberFont === "Arial" ? "Arial" : "Roboto";

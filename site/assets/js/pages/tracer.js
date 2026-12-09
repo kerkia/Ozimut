@@ -412,7 +412,7 @@ async function newEvent(main, files = null) {
     const created0 = await createEvent(v, races);
     if (!created0) return null;
     const ev0 = M.newEvent({ title: created0.title, lang: lang(), standard: v.std, map: { kind: "none", scale, w, h } });
-    if (v.std === "Spr2019") ev0.appearance.itemScaling = "RelativeTo15000";
+    if (v.std === "Spr2019") ev0.appearance.itemScaling = "RelativeToMap";      // ISSprOM: its sizes at the map's scale
     const p = (lat * Math.PI) / 180, mLat = 111132.92 - 559.82 * Math.cos(2 * p) + 1.175 * Math.cos(4 * p), mLon = 111412.84 * Math.cos(p) - 93.5 * Math.cos(3 * p);
     const kx = mLon / mPerMm, ky = mLat / mPerMm;         // map mm per degree east and north
     ev0.geo = { a: kx, b: 0, c: w / 2 - kx * lon, d: 0, e: ky, f: h / 2 - ky * lat };
@@ -431,7 +431,7 @@ async function newEvent(main, files = null) {
   const dpi = src.kind === "bitmap" ? src.dpi || 300 : 0;
   const ev = M.newEvent({ title: created.title, lang: lang(), standard: v.std, map: { kind: src.kind === "vector" ? "ocad" : src.kind, file: mapFile.name, scale: Number(v.scale), dpi,
     w: src.kind === "bitmap" ? (src.pxW * 25.4) / dpi : src.w, h: src.kind === "bitmap" ? (src.pxH * 25.4) / dpi : src.h, ox: src.ox, oy: src.oy } });
-  if (v.std === "Spr2019") ev.appearance.itemScaling = "RelativeTo15000";
+  if (v.std === "Spr2019") ev.appearance.itemScaling = "RelativeToMap";
   if (src.world) { const g = geoFromWorld(ev, src.world.wf, null, src.pxW, src.pxH, src.world.crs); if (g) ev.geo = g; }   // a GeoTIFF
   if (src.geoInfo) ev.geo = src.geoInfo.geo;                 // an OCAD or Mapper map's own
   await S.saveMap(created.id, bytes, type, null);

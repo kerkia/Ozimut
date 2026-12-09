@@ -89,9 +89,13 @@ export const NUMBER_HEIGHT = 4.0, NUMBER_DISTANCE = 1.825, CODE_DISTANCE = 0.325
 export const PURPLE = [0.35, 0.85, 0, 0];                  // CMYK, ISOM 2017 appendix
 export const sizes = (ev) => SIZES[ev.appearance.mapStandard] || SIZES["2017"];
 
+/** ISSprOM's sizes are those of its own map scale and stay so on paper at 1:3 000 (owner, 2026-12-09: a sprint tracé set
+ *  « relative to 1:15 000 », as ISOM's, drew its circles 3.75 times too large at 1:4 000: 22.5 mm instead of 6): « relative to
+ *  1:15 000 » means relative to the map there. */
+export const scalingOf = (ev) => (ev.appearance.mapStandard === "Spr2019" && ev.appearance.itemScaling === "RelativeTo15000" ? "RelativeToMap" : ev.appearance.itemScaling);
 /** Ratio of course objects' size to the map: Purple Pen's CourseView.CourseObjRatio. */
 export function objRatio(ev, printScale) {
-  const a = ev.appearance, ms = ev.map.scale || 10000;
+  const a = { ...ev.appearance, itemScaling: scalingOf(ev) }, ms = ev.map.scale || 10000;
   if (a.itemScaling === "RelativeToMap") return 1;
   if (a.itemScaling === "RelativeTo15000") return isWheelsOrSkis(ev) ? Math.min(1.5, 15000 / ms) : 15000 / ms;
   const r = (printScale || ms) / ms;
@@ -99,7 +103,7 @@ export function objRatio(ev, printScale) {
 }
 /** The scale circle gaps are stored at (CourseView.CircleGapScale). */
 export function gapScale(ev, printScale) {
-  const a = ev.appearance;
+  const a = { ...ev.appearance, itemScaling: scalingOf(ev) };
   if (a.itemScaling === "RelativeToMap") return ev.map.scale;
   if (a.itemScaling === "RelativeTo15000") return 15000;
   return printScale || ev.map.scale;

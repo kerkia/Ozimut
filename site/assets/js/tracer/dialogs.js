@@ -468,6 +468,9 @@ export function applyStandards(E, desc, map) {
   if (desc === E.ev.descStandard && map === E.ev.appearance.mapStandard) return;
   E.change((x) => {
     x.descStandard = desc; x.appearance.mapStandard = map;
+    // ISSprOM's sizes are its map's own; ISOM's, relative to 1:15 000 (150 % at 1:10 000)
+    if (map === "Spr2019" && x.appearance.itemScaling === "RelativeTo15000") x.appearance.itemScaling = "RelativeToMap";
+    else if (map !== "Spr2019" && x.appearance.itemScaling === "RelativeToMap" && E.ev.appearance.mapStandard === "Spr2019") x.appearance.itemScaling = "RelativeTo15000";
     // symbols that do not exist in the new standard take their replacement (ChangeEvent.UpdateDescriptionToMatchStandard)
     for (const c of Object.values(x.controls)) c.symbols = c.symbols.map((id) => {
       if (!id || symbol(id, desc)) return id;
