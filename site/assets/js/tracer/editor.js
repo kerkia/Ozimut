@@ -569,15 +569,9 @@ export async function openEditor(ctx) {
   $("#tr-undo").addEventListener("click", () => E.undoStep());
   $("#tr-redo").addEventListener("click", () => E.redoStep());
   // « Événements »: the start screen (open, create, import); without one (an older caller), back to the list
-  // « ‹ Événement »: back to the event's page in Orga, its « Tracé » tab (owner, 2026-12-09; opening, creating and importing a
-  // course setting are Fichier's); the event the course setting is tied to, else its competition's, else the one the address names.
-  // A course setting tied to no event (course setting is a module of its own since 2026-12-09): « ‹ Mes tracés », the start screen
-  $("#tr-close").addEventListener("click", () => {
-    const ev = tiedEvent(E);
-    if (!ev && !E.meta?.race) { if (E.onStart) E.onStart(""); else location.hash = "#/tracer"; return; }
-    location.hash = ev ? `#/orga?${new URLSearchParams({ ev, onglet: "trace" })}`
-      : `#/orga?${new URLSearchParams({ course: E.meta.race, onglet: "trace" })}`;
-  });
+  // « ‹ Mes tracés »: the start screen, one's course settings (owner, 2026-12-09: as Cartographier's; course setting is a module
+  // of its own, which never leads into Orga)
+  $("#tr-close").addEventListener("click", () => { if (E.onStart) E.onStart(""); else location.hash = "#/tracer"; });
   // « ↗ »: the event moves to a tab of its own — the tab opened at once (a later open would be taken for a pop-up), the work
   // saved, the tab sent to the event, and the editor here closed: one event is not edited from two tabs
   FW.setTabHandler(async () => {
@@ -747,19 +741,18 @@ export async function openEditor(ctx) {
   if (ctx.dirty && !E.readOnly) { E.dirty = true; scheduleSave(); }              // changes made offline, to send now
   // a .ppen opened on another map than its own: the controls are aligned on this one first (calage.js)
   if (ctx.align && !E.readOnly) (await import("./calage.js")).calage(E, { fromPpen: true });
+  // its map's newer version, from a club or Cartographier (handover.js)
+  if (!E.blank && !E.offline) import("./handover.js").then((H) => H.mapNews(E)).catch(() => {});
   return E;
 }
 const toolHelp = (tool) => (TOOLS.find(([k]) => k === tool.split(":")[0])?.[2]) || (tool.startsWith("special:") ? t("trc.ed.helpSpecial") : "");
 const loadPref = (k, d) => { try { const v = JSON.parse(localStorage.getItem("ocn.tr.prefs") || "{}")[k]; return v ?? d; } catch (e) { return d; } };
 const savePref = (k, v) => { try { const o = JSON.parse(localStorage.getItem("ocn.tr.prefs") || "{}"); o[k] = v; localStorage.setItem("ocn.tr.prefs", JSON.stringify(o)); } catch (e) { /* this visit */ } };
 
-/** The Orga event a course setting belongs to: the one it is tied to, else the one the address names (?ev=). */
-const tiedEvent = (E) => E.meta?.event || new URLSearchParams(location.hash.split("?")[1] || "").get("ev");
 function shell(E) {
-  const tied = !!(tiedEvent(E) || E.meta?.race);
   return `
   <header class="tr-top">
-    <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t(tied ? "trc.ed.eventsTip" : "trc.ed.mineTip"))}">‹ <span>${esc(t(tied ? "trc.ed.events" : "trc.ed.mine"))}</span></button>
+    <button type="button" class="btn btn-sm tr-back" id="tr-close" title="${esc(t("trc.ed.mineTip"))}">‹ <span>${esc(t("trc.ed.mine"))}</span></button>
     <span class="tr-title"></span><span class="beta-tag" title="${esc(t("trc.ed.betaTip"))}">${esc(t("trc.ed.beta"))}</span>
     <span class="tr-qat" role="toolbar" aria-label="${esc(t("trc.ed.qat"))}">
       <span class="tr-qatx" id="tr-qatx"></span>

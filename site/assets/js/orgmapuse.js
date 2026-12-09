@@ -12,15 +12,16 @@ import { t, loadArea } from "./i18n.js";
 
 const cache = new Map();
 /** The maps the account may use in a tool (read once a minute). */
-export async function usable(tool) {
-  const c = cache.get(tool);
+/** `tracer`: a course setting's id — the maps granted to it are added (owner, 2026-12-09: a club grants a map to a course setting). */
+export async function usable(tool, tracer = "") {
+  const ck = `${tool}|${tracer}`, c = cache.get(ck);
   if (c && Date.now() - c.at < 60e3) return c.maps;
   let maps = [];
   try {
-    const r = await fetch(`api/orgmaps/usable?use=${encodeURIComponent(tool)}`, { credentials: "same-origin", cache: "no-store" });
+    const r = await fetch(`api/orgmaps/usable?use=${encodeURIComponent(tool)}${tracer ? `&tracer=${encodeURIComponent(tracer)}` : ""}`, { credentials: "same-origin", cache: "no-store" });
     maps = r.ok ? (await r.json()).maps || [] : [];
   } catch (e) { maps = []; }
-  cache.set(tool, { at: Date.now(), maps });
+  cache.set(ck, { at: Date.now(), maps });
   return maps;
 }
 async function gunzip(buf) {
@@ -33,8 +34,8 @@ async function gunzip(buf) {
  * tracé » writes it (mapper/ocadout.js: the OCAD file it came from carried through, else OCAD 2018). `org`, `id` the club map;
  * `tool` the use asked (tracer | analyses | pixel), none for a download or the card's pictures. -> File « <name>.ocd ».
  */
-export async function cartoFile(org, id, name, tool = "") {
-  const b = `api/orgmaps/${org}/maps/${id}/carto`, q = tool ? `?use=${encodeURIComponent(tool)}` : "";
+export async function cartoFile(org, id, name, tool = "", tracer = "") {
+  const b = `api/orgmaps/${org}/maps/${id}/carto`, q = tool ? `?use=${encodeURIComponent(tool)}${tracer ? `&tracer=${encodeURIComponent(tracer)}` : ""}` : "";
   const get = (w) => fetch(`${b}/${w}${q}`, { credentials: "same-origin", cache: "no-store" });
   const [d, s] = await Promise.all([get("doc"), get("source")]);
   if (!d.ok) throw Object.assign(new Error("orgmap"), { code: d.status === 404 ? "carto_gone" : "orgmap" });
@@ -47,12 +48,12 @@ export async function cartoFile(org, id, name, tool = "") {
 }
 
 /** A map's files fetched for the tool, as Files. `only`: a test on the file's name (Pixel: its OCAD file). */
-export async function filesOf(m, tool, only = null) {
-  if (m.carto) return [await cartoFile(m.org, m.id, m.name, tool)];
+export async function filesOf(m, tool, only = null, tracer = "") {
+  if (m.carto) return [await cartoFile(m.org, m.id, m.name, tool, tracer)];
   const out = [];
   for (const f of m.files) {
     if (only && !only(f.name)) continue;
-    const r = await fetch(`api/orgmaps/${m.org}/maps/${m.id}/file/${encodeURIComponent(f.name)}?use=${encodeURIComponent(tool)}&v=${m.version}`,
+    const r = await fetch(`api/orgmaps/${m.org}/maps/${m.id}/file/${encodeURIComponent(f.name)}?use=${encodeURIComponent(tool)}&v=${m.version}${tracer ? `&tracer=${encodeURIComponent(tracer)}` : ""}`,
       { credentials: "same-origin", cache: "no-store" });
     if (!r.ok) throw Object.assign(new Error("orgmap"), { code: "orgmap" });
     out.push(new File([await r.blob()], f.name, { type: f.type && f.type !== "application/octet-stream" ? f.type : "" }));

@@ -28,6 +28,7 @@ const PUBLIC = [/^\/$/, /^\/index\.html$/, /^\/robots\.txt$/, /^\/assets\//, /^\
   /^\/api\/chrono\/[A-Za-z0-9_-]{1,64}(\/(sync|live|token))?$/,   // Chronoz's stations: an administrator's session, the app's device key or the event's own key, checked there (api/chrono)
   /^\/api\/chrono\/link\/[a-hjkmnp-z2-9]{8}$/,   // Chronoz's link to an account: the app's poll secret, or the page's session, checked there (_lib/chronokeys.js; the gate compares the path in lower case)
   /^\/api\/phone(\/[a-z2-9]{12}(\/file(\/\d{1,3})?)?)?$/,  // « Depuis mon téléphone »: the link's own keys (api/phone)
+  /^\/api\/tracer\/p\/[a-z0-9]{8,16}\.\d{1,2}\.\d{10,13}\.[A-Za-z0-9_-]{20,40}$/,   // a course setting's print files for the print shop: a signed, expiring link (_lib/handover.js)
   // the tracking's devices (docs/track/design.md): their own key, a pair or claim code, the relay's secret, Polar's signature
   /^\/api\/track\/(pair|push|claim|webtoken|session|pushtoken|alert|polar\/webhook)$/, /^\/api\/track\/osmand\/[A-Za-z0-9_-]{20,80}$/,
   // Ozimut's own billing (docs/billing/design.md): Stripe's webhook — no session, its signature is its proof — and the pricing

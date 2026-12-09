@@ -7,7 +7,7 @@
 // (« Rejoindre une équipe », or the event's own address), any member answers. Addresses: ?ev=<id>&onglet=<tab>, ?nouveau=1,
 // ?rejoindre=1, ?course=<key> (a competition's event, from the pages of before: orga-horaires, orga-resultats…).
 
-import { html, raw, $, $$, fmtDate, addDays, normalise } from "../util.js";
+import { html, raw, $, $$, fmt, fmtDate, addDays, normalise } from "../util.js";
 import { t, tn, loadArea, locale } from "../i18n.js";
 import * as auth from "../auth.js";
 import * as data from "../data.js";
@@ -33,7 +33,9 @@ const ALL_TABS = ["annonce", "trace", "departs", "direct", "resultats", "analyse
 // page; a public training, often timed, has a competition's)
 const tabsOf = (ev) => (formOf(ev.type) === "relay" ? ["annonce", "trace", "direct", "analyse", "equipe"] : kindOf(ev.type) === "training" ? ["inscrits", "trace", "analyse", "equipe"] : ALL_TABS);     // « Inscriptions » (2026-11-30): a club training's sign-up list (pages/trainreg.js)
 // the steps offered once an event is created: its own tabs (owner, 2026-11-21: a competition's Départs, Direct and Résultats too)
-const nextOf = (kind, form) => tabsOf({ type: kind === "competition" ? form : kind === "public" ? (form !== "individual" ? `public-${form}` : "public") : "training" });
+// (the course setting is not a next step since 2026-12-09: it is Compoz's, its setters tie it to the event)
+const nextOf = (kind, form) => tabsOfNext({ type: kind === "competition" ? form : kind === "public" ? (form !== "individual" ? `public-${form}` : "public") : "training" });
+const tabsOfNext = (ev) => tabsOf(ev).filter((k) => k !== "trace");
 const TERRAINS = ["Forêt", "Sprint", "VTT", "Ski"];                    // the data's values (i18n-ignore)
 const FORMATS = ["MD", "LD", "Sprint", "Nuit", "Autre"];                // (i18n-ignore)
 const today = () => new Date().toLocaleDateString("sv-SE");
@@ -106,7 +108,8 @@ function stateOf(ev, k, S) {
   const p = ev.race ? S.prov.get(ev.race) : null;
   let note = "", cls = "";
   if (k === "trace") {
-    if (S.tracer.some((x) => x.event === ev.id || (ev.race && x.race === ev.race))) { note = "✓"; cls = "ok"; }
+    // a course setting tied to this event that the account sets courses in (the others' are known in the tab itself)
+    if (S.tracer.some((x) => x.event === ev.id)) { note = "✓"; cls = "ok"; }
   } else if (k === "departs") {
     // the entries (api/entries/team: the form's state, how many are entered), else a start list published
     const f = S.entries.get(ev.id);
@@ -461,8 +464,7 @@ async function createPage(main, q) {
           const next = st.next || "equipe";
           // straight to the next step chosen (owner, 2026-11-16), whose own assistant opens by itself (a new event); the course
           // setting in the Tracer; a link waiting for an administrator: the event's tab chosen all the same, which says the tools wait
-          if (next === "trace" && e.linkState !== "pending") location.hash = `#/tracer?${new URLSearchParams({ ev: e.id, nouveau: "1" })}`;
-          else location.hash = href({ ev: e.id, onglet: tabsOf(e).includes(next) ? next : "equipe" });
+          location.hash = href({ ev: e.id, onglet: tabsOf(e).includes(next) ? next : "equipe" });
           return null;
         } catch (e) { return e.code === "held" ? t("mg.err.held", { by: e.data?.holder?.by || "" }) : errText(e); }
       } }] },
@@ -704,37 +706,84 @@ async function openAnalysis(ev) {
   return j.id;
 }
 
-// ---- Tracé: the event's course setting, in the Tracer (its own team: the courses are theirs until the race) ----------------
+// ---- Tracé: what the course setting tied to the event hands over (owner, 2026-12-09) ------------------------------------------
+// Course setting is a module of its own, Compoz (i18n.js SETTER_NAME): the event's team never opens a course setting. Its owner ties
+// it to the event — accepted here when the owner is not on the team — and its setters hand over, item by item, what the organisation
+// needs (functions/_lib/handover.js): the courses' figures, the control codes, the courses for the timing (written into the event's
+// Chronoz), the print files. Never the map, never a control's place.
+const xmlEsc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** The timing's courses as IOF XML CourseData 3.0 (codes, lengths, climbs and the classes' courses; no position). */
+function iofCourses(title, data) {
+  const codes = [...new Set((data.courses || []).flatMap((c) => c.controls || []))].sort((a, b) => a - b);
+  return ['<?xml version="1.0" encoding="utf-8"?>',
+    `<CourseData xmlns="http://www.orienteering.org/datastandard/3.0" iofVersion="3.0" createTime="${new Date().toISOString()}" creator="Ozimut">`,
+    `  <Event><Name>${xmlEsc(title)}</Name></Event>`, "  <RaceCourseData>",
+    ...codes.map((c) => `    <Control><Id>${c}</Id></Control>`),
+    ...(data.courses || []).map((c) => ["    <Course>", `      <Name>${xmlEsc(c.name)}</Name>`, ...(c.length ? [`      <Length>${c.length}</Length>`] : []), ...(c.climb ? [`      <Climb>${c.climb}</Climb>`] : []),
+      '      <CourseControl type="Start"><Control>S1</Control></CourseControl>', ...(c.controls || []).map((k) => `      <CourseControl type="Control"><Control>${k}</Control></CourseControl>`),
+      '      <CourseControl type="Finish"><Control>F1</Control></CourseControl>', "    </Course>"].join("\n")),
+    ...(data.classes || []).map((k) => `    <ClassCourseAssignment><ClassName>${xmlEsc(k.name)}</ClassName><CourseName>${xmlEsc(k.course)}</CourseName></ClassCourseAssignment>`),
+    "  </RaceCourseData>", "</CourseData>", ""].join("\n");
+}
 async function traceTab(panel, D) {
   const ev = D.event;
   panel.innerHTML = html`<div class="spinner"></div>`;
   const get = (u) => fetch(u, { credentials: "same-origin", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const [T, A] = await Promise.all([get(`api/tracer?event=${encodeURIComponent(ev.id)}`), ev.analysis ? get(`api/analyses/${encodeURIComponent(ev.analysis)}`) : null]);
+  const T = await get(`api/tracer?event=${encodeURIComponent(ev.id)}`);
   const list = T?.events || [];
-  // the analysis keeps each circuit as a picture (the map with its course printed), its controls and georeference — never the
-  // OCAD or Purple Pen files it was made from: the course setting takes those same files (owner, 2026-11-12)
-  const circuits = (A?.analysis?.courses || []).length;
-  // the files the analysis kept (its OCAD import's « rendre disponibles pour le tracé »)
-  const kept = circuits ? ((await get(`api/analyses/${encodeURIComponent(ev.analysis)}/source`))?.files || []) : [];
-  const open = (x) => `#/tracer?${new URLSearchParams({ id: x.id, ev: ev.id })}`;
-  const startHref = `#/tracer?${new URLSearchParams({ ev: ev.id, nouveau: "1" })}`;
-  const importHref = `#/tracer?${new URLSearchParams({ ev: ev.id, importer: "1" })}`;
-  const fromHref = `#/tracer?${new URLSearchParams({ ev: ev.id, depuis: "analyse" })}`;
-  const pending = ev.linkState === "pending";
+  const addr = `${location.origin}${location.pathname}${href({ ev: ev.id })}`;
+  const pending = list.filter((x) => x.tie === "pending"), tied = list.filter((x) => x.tie !== "pending");
+  const when = (iso) => new Date(iso).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
+  const km = (m) => (m ? `${fmt(m / 1000, 1)} km` : "—");
+  const item = (x) => {
+    const R = x.released || {};
+    return html`<div class="mg-tr-set" data-tr="${x.id}">
+      <div class="mg-tr"><div><b>${x.title}</b>${x.encrypted ? html` <span class="tag">${t("mg.tr.encrypted")}</span>` : ""}<div class="muted">${t("mg.tr.by", { by: x.by, n: x.team })}</div></div></div>
+      ${R.params ? html`<h3>${t("mg.tr.params")} <span class="muted">${t("mg.tr.at", { at: when(R.params.at) })}</span></h3>
+        <div class="table-wrap"><table class="data compact"><thead><tr><th>${t("mg.tr.c.course")}</th><th class="r">${t("mg.tr.c.length")}</th><th class="r">${t("mg.tr.c.climb")}</th><th class="r">${t("mg.tr.c.controls")}</th><th>${t("mg.tr.c.classes")}</th></tr></thead>
+        <tbody>${(R.params.data?.courses || []).map((c) => html`<tr><td>${c.name}</td><td class="r num">${c.kind === "score" ? t("mg.tr.score") : km(c.length)}</td><td class="r num">${c.climb ? `${c.climb} m` : "—"}</td><td class="r num">${c.controls}</td><td>${(c.classes || []).join(", ")}</td></tr>`)}</tbody></table></div>` : ""}
+      ${R.codes ? html`<h3>${t("mg.tr.codes")} <span class="muted">${t("mg.tr.at", { at: when(R.codes.at) })}</span></h3>
+        <div class="table-wrap"><table class="data compact"><thead><tr><th>${t("mg.tr.c.course")}</th><th>${t("mg.tr.c.codes")}</th></tr></thead>
+        <tbody>${(R.codes.data?.courses || []).map((c) => html`<tr><td>${c.name}</td><td class="num">${(c.codes || []).join(" · ")}</td></tr>`)}</tbody></table></div>` : ""}
+      ${R.timing ? html`<h3>${t("mg.tr.timing")} <span class="muted">${t("mg.tr.at", { at: when(R.timing.at) })}</span></h3>
+        <p>${R.timing.pushedAt ? t("mg.tr.chronoDone", { at: when(R.timing.pushedAt) }) : t("mg.tr.chronoWait")}
+          <button type="button" class="btn btn-sm" data-iof="${x.id}">${t("mg.tr.iof")}</button></p>` : ""}
+      ${R.print ? html`<h3>${t("mg.tr.print")} <span class="muted">${t("mg.tr.at", { at: when(R.print.at) })}</span></h3>
+        ${R.print.team ? html`<ul>${(R.print.files || []).map((f) => html`<li><a href="${f.url}">${f.name}</a> <span class="muted">${fmt(f.size / 1048576, 1)} MB</span></li>`)}</ul>`
+          : html`<p class="muted">${t("mg.tr.printShop")}</p>`}` : ""}
+      ${(x.next || []).length ? html`<p class="muted">${t("mg.tr.next", { list: x.next.map((n) => `${t(`mg.tr.item.${n.item}`)} (${when(n.at)})`).join(", ") })}</p>` : ""}
+      ${!Object.keys(R).length && !(x.next || []).length ? html`<p class="muted">${t("mg.tr.nothingYet")}</p>` : ""}
+      ${x.published ? html`<p class="muted">${t("mg.tr.published", { at: when(x.published.at) })}</p>` : ""}
+    </div>`;
+  };
   panel.innerHTML = html`<section class="card"><div class="card-head"><div><h2>${t("mg.tr.title")} ${raw(betaTag())}</h2><div class="hint">${t("mg.tr.hint")}</div></div></div>
-    <div class="card-body">
-      ${raw(betaNote("tracer"))}
-      ${list.length ? html`<div class="mg-trlist">${list.map((x) => html`<div class="mg-tr">
-          <div><b>${x.title}</b>${x.encrypted ? html` <span class="tag">${t("mg.tr.encrypted")}</span>` : ""}<div class="muted">${t("mg.tr.by", { by: x.by, n: x.team })}</div></div>
-          ${x.member ? html`<a class="btn btn-primary btn-sm" href="${open(x)}">${t("mg.tr.open")}</a>`
-            : html`<span class="muted mg-tr-closed">${t("mg.tr.secret", { by: x.by })}</span>`}</div>`)}</div>`
-        : html`<p>${t(pending ? "mg.link.waitTools" : "mg.tr.none")}</p>${pending || !circuits ? "" : kept.length ? html`<p class="notice">${tn("mg.tr.kept", circuits, { n: circuits, files: kept.map((x) => x.name).join(", ") })}</p>`
-          : html`<p class="notice">${tn("mg.tr.fromAnalysis", circuits, { n: circuits })}</p>`}`}
-      ${pending ? "" : html`<div class="row" style="gap:10px;margin-top:12px;flex-wrap:wrap">
-        ${!list.length && kept.length ? html`<a class="btn btn-primary" href="${fromHref}">${t("mg.tr.fromFiles")}</a>` : ""}
-        <a class="btn ${list.length || circuits ? "" : "btn-primary"}" href="${startHref}">${t(list.length ? "mg.tr.another" : "mg.tr.start")}</a>
-        <a class="btn ${!list.length && circuits && !kept.length ? "btn-primary" : ""}" href="${importHref}" title="${t("mg.tr.importTip")}">${t("mg.tr.import")}</a></div>`}
+    <div class="card-body stack" style="gap:14px">
+      ${pending.map((x) => html`<div class="notice mg-tr-ask">${t("mg.tr.ask", { by: x.by, title: x.title })}
+        <span class="row" style="gap:8px;margin-top:6px"><button type="button" class="btn btn-sm btn-primary" data-accept="${x.id}">${t("mg.tr.accept")}</button>
+        <button type="button" class="btn btn-sm" data-refuse="${x.id}">${t("mg.tr.refuse")}</button></span></div>`)}
+      ${tied.length ? html`<div class="mg-trlist">${tied.map(item)}</div>` : html`<p>${t("mg.tr.none")}</p>`}
+      <div class="mg-tr-how"><p class="muted">${t("mg.tr.how")}</p>
+        <div class="row" style="gap:8px"><input class="mg-addr" value="${addr}" readonly aria-label="${t("mg.team.addr")}"><button type="button" class="btn btn-sm" data-copy-addr>${t("mg.tr.copy")}</button></div></div>
     </div></section>`;
+  const tie = async (id, accept) => {
+    const r = await fetch(`api/tracer/${encodeURIComponent(id)}/tie`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accept }) });
+    if (!r.ok) { alertBox(t("mg.tr.tieErr")); return; }
+    traceTab(panel, D);
+  };
+  $$("[data-accept]", panel).forEach((b) => b.addEventListener("click", () => tie(b.dataset.accept, true)));
+  $$("[data-refuse]", panel).forEach((b) => b.addEventListener("click", async () => { if (await confirmBox(t("mg.tr.refuseAsk"), { ok: t("mg.tr.refuse") })) tie(b.dataset.refuse, false); }));
+  $$("[data-iof]", panel).forEach((b) => b.addEventListener("click", () => {
+    const x = tied.find((y) => y.id === b.dataset.iof), data = x?.released?.timing?.data;
+    if (!data) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([iofCourses(x.title, data)], { type: "application/xml" }));
+    a.download = `${String(x.title).replace(/[\\/:*?"<>|]+/g, "-").slice(0, 80) || "courses"}.xml`;
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }));
+  $("[data-copy-addr]", panel)?.addEventListener("click", async () => {
+    const inp = $(".mg-addr", panel);
+    try { await navigator.clipboard.writeText(inp.value); } catch (e) { inp.select(); document.execCommand?.("copy"); }
+  });
 }
 
 // ---- Équipe ------------------------------------------------------------------------------------------------------------------

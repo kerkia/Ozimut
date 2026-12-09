@@ -45,14 +45,32 @@
 // checked — the account may use that map in the Tracer, its use written down — and kept as the event's source; the event's map
 // is then out of the administrators' collection (as « Carte privée »), and lent to every member of the team who may not
 // download the club's file (GET's `lent`: no print or export of the map).
+//
+// Course setting is a module of its own since 2026-12-09 (owner, « Compoz »): the organisers never open a course setting. Its owner
+// ties it to an event (PUT { event }), any event of Orga — the setters are often from another club —: at once when the owner is on
+// the event's team, else « pending » until a member of that team accepts (POST …/tie { accept }), the tie's state in `tie`. The
+// event's team then sees what the setters hand over (_lib/handover.js):
+//   GET    /api/tracer?event=<id>                the event's team: the course settings tied to it, each with what was released
+//   GET    /api/tracer/<id>/events               the owner: the events it may tie to (its teams', and its competition's)
+//   POST   /api/tracer/<id>/tie                  the event's team: { accept: true | false } (refused: untied)
+//   GET|PUT /api/tracer/<id>/handover            the setting team / owners and setters: { item, at (ISO, "now" or null), data, team }
+//   PUT|DELETE /api/tracer/<id>/handover/print/<n>   a PDF for the print shop (owners and setters, 80 MB)
+//   GET    /api/tracer/p/<token>                 no account: a print file by its signed, expiring link
+// The map it is set on (owner, 2026-12-09: the hand-over from the map): a club map `orgMap` or a Cartographier document `cartoMap`
+// { id, version }, followed version by version — GET …/mapsource says the version used and the newer ones, PUT { orgMap | cartoMap }
+// takes another, PUT { frozen: true | false } freezes the version used for printing (409 « frozen » to a change meanwhile) —; a map
+// a club granted to the course setting (api/orgmaps « request ») is used by its team; POST …/maperror { text, x, y (the map file's
+// mm), lat, lon, photo } sends an error found on the ground to the map's mappers: the club map's notes, the Cartographier map's
+// comments.
 
 import { allow, isAdmin, json, readBody, withUser, nowIso } from "../../_lib/api.js";
 import { showModule } from "../../_lib/modules.js";
 import { newToken, randomBytes, sha256hex } from "../../_lib/crypto.js";
-import { clubOf, findRace, orgCode, organises } from "../../_lib/club.js";
+import { clubOf, findRace, orgCode } from "../../_lib/club.js";
 import { isMember, ready as eventsReady, shortName } from "../../_lib/events.js";
 import { cleanGroups, groupsText, inGroups, inGroupsIndexed, rightsIndex } from "../../_lib/orgs.js";
-import { checkSource, mayDownload, recordUse } from "../../_lib/orgmaps.js";
+import { checkSource, mayDownload, recordUse, mapRow, notesOf, saveNotes, key as omKey } from "../../_lib/orgmaps.js";
+import { ITEMS, loadHandover, saveHandover, printKey, printToken, readToken, eventView, pushTiming, released, mapEmbargoed } from "../../_lib/handover.js";
 
 const META = "tracer-meta/", DATA = "tracer/";
 const MAX_MAP = 80 * 1024 * 1024, MAX_EVENT = 12 * 1024 * 1024, MAX_SMALL = 4 * 1024 * 1024, MAX_PHOTO = 4 * 1024 * 1024, MAX_VERSIONS = 120;
@@ -64,7 +82,7 @@ const newId = () => Array.from(randomBytes(12), (b) => "abcdefghijkmnpqrstuvwxyz
 const LOCK_MS = 150e3;
 
 const summary = (m) => ({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race || "", event: m.event || "", orgClub: m.orgClub || "", owner: String(m.owner),
-  ownerName: m.ownerName || "", team: m.team.filter((x) => x.lic).map((x) => x.lic).join(","),
+  ownerName: m.ownerName || "", tie: m.event ? m.tie || "ok" : "", team: m.team.filter((x) => x.lic).map((x) => x.lic).join(","),
   uids: m.team.filter((x) => x.uid).map((x) => x.uid).join(","), enc: m.encrypted ? "1" : "", priv: m.mapPrivate || m.orgMap ? "1" : "", updated: m.updated || "", version: String(m.version || 0),
   groups: groupsText(m.orgGroups) });
 async function loadMeta(env, id) {
@@ -113,7 +131,22 @@ async function putRaw(env, request, key, max, meta = {}) {
   return null;
 }
 
-export const onRequest = withUser(async (ctx, user) => {
+// a print file by its link (no account: the print shop), before the session's check
+export const onRequest = async (ctx) => {
+  const parts = [].concat(ctx.params.path || []).map(String).filter(Boolean);
+  if (parts[0] === "p" && ctx.request.method === "GET") return printLink(ctx.env, parts[1]);
+  return inner(ctx);
+};
+async function printLink(env, token) {
+  const tk = env.BUCKET && env.SESSION_SECRET ? await readToken(env, token) : null;
+  if (!tk) return json({ error: "link" }, 410);
+  const h = await loadHandover(env, tk.id), f = (h.items.print?.data?.files || []).find((x) => x.n === tk.n);
+  const o = f && released(h.items.print) ? await env.BUCKET.get(printKey(tk.id, tk.n)) : null;
+  if (!o) return json({ error: "link" }, 410);
+  return new Response(o.body, { headers: { "Content-Type": "application/pdf", "Cache-Control": "private, no-store",
+    "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(f.name)}` } });
+}
+const inner = withUser(async (ctx, user) => {
   const { request, env, params } = ctx;
   if (!env.BUCKET) return json({ error: "storage not configured" }, 500);
   const parts = [].concat(params.path || []).map(String).filter(Boolean);
@@ -134,21 +167,22 @@ export const onRequest = withUser(async (ctx, user) => {
     // the course setting of an event of Orga (« Orga », its « Tracé » tab; owner, 2026-11-12): to the event's team, which
     // course-setting events belong to it (by the event's id, or its competition), who set them and whether one may open them —
     // the courses stay the setting team's (a controller from another club, the setters; not the timekeeper or the booking desk)
+    // since 2026-12-09 (Compoz): only the course settings their owners tied to the event, and of each what its setters handed over
     const forEvent = new URL(request.url).searchParams.get("event");
     if (method === "GET" && forEvent) {
       const ev = await orgaEvent(forEvent);
       if (!ev) return json({ error: "forbidden" }, 403);
       const out = [];
       for (const o of await listAll(env, META)) {
-        const m = o.customMetadata || {};
-        if (m.event !== ev.id && !(ev.race_key && m.race === ev.race_key)) continue;
-        const member = Number(m.owner) === user.id || (!!user.licence && (m.team || "").split(",").includes(String(user.licence)))
-          || (m.uids || "").split(",").includes(String(user.id)) || (!!m.groups && inGroupsIndexed(await lazyRights(), m.groups));
+        const c = o.customMetadata || {};
+        if (c.event !== ev.id) continue;
+        const m = await loadMeta(env, c.id);
+        if (!m) continue;
         // the name as FFCO writes it, « SURNAME First »: the first name is its last word
         const words = String(m.ownerName || "").trim().split(/\s+/), first = words.pop() || "", rest = words;
-        out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, member, encrypted: !!m.enc, updated: m.updated,
-          by: shortName({ display_name: m.ownerName, first_name: first, last_name: rest.join(" ") }),
-          team: (m.uids ? m.uids.split(",").length : 0) + 1 });
+        out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, encrypted: !!m.encrypted, tie: m.tie || "ok", tieAt: m.tieAt || "",
+          by: shortName({ display_name: m.ownerName, first_name: first, last_name: rest.join(" ") }), team: m.team.length + 1,
+          ...(m.tie === "pending" ? {} : await eventView(env, m, ev)) });
       }
       return json({ events: out });
     }
@@ -176,9 +210,8 @@ export const onRequest = withUser(async (ctx, user) => {
       if (!b) return json({ error: "bad request" }, 400);
       if (!(await allow(env, `trcreate:${user.id}`, 30, 86400))) return json({ error: "too many" }, 429);
       const kind = b.kind === "race" ? "race" : b.kind === "training" ? "training" : null;
-      // made from an event of Orga (its « Tracé » tab): tied to it, by a member of its team
-      const orga = b.event ? await orgaEvent(b.event) : null;
-      if (b.event && !orga) return json({ error: "event" }, 403);
+      // (made from an event of Orga until 2026-12-09; a course setting is tied to its event by its owner afterwards, PUT { event })
+      const orga = null;
       const title = clean(b.title, 140), date = String(b.date || "");
       if (!kind || title.length < 3 || !DAY.test(date)) return json({ error: "fields" }, 400);
       let race = "", orgClub = "";
@@ -187,8 +220,8 @@ export const onRequest = withUser(async (ctx, user) => {
         const r = race ? await findRace(env, request, race) : null;
         if (!r) return json({ error: "race" }, 400);
         orgClub = orgCode(r.org) || "";
-        // a competition: by a member of its organising club, the account that declared it (or an administrator)
-        if (!(await organises(env, request, user, r, await lazyClub()))) return json({ error: "not organiser" }, 403);
+        // a competition: by any account since 2026-12-09 (owner: the setters are often from another club than the organisers';
+        // what the event's organisers see of it is what its owner ties and hands over)
       }
       // a club's map: the account may use it here (its use written down)
       const club = b.orgMap ? await checkSource(env, user, b.orgMap, "tracer").catch(() => ({ ok: false })) : null;
@@ -226,7 +259,145 @@ export const onRequest = withUser(async (ctx, user) => {
     await showModule(env, user.id, "tracer");        // invited to set courses: the course-setting module shows (_lib/modules.js)
     return json({ ok: true, role: inv.role, joined: true });
   }
+  // the event's team answers a tie its owner asked for (accepted: the event sees what is handed over; refused: untied)
+  if (sub === "tie" && method === "POST") {
+    const ev = meta.event ? await orgaEvent(meta.event) : null;
+    if (!ev) return json({ error: "forbidden" }, 403);
+    const b = (await readBody(request)) || {};
+    if (b.accept) { meta.tie = "ok"; meta.tieBy = user.display_name || ""; meta.tieAt = nowIso(); }
+    else { delete meta.event; delete meta.eventName; delete meta.tie; }
+    meta.updated = nowIso();
+    await saveMeta(env, meta);
+    return json({ ok: true });
+  }
   if (!role) return json({ error: "forbidden" }, 403);
+  const setterRole = role === "owner" || role === "setter";
+
+  // the events its owner may tie it to: those whose team the owner is on, and the one holding its competition (any event can also
+  // be named by its id: the event's address, given by its organisers)
+  if (sub === "events" && method === "GET") {
+    if (role !== "owner") return json({ error: "forbidden" }, 403);
+    if (!(await eventsReady(env))) return json({ events: [] });
+    const { results } = await env.DB.prepare(`SELECT e.id, e.name, e.date, e.race_key, 1 AS mine FROM events e JOIN event_members m ON m.event_id = e.id
+      WHERE m.user_id = ? AND e.status = 'active' ORDER BY e.date DESC LIMIT 200`).bind(user.id).all().catch(() => ({ results: [] }));
+    const list = results.map((e) => ({ id: e.id, name: e.name, date: e.date, mine: true, race: e.race_key || "" }));
+    if (meta.race && !list.some((e) => e.race === meta.race)) {
+      const e = await env.DB.prepare("SELECT id, name, date, race_key FROM events WHERE race_key = ? AND status = 'active'").bind(meta.race).first().catch(() => null);
+      if (e) list.unshift({ id: e.id, name: e.name, date: e.date, mine: false, race: e.race_key });
+    }
+    return json({ events: list, tied: meta.event ? { id: meta.event, name: meta.eventName || "", tie: meta.tie || "ok" } : null });
+  }
+
+  // what the setters hand over to the event (_lib/handover.js)
+  if (sub === "handover") {
+    const h = await loadHandover(env, id);
+    if (parts[2] === "print") {
+      const n = Number(parts[3]);
+      if (!Number.isInteger(n) || n < 1 || n > 20) return json({ error: "not found" }, 404);
+      if (method === "GET") { const o = await env.BUCKET.get(printKey(id, n)); return o ? rawResponse(o, "application/pdf") : json({ error: "not found" }, 404); }
+      if (!setterRole) return json({ error: "forbidden" }, 403);
+      const files = (h.items.print?.data?.files || []).filter((f) => f.n !== n);
+      if (method === "PUT") {
+        const err = await putRaw(env, request, printKey(id, n), MAX_MAP, { by: user.display_name || "" });
+        if (err) return err;
+        const name = clean(new URL(request.url).searchParams.get("name") || `print-${n}.pdf`, 120);
+        files.push({ n, name, size: Number(request.headers.get("Content-Length") || 0) });
+      } else if (method === "DELETE") await env.BUCKET.delete(printKey(id, n));
+      else return json({ error: "method" }, 405);
+      h.items.print = { ...(h.items.print || {}), data: { ...(h.items.print?.data || {}), files: files.sort((a, b) => a.n - b.n) } };
+      await saveHandover(env, id, h);
+      return json({ ok: true, handover: h });
+    }
+    if (method === "GET") {
+      // the print shop's links (a fortnight), to the setters: valid once the print files are released
+      const exp = Date.now() + 14 * 864e5;
+      const links = setterRole ? await Promise.all((h.items.print?.data?.files || []).map(async (f) => ({ n: f.n, url: `api/tracer/p/${await printToken(env, id, f.n, exp)}` }))) : [];
+      return json({ handover: h, links, tie: meta.event ? { id: meta.event, name: meta.eventName || "", tie: meta.tie || "ok" } : null, embargo: await mapEmbargoed(env, meta) });
+    }
+    if (method !== "PUT") return json({ error: "method" }, 405);
+    if (!setterRole) return json({ error: "forbidden" }, 403);
+    const b = (await readBody(request)) || {};
+    if (!ITEMS.includes(b.item)) return json({ error: "item" }, 400);
+    const at = b.at === "now" ? nowIso() : b.at && !Number.isNaN(Date.parse(b.at)) ? new Date(Date.parse(b.at)).toISOString() : null;
+    const was = h.items[b.item] || {};
+    const data = b.item === "print" ? { ...(was.data || {}), team: !!(b.team ?? was.data?.team) } : b.data !== undefined ? b.data : was.data;
+    if (JSON.stringify(data || {}).length > 400 * 1024) return json({ error: "too big" }, 413);
+    h.items[b.item] = { ...was, at, set: nowIso(), by: user.display_name || "", data, v: meta.version || 0 };
+    if (!at && b.item !== "print") delete h.items[b.item];
+    await saveHandover(env, id, h);
+    // the timing released now: into the event's Chronoz log at once
+    let chrono = null;
+    if (b.item === "timing" && meta.event && meta.tie !== "pending" && released(h.items.timing)) {
+      const ev = await env.DB.prepare("SELECT * FROM events WHERE id = ? AND status = 'active'").bind(meta.event).first().catch(() => null);
+      chrono = await pushTiming(env, meta, h, ev, { force: true });
+    }
+    return json({ ok: true, handover: h, chrono });
+  }
+
+  // the maps it asked clubs for, and their answers (api/orgmaps « request »)
+  if (sub === "maprequests" && method === "GET") {
+    const o = await env.BUCKET.get(`${base}maprequests.json`);
+    return json({ requests: o ? await o.json().catch(() => []) : [] });
+  }
+  // the map it is set on: the version used, the newer ones, frozen or not
+  if (sub === "mapsource" && method === "GET") {
+    const out = { frozen: meta.mapFrozen || null };
+    if (meta.orgMap?.map) {
+      const m = await mapRow(env, meta.orgMap.map).catch(() => null);
+      if (m) {
+        const { results } = await env.DB.prepare("SELECT version, note, at FROM org_map_versions WHERE map_id = ? AND version > ? ORDER BY version")
+          .bind(m.id, Number(meta.orgMap.version) || 0).all().catch(() => ({ results: [] }));
+        const carto = m.carto_id ? await cartoHead(env, m.carto_id) : null;
+        out.orgMap = { org: m.org_id, map: m.id, name: m.name, version: Number(meta.orgMap.version) || 1, current: m.version, newer: results,
+          ...(carto ? { carto: { id: m.carto_id, version: Number(meta.orgMap.cartoVersion) || 0, current: carto.version } } : {}) };
+      }
+    }
+    if (meta.cartoMap?.id) {
+      const c = await cartoHead(env, meta.cartoMap.id);
+      out.cartoMap = { id: meta.cartoMap.id, version: Number(meta.cartoMap.version) || 0, current: c ? c.version : null, title: c?.title || "", gone: !c };
+    }
+    return json(out);
+  }
+
+  // an error of the map found on the ground: to the map's mappers (the club map's notes, the Cartographier map's comments)
+  if (sub === "maperror" && method === "POST") {
+    if (!canEdit(role)) return json({ error: "forbidden" }, 403);
+    if (!(await allow(env, `trmaperr:${user.id}`, 200, 86400))) return json({ error: "too many" }, 429);
+    const b = (await readBody(request)) || {};
+    const text = clean(b.text, 1000);
+    if (!text) return json({ error: "fields" }, 400);
+    const num = (v) => (Number.isFinite(Number(v)) ? Math.round(Number(v) * 100) / 100 : null);
+    const pid = /^[a-z0-9-]{6,48}$/.test(String(b.photo || "")) && !meta.encrypted ? String(b.photo) : null;
+    const nid = `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+    const note = { id: nid, text, x: num(b.x), y: num(b.y), lat: num(b.lat), lon: num(b.lon), from: meta.title, by: user.display_name || "", at: nowIso(), done: false };
+    const sent = { club: false, carto: false };
+    let cartoId = meta.cartoMap?.id || null;
+    if (meta.orgMap?.map) {
+      const m = await mapRow(env, meta.orgMap.map).catch(() => null);
+      if (m) {
+        if (m.carto_id) cartoId = cartoId || m.carto_id;
+        if (pid) { const o = await env.BUCKET.get(`${base}photo/${pid}`); if (o) { await env.BUCKET.put(omKey(m.org_id, m.id, `notes/${nid}`), o.body, { httpMetadata: { contentType: "image/jpeg" } }); note.photo = true; } }
+        const list = await notesOf(env, m.org_id, m.id);
+        list.push(note);
+        await saveNotes(env, m.org_id, m.id, list);
+        sent.club = true;
+      }
+    }
+    if (cartoId && /^[a-z0-9]{8,16}$/.test(cartoId) && note.x != null && note.y != null) {
+      const k = `mapper/${cartoId}/comments`, o = await env.BUCKET.get(k);
+      let list = [];
+      try { list = o ? JSON.parse(await o.text()) : []; } catch (e) { list = null; }          // an encrypted Cartographier map: left alone
+      if (Array.isArray(list)) {
+        const c = { id: `c${Date.now().toString(36)}`, x: note.x, y: note.y, text: `${text} — ${meta.title}`, by: user.display_name || "", at: note.at, done: false, from: "tracer" };
+        if (pid) { const p = await env.BUCKET.get(`${base}photo/${pid}`); if (p) { const cp = `t${Date.now().toString(36)}`; await env.BUCKET.put(`mapper/${cartoId}/photo/${cp}`, p.body, { httpMetadata: { contentType: "image/jpeg" } }); c.photo = cp; } }
+        list.push(c);
+        await env.BUCKET.put(k, JSON.stringify(list), { httpMetadata: { contentType: "application/json" }, customMetadata: { updated: nowIso(), by: user.display_name || "" } });
+        sent.carto = true;
+      }
+    }
+    if (!sent.club && !sent.carto) return json({ error: "nolink" }, 400);
+    return json({ ok: true, sent });
+  }
 
   if (!sub) {
     if (method === "GET") {
@@ -267,19 +438,41 @@ export const onRequest = withUser(async (ctx, user) => {
       if (b.orgMap !== undefined) {
         if (!b.orgMap) delete meta.orgMap;
         else {
-          const club = await checkSource(env, user, b.orgMap, "tracer").catch(() => ({ ok: false }));
+          const club = await checkSource(env, user, b.orgMap, "tracer", { tracer: meta.id }).catch(() => ({ ok: false }));
           if (!club.ok) return json({ error: "orgmap" }, 403);
-          meta.orgMap = club.src; meta.mapPrivate = true;
+          const same = meta.orgMap && Number(meta.orgMap.map) === Number(club.src.map);
+          if (meta.mapFrozen && same && (Number(meta.orgMap.version) !== Number(club.src.version) || Number(b.orgMap.cartoVersion || 0) !== Number(meta.orgMap.cartoVersion || 0))) return json({ error: "frozen" }, 409);
+          meta.orgMap = { ...club.src, ...(Number(b.orgMap.cartoVersion) > 0 ? { cartoVersion: Number(b.orgMap.cartoVersion) } : {}) }; meta.mapPrivate = true;
           await recordUse(env, club.src, { tool: "tracer", ref: meta.id, title: meta.title }, user);
         }
       }
       // the club groups (« les organisateurs du club »): a club the account belongs to; those it may not add kept as they were
       if (b.orgGroups !== undefined) meta.orgGroups = (await cleanGroups(env, user, (b.orgGroups || []).map((g) => ({ ...g, role: "organiser" })), meta.orgGroups || []));
-      // tied to an event of Orga, or no longer (its owner or a setter, a member of that event's team)
+      // tied to an event of Orga, or no longer: its owner alone (owner, 2026-12-09), at once on an event whose team it is on, else
+      // waiting for a member of that team (POST …/tie)
       if (b.event !== undefined) {
-        if (b.event) { const orga = await orgaEvent(b.event); if (!orga) return json({ error: "event" }, 403); meta.event = orga.id; }
-        else delete meta.event;
+        if (role !== "owner") return json({ error: "forbidden" }, 403);
+        if (b.event) {
+          const eid = String(b.event).trim();
+          const ev = /^[a-z0-9]{6,20}$/.test(eid) && (await eventsReady(env)) ? await env.DB.prepare("SELECT id, name FROM events WHERE id = ? AND status = 'active'").bind(eid).first() : null;
+          if (!ev) return json({ error: "event" }, 404);
+          if (meta.event !== ev.id) {
+            meta.event = ev.id; meta.eventName = clean(ev.name, 140); meta.tieAt = nowIso();
+            meta.tie = isAdmin(env, user) || (await isMember(env, ev.id, user.id)) ? "ok" : "pending";
+          }
+        } else { delete meta.event; delete meta.eventName; delete meta.tie; }
       }
+      // a Cartographier map followed (its team's member), the version used for printing frozen
+      if (b.cartoMap !== undefined) {
+        if (!b.cartoMap) delete meta.cartoMap;
+        else {
+          const cid = String(b.cartoMap.id || "");
+          if (!(await cartoMember(env, user, cid))) return json({ error: "carto" }, 403);
+          if (meta.mapFrozen && meta.cartoMap?.id === cid && Number(b.cartoMap.version) !== Number(meta.cartoMap.version)) return json({ error: "frozen" }, 409);
+          meta.cartoMap = { id: cid, version: Number(b.cartoMap.version) || 0 };
+        }
+      }
+      if (b.frozen !== undefined) meta.mapFrozen = b.frozen ? { version: meta.orgMap?.version || null, carto: meta.cartoMap?.version ?? meta.orgMap?.cartoVersion ?? null, at: nowIso(), by: user.display_name || "" } : null;
       if (b.map !== undefined) meta.map = b.map ? { name: clean(b.map.name, 200), type: clean(b.map.type, 60), size: Number(b.map.size) || 0 } : null;
       if (b.published !== undefined) meta.published = b.published ? { analysis: clean(b.published.analysis, 20),
         analyses: (Array.isArray(b.published.analyses) ? b.published.analyses : []).slice(-20).map((x) => clean(x, 20)).filter(Boolean), at: nowIso() } : null;
@@ -482,3 +675,19 @@ export const onRequest = withUser(async (ctx, user) => {
   }
   return json({ error: "not found" }, 404);
 });
+
+/** A Cartographier document's version (its list's custom metadata), or null when it is gone. */
+async function cartoHead(env, id) {
+  if (!/^[a-z0-9]{8,16}$/.test(String(id || ""))) return null;
+  const h = await env.BUCKET.head(`mapper-meta/${id}.json`).catch(() => null);
+  return h ? { version: Number(h.customMetadata?.version) || 0, title: h.customMetadata?.title || "" } : null;
+}
+/** Is the account on a Cartographier document's team (its owner, a member)? */
+async function cartoMember(env, user, id) {
+  if (!/^[a-z0-9]{8,16}$/.test(String(id || ""))) return false;
+  try {
+    const m = await (await env.BUCKET.get(`mapper-meta/${id}.json`))?.json();
+    if (!m) return false;
+    return Number(m.owner) === user.id || (m.team || []).some((x) => (x.uid && Number(x.uid) === user.id) || (x.lic && user.licence && String(x.lic) === String(user.licence)));
+  } catch (e) { return false; }
+}

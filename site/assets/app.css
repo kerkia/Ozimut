@@ -5220,6 +5220,28 @@ body[data-group="tracer"] { --grp: var(--setter); --grp-wash: var(--setter-wash)
 .mg-tr { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .mg-tr:last-child { border-bottom: 0; }
 .mg-tr-closed { max-width: 46ch; font-size: 13px; }
+/* Orga › Tracé: what a course setting handed over (owner, 2026-12-09) */
+.mg-tr-set { padding: 8px 0 12px; border-bottom: 1px solid var(--border); }
+.mg-tr-set:last-child { border-bottom: 0; }
+.mg-tr-set h3 { font-size: 14px; margin: 10px 0 4px; }
+.mg-tr-ask { display: flex; flex-direction: column; }
+.mg-tr-how .mg-addr { flex: 1 1 260px; min-width: 0; }
+/* Compoz › Remise à l'organisation, Version de la carte, Demander une carte (tracer/handover.js) */
+.tr-ho-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
+.tr-ho-item > b { display: block; }
+.tr-ho-when { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 6px; }
+.tr-ho-when input[type="time"] { width: 7.5em; }
+.tr-ho-files { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.tr-ho-files li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tr-ho-diff { display: grid; gap: 12px; max-height: 60vh; overflow: auto; }
+.tr-ho-diff figure { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tr-ho-diff figcaption { grid-column: 1 / -1; font-weight: 600; }
+.tr-ho-diff img, .tr-ho-diff canvas { width: 100%; height: auto; border: 1px solid var(--border); }
+.tr-ho-reqs { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+/* Mon club › Cartes: the setters' requests and notes */
+.om-reqbox { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
+.om-notes li.om-done b { text-decoration: line-through; opacity: .7; }
+.om-note-photo { max-width: 220px; max-height: 160px; margin-top: 6px; border-radius: 4px; }
 .mg-chip.draft { background: var(--flag-wash); color: var(--ink); }
 .mg-chip.later { background: var(--water-wash); color: var(--ink); }
 .mg-next { margin-top: 16px; }

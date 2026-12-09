@@ -59,7 +59,11 @@ export async function render(panel, D, race) {
   if (!a) {
     stored = false;
     let courses = [];
-    if (!race?.e?.reg?.circuits?.length && ev.analysis) {
+    // the figures the course setting tied to the event handed over (Compoz, owner 2026-12-09): its courses, lengths, climbs, controls
+    const tr = await fetch(`api/tracer?event=${encodeURIComponent(ev.id)}`, { credentials: "same-origin", cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    const given = (tr?.events || []).map((x) => x.released?.params?.data?.courses).find((c) => c?.length);
+    if (given) courses = given.map((c) => ({ name: c.name, length: c.length, climb: c.climb, controls: c.controls }));
+    if (!courses.length && !race?.e?.reg?.circuits?.length && ev.analysis) {
       const r = await fetch(`api/analyses/${encodeURIComponent(ev.analysis)}`, { credentials: "same-origin", cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
       courses = (r?.analysis?.courses || r?.courses || []).map((c) => ({ name: c.name }));
     }

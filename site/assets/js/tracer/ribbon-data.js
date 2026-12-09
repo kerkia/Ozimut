@@ -85,6 +85,11 @@ export const TABS = [
       B("map-change", t("trc.rd.mapChange"), "swap", { need: "edit", tip: t("trc.rd.mapChangeTip") }),
       stack({ t: "chip", id: "mapInfo" }, S("event-props", t("trc.rd.eventProps"), "sliders", { need: "edit", tip: t("trc.rd.eventPropsTip") }),
         S("import-course", t("trc.rd.importCourse"), "scan", { need: "edit", tip: t("trc.rd.importCourseTip") }))] },
+    // the map it is set on, from a club or a mapper (owner, 2026-12-09: the hand-over from the map, handover.js)
+    { id: "mapsource", title: t("trc.rd.gMapSource"), items: [
+      B("map-source", t("trc.rd.mapSource"), "history", { tip: t("trc.rd.mapSourceTip") }),
+      stack(S("map-request", t("trc.rd.mapRequest"), "send", { tip: t("trc.rd.mapRequestTip") }),
+        S("map-error", t("trc.rd.mapError"), "flag", { tip: t("trc.rd.mapErrorTip") }))] },
     { id: "maps", title: t("trc.rd.gMaps"), pro: true, items: [
       B("maps", t("trc.rd.maps"), "multimap", { need: "edit", tip: t("trc.rd.mapsTip") }),
       stack(S("map-templates", t("trc.rd.mapTemplates"), "layers", { need: "vector", tip: t("trc.rd.mapTemplatesTip") }))] },
@@ -183,6 +188,10 @@ export const TABS = [
       stack(S("rep-pickup", t("trc.rd.repPickup"), "box", { tip: t("trc.rd.repPickupTip") }),
         S("offline", t("trc.rd.offline"), "offline", { tip: t("trc.rd.offlineTip") }),
         S("field-states", t("trc.rd.fieldStates"), "flag", { need: "edit", pro: true, tip: t("trc.rd.fieldStatesTip") }))] },
+    // the event it is tied to, and what is handed over to its organisers (owner, 2026-12-09; handover.js)
+    { id: "event", title: t("trc.rd.gEvent"), items: [
+      B("handover", t("trc.rd.handover"), "send", { tip: t("trc.rd.handoverTip") }),
+      stack(S("tie", t("trc.rd.tie"), "link", { tip: t("trc.rd.tieTip") }))] },
     { id: "after", title: t("trc.rd.gAfter"), guide: "apres", items: [
       B("publish", t("trc.rd.publish"), "share", { need: "after", tip: t("trc.rd.publishTip") }),
       B("send-results", t("trc.rd.sendResults"), "send", { need: "after", tip: t("trc.rd.sendResultsTip") }),

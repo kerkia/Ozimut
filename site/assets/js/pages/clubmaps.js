@@ -71,7 +71,9 @@ export async function render(panel, org, me) {
         <label class="field"><span>${t("om.f.state")}</span><select id="om-fstate"><option value="">${t("om.f.all")}</option>${STATES.map((s) => html`<option value="${s}">${t(`om.state.${s}`)}</option>`)}</select></label>
         <label class="field" style="flex:1 1 220px"><span>${t("om.f.search")}</span><input type="search" id="om-fq" autocomplete="off"></label></div>` : ""}
       <div id="om-work"></div>
+      <div id="om-reqs"></div>
       <div id="om-grid"></div></div></section>`;
+  if (L.may.add) requestsBlock($("#om-reqs", panel), org, L.maps).catch(() => {});
   const grid = $("#om-grid", panel);
   const draw = () => {
     const f = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -360,6 +362,10 @@ async function mapPage(panel, org, id, back) {
         <label class="field"><span>${t("om.newVersion.note")}</span><input id="om-vnote" maxlength="300"></label>
         <div class="row"><button type="button" class="btn btn-primary" id="om-vgo">${t("om.newVersion.go")}</button><span class="muted" id="om-vmsg"></span></div></div></details>` : ""}
     </div></section>
+    ${may.edit ? html`<section class="card" id="om-lent"><div class="card-head"><div><h2>${t("om.grants")}</h2><div class="hint">${t("om.grants.hint")}</div></div></div><div class="card-body">
+      ${(D.grants || []).length ? html`<ul class="mc-list">${D.grants.map((g) => html`<li><span><b>${g.title || g.tracer}</b> <span class="muted">· ${t("om.grants.until", { d: g.until ? fmtDate(g.until) : "—" })} · ${g.name || ""}</span></span>
+          <button type="button" class="btn btn-sm" data-revoke="${g.tracer}">${t("om.grants.revoke")}</button></li>`)}</ul>` : html`<div class="empty">${t("om.grants.none")}</div>`}</div></section>
+    <section class="card"><div class="card-head"><div><h2>${t("om.notes")}</h2><div class="hint">${t("om.notes.hint")}</div></div></div><div class="card-body" id="om-notes"><div class="spinner"></div></div></section>` : ""}
     <section class="card"><div class="card-head"><div><h2>${t("om.uses")}</h2><div class="hint">${t("om.uses.hint")}</div></div></div><div class="card-body">
       ${uses.length ? html`<ul class="mc-list">${[...uses].reverse().map((u) => html`<li><span><b>${u.title || u.ref}</b> <span class="muted">· ${toolName(u.tool)} · ${t("om.version", { v: u.version })}${u.name ? ` · ${u.name}` : ""} · ${fmtDate(String(u.at).slice(0, 10))}</span>
           ${u.version < m.version ? html` <span class="tag om-old">${t("om.uses.old")}</span>` : ""}</span></li>`)}</ul>` : html`<div class="empty">${t("om.uses.none")}</div>`}</div></section>
@@ -380,6 +386,12 @@ async function mapPage(panel, org, id, back) {
       <div class="row"><button type="button" class="btn btn-sm btn-ghost" id="om-del">${t("om.delete")}</button></div></div></section>` : ""}`;
   $("#om-back", panel).addEventListener("click", leave);
   const reopen = () => mapPage(panel, org, id, back);
+  // a grant taken back; the setters' notes (owner, 2026-12-09)
+  $$("[data-revoke]", panel).forEach((b) => b.addEventListener("click", async () => {
+    if (!(await confirmBox(t("om.grants.revokeAsk"), { ok: t("om.grants.revoke") }))) return;
+    try { await api(`orgmaps/${org.id}/maps/${id}/grants?tracer=${encodeURIComponent(b.dataset.revoke)}`, { method: "DELETE" }); reopen(); } catch (e) { alertBox(errText(e)); }
+  }));
+  if ($("#om-notes", panel)) notesBlock($("#om-notes", panel), org, m).catch(() => {});
   // a Cartographier map: written as an OCAD file here, to download or to make its pictures again
   const cmsg = (s) => { const n = $("#om-cmsg", panel); if (n) n.textContent = s || ""; };
   const cartoErr = (e) => cmsg(t(e?.code === "carto_gone" ? "om.pick.cartoGone" : "om.err.other"));
@@ -492,4 +504,52 @@ export async function sharedPage(main, token) {
       ${D.link.download && m.files?.length ? html`<ul class="om-files">${m.files.map((f) => html`<li><span>${f.name} <span class="muted">${mb(f.size)}</span></span>
         <a class="btn btn-sm" href="${u}/file/${encodeURIComponent(f.name)}" download="${f.name}">${t("om.download")}</a></li>`)}</ul>` : html`<p class="muted">${t("om.noDownload")}</p>`}</div></div></section>`;
   return { title: m.name };
+}
+
+// ---- what the setters ask and send (owner, 2026-12-09: course setting is Compoz's; a club lends a map to a course setting) ---------
+/** The requests from course settings: a map lent until a day, or refused. */
+async function requestsBlock(box, org, maps) {
+  let R;
+  try { R = await api(`orgmaps/${org.id}/requests`); } catch (e) { return; }
+  const list = R.requests || [];
+  if (!list.length) return;
+  const open = list.filter((r) => r.state === "open");
+  const usable = maps.filter((m) => !m.hidden);
+  box.innerHTML = html`<section class="om-reqbox"><b class="om-h3">${t("om.req.title")}</b>
+    ${open.length ? html`<ul class="mc-list">${open.map((r) => html`<li data-rq="${r.id}"><span><b>${r.title}</b> <span class="muted">· ${r.name}${r.date ? ` · ${fmtDate(r.date)}` : ""}</span>
+        ${r.message ? html`<br><span>${r.message}</span>` : ""}</span>
+        <span class="row" style="gap:6px;flex-wrap:wrap"><select data-rmap>${usable.map((m) => html`<option value="${m.id}">${m.name}</option>`)}</select>
+          <input type="date" data-runtil aria-label="${t("om.req.until")}" title="${t("om.req.until")}">
+          <button type="button" class="btn btn-sm btn-primary" data-grant ${raw(usable.length ? "" : "disabled")}>${t("om.req.grant")}</button>
+          <button type="button" class="btn btn-sm" data-refuse>${t("om.req.refuse")}</button></span></li>`)}</ul>` : ""}
+    <p class="muted om-small">${t("om.req.hint")}</p>
+    ${list.length > open.length ? html`<details><summary>${t("om.req.past")}</summary><ul class="mc-list">${list.filter((r) => r.state !== "open").map((r) => html`<li><span><b>${r.title}</b>
+      <span class="muted">· ${r.name} · ${t(`om.req.st.${r.state}`, { map: r.mapName || "", d: r.until ? fmtDate(r.until) : "" })}</span></span></li>`)}</ul></details>` : ""}</section>`;
+  $$("[data-rq]", box).forEach((li) => {
+    const rid = li.dataset.rq;
+    $("[data-grant]", li)?.addEventListener("click", async (e) => {
+      e.target.disabled = true;
+      try { await api(`orgmaps/${org.id}/requests/${rid}`, { method: "POST", body: { grant: { map: Number($("[data-rmap]", li).value), until: $("[data-runtil]", li).value || null } } }); requestsBlock(box, org, maps); }
+      catch (err) { e.target.disabled = false; alertBox(errText(err)); }
+    });
+    $("[data-refuse]", li)?.addEventListener("click", async () => {
+      if (!(await confirmBox(t("om.req.refuseAsk"), { ok: t("om.req.refuse") }))) return;
+      try { await api(`orgmaps/${org.id}/requests/${rid}`, { method: "POST", body: { refuse: true } }); requestsBlock(box, org, maps); } catch (err) { alertBox(errText(err)); }
+    });
+  });
+}
+/** The errors the setters found on the ground, pinned on the map: read and ticked off. */
+async function notesBlock(box, org, m) {
+  let N;
+  try { N = await api(`orgmaps/${org.id}/maps/${m.id}/notes`); } catch (e) { box.innerHTML = html`<div class="empty">${errText(e)}</div>`; return; }
+  const list = N.notes || [];
+  if (!list.length) { box.innerHTML = html`<div class="empty">${t("om.notes.none")}</div>`; return; }
+  const where = (n) => (n.lat != null && n.lon != null ? html` · <a href="https://www.openstreetmap.org/?mlat=${n.lat}&mlon=${n.lon}#map=18/${n.lat}/${n.lon}" target="_blank" rel="noopener">${t("om.notes.where")}</a>` : "");
+  box.innerHTML = html`<ul class="mc-list om-notes">${list.map((n) => html`<li class="${n.done ? "om-done" : ""}"><span><b>${n.text}</b><br>
+      <span class="muted">${n.by} · ${n.from} · ${fmtDate(String(n.at).slice(0, 10))}${n.x != null ? ` · x ${fmt(n.x, 1)} mm, y ${fmt(n.y, 1)} mm` : ""}</span>${where(n)}
+      ${n.photo ? html`<br><a href="${base(org.id, m.id)}/notes/${n.id}/photo" target="_blank" rel="noopener"><img class="om-note-photo" alt="" loading="lazy" src="${base(org.id, m.id)}/notes/${n.id}/photo"></a>` : ""}</span>
+      <button type="button" class="btn btn-sm" data-note="${n.id}" data-done="${n.done ? "" : "1"}">${t(n.done ? "om.notes.reopen" : "om.notes.done")}</button></li>`)}</ul>`;
+  $$("[data-note]", box).forEach((b) => b.addEventListener("click", async () => {
+    try { await api(`orgmaps/${org.id}/maps/${m.id}/notes`, { method: "PUT", body: { id: b.dataset.note, done: !!b.dataset.done } }); notesBlock(box, org, m); } catch (e) { alertBox(errText(e)); }
+  }));
 }

@@ -46,6 +46,26 @@ function courseSequence(ev, cd) {
   return { seq: out, view: v };
 }
 
+/**
+ * What a course setting hands over to its event (owner, 2026-12-09; handover.js): each course (each variation apart), with its
+ * kind, length (m, rounded to 100 as IOF XML has it), climb, control codes in order and classes — never a position.
+ * -> [{ name, family, kind, length, climb, codes, classes }]
+ */
+export function handoverCourses(ev) {
+  const out = [];
+  for (const id of M.courseIds(ev, false).filter((c) => M.findKind(ev, c, "start") && M.hasFinish(ev, c))) {
+    const c = ev.courses[id], score = c.kind === "score";
+    for (const vr of M.hasVariations(ev, id) ? M.allVariations(ev, id) : [null]) {
+      const { seq, view } = courseSequence(ev, M.cdCourse(id, -1, vr?.path || null));
+      const codes = seq.filter((s) => s.kind === "normal").map((s) => Number(ev.controls[s.control].code) || ev.controls[s.control].code);
+      out.push({ name: vr ? `${c.name} ${vr.code}` : c.name, family: vr ? c.name : "", kind: score ? "score" : "normal",
+        length: score ? null : Math.round(view.totalMax / 100) * 100, climb: c.climb > 0 ? Math.round(c.climb / 5) * 5 : null,
+        codes, classes: classNames(c) });
+    }
+  }
+  return out;
+}
+
 export function iofXmlText(ev, version = 3) {
   const codes = codeMap(ev), geo = hasGeo(ev);
   const [fx, fy] = M.fileOffset(ev);                         // an OCAD or Mapper map: the positions in its own mm, as Purple Pen

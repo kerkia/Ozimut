@@ -15,7 +15,8 @@
 // access of the maps it added; organiser see the viewing copy and use the map for an event (lent: no download); member the list
 // and the thumbnail. `access` overrides per map the levels of organisers and members ({ organiser, member }: one of LEVELS).
 // An embargo (embargo_until, a day still to come) leaves to those who may not edit only the map's name and its end day, but the
-// teams of the events in embargo_ok may use it. Rights written down (`rights`: tracer, analyses, pixel, thumb — each
+// teams of the events in embargo_ok may use it — but not in course setting: a map is used there only by the course setting it
+// was granted to (below; owner, 2026-12-09: the competition area is the setting team's and the mappers', not the organisers'). Rights written down (`rights`: tracer, analyses, pixel, thumb — each
 // { by, name, at }): a tool takes a club map only when its use is written down; `thumb` serves the thumbnail to every account.
 
 import { isAdmin, nowIso, parisToday } from "./api.js";
@@ -78,10 +79,53 @@ export async function accessOf(env, user, m, R = null) {
   }
   return out;
 }
-/** May the account use the map in a tool (tracer | analyses | pixel)? Its access, and that use written down. */
+/** May the account use the map in a tool (tracer | analyses | pixel)? Its access, and that use written down. An embargoed map is
+ *  used in course setting only by a grant (`grantOk`), never through an event of its embargo_ok. */
 export function mayUse(A, m, tool) {
+  if (tool === "tracer" && A.viaEvent) return false;
   return !!A.use && USES.includes(tool) && !!parse(m.rights, {})[tool];
 }
+
+// ---- a map granted to a course setting (owner, 2026-12-09) ----------------------------------------------------------------------
+// The setters are often from another club than the map's: a course setting asks a club for a map (POST /api/orgmaps/request), the
+// club's managers or mappers grant one of its maps to that course setting until a day (« Mon club › Cartes »). Its team then uses
+// the map — lent: neither printed apart from the courses nor downloaded —, whatever its embargo. Kept beside the map,
+// orgmaps/<org>/<map>/grants.json [{ tracer, title, until, by, name, at, rid }], and on the course setting's side
+// tracer/<id>/maprequests.json [{ rid, org, orgName, state, map, mapName, until, at, message }].
+export const grantsKey = (org, map) => key(org, map, "grants.json");
+const TRACER = /^[a-z0-9]{8,16}$/;
+export async function grantsOf(env, org, map) {
+  try { const o = await env.BUCKET.get(grantsKey(org, map)); const l = o ? await o.json() : []; return Array.isArray(l) ? l : []; }
+  catch (e) { return []; }
+}
+export const saveGrants = (env, org, map, list) => env.BUCKET.put(grantsKey(org, map), JSON.stringify(list.slice(-200)), { httpMetadata: { contentType: "application/json" } });
+/** The account's role in a course setting (tracer-meta/<id>.json): owner | setter | controller | viewer, or null. */
+export async function tracerRole(env, user, id) {
+  if (!user || !TRACER.test(String(id || ""))) return null;
+  try {
+    const meta = await (await env.BUCKET.get(`tracer-meta/${id}.json`))?.json();
+    if (!meta) return null;
+    if (Number(meta.owner) === Number(user.id)) return "owner";
+    const m = (meta.team || []).find((x) => (x.uid && Number(x.uid) === Number(user.id)) || (x.lic && user.licence && String(x.lic) === String(user.licence)));
+    return m ? m.role : null;
+  } catch (e) { return null; }
+}
+/** Is the map granted to that course setting today, and the account on its team? */
+export async function grantOk(env, user, m, tracerId) {
+  if (!TRACER.test(String(tracerId || ""))) return false;
+  const g = (await grantsOf(env, m.org_id, m.id)).find((x) => x.tracer === String(tracerId) && (!x.until || x.until >= parisToday()));
+  return !!g && !!(await tracerRole(env, user, tracerId));
+}
+
+// ---- the map's notes: errors the setters found on the ground (owner, 2026-12-09) --------------------------------------------------
+// orgmaps/<org>/<map>/notes.json [{ id, text, x, y (the map file's mm), lat, lon, from (the course setting's title), by, at, done,
+// photo }]; a photo under orgmaps/<org>/<map>/notes/<id>. The map's editors read them and tick them off (Mon club › Cartes).
+export const notesKey = (org, map) => key(org, map, "notes.json");
+export async function notesOf(env, org, map) {
+  try { const o = await env.BUCKET.get(notesKey(org, map)); const l = o ? await o.json() : []; return Array.isArray(l) ? l : []; }
+  catch (e) { return []; }
+}
+export const saveNotes = (env, org, map, list) => env.BUCKET.put(notesKey(org, map), JSON.stringify(list.slice(-500)), { httpMetadata: { contentType: "application/json" } });
 
 /** The map row, or null (removed ones too with `all`). */
 export async function mapRow(env, id, { all = false } = {}) {
@@ -103,14 +147,16 @@ export async function used(env, orgId) {
  * A tool's source checked (`{ org, map, version }` sent by the browser): the map exists in that org, the account may use it in
  * that tool. -> { ok: true, src: { org, map, version, name }, lent: !download } or { ok: false, error }.
  */
-export async function checkSource(env, user, src, tool) {
+export async function checkSource(env, user, src, tool, { tracer = null } = {}) {
   const org = Number(src?.org), id = Number(src?.map);
   const m = await mapRow(env, id);
   if (!m || m.org_id !== org) return { ok: false, error: "orgmap" };
   const A = await accessOf(env, user, m);
-  if (!mayUse(A, m, tool)) return { ok: false, error: "orgmap" };
+  // granted to the course setting (`tracer`): its team uses it, lent
+  const granted = tool === "tracer" && tracer && !mayUse(A, m, tool) ? await grantOk(env, user, m, tracer) : false;
+  if (!mayUse(A, m, tool) && !granted) return { ok: false, error: "orgmap" };
   const v = Number(src.version) > 0 && Number(src.version) <= m.version ? Math.round(Number(src.version)) : m.version;
-  return { ok: true, src: { org, map: id, version: v, name: String(m.name).slice(0, 120) }, lent: !A.download };
+  return { ok: true, src: { org, map: id, version: v, name: String(m.name).slice(0, 120) }, lent: granted || !A.download };
 }
 /** May the account download the map's files (a tool's lent flag: those who may not)? */
 export async function mayDownload(env, user, src) {

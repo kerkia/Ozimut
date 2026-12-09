@@ -253,7 +253,8 @@ export function prefill(ev, e = null, courses = []) {
   a.results = fromText(ev.site || e?.site || "");
   if (e?.reg?.url) a.entries = { url: e.reg.url, until: isoOk(String(e.reg.close || "").slice(0, 10)) ? String(e.reg.close).slice(0, 10) : "", untilTime: "", note: [] };
   const names = courses.length ? courses : (e?.reg?.circuits || []).map(([name]) => ({ name }));
-  a.circuits.rows = names.filter((c) => c.name).map((c) => ({ name: c.name, length: "", climb: "", controls: c.controls ? String(c.controls) : "" }));
+  // (the course setting's figures, when its setters handed them over: length in m, climb, controls — pages/annonceorg.js)
+  a.circuits.rows = names.filter((c) => c.name).map((c) => ({ name: c.name, length: c.length ? String(Math.round(c.length / 10) / 100) : "", climb: c.climb ? String(c.climb) : "", controls: c.controls ? String(c.controls) : "" }));
   if (a.circuits.rows.length) a.circuits.comp = String(a.circuits.rows.length);
   return a;
 }

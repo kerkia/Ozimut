@@ -5,6 +5,7 @@
 // Chrono takes its language from the page (<html lang>, which i18n.js sets) and its colours from the site's tokens.
 
 import { html } from "../util.js";
+import { t, tn, locale } from "../i18n.js";
 import * as auth from "../auth.js";
 import * as offers from "../offers.js";
 
@@ -50,7 +51,8 @@ export async function render(panel, { event, opened = null }) {
   if (running) { try { await running.stop(); } catch (e) { /* gone */ } running = null; }
   const me = auth.session();
   if (!me) { panel.innerHTML = html`<p class="note">${ct("chr.adminOnly")}</p>`.toString(); return; }
-  panel.innerHTML = html`${offers.eventNote({ ...event, opened }, { kind: event.kind, form: event.form })}<p class="chr-beta">${ct("chr.beta")} <button type="button" class="btn btn-sm btn-primary" id="chrono-app-run">${ct("chr.app.launch")}</button> <button type="button" class="btn btn-sm" id="chrono-app-dl">${ct("chr.app.get")}</button></p><p class="chr-dim" id="chrono-app-note" hidden></p><div id="chrono-root" class="chr-in-tab"></div>`.toString();
+  panel.innerHTML = html`${offers.eventNote({ ...event, opened }, { kind: event.kind, form: event.form })}<p class="chr-beta">${ct("chr.beta")} <button type="button" class="btn btn-sm btn-primary" id="chrono-app-run">${ct("chr.app.launch")}</button> <button type="button" class="btn btn-sm" id="chrono-app-dl">${ct("chr.app.get")}</button></p><p class="chr-dim" id="chrono-app-note" hidden></p><div id="chrono-courses" class="chr-dim" hidden></div><div id="chrono-root" class="chr-in-tab"></div>`.toString();
+  courses(panel, event).catch(() => {});
   panel.querySelector("#chrono-app-dl").addEventListener("click", async () => (await import("../chrono/ui/prepare.js")).appDialog());
   panel.querySelector("#chrono-app-run").addEventListener("click", () => launch(panel, event, ct));
   const root = panel.querySelector("#chrono-root");
@@ -61,4 +63,24 @@ export async function render(panel, { event, opened = null }) {
   // the tab left (another tab, another page): the readers are released and the last operations written
   const watch = new MutationObserver(() => { if (!root.isConnected) { watch.disconnect(); if (running === mine) running = null; mine.stop(); } });
   watch.observe(document.getElementById("main") || document.body, { childList: true, subtree: true });
+}
+
+/** The courses the event's course settings handed over for the timing (owner, 2026-12-09; Compoz, functions/_lib/handover.js):
+ *  written into this log by themselves once released; said here, and written again on demand. */
+async function courses(panel, event) {
+  const box = panel.querySelector("#chrono-courses");
+  const url = `/api/chrono/${encodeURIComponent(`e${event.id}`)}/courses`;
+  const r = await fetch(url, { credentials: "same-origin" });
+  const list = r.ok ? (await r.json()).settings || [] : [];
+  const when = (iso) => new Date(iso).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
+  const shown = list.filter((x) => x.released);
+  if (!shown.length) { if (list.length) { box.hidden = false; box.textContent = t("mg.tr.chronoNone"); } return; }
+  box.hidden = false;
+  box.innerHTML = html`${shown.map((x) => html`<p>${tn("mg.tr.chronoFrom", x.courses, { title: x.title })} ${x.pushedAt ? t("mg.tr.chronoAt", { at: when(x.pushedAt) }) : ""}</p>`)}
+    <button type="button" class="btn btn-sm" id="chrono-courses-go">${t("mg.tr.chronoAgain")}</button>`.toString();
+  box.querySelector("#chrono-courses-go").addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    await fetch(url, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: "{}" }).catch(() => null);
+    courses(panel, event).catch(() => {});
+  });
 }

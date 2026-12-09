@@ -35,6 +35,12 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) =>
 const cmp = (a, b) => a.t - b.t || (a.s < b.s ? -1 : a.s > b.s ? 1 : 0) || a.n - b.n;
 
 export const logOf = (eventId) => `e${eventId}`;
+/** A log Ozimut starts: the event described as Chrono's Orga tab would (ui/app.js), so that every station opens it alike. */
+export function startItem(ev) {
+  const type = /score$/.test(ev.type || "") ? "score" : ev.type === "relay" ? "relay" : "individual";
+  return { k: "ev", p: { id: logOf(ev.id), name: ev.name || "", date: ev.date || "", country: ev.country || "FR", rules: String(ev.country || "fr").toLowerCase(), type,
+    club: ev.club || "", place: ev.place || "", race: ev.race_key || null, timing: "si", startMode: "list", zero: 36000 } };
+}
 const ozKey = (log) => `chrono/${log}/oz.json`;
 const blank = () => ({ have: {}, t: 0, cls: {}, clubs: {}, rec: {}, gone: {}, desk: {} });
 
@@ -252,12 +258,7 @@ async function writeAll(env, ev, form, oz, agree, { fresh }) {
     delete oz.rec[eid];
   }
   const all = rows.concat(runners), items = [];
-  if (fresh) {
-    // a log Ozimut starts: the event described as Chrono's Orga tab would (ui/app.js), so that every station opens it alike
-    const type = /score$/.test(ev.type || "") ? "score" : ev.type === "relay" ? "relay" : "individual";
-    items.push({ k: "ev", p: { id: logOf(ev.id), name: ev.name || "", date: ev.date || "", country: ev.country || "FR", rules: String(ev.country || "fr").toLowerCase(), type,
-      club: ev.club || "", place: ev.place || "", race: ev.race_key || null, timing: "si", startMode: "list", zero: 36000 } });
-  }
+  if (fresh) items.push(startItem(ev));
   if (all.length === 1 && all[0][2] !== undefined) items.push({ k: "put", c: all[0][0], id: all[0][1], p: all[0][2] });
   else for (let i = 0; i < all.length; i += ROWS) items.push({ k: "many", rows: all.slice(i, i + ROWS) });
   if (!items.length) return { wrote: 0, named };

@@ -33,6 +33,7 @@ export const fieldMode = async (E) => (await team()).fieldMode(E);
 /** Replace the event's map (a corrected version, a better scan, the PDF instead of an image, the OCAD file itself): the controls
  *  keep their place on the sheet, their map coordinates (a new version of the same OCAD or Mapper file), or their place on the
  *  ground, or follow a change of size when the new map covers the same ground. */
+/** -> true once the map is changed (handover.js: a linked map's new version). */
 export async function changeMap(E, preset = null) {
   const ev = E.ev, hadGeo = G.hasGeo(ev);
   let src = null, bytes = null, type = "", name = "", geoFiles = [];
@@ -82,7 +83,7 @@ export async function changeMap(E, preset = null) {
   },
   validate: (o) => (!src ? t("trc.ext.vMap") : !(num(o.scale) > 100) ? t("trc.ext.vScale") : src.kind === "bitmap" && !(num(o.dpi) > 10) ? t("trc.ext.vDpi")
     : o.fit === "ground" && !src.world && !src.geoInfo && !geoFiles.length ? t("trc.ext.vGround") : null) });
-  if (!v || !src) return;
+  if (!v || !src) return false;
   const vector = src.kind === "vector", kind = vector ? "ocad" : src.kind;
   const dpi = src.kind === "bitmap" ? num(v.dpi) : 0;
   const w = src.kind === "bitmap" ? (src.pxW * 25.4) / dpi : src.w, h = src.kind === "bitmap" ? (src.pxH * 25.4) / dpi : src.h;
@@ -93,13 +94,13 @@ export async function changeMap(E, preset = null) {
     if (geoFiles.length) newGeo = (await geoFromFiles({ ev: shape, map: src }, geoFiles)).geo;
     else if (src.geoInfo) newGeo = src.geoInfo.geo;
     else if (src.world) newGeo = G.geoFromWorld(shape, src.world.wf, null, src.pxW, src.pxH, src.world.crs);
-  } catch (err) { E.toast(err.message || t("trc.ext.geoUnreadable")); return; }
+  } catch (err) { E.toast(err.message || t("trc.ext.geoUnreadable")); return false; }
   E.status(t("trc.ext.sendingMap"), "busy");
   try {
     await S.saveMap(E.meta.id, bytes, type, E.key);
     const r = await S.api(`/${E.meta.id}`, { method: "PUT", body: { map: { name, type, size: bytes.length }, mapPrivate: !!v.priv } });
     E.meta = r.event;
-  } catch (err) { E.status(t("trc.ext.sendFailed"), "err"); E.toast(t("trc.ext.mapNotSent")); return; }
+  } catch (err) { E.status(t("trc.ext.sendFailed"), "err"); E.toast(t("trc.ext.mapNotSent")); return false; }
   if (src.kind === "bitmap") src.dpi = dpi;
   E.map = src;
   E.change((x) => {
@@ -129,6 +130,7 @@ export async function changeMap(E, preset = null) {
   E.fitCourse();
   if (v.fit === "calage") { E.toast(hadGeo && !newGeo ? t("trc.ext.mapChangedGeoOff", { where: where("georef") }) : t("trc.ext.mapChanged"), 6000); (await import("./calage.js")).calage(E, { fromPpen: false }); }
   else E.toast(newGeo ? t("trc.ext.mapChangedGeo") : t("trc.ext.mapChanged"));
+  return true;
 }
 
 // ---- punch patterns ------------------------------------------------------------------------------------------------------------

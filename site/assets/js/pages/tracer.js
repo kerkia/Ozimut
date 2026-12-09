@@ -71,7 +71,10 @@ export async function render(main, r) {
     else if (forEvent?.analysis && r.query.depuis === "analyse") analysisFiles(forEvent.analysis).then((f) => choose("import", f))
       .catch((e) => { alertBox(t("trc.page.fromAnalysisErr", { err: e.code || e.message })); startScreen(); });        // Orga's « Importer les fichiers des circuits »
     // a map handed over by Cartographier (« Créer un événement du tracé sur cette carte »): a new event on it (pwa.js inbox)
-    else if (r.query.recu) import("../pwa.js").then((m) => m.takeInbox()).then((f) => (f.length ? choose("new", f) : startScreen())).catch(() => startScreen());
+    else if (r.query.recu) import("../pwa.js").then((m) => m.takeInbox()).then((f) => {
+      cartoFrom = r.query.carto && f.length ? { id: r.query.carto, version: Number(r.query.cv) || 0, name: f[0].name } : null;
+      return f.length ? choose("new", f) : startScreen();
+    }).catch(() => startScreen());
     else startScreen();
   });
   return { title: t("trc.page.title"), cleanup: () => { leaving = true; document.querySelector(".tr-start")?.remove(); window.__tracer?.close?.(); leaveFull(); } };
@@ -293,7 +296,11 @@ async function createEvent(v, races) {
   const race = v.kind === "race" ? races.find((x) => x.key === v.race) : null;
   const body = { ...(race ? { kind: "race", race: race.key, title: race.name, date: race.date } : { kind: "training", title: v.title.trim(), date: v.date || today() }), mapPrivate: !!v.priv,
     ...(forEvent ? { event: forEvent.id } : {}), ...(clubMap ? { orgMap: sourceOf(clubMap) } : {}) };
-  try { return { id: (await S.api("", { method: "POST", body })).id, title: body.title }; }
+  try {
+    const id = (await S.api("", { method: "POST", body })).id;
+    if (cartoFrom) await S.api(`/${id}`, { method: "PUT", body: { cartoMap: { id: cartoFrom.id, version: cartoFrom.version } } }).catch(() => {});
+    return { id, title: body.title };
+  }
   catch (e) { alertBox(e.code === "not organiser" ? t("trc.page.notOrganiser") : t("trc.page.createErr", { err: e.code || e.message })); return null; }
 }
 const isPpenFile = (f) => /\.(ppen|xml)$/i.test(f.name);
@@ -347,6 +354,8 @@ const baseName = (n) => String(n || "").split(/[\\/]/).pop().replace(/\.[^.]+$/,
 // « Une carte du club » (docs/clubs/design.md §2, orgmapuse.js): the club's map taken as if dropped, its source sent with the event
 // (functions/api/tracer `orgMap`), the map lent to whoever may not download it
 let clubMap = null;
+// a map handed over by Cartographier (mapper/io.js toTracer): its document followed version by version — { id, version, name }
+let cartoFrom = null;
 async function newEvent(main, files = null) {
   const races = await clubRaces();
   let mapFile = null, vec = null, handed = false;
@@ -372,6 +381,7 @@ async function newEvent(main, files = null) {
     const show = (html, bad = false) => { const p = f.querySelector("#tr-new-map"); p.innerHTML = html; p.classList.toggle("tr-bad", bad); };
     const take = async (list) => {
       clubMap = null;                                    // a file of one's own: no longer the club's map
+      if (cartoFrom && !list.some((x) => x.name === cartoFrom.name)) cartoFrom = null;
       if (list.some((x) => isPpenFile(x) || isOcnFile(x))) { handed = true; done(null); importEvent(main, list).then((id) => { if (!id) backToStart(); }); return; }   // the import
       const file = list.find(isMapFile);
       if (!file) { show(t("trc.page.notMap", { name: escA(list[0].name) }), true); return; }

@@ -34,14 +34,24 @@
 //   POST   /api/orgmaps/<org>/maps/<id>/uses         { tool, ref, title } a use recorded (a tool that took the map)
 //   GET    /api/orgmaps/<org>/maps/<id>/links        governors: the share links;  POST { download, use, days } -> { link };
 //                                                    DELETE …/links/<hash>
+// A map granted to a course setting (owner, 2026-12-09; _lib/orgmaps.js grantOk): setters are often from another club.
+//   POST   /api/orgmaps/request                     { tracer, org | cc+kind+code, message } a course setting's owner or setter asks a
+//                                                    club for a map -> { request }
+//   GET    /api/orgmaps/<org>/requests              governors of its maps (managers, mappers): the requests
+//   POST   /api/orgmaps/<org>/requests/<rid>        { grant: { map, until } } or { refuse: true, note } — the map's editors
+//   DELETE /api/orgmaps/<org>/maps/<id>/grants?tracer=   editors: a grant taken back
+//   The file and carto routes take `use=tracer&tracer=<id>` for a granted map; `usable?use=tracer&tracer=<id>` lists them.
+// The map's notes, errors the setters found on the ground (api/tracer …/maperror): GET …/maps/<id>/notes, PUT { id, done },
+// GET …/notes/<nid>/photo — its editors.
 // A club holds 3 GB (every version's files; env ORGMAPS_QUOTA_MB): 413 { error: "quota", used, limit }.
 // Account deletion leaves the maps: they are the club's (created_by then names nobody).
 
 import { allow, isAdmin, json, nowIso, parisToday, readBody, siteUrl, withUser } from "../../_lib/api.js";
 import { newToken, sha256hex } from "../../_lib/crypto.js";
-import { inGroups, notReady, orgById, orgsOf, ready, rightsOf, rolesOf } from "../../_lib/orgs.js";
+import { inGroups, notReady, orgById, orgByCode, orgsOf, ready, rightsOf, rolesOf } from "../../_lib/orgs.js";
 import {
   LEVELS, STATES, USES, WRITTEN, accessOf, embargoed, fileKey, key, mapRow, mayUse, orgQuota, parse, recordUse, used, usesOf,
+  grantOk, grantsOf, saveGrants, tracerRole, notesOf, saveNotes,
 } from "../../_lib/orgmaps.js";
 
 const MAX_FILE = 80 * 1024 * 1024, MAX_VIEW = 6 * 1024 * 1024, MAX_THUMB = 600 * 1024, MAX_FILES = 12, MAX_MAPS = 500;
@@ -75,7 +85,8 @@ async function route({ request, env, params }, user) {
   if (writing && user.demo_until) return json({ error: "demo" }, 403);
   if (writing && !(await allow(env, `orgmaps:${user.id}`, 1500, 86400))) return json({ error: "too many" }, 429);
 
-  if (parts[0] === "usable" && method === "GET") return json({ maps: await usable(env, user, String(url.searchParams.get("use") || "")) });
+  if (parts[0] === "usable" && method === "GET") return json({ maps: await usable(env, user, String(url.searchParams.get("use") || ""), String(url.searchParams.get("tracer") || "")) });
+  if (parts[0] === "request" && method === "POST") return askMap(env, request, user);
   if (parts[0] === "s") return shared(env, user, parts.slice(1), method);
 
   const orgId = Number(parts[0]);
@@ -97,6 +108,7 @@ async function route({ request, env, params }, user) {
     return json({ maps, quota: editor ? { used: await used(env, org.id), limit: await orgQuota(env, org.id) } : null, may: { add: editor }, member: true });
   }
 
+  if (parts[1] === "requests") return requests(env, user, org, R, admin, parts.slice(2), method, request);
   if (parts[1] !== "maps") return json({ error: "not found" }, 404);
   if (parts.length === 2) {
     if (method !== "POST") return json({ error: "method" }, 405);
@@ -137,6 +149,8 @@ async function route({ request, env, params }, user) {
       const who = await names(env, [m.created_by, ...vs.map((v) => v.by_user)]);
       const out = { map: fullView(m, A), versions: vs.map((v) => ({ version: v.version, files: parse(v.files, []).map(fileView), note: v.note, by: who[v.by_user] || "", at: v.at })),
         uses: A.view || A.edit ? await usesOf(env, m) : [], by: who[m.created_by] || "" };
+      // the course settings it is granted to, and the setters' notes still open (its editors)
+      if (A.edit) { out.grants = await grantsOf(env, org.id, m.id); out.notesOpen = (await notesOf(env, org.id, m.id)).filter((n) => !n.done).length; }
       if (A.govern) {
         const ids = parse(m.embargo_ok, []);
         if (ids.length) {
@@ -242,7 +256,7 @@ async function route({ request, env, params }, user) {
   if (sub === "file" && method === "GET") {
     const name = fileName(decodeURIComponent(parts.slice(4).join("/")));
     const use = String(url.searchParams.get("use") || "");
-    if (!(A.download || (use && mayUse(A, m, use)))) return json({ error: "forbidden" }, 403);
+    if (!(A.download || (use && mayUse(A, m, use)) || (use === "tracer" && await grantOk(env, user, m, url.searchParams.get("tracer"))))) return json({ error: "forbidden" }, 403);
     const v = Number(url.searchParams.get("v")) || m.version;
     let files = parse(m.files, []);
     if (v !== m.version) {
@@ -263,7 +277,7 @@ async function route({ request, env, params }, user) {
   if (sub === "carto" && method === "GET") {
     if (!m.carto_id) return json({ error: "not found" }, 404);
     const use = String(url.searchParams.get("use") || "");
-    if (!(A.download || A.edit || (use && mayUse(A, m, use)))) return json({ error: "forbidden" }, 403);
+    if (!(A.download || A.edit || (use && mayUse(A, m, use)) || (use === "tracer" && await grantOk(env, user, m, url.searchParams.get("tracer"))))) return json({ error: "forbidden" }, 403);
     const what = parts[4] || "";
     if (what !== "doc" && what !== "source") return json({ error: "not found" }, 404);
     const c = await cartoCard(env, m.carto_id);
@@ -271,6 +285,35 @@ async function route({ request, env, params }, user) {
     const o = await env.BUCKET.get(`mapper/${m.carto_id}/${what}`);
     if (!o) return json({ error: what === "doc" ? "carto gone" : "not found" }, 404);
     return new Response(o.body, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "private, no-store", "X-Version": String(c.version) } });
+  }
+
+  // a grant taken back (its editors)
+  if (sub === "grants" && method === "DELETE") {
+    if (!A.edit) return json({ error: "forbidden" }, 403);
+    const tr = String(url.searchParams.get("tracer") || "");
+    await saveGrants(env, org.id, m.id, (await grantsOf(env, org.id, m.id)).filter((g) => g.tracer !== tr));
+    await mirror(env, tr, (x) => (x.org === org.id && x.map === m.id && x.state === "granted" ? { ...x, state: "revoked" } : x));
+    return json({ ok: true });
+  }
+  // the setters' notes (errors found on the ground): read and ticked off by the map's editors
+  if (sub === "notes") {
+    if (!A.edit) return json({ error: "forbidden" }, 403);
+    const list = await notesOf(env, org.id, m.id);
+    if (parts[4] && parts[5] === "photo" && method === "GET") {
+      const n = list.find((x) => x.id === parts[4]);
+      const o = n?.photo ? await env.BUCKET.get(base(`notes/${n.id}`)) : null;
+      return o ? new Response(o.body, { headers: { "Content-Type": o.httpMetadata?.contentType || "image/jpeg", "Cache-Control": "private, max-age=3600" } }) : json({ error: "not found" }, 404);
+    }
+    if (method === "GET") return json({ notes: list.slice().reverse() });
+    if (method === "PUT") {
+      const b = (await readBody(request)) || {};
+      const n = list.find((x) => x.id === String(b.id || ""));
+      if (!n) return json({ error: "not found" }, 404);
+      n.done = !!b.done; n.doneBy = nameOf(user); n.doneAt = nowIso();
+      await saveNotes(env, org.id, m.id, list);
+      return json({ ok: true });
+    }
+    return json({ error: "method" }, 405);
   }
 
   if (sub === "view" || sub === "thumb") {
@@ -405,9 +448,28 @@ async function cartoOpens(env, user, id) {
 }
 
 /** The maps the account may use in a tool, across its clubs. */
-async function usable(env, user, tool) {
+async function usable(env, user, tool, tracerId = "") {
   if (!USES.includes(tool)) return [];
   const out = [];
+  // the maps granted to the course setting asked about (its team), lent whatever the account's rights in their clubs
+  if (tool === "tracer" && /^[a-z0-9]{8,16}$/.test(tracerId) && (await tracerRole(env, user, tracerId))) {
+    const today = parisToday();
+    for (const g of (await readMirror(env, tracerId)).filter((x) => x.state === "granted" && (!x.until || x.until >= today))) {
+      const m = await mapRow(env, g.map);
+      if (!m || m.org_id !== g.org) continue;
+      let files = parse(m.files, []).map(fileView), carto = null;
+      if (m.carto_id) {
+        const c = await cartoCard(env, m.carto_id);
+        if (!c) continue;
+        carto = { id: m.carto_id, version: c.version };
+        files = [{ name: `${cartoName(m.name)}.ocd`, size: 0, type: "application/x-ocad" }];
+      }
+      if (!files.length) continue;
+      const o = await orgById(env, m.org_id);
+      out.push({ org: m.org_id, orgName: o?.name || "", id: m.id, name: m.name, version: m.version, files, scale: m.scale, standard: m.standard,
+        lent: true, granted: g.until || true, thumb: false, ...(carto ? { carto } : {}) });
+    }
+  }
   for (const mo of await orgsOf(env, user.id)) {
     const R = rightsOf(mo);
     if (!R.organise && !R.map && !R.manage) continue;
@@ -423,7 +485,7 @@ async function usable(env, user, tool) {
         carto = { id: m.carto_id, version: c.version };
         files = [{ name: `${cartoName(m.name)}.ocd`, size: 0, type: "application/x-ocad" }];
       }
-      if (!files.length) continue;
+      if (!files.length || out.some((x) => x.org === mo.org.id && x.id === m.id)) continue;
       out.push({ org: mo.org.id, orgName: mo.org.name, id: m.id, name: m.name, version: m.version, files,
         scale: m.scale, standard: m.standard, lent: !A.download, thumb: A.thumb, ...(carto ? { carto } : {}) });
     }
@@ -457,4 +519,78 @@ async function shared(env, user, parts, method) {
       "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(f.name)}` } });
   }
   return json({ error: "forbidden" }, 403);
+}
+
+// ---- maps asked for by a course setting, and granted (owner, 2026-12-09) ---------------------------------------------------------
+const REQ = "orgmaps-req/";
+const rid = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => b.toString(16).padStart(2, "0")).join("");
+const mirrorKey = (tr) => `tracer/${tr}/maprequests.json`;
+async function readMirror(env, tr) {
+  try { const o = await env.BUCKET.get(mirrorKey(tr)); const l = o ? await o.json() : []; return Array.isArray(l) ? l : []; } catch (e) { return []; }
+}
+/** The course setting's own list of its requests, changed by `f` (each entry) or added to (`add`). */
+async function mirror(env, tr, f, add = null) {
+  if (!/^[a-z0-9]{8,16}$/.test(String(tr || ""))) return;
+  const list = (await readMirror(env, tr)).map(f);
+  if (add) list.push(add);
+  await env.BUCKET.put(mirrorKey(tr), JSON.stringify(list.slice(-50)), { httpMetadata: { contentType: "application/json" } });
+}
+/** POST /api/orgmaps/request: a course setting asks a club for a map. */
+async function askMap(env, request, user) {
+  const b = (await readBody(request)) || {};
+  const tr = String(b.tracer || "");
+  const role = await tracerRole(env, user, tr);
+  if (role !== "owner" && role !== "setter") return json({ error: "forbidden" }, 403);
+  if (!(await allow(env, `omreq:${user.id}`, 20, 86400))) return json({ error: "too many" }, 429);
+  let org = Number(b.org) > 0 ? await orgById(env, Number(b.org)) : null;
+  if (!org && b.cc && b.code) org = await orgByCode(env, request, String(b.cc).toUpperCase(), ["club", "committee", "league"].includes(b.kind) ? b.kind : "club", String(b.code), { create: true }).catch(() => null);
+  if (!org) return json({ error: "org" }, 404);
+  const meta = await (await env.BUCKET.get(`tracer-meta/${tr}.json`))?.json().catch(() => null);
+  if (!meta) return json({ error: "not found" }, 404);
+  const r = { id: rid(), org: org.id, tracer: tr, title: clean(meta.title, 140), date: meta.date || "", by: user.id, name: nameOf(user),
+    message: clean(b.message, 600), at: nowIso(), state: "open" };
+  await env.BUCKET.put(`${REQ}${org.id}/${r.id}.json`, JSON.stringify(r), { httpMetadata: { contentType: "application/json" } });
+  await mirror(env, tr, (x) => x, { rid: r.id, org: org.id, orgName: org.name, state: "open", at: r.at, message: r.message });
+  return json({ request: r });
+}
+/** /api/orgmaps/<org>/requests[/<rid>]: the club's managers and mappers read the requests, grant a map or refuse. */
+async function requests(env, user, org, R, admin, rest, method, request) {
+  if (!admin && !R.manage && !R.map) return json({ error: "forbidden" }, 403);
+  if (!rest.length) {
+    if (method !== "GET") return json({ error: "method" }, 405);
+    const out = [];
+    let cursor;
+    do {
+      const l = await env.BUCKET.list({ prefix: `${REQ}${org.id}/`, cursor, limit: 1000 });
+      for (const o of l.objects) { const r = await (await env.BUCKET.get(o.key))?.json().catch(() => null); if (r) out.push(r); }
+      cursor = l.truncated ? l.cursor : undefined;
+    } while (cursor && out.length < 300);
+    out.sort((a, b) => (a.state === "open" ? 0 : 1) - (b.state === "open" ? 0 : 1) || String(b.at).localeCompare(String(a.at)));
+    return json({ requests: out.slice(0, 100) });
+  }
+  if (method !== "POST") return json({ error: "method" }, 405);
+  const k = `${REQ}${org.id}/${String(rest[0]).replace(/[^a-f0-9]/g, "")}.json`;
+  const r = await (await env.BUCKET.get(k))?.json().catch(() => null);
+  if (!r) return json({ error: "not found" }, 404);
+  const b = (await readBody(request)) || {};
+  if (b.refuse) {
+    Object.assign(r, { state: "refused", note: clean(b.note, 300), decidedBy: nameOf(user), decidedAt: nowIso() });
+    await env.BUCKET.put(k, JSON.stringify(r), { httpMetadata: { contentType: "application/json" } });
+    await mirror(env, r.tracer, (x) => (x.rid === r.id ? { ...x, state: "refused", note: r.note } : x));
+    return json({ request: r });
+  }
+  const m = await mapRow(env, b.grant?.map);
+  if (!m || m.org_id !== org.id) return json({ error: "map" }, 400);
+  if (!(await accessOf(env, user, m, R)).edit) return json({ error: "forbidden" }, 403);
+  // until: the day given, else a week after the course setting's day
+  const plus = (d, n) => { const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+  const until = DAY.test(String(b.grant.until || "")) ? String(b.grant.until) : DAY.test(r.date) ? plus(r.date, 7) : plus(parisToday(), 90);
+  const grants = (await grantsOf(env, org.id, m.id)).filter((g) => g.tracer !== r.tracer);
+  grants.push({ tracer: r.tracer, title: r.title, until, by: user.id, name: nameOf(user), at: nowIso(), rid: r.id });
+  await saveGrants(env, org.id, m.id, grants);
+  await recordUse(env, { org: org.id, map: m.id, version: m.version }, { tool: "tracer", ref: r.tracer, title: r.title }, user);
+  Object.assign(r, { state: "granted", map: m.id, mapName: m.name, until, decidedBy: nameOf(user), decidedAt: nowIso() });
+  await env.BUCKET.put(k, JSON.stringify(r), { httpMetadata: { contentType: "application/json" } });
+  await mirror(env, r.tracer, (x) => (x.rid === r.id ? { ...x, state: "granted", map: m.id, mapName: m.name, until } : x));
+  return json({ request: r });
 }

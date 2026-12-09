@@ -25,6 +25,7 @@ import { broadcasts, liveDir, newMopKey } from "../../_lib/live.js";
 import { readMeta, writeMeta, sync } from "../../_lib/chronolog.js";
 import { loadEvent, teamMay } from "../../_lib/entries.js";
 import { fromChrono } from "../../_lib/entrychrono.js";
+import { loadHandover, pushTiming, released, tiedOk } from "../../_lib/handover.js";
 
 const EV = /^[A-Za-z0-9_-]{1,64}$/;
 const MAX_BODY = 4 * 1024 * 1024;
@@ -142,6 +143,31 @@ export async function onRequest({ request, env, params, waitUntil }) {
   if (!EV.test(ev || "")) return out({ error: "bad event" }, 400);
   const asker = await who(request, env, ev);
   if (!asker) return out({ error: "login required" }, 401);
+  // the courses the event's course settings handed over for its timing (owner, 2026-12-09; _lib/handover.js): GET what there is,
+  // POST to write them into the log now (they are written by themselves once released)
+  if (act === "courses") {
+    const id = orgaEvent(ev);
+    if (!id || !asker.user) return out({ error: "forbidden" }, 403);
+    const row = await env.DB.prepare("SELECT * FROM events WHERE id = ? AND status = 'active'").bind(id).first().catch(() => null);
+    if (!row) return out({ error: "not found" }, 404);
+    const found = [];
+    let cursor;
+    do {
+      const l = await env.BUCKET.list({ prefix: "tracer-meta/", cursor, include: ["customMetadata"], limit: 1000 });
+      for (const o of l.objects) if (o.customMetadata?.event === id && o.customMetadata?.tie !== "pending") found.push(o.key);
+      cursor = l.truncated ? l.cursor : undefined;
+    } while (cursor);
+    const list = [];
+    for (const k of found) {
+      const meta = await (await env.BUCKET.get(k))?.json().catch(() => null);
+      if (!meta || !tiedOk(meta, id)) continue;
+      const h = await loadHandover(env, meta.id), x = h.items.timing;
+      const r = request.method === "POST" && released(x) ? await pushTiming(env, meta, h, row, { force: true }) : null;
+      list.push({ id: meta.id, title: meta.title, released: released(x), at: x?.at || null, courses: released(x) ? (x.data?.courses || []).length : 0,
+        pushedAt: x?.pushedAt || null, ...(r ? { result: r } : {}) });
+    }
+    return out({ settings: list });
+  }
   if (request.method === "GET" && !act) {
     const { meta } = await readMeta(env, ev);
     return out({ have: meta.have, ops: meta.n || 0, updated: meta.updated || null, live: meta.bc || null });

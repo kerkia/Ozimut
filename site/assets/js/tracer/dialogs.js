@@ -261,6 +261,12 @@ export async function action(E, act, btn, at = {}) {
     case "georef": (await lazy.more()).georef(E); break;
     case "load": if (!ro()) loads(E); break;
     case "team": team(E); break;
+    // Compoz's hand-overs (owner, 2026-12-09): the event and its organisers, the map and its mappers
+    case "tie": (await import("./handover.js")).tieDialog(E); break;
+    case "handover": (await import("./handover.js")).handoverDialog(E); break;
+    case "map-source": (await import("./handover.js")).mapDialog(E); break;
+    case "map-request": if (!ro()) (await import("./handover.js")).requestDialog(E); break;
+    case "map-error": (await import("./handover.js")).mapError(E); break;
     case "encryption": encryption(E); break;
     case "course-new": if (!ro()) courseProps(E, 0); break;
     case "course-props": if (!ro() && needCourse(E)) courseProps(E, E.cd.course); break;

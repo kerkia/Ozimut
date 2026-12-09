@@ -264,9 +264,33 @@ the account's `tracer-meta/` once; before it, or while -1, the module shows to t
 turns all three on), in the overprint's magenta (`--setter`, apart from Coach's violet), beta, offered on a phone (its field mode). The
 modules page draws the consumers' four (Arena, Stats, Coach, Virtuoz) then the creators' three (Orga, Compoz, Carto) on a row of their
 own (`MODULES` in that order, `.hub-row`). Its documentation is `?module=tracer` (the methods' `tracerDoc`, Orga's tab before); the
-home page has a section and a pricing column for it (`tour.js`). Orga's event keeps its « Tracé » tab as the doorway (that a course
-setting exists, « Ouvrir » for its team, ask for an invitation otherwise). In the editor « ‹ Événement » leads back to the Orga event
-the course setting is tied to; tied to none, « ‹ Mes tracés » (the start screen).
+home page has a section and a pricing column for it (`tour.js`).
+**Compoz and Orga apart, the hand-overs** (owner, the same day: « no direct link to Orga; Orga cannot open a course setting; the tie is
+the event, not the club » — setters are not always of the organising club). Compoz's « ‹ Mes tracés » is its back button, as Carto's;
+nothing in Orga opens, starts or imports a course setting (its creation's « Et ensuite ? » no longer offers « Tracé »). **The tie**:
+a course setting's owner alone ties it to any event (Équipe et course › Événement › « Événement associé », `tracer/handover.js`
+`tieDialog`: one of the events of the owner's teams, or the event's address its organisers send; `PUT /api/tracer/<id> { event }`),
+`tie` "ok" when the owner is on the event's team, else "pending" until a member accepts or refuses in the event's « Tracé » tab
+(`POST /api/tracer/<id>/tie { accept }`). **Handover 2, « Remise à l'organisation »** (`functions/_lib/handover.js`, R2
+`tracer/<id>/handover.json`, `…/handover/print-<n>`): items `params` (each course's name, length, climb, controls, classes — the
+announcement's courses table is filled from them, `pages/annonceorg.js`), `codes` (control codes in order), `timing` (courses and
+classes, written into the event's Chronoz log as station `ozimut` by `_lib/chronocourses.js pushCourses` once released and tied, again
+when changed — `/api/chrono/<ev>/courses` GET/POST, the Chrono tab's line —, and IOF XML CourseData from Orga's tab) and `print` (PDFs
+for the print shop by an expiring signed link `/api/tracer/p/<token>`, HMAC `SESSION_SECRET|trprint`; shown to the event's team only when
+the setters tick it and the club map is not under embargo); each not handed over, now, or at a day and time (`released` reads the time:
+nothing has to run); never the map nor a control's place. Orga's « Tracé » tab (`manage.js traceTab`, `GET /api/tracer?event=` →
+`eventView`) lists the tied course settings with what they released and what is scheduled, the pending ties, and the event's address
+to give to setters. **Handover 1, the map**: a course setting follows its map — a club map `orgMap` { org, id, version } or a Carto
+document `cartoMap` { id, version } (Carto's « Vers le tracé » passes `carto`/`cv`, `pages/tracer.js cartoFrom`) —; on opening a newer
+version is announced (`mapNews`), Carte › « Version de la carte » (`mapDialog`, `GET …/mapsource`) shows versions and notes, the
+changes within 75 m of each control (before/after crops), updates (`changeMap`, controls kept) and **freezes** the version for printing
+(`meta.mapFrozen`; an update refused 409 `frozen` meanwhile). « Demander une carte » (`POST /api/orgmaps/request`, R2
+`orgmaps-req/<org>/<rid>.json`, mirrored in `tracer/<id>/maprequests.json`): a club's map editors lend a map to that course setting
+until a day (Mon club › Cartes' « Demandes de traceurs », `…/requests/<rid>` grant/refuse; the map's « Prêtée à des tracés » and its
+revoke; `orgmaps/<org>/<map>/grants.json`, `_lib/orgmaps.js grantOk`, `checkSource(…, { tracer })`: used, never downloaded, even under
+embargo; each grant in the use log). « Signaler une erreur » (`POST …/maperror`: a point, words, a photo) goes to the club map's notes
+(`orgmaps/<org>/<map>/notes.json`, « Erreurs signalées » on the map's page, ticked off) and to the Carto document's comments. The
+embargo still keeps a club map from organisers who are not setters (proposal 5 belongs to handover 2: print files not shown).
 **Six modules since 2026-11-12** (owner): Arena, Stats, Coach, **Orga**, **Carto**, **Pixel** (`app.js` `MODULES`; `visibleModules()`
 leaves Pixel to the administrators). **Orga is one page, the organiser's events** (`#/orga`, route `orgManage`, `pages/manage.js`;
 « Gérer » of 2026-11-11 gone as a word, `#/gerer` still opens it; no menu, as Arena; title « Mes événements »): an event's tabs are
