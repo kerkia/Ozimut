@@ -158,6 +158,7 @@ export default {
   "om.shared.lede": "{club} zeigt dir diese Karte über einen Freigabelink.",
   "om.pick.label": "Eine Karte des Vereins",
   "om.pick.take": "Diese Karte nehmen",
+  "om.pick.none": "Keine Karte deiner Vereine steht für die Bahnlegung zur Verfügung.",
   "om.pick.hint": "Die für diese Nutzung erlaubten Karten deiner Vereine, statt eine Datei zu senden.",
   "om.pick.loading": "„{name}“ wird geladen…",
   "om.pick.taken": "„{name}“: Die Karte des Vereins ist übernommen.",

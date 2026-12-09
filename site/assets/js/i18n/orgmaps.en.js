@@ -158,6 +158,7 @@ export default {
   "om.shared.lede": "{club} shows you this map through a share link.",
   "om.pick.label": "A club map",
   "om.pick.take": "Take this map",
+  "om.pick.none": "No map of your clubs is available for course setting.",
   "om.pick.hint": "Your clubs' maps allowed for this use, instead of sending a file.",
   "om.pick.loading": "Loading “{name}”…",
   "om.pick.taken": "“{name}”: the club's map is taken.",

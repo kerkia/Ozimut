@@ -116,7 +116,7 @@ export const onRequest = withUser(async (ctx, user) => {
           || (!!m.groups && inGroupsIndexed(rights, m.groups));
         if (!mine && !member) continue;
         out.push({ id: m.id, title: m.title, ownerName: m.ownerName, mine, scale: Number(m.scale) || null, standard: m.standard || "",
-          place: m.place || "", updated: m.updated, objects: Number(m.objects) || 0 });
+          place: m.place || "", updated: m.updated, objects: Number(m.objects) || 0, version: Number(m.version) || 0 });
       }
       out.sort((a, b) => (b.updated || "").localeCompare(a.updated || ""));
       const stats = new URL(request.url).searchParams.get("stats") && isAdmin(env, user)

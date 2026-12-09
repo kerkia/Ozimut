@@ -158,6 +158,7 @@ export default {
   "om.shared.lede": "{club} vous montre cette carte par un lien de partage.",
   "om.pick.label": "Une carte du club",
   "om.pick.take": "Prendre cette carte",
+  "om.pick.none": "Aucune carte de vos clubs n'est disponible pour le tracé.",
   "om.pick.hint": "Les cartes de vos clubs autorisées pour cet usage, au lieu d'envoyer un fichier.",
   "om.pick.loading": "Chargement de « {name} »…",
   "om.pick.taken": "« {name} » : la carte du club est prise.",

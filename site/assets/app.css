@@ -5238,6 +5238,8 @@ body[data-group="tracer"] { --grp: var(--setter); --grp-wash: var(--setter-wash)
 .tr-ho-diff figcaption { grid-column: 1 / -1; font-weight: 600; }
 .tr-ho-diff img, .tr-ho-diff canvas { width: 100%; height: auto; border: 1px solid var(--border); }
 .tr-ho-reqs { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 6px; }
+.tr-mapsrc { display: grid; gap: 6px; margin: 10px 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; }
+.tr-mapsrc .om-pick { margin: 0; }
 /* Mon club › Cartes: the setters' requests and notes */
 .om-reqbox { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 10px 0; }
 .om-notes li.om-done b { text-decoration: line-through; opacity: .7; }

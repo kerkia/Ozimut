@@ -81,7 +81,7 @@ const clean = (s, max) => String(s ?? "").replace(/[\u0000-\u001f<>]/g, " ").rep
 const newId = () => Array.from(randomBytes(12), (b) => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join("");
 const LOCK_MS = 150e3;
 
-const summary = (m) => ({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race || "", event: m.event || "", orgClub: m.orgClub || "", owner: String(m.owner),
+const summary = (m) => ({ id: m.id, kind: m.kind, title: m.title, date: m.date || "", race: m.race || "", event: m.event || "", eventName: m.event ? String(m.eventName || "").slice(0, 120) : "", orgClub: m.orgClub || "", owner: String(m.owner),
   ownerName: m.ownerName || "", tie: m.event ? m.tie || "ok" : "", team: m.team.filter((x) => x.lic).map((x) => x.lic).join(","),
   uids: m.team.filter((x) => x.uid).map((x) => x.uid).join(","), enc: m.encrypted ? "1" : "", priv: m.mapPrivate || m.orgMap ? "1" : "", updated: m.updated || "", version: String(m.version || 0),
   groups: groupsText(m.orgGroups) });
@@ -194,7 +194,7 @@ const inner = withUser(async (ctx, user) => {
         const mine = Number(m.owner) === user.id, member = (!!user.licence && (m.team || "").split(",").includes(String(user.licence)))
           || (m.uids || "").split(",").includes(String(user.id)) || (!!m.groups && inGroupsIndexed(await lazyRights(), m.groups));
         if (!mine && !member) continue;
-        out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race, event: m.event || "", ownerName: m.ownerName, mine, encrypted: !!m.enc, updated: m.updated });
+        out.push({ id: m.id, kind: m.kind, title: m.title, date: m.date, race: m.race, event: m.event || "", eventName: m.eventName || "", tie: m.tie || "", ownerName: m.ownerName, mine, encrypted: !!m.enc, updated: m.updated });
       }
       out.sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.updated || "").localeCompare(a.updated || ""));
       const url = new URL(request.url);
@@ -209,11 +209,13 @@ const inner = withUser(async (ctx, user) => {
       const b = await readBody(request);
       if (!b) return json({ error: "bad request" }, 400);
       if (!(await allow(env, `trcreate:${user.id}`, 30, 86400))) return json({ error: "too many" }, 429);
-      const kind = b.kind === "race" ? "race" : b.kind === "training" ? "training" : null;
+      // a name alone since 2026-12-09 (owner: a course setting starts before any event; its competition and day come from the event
+      // its owner ties it to, PUT { event }); « race » with its competition still taken (an import naming its race)
+      const kind = b.kind === "race" ? "race" : "training";
       // (made from an event of Orga until 2026-12-09; a course setting is tied to its event by its owner afterwards, PUT { event })
       const orga = null;
       const title = clean(b.title, 140), date = String(b.date || "");
-      if (!kind || title.length < 3 || !DAY.test(date)) return json({ error: "fields" }, 400);
+      if (title.length < 3 || (date && !DAY.test(date))) return json({ error: "fields" }, 400);
       let race = "", orgClub = "";
       if (kind === "race") {
         race = clean(b.race, 60);
@@ -260,12 +262,24 @@ const inner = withUser(async (ctx, user) => {
     return json({ ok: true, role: inv.role, joined: true });
   }
   // the event's team answers a tie its owner asked for (accepted: the event sees what is handed over; refused: untied)
+  /** The tied event's competition and day, taken over once the tie holds (its owner on the team, or accepted by the team); a tie
+   *  undone gives back what the course setting had before (`beforeTie`). */
+  const takeEvent = async (ev) => {
+    if (!ev) return;
+    if (!meta.beforeTie) meta.beforeTie = { kind: meta.kind, race: meta.race || "", date: meta.date || "", orgClub: meta.orgClub || "" };
+    const race = ev.race_key ? await findRace(env, request, ev.race_key).catch(() => null) : null;
+    Object.assign(meta, { kind: ev.race_key ? "race" : "training", race: ev.race_key || "", date: DAY.test(String(ev.date || "")) ? ev.date : meta.date || "", orgClub: race ? orgCode(race.org) || "" : "" });
+  };
+  const dropEvent = () => {
+    if (meta.beforeTie) { Object.assign(meta, meta.beforeTie); delete meta.beforeTie; }
+    delete meta.event; delete meta.eventName; delete meta.tie;
+  };
   if (sub === "tie" && method === "POST") {
     const ev = meta.event ? await orgaEvent(meta.event) : null;
     if (!ev) return json({ error: "forbidden" }, 403);
     const b = (await readBody(request)) || {};
-    if (b.accept) { meta.tie = "ok"; meta.tieBy = user.display_name || ""; meta.tieAt = nowIso(); }
-    else { delete meta.event; delete meta.eventName; delete meta.tie; }
+    if (b.accept) { meta.tie = "ok"; meta.tieBy = user.display_name || ""; meta.tieAt = nowIso(); await takeEvent(ev); }
+    else dropEvent();
     meta.updated = nowIso();
     await saveMeta(env, meta);
     return json({ ok: true });
@@ -454,13 +468,15 @@ const inner = withUser(async (ctx, user) => {
         if (role !== "owner") return json({ error: "forbidden" }, 403);
         if (b.event) {
           const eid = String(b.event).trim();
-          const ev = /^[a-z0-9]{6,20}$/.test(eid) && (await eventsReady(env)) ? await env.DB.prepare("SELECT id, name FROM events WHERE id = ? AND status = 'active'").bind(eid).first() : null;
+          const ev = /^[a-z0-9]{6,20}$/.test(eid) && (await eventsReady(env)) ? await env.DB.prepare("SELECT id, name, date, race_key FROM events WHERE id = ? AND status = 'active'").bind(eid).first() : null;
           if (!ev) return json({ error: "event" }, 404);
           if (meta.event !== ev.id) {
+            if (meta.event) dropEvent();
             meta.event = ev.id; meta.eventName = clean(ev.name, 140); meta.tieAt = nowIso();
             meta.tie = isAdmin(env, user) || (await isMember(env, ev.id, user.id)) ? "ok" : "pending";
+            if (meta.tie === "ok") await takeEvent(ev);
           }
-        } else { delete meta.event; delete meta.eventName; delete meta.tie; }
+        } else dropEvent();
       }
       // a Cartographier map followed (its team's member), the version used for printing frozen
       if (b.cartoMap !== undefined) {

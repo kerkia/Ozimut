@@ -267,7 +267,12 @@ own (`MODULES` in that order, `.hub-row`). Its documentation is `?module=tracer`
 home page has a section and a pricing column for it (`tour.js`).
 **Compoz and Orga apart, the hand-overs** (owner, the same day: « no direct link to Orga; Orga cannot open a course setting; the tie is
 the event, not the club » — setters are not always of the organising club). Compoz's « ‹ Mes tracés » is its back button, as Carto's;
-nothing in Orga opens, starts or imports a course setting (its creation's « Et ensuite ? » no longer offers « Tracé »). **The tie**:
+nothing in Orga opens, starts or imports a course setting (its creation's « Et ensuite ? » no longer offers « Tracé »). **A new course setting asks only its name** (owner, the same day:
+not necessarily the event's; no competition or training to choose, no date — `POST /api/tracer { title }`, kind « training », date
+empty) and its map: dropped, « Une carte du club » (said when none, `bindPicker`'s `empty`) or « Une de mes cartes (Carto) »
+(`pages/tracer.js cartoPicker`, `/api/mapper` with `version`, `orgmapuse.myCartoFile`: the document written as OCAD, followed as
+`cartoMap`). The competition, kind and day come from the event once the tie holds (`takeEvent`: the event's `race_key` and date,
+what was there kept in `beforeTie` and given back by an untie or a refusal). **The tie**:
 a course setting's owner alone ties it to any event (Équipe et course › Événement › « Événement associé », `tracer/handover.js`
 `tieDialog`: one of the events of the owner's teams, or the event's address its organisers send; `PUT /api/tracer/<id> { event }`),
 `tie` "ok" when the owner is on the event's team, else "pending" until a member accepts or refuses in the event's « Tracé » tab

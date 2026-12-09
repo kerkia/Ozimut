@@ -9,16 +9,12 @@
 
 import { html, raw, fmtDate } from "../util.js";
 import * as auth from "../auth.js";
-import * as data from "../data.js";
-import { getProv } from "./provisional.js";
-import * as declare from "../declare.js";
 import * as S from "../tracer/store.js";
 import * as M from "../tracer/model.js";
 import { readPpen } from "../tracer/ppen.js";
 import { readOcn, isOcnFile, ACCEPT as OCN_ACCEPT } from "../tracer/ocnfile.js";
 import { openMap, isMapFile, mimeOf, imageDpi, isPdf, isVectorMap, MAP_ACCEPT } from "../tracer/mapsrc.js";
 import { geoFromWorld } from "../tracer/geo.js";
-import { where } from "../agendamap.js";
 import { dropHtml, dropZone } from "../tracer/dialogs.js";
 import { centreOnMap } from "../tracer/calage.js";
 import * as OFF from "../tracer/offline.js";
@@ -29,7 +25,6 @@ import { bindPicker, sourceOf } from "../orgmapuse.js";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const listHash = () => (inOwnTab() ? "#/tracer?fen=1" : "#/tracer");
-const orgCode = (org) => { const m = /^\s*(\d{3,4})\b/.exec(String(org || "")); return m ? m[1].padStart(4, "0") : null; };
 let current = null, pageMain = null, leaving = false;
 
 // the event of Orga the page was opened from (its « Tracé » tab, ?ev=<id>; owner, 2026-11-12): a new course setting is that
@@ -194,7 +189,7 @@ async function fillOpenList(el) {
   // one's own events can be deleted here (owner, 2026-11-04: there was no way to); the team's are its owner's to delete
   box.innerHTML = events.length ? html`<ul>${events.map((e) => html`<li><button type="button" data-open="${e.id}" ${raw(e.id === openId ? 'aria-current="true"' : "")}>
       <span class="tr-start-t">${e.title}${e.encrypted ? " 🔒" : ""}</span>
-      <span class="tr-start-m">${fmtDate(e.date, "short")} · ${e.kind === "race" ? t("trc.page.kindRace") : t("trc.page.kindTraining")}${e.mine ? "" : ` · ${e.ownerName || t("trc.page.team")}`}${e.offline ? ` · ${t("trc.page.tagOffline")}` : ""}${e.pending ? ` · ${t("trc.page.tagPending")}` : ""}${e.id === openId ? ` · ${t("trc.page.tagOpen")}` : ""}</span>
+      <span class="tr-start-m">${[e.date ? fmtDate(e.date, "short") : "", e.eventName ? (e.tie === "pending" ? t("trc.page.tiePending", { name: e.eventName }) : e.eventName) : "", e.mine ? "" : e.ownerName || t("trc.page.team")].filter(Boolean).join(" · ") || t("trc.page.noTie")}${e.offline ? ` · ${t("trc.page.tagOffline")}` : ""}${e.pending ? ` · ${t("trc.page.tagPending")}` : ""}${e.id === openId ? ` · ${t("trc.page.tagOpen")}` : ""}</span>
     </button>${e.mine ? html`<button type="button" class="tr-start-del" data-del="${e.id}" title="${t("trc.page.del", { title: e.title })}" aria-label="${t("trc.page.del", { title: e.title })}">🗑</button>` : ""}</li>`)}</ul>`
     : html`<div class="muted">${t("trc.page.noEvents")}</div>`;
   box.querySelectorAll("[data-open]").forEach((b) => b.addEventListener("click", () => {
@@ -228,74 +223,14 @@ async function modal(opts) { return (await import("../tracer/dialogs.js")).modal
 const field = (label, input, hint = "") => `<label class="tr-field"><span>${label}</span>${input}${hint ? `<small>${hint}</small>` : ""}</label>`;
 const escA = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-/** The competitions the account runs on Ozimut (« Orga › Gérer », 2026-11-11: its events' competitions, the agenda's place
- *  beside them); before migration 0026 (the API answers 503), as before: the club's, and those the account declared. */
-/** Is an event of Orga a club training (no competition of its own; « training » or « training-score », _lib/events.js)? */
-const clubTraining = (e) => (e?.kind ? e.kind === "training" : /^training/.test(e?.type || ""));
-async function clubRaces() {
-  // opened from an event of Orga: that event's competition alone (a training: none, the training's fields filled from it)
-  if (forEvent) return !clubTraining(forEvent) && forEvent.race && forEvent.linkState !== "pending"
-    ? [{ key: forEvent.race, date: forEvent.date, name: forEvent.name, place: forEvent.place || "", org: forEvent.club || "", epr: forEvent.epreuve || "" }] : [];
-  const r = await fetch("api/events", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
-  if (r?.ok) {
-    const evs = ((await r.json()).events || []).filter((e) => !clubTraining(e) && e.race && e.linkState !== "pending");
-    let ag = null;
-    try { ag = await data.agenda(); } catch (e) { /* no agenda */ }
-    return evs.map((e) => {
-      const a = ag?.events?.find((x) => `a${x.id}` === e.race);
-      return { key: e.race, date: e.date, name: e.name, place: e.place || "", org: e.club || "", epr: e.epreuve || a?.epr || "", spec: a?.spec || "", ...(a ? { ll: where(a) } : {}) };
-    }).sort((a, b) => a.date.localeCompare(b.date));
-  }
-  if (!current) await loadEvents().catch(() => {});
-  const me = auth.session(), club = current?.club;
-  // one's club: the licence's, or a club whose organiser one is (docs/clubs/design.md §1)
-  const ours = (org) => { const c = orgCode(org); return !!c && (c === club || (current?.clubs || []).includes(c)); };
-  const out = [];
-  try {
-    const ag = await data.agenda();
-    for (const e of ag.events || []) if (e.kind === "c" && e.id && e.date >= today() && (me?.admin || ours(e.org))) out.push({ key: `a${e.id}`, date: e.date, name: e.name, place: e.place, org: e.org, epr: e.epr || "", spec: e.spec || "", ll: where(e) });
-  } catch (e) { /* no agenda */ }
-  try {
-    const idx = await getProv("index.json");
-    for (const x of idx?.races || []) if (x.date_iso < today() && (me?.admin || ours(x.org)) && !out.some((o) => o.key === x.key))
-      out.push({ key: x.key, date: x.date_iso, name: x.name, place: x.place || "", org: x.org, epr: x.epreuve || "" });
-  } catch (e) { /* no results */ }
-  for (const d of (await declare.load()).competitions) if (!out.some((o) => o.key === d.key))
-    out.push({ key: d.key, date: d.date, name: d.name, place: d.place || "", org: d.club, epr: d.epreuve || "" });
-  return out.sort((a, b) => a.date.localeCompare(b.date));
-}
-
-// ---- what the event is: a competition of one's club, or a training ------------------------------------------------------------
-function kindFields(races, title = forEvent?.name || "") {
-  // the event of « Orga › Gérer » the Tracer was opened for: said, not asked (owner, 2026-11-16)
-  if (forEvent && forEvent.linkState !== "pending") {
-    const race = !clubTraining(forEvent) ? races.find((x) => x.key === forEvent.race) : null;
-    if (race) return `<input type="hidden" name="kind" value="race"><input type="hidden" name="race" value="${escA(race.key)}">
-      <p class="tr-hint">${escA(t("trc.page.forEvent", { name: race.name, date: fmtDate(race.date) }))}</p>`;
-    if (clubTraining(forEvent) && (forEvent.name || "").trim().length >= 3) return `<input type="hidden" name="kind" value="training">
-      <input type="hidden" name="title" value="${escA(forEvent.name)}"><input type="hidden" name="date" value="${escA(forEvent.date || today())}">
-      <p class="tr-hint">${escA(t("trc.page.forEvent", { name: forEvent.name, date: fmtDate(forEvent.date || today()) }))}</p>`;
-  }
-  return `<div class="tr-checks"><label class="tr-check"><input type="radio" name="kind" value="race" ${races.length ? "checked" : "disabled"}> ${escA(t("trc.page.kindRaceOpt"))}</label>
-    <label class="tr-check"><input type="radio" name="kind" value="training" ${races.length ? "" : "checked"}> ${escA(t("trc.page.kindTrainingOpt"))}</label></div>
-    <div data-k="race">${field(escA(t("trc.page.kindRace")), `<select name="race">${races.map((x) => `<option value="${x.key}">${escA(fmtDate(x.date, "short"))} — ${escA(x.name)}${x.place ? ` (${escA(x.place)})` : ""}</option>`).join("")}</select>`,
-      escA(races.length ? t("trc.page.racesHint") : t("trc.page.noRaces")))}</div>
-    <div data-k="training" hidden>${field(escA(t("trc.page.titleLabel")), `<input name="title" placeholder="${escA(t("trc.page.titlePh"))}" value="${escA(title)}">`)}${field(escA(t("trc.page.dateLabel")), `<input name="date" type="date" value="${forEvent?.date || today()}">`)}</div>`;
-}
-function bindKind(f, races) {
-  const sync = () => { const k = f.elements.kind.value; f.querySelectorAll("[data-k]").forEach((d) => { d.hidden = d.dataset.k !== k; }); };
-  f.querySelectorAll("input[name=kind]").forEach((x) => x.addEventListener("change", sync)); sync();
-  const sprint = () => { const r = races.find((x) => x.key === f.elements.race?.value); if (r && /sprint/i.test(r.epr) && f.elements.std) { f.elements.std.value = "Spr2019"; f.elements.scale.value = "4000"; } };
-  f.elements.race?.addEventListener("change", sprint);
-  if (f.elements.race?.type === "hidden") sprint();
-}
-const kindProblem = (o) => (o.kind === "race" && !o.race ? t("trc.page.needRace") : o.kind === "training" && (o.title || "").trim().length < 3 ? t("trc.page.needTitle") : null);
+// ---- the course setting's name (owner, 2026-12-09: a name alone — not necessarily the event's —; its competition and day come
+// from the event its owner ties it to later, Équipe et course › Événement associé)
+const nameField = (title = "") => field(escA(t("trc.page.nameLabel")), `<input name="title" maxlength="140" value="${escA(title)}" placeholder="${escA(t("trc.page.namePh"))}">`, escA(t("trc.page.nameHint")));
+const kindProblem = (o) => ((o.title || "").trim().length < 3 ? t("trc.page.needName") : null);
 /** « Carte privée » (owner, 2026-11-06): the map left out of the administrators' collection; off by default. */
 const privField = (on = false) => `<label class="tr-check" title="${escA(t("trc.priv.tip"))}"><input type="checkbox" name="priv"${on ? " checked" : ""}> ${escA(t("trc.priv.label"))}</label>`;
-async function createEvent(v, races) {
-  const race = v.kind === "race" ? races.find((x) => x.key === v.race) : null;
-  const body = { ...(race ? { kind: "race", race: race.key, title: race.name, date: race.date } : { kind: "training", title: v.title.trim(), date: v.date || today() }), mapPrivate: !!v.priv,
-    ...(forEvent ? { event: forEvent.id } : {}), ...(clubMap ? { orgMap: sourceOf(clubMap) } : {}) };
+async function createEvent(v) {
+  const body = { title: v.title.trim(), mapPrivate: !!v.priv, ...(clubMap ? { orgMap: sourceOf(clubMap) } : {}) };
   try {
     const id = (await S.api("", { method: "POST", body })).id;
     if (cartoFrom) await S.api(`/${id}`, { method: "PUT", body: { cartoMap: { id: cartoFrom.id, version: cartoFrom.version } } }).catch(() => {});
@@ -357,13 +292,14 @@ let clubMap = null;
 // a map handed over by Cartographier (mapper/io.js toTracer): its document followed version by version — { id, version, name }
 let cartoFrom = null;
 async function newEvent(main, files = null) {
-  const races = await clubRaces();
   let mapFile = null, vec = null, handed = false;
   clubMap = null;
   const v = await modal({ title: t("trc.page.newEvent"), wide: true, ok: t("trc.page.create"), body: `
-    ${kindFields(races)}
+    ${nameField(forEvent?.name || "")}
     ${dropHtml("tr-new-drop", t("trc.page.newDrop"), MAP_ACCEPT, false)}
-    <div class="om-pick" id="tr-new-club" hidden></div>
+    <div class="tr-mapsrc"><b>${escA(t("trc.page.mapFrom"))}</b>
+      <div class="om-pick" id="tr-new-club"></div>
+      <div class="om-pick" id="tr-new-carto"></div></div>
     <p class="tr-hint" id="tr-new-map">${escA(t("trc.page.newMapHint"))}</p>
     ${privField()}
     <p class="tr-hint">${t("trc.gen.toMapper")}</p>
@@ -377,7 +313,6 @@ async function newEvent(main, files = null) {
       <p><button type="button" class="btn btn-sm" id="tr-osm-here">${escA(t("trc.osm.here"))}</button> <span class="tr-hint" id="tr-osm-msg"></span></p>
     </details>`,
   onOpen: (f, done) => {
-    bindKind(f, races);
     const show = (html, bad = false) => { const p = f.querySelector("#tr-new-map"); p.innerHTML = html; p.classList.toggle("tr-bad", bad); };
     const take = async (list) => {
       clubMap = null;                                    // a file of one's own: no longer the club's map
@@ -402,7 +337,9 @@ async function newEvent(main, files = null) {
       if (!isPdf(file.name, file.type)) { const dpi = imageDpi(await file.arrayBuffer()); if (dpi && !f.elements.dpi.value) f.elements.dpi.value = String(dpi); }
     };
     dropZone(f.querySelector("#tr-new-drop"), take);
-    bindPicker(f.querySelector("#tr-new-club"), "tracer", async (list, src) => { await take(list); if (mapFile && list.includes(mapFile)) clubMap = src; });
+    bindPicker(f.querySelector("#tr-new-club"), "tracer", async (list, src) => { await take(list); if (mapFile && list.includes(mapFile)) clubMap = src; }, { empty: true });
+    // one's own maps in Cartographier: written as an OCAD file here, followed version by version (`cartoMap`)
+    cartoPicker(f.querySelector("#tr-new-carto"), async (file, m) => { cartoFrom = { id: m.id, version: m.version || 0, name: file.name }; await take([file]); });
     if (files?.length) take(files);
     // no map: the event set on OpenStreetMap, at a place typed or the device's
     f.querySelector("#tr-osm-here").addEventListener("click", () => {
@@ -419,7 +356,7 @@ async function newEvent(main, files = null) {
   // place given, north up; OpenStreetMap shows under the courses and prints in the map's place (tracer/backdrop.js)
   if (!mapFile) {
     const [lat, lon] = osmPlace(v.osmll), [w, h] = String(v.osmsheet || "210x297").split("x").map(Number), scale = Number(v.scale), mPerMm = scale / 1000;
-    const created0 = await createEvent(v, races);
+    const created0 = await createEvent(v);
     if (!created0) return null;
     const ev0 = M.newEvent({ title: created0.title, lang: lang(), standard: v.std, map: { kind: "none", scale, w, h } });
     if (v.std === "Spr2019") ev0.appearance.itemScaling = "RelativeToMap";      // ISSprOM: its sizes at the map's scale
@@ -436,7 +373,7 @@ async function newEvent(main, files = null) {
   let err = null;
   const src = vec || await openMap(bytes, type, mapFile.name, Number(v.dpi) || 0).catch((e) => { err = e; return null; });
   if (!src) { alertBox(mapError(err)); return null; }
-  const created = await createEvent(v, races);
+  const created = await createEvent(v);
   if (!created) return null;
   const dpi = src.kind === "bitmap" ? src.dpi || 300 : 0;
   const ev = M.newEvent({ title: created.title, lang: lang(), standard: v.std, map: { kind: src.kind === "vector" ? "ocad" : src.kind, file: mapFile.name, scale: Number(v.scale), dpi,
@@ -454,18 +391,16 @@ async function newEvent(main, files = null) {
 
 // ---- an imported event: an Ozimut file (.ozmt or .ocnt, which holds its map), or a Purple Pen file (.ppen) and its map, dropped together or one after the other
 async function importEvent(main, files = []) {
-  const races = await clubRaces();
   const st = { ppen: null, ocn: null, ocad: null, iof: false, ev: null, map: null, mapFromOcn: false, notes: [] };
   const v = await modal({ title: t("trc.page.importEvent"), wide: true, ok: t("trc.page.import"), body: `
     <p>${t("trc.page.importBody")}</p>
     ${dropHtml("tr-imp-drop", t("trc.page.importDrop"), `${OCN_ACCEPT},.ppen,.xml,${MAP_ACCEPT}`)}
     <ul class="tr-files" id="tr-imp-files"></ul>
     ${privField()}
-    <h3>${escA(t("trc.page.theEvent"))}</h3>
-    ${kindFields(races)}`,
+    ${nameField()}`,
   onOpen: (f) => {
-    bindKind(f, races);
     const render = () => {
+      if (st.ev?.title && !f.elements.title.value.trim()) f.elements.title.value = st.ev.title;        // the file's own title, to change at will
       const ev = st.ev, expected = ev?.map?.file || "", ocad = /\.(ocd|omap|xmap)$/i.test(expected) || ev?.map?.kind === "ocad";
       const lines = [];
       // the event file's line: its name, title, courses and controls, and its map
@@ -547,7 +482,7 @@ async function importEvent(main, files = []) {
     let err0 = null;
     const src = await openMap(bytes, type, file.name, ev.map.dpi || 0, ev.map.kind === "ocad" ? ev.map : null).catch((e) => { err0 = e; return null; });
     if (!src) { alertBox(mapError(err0)); return null; }
-    const created = await createEvent(v, races);
+    const created = await createEvent(v);
     if (!created) return null;
     ev.map.file = file.name;
     if (src.kind === "vector" && ev.map.kind === "ocad") { ev.map.w = src.w; ev.map.h = src.h; }
@@ -571,7 +506,7 @@ async function importEvent(main, files = []) {
   let err = null;
   const src = await openMap(bytes, type, file.name, ev.map.dpi || 0).catch((e) => { err = e; return null; });
   if (!src) { alertBox(mapError(err)); return null; }
-  const created = await createEvent(v, races);
+  const created = await createEvent(v);
   if (!created) return null;
   if (src.kind === "bitmap") {
     const dpi = ev.map.kind === "bitmap" && ev.map.dpi ? ev.map.dpi : src.dpi || 300;
@@ -691,4 +626,28 @@ async function openEvent(id, { align = false } = {}) {
     await alertBox(e.status === 403 ? t("trc.page.notTeam") : e.status === 404 ? t("trc.page.notFound") : t("trc.page.openErr", { err: e.code || e.message }));
     backToStart();
   }
+}
+
+/** « Une de mes cartes » (owner, 2026-12-09): the maps one makes or maps with in Cartographier, as the club's maps are offered. */
+async function cartoPicker(box, onFile) {
+  if (!box) return;
+  const r = await fetch("api/mapper", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+  const maps = r?.ok ? (await r.json()).maps || [] : [];
+  if (!box.isConnected) return;
+  if (!maps.length) { box.innerHTML = `<p class="tr-hint">${escA(t("trc.page.noCartoMap"))}</p>`; return; }
+  box.innerHTML = `<div class="om-pick-row"><span class="om-pick-l">${escA(t("trc.page.cartoLabel"))}</span>
+    <select class="om-pick-sel">${maps.map((m, i) => `<option value="${i}">${escA([m.title, m.scale ? `1:${m.scale}` : "", m.mine ? "" : m.ownerName].filter(Boolean).join(" · "))}</option>`).join("")}</select>
+    <button type="button" class="btn btn-sm om-pick-go">${escA(t("trc.page.cartoTake"))}</button></div><p class="tr-hint om-pick-msg"></p>`;
+  const msg = box.querySelector(".om-pick-msg");
+  box.querySelector(".om-pick-go").addEventListener("click", async (e) => {
+    const m = maps[Number(box.querySelector(".om-pick-sel").value)];
+    if (!m) return;
+    e.target.disabled = true; msg.textContent = t("trc.page.cartoLoading", { name: m.title });
+    try {
+      const { myCartoFile } = await import("../orgmapuse.js");
+      await onFile(await myCartoFile(m.id, m.title), m);
+      msg.textContent = t("trc.page.cartoTaken", { name: m.title });
+    } catch (err) { msg.textContent = t("trc.page.cartoErr"); }
+    e.target.disabled = false;
+  });
 }

@@ -35,7 +35,12 @@ async function gunzip(buf) {
  * `tool` the use asked (tracer | analyses | pixel), none for a download or the card's pictures. -> File « <name>.ocd ».
  */
 export async function cartoFile(org, id, name, tool = "", tracer = "") {
-  const b = `api/orgmaps/${org}/maps/${id}/carto`, q = tool ? `?use=${encodeURIComponent(tool)}${tracer ? `&tracer=${encodeURIComponent(tracer)}` : ""}` : "";
+  const q = tool ? `?use=${encodeURIComponent(tool)}${tracer ? `&tracer=${encodeURIComponent(tracer)}` : ""}` : "";
+  return ocadFrom(`api/orgmaps/${org}/maps/${id}/carto`, q, name);
+}
+/** One's own Cartographier map (its team's member), written as an OCAD file (Compoz's « Une de mes cartes »). */
+export const myCartoFile = (id, name) => ocadFrom(`api/mapper/${encodeURIComponent(id)}`, "", name);
+async function ocadFrom(b, q, name) {
   const get = (w) => fetch(`${b}/${w}${q}`, { credentials: "same-origin", cache: "no-store" });
   const [d, s] = await Promise.all([get("doc"), get("source")]);
   if (!d.ok) throw Object.assign(new Error("orgmap"), { code: d.status === 404 ? "carto_gone" : "orgmap" });
@@ -66,11 +71,13 @@ export async function filesOf(m, tool, only = null, tracer = "") {
  * a line about the map lent. onFiles(files, src) receives the files and the source. `only`: the files to take (and the maps
  * that hold one).
  */
-export async function bindPicker(box, tool, onFiles, { only = null } = {}) {
+export async function bindPicker(box, tool, onFiles, { only = null, empty = false } = {}) {
   if (!box) return;
   await loadArea("orgmaps").catch(() => {});
   const maps = (await usable(tool)).filter((m) => !only || m.files.some((f) => only(f.name)));
-  if (!maps.length || !box.isConnected) { box.hidden = true; return; }
+  if (!box.isConnected) return;
+  // none: hidden, or said (`empty`: Compoz's new course setting shows where its maps would be)
+  if (!maps.length) { if (empty) { box.hidden = false; box.innerHTML = html`<p class="muted">${t("om.pick.none")}</p>`; } else box.hidden = true; return; }
   const label = (m) => [m.orgName, m.name, m.scale ? `1:${fmt(m.scale)}` : "", m.carto ? t("om.carto.tag") : "", m.lent ? t("om.pick.lentTag") : ""].filter(Boolean).join(" · ");
   box.hidden = false;
   box.innerHTML = html`<div class="om-pick-row"><span class="om-pick-l">${t("om.pick.label")}</span>

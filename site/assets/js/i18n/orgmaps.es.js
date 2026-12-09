@@ -158,6 +158,7 @@ export default {
   "om.shared.lede": "{club} te muestra este mapa mediante un enlace para compartir.",
   "om.pick.label": "Un mapa del club",
   "om.pick.take": "Tomar este mapa",
+  "om.pick.none": "Ningún mapa de tus clubes está disponible para el trazado.",
   "om.pick.hint": "Los mapas de tus clubes autorizados para este uso, en lugar de enviar un archivo.",
   "om.pick.loading": "Cargando «{name}»…",
   "om.pick.taken": "«{name}»: el mapa del club está tomado.",
