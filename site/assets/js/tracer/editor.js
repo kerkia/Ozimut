@@ -280,9 +280,30 @@ export async function openEditor(ctx) {
     if (E.ghost) drawGhost(T);
     if (E.dragRect) { g.strokeStyle = "#0a84ff"; g.setLineDash([5, 4]); const [x1, y1] = T(...E.dragRect[0]), [x2, y2] = T(...E.dragRect[1]); g.strokeRect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1)); g.setLineDash([]); }
     scheduleSharp();
+    drawScaleBar(v.k);
     // a shape being drawn: the ribbon's « Tracé en cours » tab follows its points
     const pk = E.pending ? `${E.pending.kind}:${E.pending.pts.length}` : "";
     if (E.ribbon && pk !== E.ribbon.pk) { E.ribbon.pk = pk; E.ribbon.update(); }
+  }
+  /** A scale bar at the map's bottom right (owner, 2026-12-10): a round length on the ground (1, 2 or 5 × 10ⁿ m) whose bar is
+   *  60-150 px at this zoom — 100 m at the usual zooms. */
+  let scaleSig = "";
+  function drawScaleBar(k) {
+    const el = $("#tr-scalebar"), mPerMm = (E.ev.map.scale || 0) / 1000;
+    if (!el) return;
+    if (!(mPerMm > 0 && k > 0)) { el.hidden = true; return; }
+    const pxPerM = k / mPerMm;
+    const lead = (x) => Math.round(x / 10 ** Math.floor(Math.log10(x) + 1e-9));   // 1, 2 or 5
+    let m = 100;
+    while (m * pxPerM > 150 && m > 0.01) m = lead(m) === 5 ? (m * 2) / 5 : m / 2;
+    while (m * pxPerM < 60 && m < 1e6) m = lead(m) === 2 ? (m * 5) / 2 : m * 2;
+    m = Number(m.toPrecision(3));
+    const w = Math.round(m * pxPerM), sig = `${m}:${w}`;
+    el.hidden = false;
+    if (sig === scaleSig) return;
+    scaleSig = sig;
+    el.querySelector("span").textContent = m >= 1000 ? t("trc.ed.scaleKm", { n: new Intl.NumberFormat(locale()).format(m / 1000) }) : t("trc.ed.scaleM", { n: new Intl.NumberFormat(locale()).format(m) });
+    el.querySelector("i").style.width = `${w}px`;
   }
   /** The map, or a part of a vector map's colours ("below", "above": transparent where the part draws nothing). */
   function drawMap(v, part) {
@@ -804,6 +825,7 @@ function shell(E) {
         <button type="button" class="tr-icon" id="tr-fit" title="${esc(t("trc.ed.fitCourse"))}">${svg("fit", 16)}</button>
         <label class="tr-intensity" title="${esc(t("trc.ed.intensity"))}"><input type="range" id="tr-intensity" min="0.2" max="1" step="0.05"></label>
       </div>
+      <div class="tr-scalebar" id="tr-scalebar" title="${esc(t("trc.ed.scaleTip"))}" hidden><span></span><i></i></div>
     </main>
   </div>
   <footer class="tr-foot"><span id="tr-help"></span><span class="tr-foot-r"><span id="tr-pos"></span> · <span id="tr-zoom"></span></span></footer>`;

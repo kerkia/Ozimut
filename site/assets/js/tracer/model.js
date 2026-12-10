@@ -93,11 +93,13 @@ export const sizes = (ev) => SIZES[ev.appearance.mapStandard] || SIZES["2017"];
  *  « relative to 1:15 000 », as ISOM's, drew its circles 3.75 times too large at 1:4 000: 22.5 mm instead of 6): « relative to
  *  1:15 000 » means relative to the map there. */
 export const scalingOf = (ev) => (ev.appearance.mapStandard === "Spr2019" && ev.appearance.itemScaling === "RelativeTo15000" ? "RelativeToMap" : ev.appearance.itemScaling);
-/** Ratio of course objects' size to the map: Purple Pen's CourseView.CourseObjRatio. */
+/** Ratio of course objects' size to the map: Purple Pen's CourseView.CourseObjRatio — but never above ISOM's 1:10 000
+ *  enlargement (150 %), and a map at 1:5 000 or larger is a sprint map, its sizes at its own scale (owner, 2026-12-10: a
+ *  tracé on a 1:4 000 Carto map, left at the forest standard, drew its start and finish 3.75 times too large). */
 export function objRatio(ev, printScale) {
   const a = { ...ev.appearance, itemScaling: scalingOf(ev) }, ms = ev.map.scale || 10000;
   if (a.itemScaling === "RelativeToMap") return 1;
-  if (a.itemScaling === "RelativeTo15000") return isWheelsOrSkis(ev) ? Math.min(1.5, 15000 / ms) : 15000 / ms;
+  if (a.itemScaling === "RelativeTo15000") return ms <= 5000 ? 1 : Math.min(1.5, 15000 / ms);
   const r = (printScale || ms) / ms;
   return r > 0.99999 && r < 1.00001 ? 1 : r;
 }

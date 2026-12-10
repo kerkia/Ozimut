@@ -341,12 +341,18 @@ async function newEvent(main, files = null) {
         if (!r.src) { mapFile = null; show(escA(mapError(r.err)), true); return; }
         vec = r.src;
         f.elements.scale.value = String(vec.scale);
+        stdByScale();
         show(t("trc.page.mapOk", { name: escA(file.name), info: escA(vectorLabel(vec)) }));
         return;
       }
       show(t("trc.page.mapOk", { name: escA(file.name), info: escA(`${isPdf(file.name, file.type) ? "PDF" : t("trc.page.image")}, ${fmtMb(file.size)}`) }));
       if (!isPdf(file.name, file.type)) { const dpi = imageDpi(await file.arrayBuffer()); if (dpi && !f.elements.dpi.value) f.elements.dpi.value = String(dpi); }
     };
+    // the map standard follows the scale (a map at 1:5 000 or larger is a sprint map) until the setter chooses it
+    let stdChosen = false;
+    const stdByScale = () => { const s = Number(f.elements.scale.value); if (!stdChosen && s > 100) f.elements.std.value = s <= 5000 ? "Spr2019" : "2017"; };
+    f.elements.std.addEventListener("change", () => { stdChosen = true; });
+    f.elements.scale.addEventListener("input", stdByScale);
     dropZone(f.querySelector("#tr-new-drop"), take);
     bindPicker(f.querySelector("#tr-new-club"), "tracer", async (list, src) => { await take(list); if (mapFile && list.includes(mapFile)) clubMap = src; }, { empty: true });
     // one's own maps in Cartographier: written as an OCAD file here, followed version by version (`cartoMap`)
