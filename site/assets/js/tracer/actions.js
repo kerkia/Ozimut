@@ -10,6 +10,8 @@ import * as D from "./dialogs.js";
 import { menuItems } from "./context.js";
 import { autoFill, dragDir, dirWord } from "./autodesc.js";
 import { t, tn, locale } from "./lang.js";
+import * as IP from "./imageplace.js";
+import { imageNatural } from "./draw.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const m0 = (v) => `${Math.round(v)} m`;
@@ -209,11 +211,13 @@ export function toolDown(E, p, sx, sy) {
   }
   // a control placed by a drag (descriptions read from the map on): the drag says on which side of the feature the flag is
   if (t === "control" && E.opts.autoDesc && E.map?.kind === "vector" && !E.hitAt(sx, sy, { includeOthers: true })) return { kind: "newctl", start: p };
-  if (t === "descr" || ["special:text", "special:image", "special:rectangle", "special:ellipse", "special:inset", "special:qr"].includes(t)) return { kind: "rect", tool: t, start: p };
+  if (t === "special:image") return E.placing ? { kind: "imgplace" } : null;
+  if (t === "descr" || ["special:text", "special:rectangle", "special:ellipse", "special:inset", "special:qr"].includes(t)) return { kind: "rect", tool: t, start: p };
   return null;
 }
 export function dragMove(E, d, p, sx, sy, e) {
   if (d.kind === "rect") { E.dragRect = [d.start, p]; E.redraw(); return; }
+  if (d.kind === "imgplace") { IP.ghost(E, p); return; }
   if (d.kind === "gap") { E.ghost = { pts: [d.start, p] }; E.redraw(); return; }
   if (d.kind === "newctl") {
     const dir = dragDir(d.start, p);
@@ -228,6 +232,7 @@ export function dragMove(E, d, p, sx, sy, e) {
 }
 export function dragEnd(E, d, p, sx, sy, e) {
   E.ghost = null; E.dragRect = null;
+  if (d.kind === "imgplace") { IP.place(E, p); return; }
   if (d.kind === "rect") {
     if (!d.moved) { E.redraw(); return; }
     const [l, b, r, t] = [Math.min(d.start[0], p[0]), Math.min(d.start[1], p[1]), Math.max(d.start[0], p[0]), Math.max(d.start[1], p[1])];
@@ -238,7 +243,6 @@ export function dragEnd(E, d, p, sx, sy, e) {
     else if (kind === "inset") import("./layoutx.js").then((X) => X.newInset(E, [l, b, r, t]));
     // a QR code: a square in the frame drawn, leading to the address chosen (qr.js)
     else if (kind === "qr") import("./qr.js").then((Q) => Q.qrProps(E, null, (look) => { const side = Math.min(r - l, t - b); let id; E.change((ev) => { id = M.addSpecial(ev, "qr", [[l, t], [l + side, t - side]], look); }, SPECIAL_NAME.qr); E.select({ kind: "special", id }); E.setTool("select"); }));
-    else if (kind === "image") D.imageFile(E, (image) => { let id; E.change((ev) => { id = M.addSpecial(ev, "image", [[l, t], [r, b]], image); }, SPECIAL_NAME.image); E.select({ kind: "special", id }); E.setTool("select"); });
     else D.lineAppearance(E, kind, (look) => { let id; E.change((ev) => { id = M.addSpecial(ev, kind, [[l, t], [r, b]], look); }, SPECIAL_NAME[kind]); E.select({ kind: "special", id }); E.setTool("select"); });
     return;
   }
@@ -278,6 +282,12 @@ function moveGhost(E, d, p, e) {
   if (d.kind === "handle") {
     const h = d.handle;
     if (h.type === "descr") return { pts: [[h.topLeft[0], h.topLeft[1]], [p[0], h.topLeft[1]], [p[0], p[1]], [h.topLeft[0], p[1]]], closed: true };
+    const sp = h.type === "corner" ? E.ev.specials[h.id] : null;
+    if (sp?.kind === "image") {
+      // an image keeps its proportions (owner, 2026-12-10): its opposite corner fixed
+      const o = sp.pts[1 - h.i], q = IP.keepAspect(sp, h.i, p, imageNatural(sp.image));
+      return { pts: [o, [q[0], o[1]], q, [o[0], q[1]]], closed: true };
+    }
     return { pts: [h.pt, p] };
   }
   const hit = d.hit;
@@ -384,7 +394,14 @@ function applyHandle(E, h, p) {
     const gaps = (M.circleGaps(ev, h.control, gapScale(E)) || []).map(([a, b]) => (near(a, ang0) ? M.orderGapAngles(ang1, b) : near(b, ang0) ? M.orderGapAngles(a, ang1) : [a, b]));
     M.setCircleGaps(ev, h.control, gapScale(E), M.simplifyCircleGaps(gaps));
   }, t("trc.act.circleGapChanged"));
-  else if (h.type === "corner") E.change((ev) => { ev.specials[h.id].pts[h.i] = p.slice(); }, t("trc.act.cornerMoved"));
+  else if (h.type === "corner") E.change((ev) => {
+    const sp = ev.specials[h.id];
+    if (sp.kind === "image") {
+      const nat = imageNatural(sp.image), q = IP.keepAspect(sp, h.i, p, nat);
+      sp.pts[h.i] = q;
+      if (!sp.image.px && nat) sp.image.px = nat;                     // placed before: its own proportions from now on
+    } else sp.pts[h.i] = p.slice();
+  }, t("trc.act.cornerMoved"));
   else if (h.type === "descr") E.change((ev) => {
     const sp = ev.specials[h.id], w = Math.max(5, p[0] - h.topLeft[0]), cell = w / h.cells;
     sp.pts = [sp.pts[0], [sp.pts[0][0] + cell, sp.pts[0][1]]];
@@ -394,6 +411,7 @@ function applyHandle(E, h, p) {
 // ---- hover: a preview of what a click would add ------------------------------------------------------------------------------
 export function hover(E, p, sx, sy) {
   const t = E.tool;
+  if (E.placing) { IP.ghost(E, p); return; }
   if (E.pending) { E.ghost = { pts: E.pending.pts.slice(), cursor: p, closed: M.AREA_SPECIALS.includes(E.pending.kind) }; E.redraw(); return; }
   if (KIND_OF_TOOL[t] || (t.startsWith("special:") && M.POINT_SPECIALS.includes(t.slice(8)))) {
     const hit = KIND_OF_TOOL[t] ? E.hitAt(sx, sy, { includeOthers: true }) : null;

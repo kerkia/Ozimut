@@ -274,7 +274,7 @@ export async function render(panel, D, race) {
           const P = a.logos.partners;
           body.innerHTML = html`<p class="muted">${t("ann.f.partners.hint")}</p>
             <div class="ann-drop" id="ann-pdrop">${t("ann.f.partners.drop")}
-              <label class="btn btn-sm btn-primary">+ ${t("ann.logo.add")}<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" id="ann-pfile" multiple hidden></label></div>
+              <button type="button" class="btn btn-sm btn-primary" id="ann-ppick">+ ${t("ann.logo.add")}</button></div>
             <p class="muted">${t("ann.f.partners.count", { n: String(P.length) })}</p>
             <div class="ann-band">${P.map((l, i) => html`<span class="ann-plogo"><img src="${l.data}" alt="">
               <span class="row"><button type="button" class="btn btn-sm" data-pmove="${i}:-1" title="${t("ann.logo.left")}" ${raw(i ? "" : "disabled")}>‹</button>
@@ -284,7 +284,12 @@ export async function render(panel, D, race) {
             for (const f of [...files].filter((x) => /^image\//.test(x.type)).slice(0, 40 - P.length)) { const l = await logoOf(f, 500).catch(() => null); if (l) P.push(l); }
             draw();
           };
-          $("#ann-pfile", body).addEventListener("change", (e) => add(e.target.files));
+          // « Mes images » (owner, 2026-12-10): the library or a file, through the one picker (imagelib.js)
+          $("#ann-ppick", body).addEventListener("click", async () => {
+            const IL = await import("../imagelib.js");
+            const got = await IL.pick({ multiple: true });
+            if (got?.length) add(got.map((g) => new File([g.bytes], g.name, { type: g.type })));
+          });
           const drop = $("#ann-pdrop", body);
           drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
           drop.addEventListener("dragleave", () => drop.classList.remove("over"));

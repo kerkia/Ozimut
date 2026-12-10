@@ -1270,8 +1270,7 @@ export function build(X) {
               ruta prohibida, marca de registro: un clic en el sitio deseado.</p></div>
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("oob", 18)} Líneas y zonas</h3><p>Límite infranqueable, línea, zona prohibida, zona
               peligrosa, construcción temporal, máscara blanca: un clic por vértice, y luego un doble clic (o Intro) para terminar. Una zona se cierra sola.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Marcos</h3><p>Texto, imagen, rectángulo, elipse: arrastrar un marco en el mapa, y luego
-              escribir el texto (fuente, tamaño, color), elegir la imagen, o la apariencia de la línea.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Marcos</h3><p>Texto, rectángulo, elipse: arrastrar un marco en el mapa, y luego dar el texto (fuente, tamaño, color) o el aspecto de la línea. <b>Imagen</b>: elegir primero la imagen —en «Mis imágenes» (tus logotipos, gestionados en Ajustes) o un archivo del ordenador—, y luego colocarla con un clic; la rueda o + / − la hacen más grande o más pequeña, varias imágenes se colocan en fila. Una imagen siempre conserva sus proporciones.</p></div>
           </div>
           <p>Un objeto se muestra en todos los recorridos, o solo en los elegidos (la pestaña Objeto › Recorridos, o el clic derecho). Sus vértices se
             arrastran; la pestaña Objeto (o el clic derecho) añade o quita un vértice. La <b>máscara blanca</b> borra un trozo de mapa bajo el recorrido (una

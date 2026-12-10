@@ -6076,3 +6076,47 @@ input.ann-bad { border-color: #c62828 !important; outline-color: #c62828; }
 .ap-tools [aria-pressed="true"] { background: var(--flag); color: #fff; border-color: var(--flag); }
 .ap-map { height: min(52vh, 460px); border-radius: 6px; overflow: hidden; border: 1px solid var(--border-strong); }
 .ap-size { font-weight: 600; margin: 6px 0 2px; }
+
+/* imagelib.js: « Mes images » — the picker (Compoz, the announcement, Carto) and Réglages' library */
+.il-dlg { border: 1px solid var(--line); border-radius: 12px; padding: 0; background: var(--surface); color: var(--ink);
+  width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+.il-dlg::backdrop { background: rgba(0, 0, 0, .45); }
+.il-form { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 14px; max-height: calc(100vh - 34px); box-sizing: border-box; }
+.il-title { margin: 0; font-size: 18px; }
+.il-sub { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
+.il-drop { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px; border: 2px dashed var(--line); border-radius: 10px; }
+.il-drop.over { border-color: var(--flag, #e8641c); background: var(--flag-wash, rgba(232, 100, 28, .08)); }
+.il-drop-hint { color: var(--ink-3); font-size: 13px; }
+.il-keep { margin-left: auto; font-size: 13px; display: flex; gap: 6px; align-items: center; }
+.il-status { margin: 0; min-height: 1.2em; font-size: 13px; }
+.il-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; overflow: auto; min-height: 120px; padding: 2px; }
+.il-card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 8px; border: 2px solid var(--line); border-radius: 10px;
+  background: var(--surface-2, var(--surface)); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.il-card:hover { border-color: var(--ink-3); }
+.il-card.on { border-color: var(--flag, #e8641c); box-shadow: 0 0 0 2px var(--flag, #e8641c) inset; }
+.il-thumb { display: flex; align-items: center; justify-content: center; height: 80px; border-radius: 6px;
+  background: #fff repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0 / 12px 12px; overflow: hidden; }
+.il-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.il-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.il-meta { font-size: 12px; color: var(--ink-3); }
+.il-n { position: absolute; top: 4px; right: 4px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--flag, #e8641c); color: #fff;
+  font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.il-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 10px; }
+.il-manage { margin-right: auto; font-size: 13px; }
+.il-man { display: flex; flex-direction: column; gap: 10px; }
+.il-list { display: flex; flex-direction: column; gap: 8px; }
+.il-row { display: grid; grid-template-columns: auto 100px 120px 1fr; grid-template-areas: "g t n n" "g t m i" "g t a a";
+  gap: 6px 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.il-row .il-grip { grid-area: g; } .il-row .il-thumb { grid-area: t; } .il-row .il-fname { grid-area: n; } .il-row .il-fmm { grid-area: m; }
+.il-row .il-info { grid-area: i; } .il-row .il-acts { grid-area: a; justify-content: flex-start; }
+.il-row .il-thumb { height: 70px; }
+.il-row.dragging { opacity: .5; }
+.il-row.drop-before { box-shadow: 0 -3px 0 var(--flag, #e8641c); }
+.il-grip { cursor: grab; color: var(--ink-3); user-select: none; }
+.il-field { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--ink-3); }
+.il-field input { font: inherit; font-size: 14px; color: var(--ink); min-width: 0; }
+.il-info { font-size: 12px; line-height: 1.4; }
+.il-low { color: var(--bad); font-weight: 600; }
+.il-acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.il-del { color: var(--bad); }
+@media (max-width: 760px) { .il-keep { margin-left: 0; } }

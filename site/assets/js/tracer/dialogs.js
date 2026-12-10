@@ -755,13 +755,6 @@ export async function lineAppearance(E, idOrKind, then) {
   then({ lineKind: v.kind, lineWidth: num(v.w) || 0.35, gapSize: num(v.gap) || 0, dashSize: num(v.dash) || 0, radius: num(v.r) || 0,
     color: v.color === "custom" ? v.cmyk.trim().split(/[\s,;]+/).map((x) => (num(x) || 0) / 100) : v.color });
 }
-export async function imageFile(E, then) {
-  const v = await modal(E, { title: t("trc.dlg.image"), body: field(t("trc.dlg.imageField"), '<input type="file" name="f" accept="image/png,image/jpeg">'), validate: (o) => (!o.f?.length ? t("trc.dlg.chooseImage") : null) });
-  if (!v) return;
-  const f = v.f[0], buf = new Uint8Array(await f.arrayBuffer());
-  let s = ""; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
-  then({ image: { format: /png/i.test(f.type) ? "png" : "jpeg", data: btoa(s) }, text: f.name });
-}
 async function displayedCourses(E, id) {
   const sp = E.ev.specials[id], ids = M.courseIds(E.ev);
   const on = (c, part = -1) => sp.all || sp.courses.some((x) => x.course === c && (x.part ?? -1) === part);

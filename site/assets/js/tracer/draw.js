@@ -395,6 +395,12 @@ export function drawItems(ctx, items, T, px, { blend = "blend", purple = null, a
   ctx.restore();
 }
 const IMAGES = new Map();
+/** An image object's own size in pixels, once loaded ([w, h] or null). */
+export function imageNatural(im) {
+  if (!im?.data) return null;
+  const i = imageOf(im);
+  return i.complete && i.naturalWidth ? [i.naturalWidth, i.naturalHeight] : null;
+}
 function imageOf(im) {
   const key = im.data.slice(0, 64) + im.data.length;
   if (!IMAGES.has(key)) {

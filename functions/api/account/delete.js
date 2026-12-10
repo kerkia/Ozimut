@@ -194,6 +194,17 @@ export const onRequestPost = withUser(async ({ request, env }, user) => {
   } catch (e) { /* the account goes all the same */ }
   // the Chronoz apps linked to the account (_lib/chronokeys.js)
   try { if (env.BUCKET) await dropChronoKeys(env, user.id); } catch (e) { /* the account goes all the same */ }
+  // its image library (api/images): « Mes images »
+  try {
+    if (env.BUCKET) {
+      let cursor;
+      do {
+        const r = await env.BUCKET.list({ prefix: `images/u/${user.id}/`, cursor, limit: 1000 });
+        if (r.objects.length) await env.BUCKET.delete(r.objects.map((o) => o.key));
+        cursor = r.truncated ? r.cursor : undefined;
+      } while (cursor);
+    }
+  } catch (e) { /* the account goes all the same */ }
   // the games' palmarès (api/games/scores.js): its own runs of every game, and its runs among everyone's best
   try {
     if (env.BUCKET) {

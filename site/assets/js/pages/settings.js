@@ -118,6 +118,11 @@ export async function render(main, { query = {} } = {}) {
         <p class="muted" style="margin:0;font-size:12.5px">${t("st.mod.hint")}</p>
       </div></section>
 
+      ${CREATOR_MODULES.some((m) => user[m]) ? html`<section class="card" data-web-only id="st-images"><div class="card-head"><h2>${t("st.img.title")}</h2></div><div class="card-body stack" style="gap:8px">
+        <p class="muted" style="margin:0;font-size:12.5px">${t("st.img.lede")}</p>
+        <div id="st-images-box"></div>
+      </div></section>` : ""}
+
       ${store.METHODS.every((m) => store.available().includes(m)) && auth.sees("FR") ? html`<section class="card" data-web-only><div class="card-head"><h2>${t("st.arenaM.title")}</h2></div><div class="card-body stack" style="gap:8px">
         <div class="seg" role="group" aria-label="${t("st.arenaM.title")}">${store.METHODS.map((m) => html`<button type="button" data-arena-m="${m}" aria-pressed="${String(store.arenaMethod() === m)}" title="${t(`m.${m}.tip`)}">${methodShort(m)}</button>`)}</div>
         <p class="muted" style="margin:0;font-size:12.5px">${t("st.arenaM.hint")}</p>
@@ -223,6 +228,9 @@ export async function render(main, { query = {} } = {}) {
   if (!app) drawCountries();
   if (query.onglet === "pays") $("#st-countries")?.scrollIntoView({ block: "start" });
   if (query.onglet === "modules") $("#st-modules")?.scrollIntoView({ block: "start" });
+  // « Mes images » (owner, 2026-12-10): the library Compoz, the announcement and Carto pick their images from (imagelib.js)
+  if ($("#st-images-box")) import("../imagelib.js").then((IL) => IL.manage($("#st-images-box")))
+    .then(() => { if (query.onglet === "images") $("#st-images")?.scrollIntoView({ block: "start" }); });
 
   // the language: on the account (its e-mails), then on this device, the page drawn again in it
   $("#st-lang")?.addEventListener("change", (e) => {

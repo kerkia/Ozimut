@@ -5516,4 +5516,5 @@ export default {
   "alpha.mark": "alpha",
   "alpha.mark.tip": "Version alpha : encore en construction, à essayer sans s'y fier",
   "alpha.tag": "Alpha",
+  "st.img.title": "Mes images", "st.img.lede": "Les images que vous placez sur vos cartes — logos de partenaires et de sponsors surtout. Compoz, l'annonce de course et Carto les proposent dans leur choix d'image ; vous pouvez retirer les logos fournis au départ (ONF, ANS, FFCO, Ozimut). Privée : vous seul la voyez.",
 };

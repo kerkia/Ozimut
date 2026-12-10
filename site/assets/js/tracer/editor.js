@@ -117,6 +117,9 @@ export async function openEditor(ctx) {
   };
   E.select = (sel) => { E.sel = sel; refresh(); };
   E.setTool = (t) => {
+    // « Image » (owner, 2026-12-10): the image chosen first, then sized and placed (imageplace.js)
+    if (t === "special:image" && !E.placing && !E.readOnly) { import("./imageplace.js").then((P) => P.start(E)); return; }
+    if (t !== "special:image" && E.placing) { E.placing = null; E.ghost = null; }
     E.tool = t; E.pending = null;
     $$("[data-tool]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === t || (t.startsWith("special:") && b.dataset.tool === "special"))));
     canvas.dataset.tool = t.split(":")[0];
@@ -512,7 +515,7 @@ export async function openEditor(ctx) {
   };
   canvas.addEventListener("pointerup", up);
   canvas.addEventListener("pointercancel", () => { drag = null; E.ghost = null; draw(); });
-  canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.offsetX, e.offsetY); }, { passive: false });
+  canvas.addEventListener("wheel", (e) => { e.preventDefault(); if (E.placing && !e.ctrlKey && !e.metaKey) { import("./imageplace.js").then((P) => P.scale(E, Math.exp(-e.deltaY * 0.0015))); return; } zoomAt(Math.exp(-e.deltaY * 0.0015), e.offsetX, e.offsetY); }, { passive: false });
   canvas.addEventListener("dblclick", (e) => { if (A.doubleClick(E, E.toMap(e.offsetX, e.offsetY), e.offsetX, e.offsetY)) return; zoomAt(1.6, e.offsetX, e.offsetY); });
   const sameSel = (a, b) => a.kind === b.kind && (a.kind === "special" ? a.id === b.id : a.kind === "leg" ? a.c1 === b.c1 && a.c2 === b.c2 : a.control === b.control);
 
@@ -539,7 +542,8 @@ export async function openEditor(ctx) {
       e.preventDefault();
       const step = 60, dx = e.key === "ArrowLeft" ? step : e.key === "ArrowRight" ? -step : 0, dy = e.key === "ArrowUp" ? step : e.key === "ArrowDown" ? -step : 0;
       E.view = { ...E.view, ox: E.view.ox + dx, oy: E.view.oy + dy }; draw();
-    } else if (e.key === "+" || e.key === "=") zoomAt(1.25);
+    } else if (E.placing && (e.key === "+" || e.key === "=" || e.key === "-")) import("./imageplace.js").then((P) => P.scale(E, e.key === "-" ? 1 / 1.15 : 1.15));
+    else if (e.key === "+" || e.key === "=") zoomAt(1.25);
     else if (e.key === "-") zoomAt(0.8);
     else if (!mod && !e.altKey) {
       const k = { s: "select", p: "control", d: "start", a: "finish", o: "crossing", c: "bend", x: "gap" }[e.key.toLowerCase()];
@@ -783,6 +787,8 @@ export async function openEditor(ctx) {
   if (ctx.align && !E.readOnly) (await import("./calage.js")).calage(E, { fromPpen: true });
   // its map's newer version, from a club or Cartographier (handover.js)
   if (!E.blank && !E.offline) import("./handover.js").then((H) => H.mapNews(E)).catch(() => {});
+  // images placed from « Mes images » that the library has a newer file of (imageplace.js)
+  if (!E.blank && !E.offline && !E.readOnly) import("./imageplace.js").then((P) => P.libraryNews(E)).catch(() => {});
   return E;
 }
 const toolHelp = (tool) => (TOOLS.find(([k]) => k === tool.split(":")[0])?.[2]) || (tool.startsWith("special:") ? t("trc.ed.helpSpecial") : "");

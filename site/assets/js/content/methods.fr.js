@@ -1269,8 +1269,7 @@ export function build(X) {
               itinéraire interdit, repère de calage : un clic à l'endroit voulu.</p></div>
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("oob", 18)} Lignes et zones</h3><p>Limite infranchissable, ligne, zone interdite, zone
               dangereuse, construction temporaire, masque blanc : un clic par sommet, puis un double-clic (ou Entrée) pour finir. Une zone se ferme toute seule.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Cadres</h3><p>Texte, image, rectangle, ellipse : glisser un cadre sur la carte, puis
-              donner le texte (police, taille, couleur), choisir l'image, ou l'apparence du trait.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Cadres</h3><p>Texte, rectangle, ellipse : glisser un cadre sur la carte, puis donner le texte (police, taille, couleur) ou l'apparence du trait. <b>Image</b> : choisir d'abord l'image — dans « Mes images » (vos logos, gérés dans Réglages) ou un fichier de l'ordinateur —, puis la placer d'un clic ; la molette ou + / − la rendent plus grande ou plus petite, plusieurs images se placent en rangée. Une image garde toujours ses proportions.</p></div>
           </div>
           <p>Un objet s'affiche sur tous les circuits, ou seulement sur ceux choisis (l'onglet Objet › Circuits, ou le clic droit). Ses sommets se
             glissent ; l'onglet Objet (ou le clic droit) ajoute ou retire un sommet. Le <b>masque blanc</b> efface un morceau de carte sous le circuit (une

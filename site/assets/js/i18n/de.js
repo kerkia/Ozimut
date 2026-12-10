@@ -6561,4 +6561,5 @@ export default {
   "alpha.mark": "Alpha",
   "alpha.mark.tip": "Alpha-Version: noch im Aufbau, zum Ausprobieren, nicht zum Verlassen darauf",
   "alpha.tag": "Alpha",
+  "st.img.title": "Meine Bilder", "st.img.lede": "Die Bilder, die du auf deinen Karten platzierst – vor allem Logos von Partnern und Sponsoren. Compoz, die Wettkampfausschreibung und Carto bieten sie bei der Bildwahl an; die anfangs mitgelieferten Logos (ONF, ANS, FFCO, Ozimut) kannst du entfernen. Privat: nur du siehst sie.",
 };

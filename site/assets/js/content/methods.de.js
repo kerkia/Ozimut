@@ -1270,8 +1270,7 @@ export function build(X) {
               verbotene Route, Passermarke: ein Klick an der gewünschten Stelle.</p></div>
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("oob", 18)} Linien und Flächen</h3><p>Unpassierbare Grenze, Linie, Sperrgebiet, gefährliches
               Gebiet, temporäre Konstruktion, weiße Abdeckung: ein Klick je Eckpunkt, dann ein Doppelklick (oder Eingabe) zum Beenden. Eine Fläche schließt sich von selbst.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Rahmen</h3><p>Text, Bild, Rechteck, Ellipse: einen Rahmen auf der Karte aufziehen, dann
-              den Text angeben (Schrift, Größe, Farbe), das Bild wählen oder die Darstellung der Linie.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Rahmen</h3><p>Text, Rechteck, Ellipse: einen Rahmen auf der Karte aufziehen, dann den Text (Schrift, Größe, Farbe) oder das Aussehen der Linie angeben. <b>Bild</b>: zuerst das Bild wählen – aus „Meine Bilder“ (deine Logos, verwaltet in den Einstellungen) oder eine Datei vom Computer –, dann mit einem Klick platzieren; Mausrad oder + / − machen es größer oder kleiner, mehrere Bilder werden in einer Reihe platziert. Ein Bild behält immer seine Proportionen.</p></div>
           </div>
           <p>Ein Objekt erscheint auf allen Bahnen oder nur auf den gewählten (die Registerkarte Objekt › Bahnen, oder der Rechtsklick). Seine Eckpunkte lassen sich
             ziehen; die Registerkarte Objekt (oder der Rechtsklick) fügt einen Eckpunkt hinzu oder entfernt ihn. Die <b>weiße Abdeckung</b> löscht ein Stück Karte unter der Bahn (eine

@@ -6561,4 +6561,5 @@ export default {
   "alpha.mark": "alfa",
   "alpha.mark.tip": "Versión alfa: todavía en construcción, para probarla sin depender de ella",
   "alpha.tag": "Alfa",
+  "st.img.title": "Mis imágenes", "st.img.lede": "Las imágenes que colocas en tus mapas, sobre todo logotipos de socios y patrocinadores. Compoz, el anuncio de la carrera y Carto te las ofrecen al elegir una imagen; puedes quitar los logotipos incluidos al principio (ONF, ANS, FFCO, Ozimut). Privada: solo tú la ves.",
 };

@@ -6346,4 +6346,5 @@ export default {
   "alpha.mark": "alpha",
   "alpha.mark.tip": "Alpha version: still being built, to try without relying on it",
   "alpha.tag": "Alpha",
+  "st.img.title": "My images", "st.img.lede": "The images you place on your maps — partners' and sponsors' logos above all. Compoz, the race announcement and Carto offer them when you choose an image; you may remove the logos provided at the start (ONF, ANS, FFCO, Ozimut). Private: only you see it.",
 };

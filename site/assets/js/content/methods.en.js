@@ -1268,8 +1268,7 @@ export function build(X) {
               forbidden route, registration mark: one click at the chosen spot.</p></div>
             <div class="mx-box" style="--c:var(--s3)"><h3>${ic("oob", 18)} Lines and areas</h3><p>Uncrossable boundary, line, out-of-bounds area, dangerous
               area, temporary construction, white-out: one click per corner, then a double-click (or Enter) to finish. An area closes by itself.</p></div>
-            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Frames</h3><p>Text, image, rectangle, ellipse: drag a frame on the map, then
-              give the text (font, size, colour), choose the image, or the line's appearance.</p></div>
+            <div class="mx-box" style="--c:var(--s5)"><h3>${ic("text", 18)} Frames</h3><p>Text, rectangle, ellipse: drag a frame on the map, then give the text (font, size, colour) or the line's appearance. <b>Image</b>: first choose the image — from “My images” (your logos, managed in Settings) or a file on the computer —, then place it with a click; the wheel or + / − make it larger or smaller, several images are placed in a row. An image always keeps its proportions.</p></div>
           </div>
           <p>An item is shown on every course, or only on those chosen (the Item tab › Courses, or the right-click). Its corners can be
             dragged; the Item tab (or the right-click) adds or removes a corner. The <b>white-out</b> erases a piece of map under the course (an

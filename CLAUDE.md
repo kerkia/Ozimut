@@ -628,6 +628,20 @@ Retaken the same evening with the modules' bar, plus `multi` and `multi-gaps`: t
 fresh page: an Agenda address opened from the Agenda keeps the page's periods. `stats-ages` retaken on 2026-11-02 (the pyramid's rows as tall as their
 categories' years, its bars' areas their shares; `tour2.mjs` scrolls its card under the bar), the reel's `vPyramid` alike.
 
+## « Mes images » (the image library)
+
+**Built 2026-12-10** (owner). **The contract is `docs/images/design.md`: change it first, then the code.** Each account's
+**personal** library of the images it places on maps (partners' and sponsors' logos; no club shelf, owner): `/api/images`
+(`functions/api/images/[[path]].js`, R2 `images/u/<uid>/index.json` + one file an image, PNG or JPEG only, 2 MB, 200 images;
+deleted with the account), seeded once with ONF, ANS, FFCO and Ozimut (`BUILTIN`; `site/assets/imagelib/ozimut.png` made from
+the mark), which the user may delete. `site/assets/js/imagelib.js`: `pick` (one picker — « Parcourir… » / files dropped, added
+to the library unless unticked, and the library's grid) and `manage` (Réglages › « Mes images », `#/reglages?onglet=images`,
+shown to accounts with Compoz, Orga or Carto); texts area `i18n/imagelib.*.js`. **Compoz** (`tracer/imageplace.js`): the image
+is chosen first, follows the mouse at its default printed width, wheel or + / − resize it (Ctrl + wheel zooms), a click places
+it, several in a row; **an image never changes proportions** (corner handles keep `image.px`; the rectangle-first « Image » is
+gone); copies keep `lib: { id, v }` and opening a course setting offers to update those whose library file was replaced
+(`libraryNews`). The announcement's partners step and Carto's layout « Logo » use the same picker.
+
 ## Provisional results (« Résultats »)
 
 Organisers publish results (and often split times) on race day or the next, days before FFCO. `ffco_scraper/prov`

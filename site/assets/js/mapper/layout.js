@@ -161,17 +161,25 @@ async function qr(E) {
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) { const x = p[0] + c * cell, y = p[1] - r * cell; E.live.add({ ...garea([[x, y], [x + cell, y], [x + cell, y - cell], [x, y - cell]], col), part: E.part, src: "layout" }); }
   });
 }
+// the logos from « Mes images » or a file (imagelib.js, owner 2026-12-10), at their default printed width, several in a row of one
+// height from the point clicked
 async function logo(E) {
-  const i = document.createElement("input"); i.type = "file"; i.accept = "image/png,image/jpeg";
-  const f = await new Promise((res) => { i.onchange = () => res(i.files[0] || null); i.click(); });
-  if (!f) return;
-  const bytes = new Uint8Array(await f.arrayBuffer()), im = await createImageBitmap(f);
+  const IL = await import("../imagelib.js");
+  const got = await IL.pick({ multiple: true });
+  if (!got?.length) return;
   const p = await placePoint(E, t("map.lay.where"));
-  const wmm = 30, u = wmm / im.width;
-  // an OCAD layout image (parameter string 27, the file kept in it): drawn with the map wherever it is shown
-  let s = ""; for (let k = 0; k < bytes.length; k += 0x8000) s += String.fromCharCode(...bytes.subarray(k, k + 0x8000));
-  const str = `${f.name}\tr1\ts1\tx${p[0].toFixed(2)}\ty${p[1].toFixed(2)}\tu${u.toFixed(5)}\tv${u.toFixed(5)}\tF${btoa(s)}`;
-  E.live.transact(t("map.undo.layout"), () => E.live.setDocField("params", [...E.doc.params, { type: 27, objIndex: 0, str }]));
+  if (!p) return;
+  const hs = got.map((g) => (g.mm || 30) * g.h / g.w).sort((a, b) => a - b), H = hs[Math.floor(hs.length / 2)];
+  const params = [...E.doc.params];
+  let x = p[0];
+  for (const g of got) {
+    const wmm = got.length > 1 ? H * g.w / g.h : (g.mm || 30), u = wmm / g.w;
+    // an OCAD layout image (parameter string 27, the file kept in it): drawn with the map wherever it is shown
+    const name = `${g.name.replace(/[\t\r\n]/g, " ")}.${g.format === "png" ? "png" : "jpg"}`;
+    params.push({ type: 27, objIndex: 0, str: `${name}\tr1\ts1\tx${x.toFixed(2)}\ty${p[1].toFixed(2)}\tu${u.toFixed(5)}\tv${u.toFixed(5)}\tF${g.data}` });
+    x += wmm + 0.3 * H;
+  }
+  E.live.transact(t("map.undo.layout"), () => E.live.setDocField("params", params));
   E.live.compile(); E.view.setLive(E.live); await E.live.map.ready; E.view.clearTiles();
 }
 
