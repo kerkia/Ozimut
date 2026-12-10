@@ -163,12 +163,12 @@ export function mountRibbon(E) {
   }
   // ---- settings in the ribbon (their names and tooltips: ribbon-data.js INFO.field) ---------------------------------------------
   const FIELDS = {
-    descStandard: { opts: () => D.DESC_STANDARDS.map(([k, l]) => [k, l.replace(/ \(.*/, "")]), get: () => E.ev.descStandard,
+    descStandard: { opts: () => [["2024", "ISCD 2024"], ["2018", "ISCD 2018"], ["2004", "IOF 2004"]], get: () => E.ev.descStandard,
       set: (v) => D.applyStandards(E, v, E.ev.appearance.mapStandard) },
     lang: { opts: () => D.langChoices(E.ev.lang), get: () => E.ev.lang,
       set: async (v) => { if (!["fr", "en"].includes(v)) await (await import("./symbols.js")).loadAllTexts(); E.change((x) => { x.lang = v; }, t("trc.rib.undoLang")); } },
     mapStandard: {
-      opts: () => [["2017", "ISOM 2017"], ["Spr2019", "ISSprOM 2019"], ["Ski2019", "ISSkiOM 2019"], ["Mtbo2022", "ISMTBOM 2022"], ["2000", "ISOM 2000"]], get: () => E.ev.appearance.mapStandard, set: (v) => D.applyStandards(E, E.ev.descStandard, v) },
+      opts: () => D.MAP_STANDARDS(), get: () => E.ev.appearance.mapStandard, set: (v) => D.applyStandards(E, E.ev.descStandard, v) },
     printScale: {
       opts: () => { const cur = course() ? course().printScale : E.ev.allControls.printScale; return [...new Set([...SCALES, E.ev.map.scale, cur])].filter((x) => x > 0).sort((a, b) => a - b).map((x) => [String(x), `1:${nf(x)}`]); },
       get: () => String(course() ? course().printScale : E.ev.allControls.printScale),
@@ -771,6 +771,10 @@ export function mountRibbon(E) {
     const specials = TABS[1].groups.find((g) => g.id === "specials")?.title || "";
     for (const k of Object.keys(A.SPECIAL_NAME)) if (E.pro || !isPro({ tool: `special:${k}` })) out.push({ tool: `special:${k}`, label: A.SPECIAL_NAME[k], icon: ACT_OF[k] || k, tip: SPECIAL_TIP(k), tab: TABS[1], group: { title: specials }, where: `${TABS[1].label} › ${specials}`, need: "edit" });
     for (const s of BACKSTAGE) for (const [act, l, d] of bsItems([...(s.items || []), ...(s.groups || []).flatMap((g) => g[1])])) if (!out.some((x) => x.act === act)) out.push({ act, label: l, tip: d, icon: ACT_ICON_OF(act), where: `${TABS[0].label} › ${s.label}`, backstage: true });
+    // the map's and the descriptions' standards: fields of the ribbon, found by their words (« norme », « standard », « ISSprOM »…)
+    const sym = TABS.find((x) => x.id === "map"), symG = sym?.groups.find((g) => g.id === "symbols");
+    out.push({ act: "standards", label: t("trc.dlg.standards"), tip: t("trc.rib.kwStandards"), icon: "sliders", need: "edit", backstage: true,
+      where: `${sym?.label || ""}${symG ? ` › ${symG.title}` : ""}` });
     out.push({ act: "ribbon-line", label: t("trc.rib.searchLine"), tip: "", icon: "minus", where: t("trc.rib.searchDisplay"), backstage: true });
     out.push({ act: "ribbon-folded", label: t("trc.rib.searchFold"), tip: "Ctrl+F1", icon: "fit", where: t("trc.rib.searchDisplay"), backstage: true });
     return out;
