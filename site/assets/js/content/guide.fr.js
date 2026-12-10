@@ -316,7 +316,7 @@ export function build(X) {
             poste sur la carte, lequel est sur l'élément ? Vingt questions de dix secondes par défaut ; leur nombre, leur temps et ce que montre la
             question (photo, nom, définition) se règlent ; les quatre extraits de chaque question sont groupés comme dans le questionnaire.</p>`)}`,
       jeux: () => html`
-        ${slide("Coach", "Treize jeux de lecture de carte", html`
+        ${slide("Coach", "Seize jeux de lecture de carte", html`
           <p>Les ${P("#/jeux", "Jeux")} se jouent sur des cartes dessinées par le site à chaque partie — une forêt avec son relief et sa végétation, une
             ville, un labyrinthe — et des « photos » du terrain dessinées de même. Rien n'est envoyé ; connecté, vos parties entrent au « Palmarès » de chaque jeu (vos 20 meilleures, les 20 meilleures de tous).</p>
           ${list([
@@ -324,6 +324,7 @@ export function build(X) {
               plus rapide, Choix d'itinéraire entre trois ou quatre tracés.`,
             html`<b>Lecture du relief et du terrain</b> : Courbes de niveau, Montée ou descente ?, Cartes identiques, Cherchez l'erreur, Trail'O.`,
             html`<b>Mémoire</b> : Mémoire de carte, Mémoire photo, et le Labyrinthe, vu à la première personne.`,
+            html`<b>Théorie et mesures</b> : Balises de couleur (quiz, brevet et vrai ou faux des règles, du vert au violet), Puzzle de carte, Échelle et distances.`,
             html`<b>Définitions</b> : Quel poste ?, l'entrainement d'« Apprendre » en deux niveaux — Débutant, les groupes du questionnaire, Avancé, des extraits tirés au hasard — (une photo du terrain, le bon cercle de poste sur la carte).`,
           ])}`)}`,
       vma: () => html`

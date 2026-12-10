@@ -320,7 +320,7 @@ export function build(X) {
             Postenkreise auf der Karte – welcher liegt auf dem Objekt? Zwanzig Fragen zu zehn Sekunden als Standard; ihre Zahl, ihre Zeit und was die
             Frage zeigt (Foto, Name, Beschreibung) lassen sich einstellen; die vier Ausschnitte jeder Frage sind wie im Quiz gruppiert.</p>`)}`,
       jeux: () => html`
-        ${slide("Coach", "Dreizehn Spiele zum Kartenlesen", html`
+        ${slide("Coach", "Sechzehn Spiele zum Kartenlesen", html`
           <p>Die ${P("#/jeux", "Spiele")} werden auf Karten gespielt, die die Website für jede Runde neu zeichnet – ein Wald mit Relief und Vegetation, eine
             Stadt, ein Labyrinth – und auf ebenso gezeichneten „Fotos“ des Geländes. Nichts wird gesendet; angemeldet kommen deine Spiele in die „Bestenliste“ jedes Spiels (deine 20 besten, die 20 besten aller).</p>
           ${list([
@@ -328,6 +328,7 @@ export function build(X) {
               Routenwahl zwischen drei oder vier Routen.`,
             html`<b>Relief und Gelände lesen</b>: Höhenlinien, Bergauf oder bergab?, Gleiche Karten, Finde den Fehler, Trail'O.`,
             html`<b>Gedächtnis</b>: Kartengedächtnis, Fotogedächtnis und das Labyrinth, aus der Ich-Perspektive.`,
+            html`<b>Theorie und Messen</b>: Farbstufen (Quiz, Abzeichen und Richtig oder falsch zu den Regeln, von Grün bis Violett), Kartenpuzzle, Maßstab und Distanzen.`,
             html`<b>Beschreibungen</b>: Welcher Posten?, das Training von „Lernen“ in zwei Stufen – Einsteiger, die Gruppen des Quiz, Fortgeschritten, zufällig gezogene Ausschnitte – (ein Foto des Geländes, der richtige Postenkreis auf der Karte).`,
           ])}`)}`,
       vma: () => html`

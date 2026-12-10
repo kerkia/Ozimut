@@ -316,7 +316,7 @@ export function build(X) {
             control en el mapa, ¿cuál está sobre el elemento? Veinte preguntas de diez segundos por defecto; su número, su tiempo y lo que muestra la
             pregunta (foto, nombre, descripción) se ajustan; los cuatro extractos de cada pregunta se agrupan como en el cuestionario.</p>`)}`,
       jeux: () => html`
-        ${slide("Coach", "Trece juegos de lectura de mapa", html`
+        ${slide("Coach", "Dieciséis juegos de lectura de mapa", html`
           <p>Los ${P("#/jeux", "Juegos")} se juegan sobre mapas que el sitio dibuja en cada partida —un bosque con su relieve y su vegetación, una
             ciudad, un laberinto— y «fotos» del terreno dibujadas del mismo modo. No se envía nada; si estás conectado, tus partidas entran en la «Clasificación» de cada juego (tus 20 mejores, las 20 mejores de todos).</p>
           ${list([
@@ -324,6 +324,7 @@ export function build(X) {
               rápida, Elección de ruta entre tres o cuatro trazados.`,
             html`<b>Lectura del relieve y del terreno</b>: Curvas de nivel, ¿Subida o bajada?, Mapas idénticos, Encuentra el error, Trail'O.`,
             html`<b>Memoria</b>: Memoria de mapa, Memoria fotográfica y el Laberinto, visto en primera persona.`,
+            html`<b>Teoría y medidas</b>: Niveles de color (cuestionario, insignia y verdadero o falso de las reglas, del verde al violeta), Puzle de mapa, Escala y distancias.`,
             html`<b>Descripciones</b>: ¿Qué control?, el entrenamiento de «Aprender» en dos niveles —Principiante, los grupos del cuestionario; Avanzado, extractos sorteados— (una foto del terreno, el círculo de control correcto en el mapa).`,
           ])}`)}`,
       vma: () => html`

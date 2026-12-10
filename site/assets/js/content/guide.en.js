@@ -307,7 +307,7 @@ export function build(X) {
             the map, which one is on the feature? Twenty questions of ten seconds by default; their number, their time and what the question shows
             (photo, name, description) can be set; each question's four extracts are grouped as in the quiz.</p>`)}`,
       jeux: () => html`
-        ${slide("Coach", "Thirteen map-reading games", html`
+        ${slide("Coach", "Sixteen map-reading games", html`
           <p>The ${P("#/jeux", "Games")} are played on maps the site draws for each game — a forest with its relief and vegetation, a town, a maze — and
             “photos” of the terrain drawn the same way. Nothing is sent; when you are signed in, your games go into each game's “Leaderboard” (your 20 best, everyone's 20 best).</p>
           ${list([
@@ -315,6 +315,7 @@ export function build(X) {
               between three or four routes.`,
             html`<b>Reading relief and terrain</b>: Contours, Uphill or downhill?, Matching maps, Spot the difference, Trail'O.`,
             html`<b>Memory</b>: Map memory, Photo memory, and the Maze, seen in the first person.`,
+            html`<b>Theory and measuring</b>: Colour levels (quiz, certificate and true or false on the rules, from green to violet), Map puzzle, Scale and distance.`,
             html`<b>Descriptions</b>: Which control?, the training of “Learning” at two levels — Beginner, the quiz's groups, Advanced, extracts drawn at random — (a photo of the terrain, the right control circle on the map).`,
           ])}`)}`,
       vma: () => html`
