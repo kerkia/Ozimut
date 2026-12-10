@@ -50,7 +50,7 @@
   --forest: #2f8a3e; --forest-wash: #e2f1de;
   --water: #1c80bb; --water-wash: #ddeef8;
   --contour: #ad6129;
-  --grp: var(--forest); --grp-wash: var(--forest-wash);
+  --grp: var(--m-stats); --grp-wash: var(--m-stats-wash);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -149,9 +149,6 @@
   --border: rgba(190, 255, 200, 0.10); --border-strong: rgba(190, 255, 200, 0.18);
   --flag-wash: #3f2415; --forest: #6ccf78; --forest-wash: #19422a; --water: #5ab7ea; --water-wash: #12303b;
 }
-/* the current module's colour (app.renderHeader sets body[data-group]): Arena the map's water blue, Stats its forest green
-   (the default), Coach the course's purple, Orga the control flag's orange */
-body[data-group="arena"] { --grp: var(--water); --grp-wash: var(--water-wash); }
 
 /* ---------------------------------------------------------------- base */
 *, *::before, *::after { box-sizing: border-box; }
@@ -2642,9 +2639,6 @@ tr.drop > td { background: color-mix(in srgb, var(--flag) 16%, transparent); }
 :root { --course: #a516c4; --course-wash: #f3e3f8; }
 :root[data-theme="dark"], :root[data-theme="undergrowth"] { --course: #d47af0; --course-wash: #3a1f44; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"]):not([data-theme="clearing"]):not([data-theme="forest"])) { --course: #d47af0; --course-wash: #3a1f44; } }
-body[data-group="coach"] { --grp: var(--course); --grp-wash: var(--course-wash); }
-/* « Organisation » (2026-10-15): the organisers' pages, in the control flag's orange */
-body[data-group="orga"] { --grp: var(--flag); --grp-wash: var(--flag-wash); }
 /* a page to come: in the menus, greyed and inert */
 .nav-off { color: var(--ink-3); opacity: 0.55; cursor: not-allowed; padding: 6px 10px; font-size: inherit; white-space: nowrap; }
 .nav-menu .nav-off { display: block; padding: 8px 12px; }
@@ -3499,11 +3493,8 @@ div.tr-field { position: absolute; left: 50%; bottom: 34px; transform: translate
 .hub-grid.one { grid-template-columns: 1fr; }
 @media (max-width: 1100px) { .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .hub-grid { grid-template-columns: 1fr; } }
-.hub-card { --m: var(--forest); --m-wash: var(--forest-wash); display: flex; flex-direction: column; gap: 10px; padding: 18px;
-  background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--m); border-radius: 14px; box-shadow: var(--shadow); }
-.hub-card[data-mod="arena"] { --m: var(--water); --m-wash: var(--water-wash); }
-.hub-card[data-mod="coach"] { --m: var(--course); --m-wash: var(--course-wash); }
-.hub-card[data-mod="orga"] { --m: var(--flag); --m-wash: var(--flag-wash); }
+.hub-card { --m: var(--m-stats); --m-wash: var(--m-stats-wash); display: flex; flex-direction: column; gap: 10px; padding: 18px;
+  background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--m-fill, var(--m)); border-radius: 14px; box-shadow: var(--shadow); }
 .hub-card-head { display: flex; gap: 12px; align-items: center; }
 .hub-card-head h2 { margin: 0; font-size: 22px; color: var(--m); }
 .hub-card-head p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
@@ -3518,16 +3509,13 @@ div.tr-field { position: absolute; left: 50%; bottom: 34px; transform: translate
 /* On a phone the modules are a notebook's tabs over one card (owner, 2026-10-31: every module in sight without scrolling):
    each tab in its module's colour, the one chosen open into its card */
 .hub-tabs { display: none; }
-.hub-tabs button { --m: var(--forest); --m-wash: var(--forest-wash); }
-.hub-tabs button[data-mod="arena"] { --m: var(--water); --m-wash: var(--water-wash); }
-.hub-tabs button[data-mod="coach"] { --m: var(--course); --m-wash: var(--course-wash); }
-.hub-tabs button[data-mod="orga"] { --m: var(--flag); --m-wash: var(--flag-wash); }
+.hub-tabs button { --m: var(--m-stats); --m-wash: var(--m-stats-wash); }
 @media (max-width: 640px) {
   .hub-head { margin-bottom: 12px; }
   .hub-tabs { display: flex; gap: 5px; align-items: flex-end; position: relative; z-index: 1; margin-bottom: -1px; }
   .hub-tabs button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px;
     padding: 6px 4px 7px; margin-top: 6px; font: inherit; font-size: 14.5px; font-weight: 650; cursor: pointer;
-    color: var(--ink-2); background: var(--m-wash); border: 1px solid var(--border); border-top: 4px solid var(--m);
+    color: var(--ink-2); background: var(--m-wash); border: 1px solid var(--border); border-top: 4px solid var(--m-fill, var(--m));
     border-bottom: 0; border-radius: 12px 12px 0 0; }
   .hub-tabs button[aria-selected="true"] { margin-top: 0; padding-bottom: 9px; color: var(--m); background: var(--surface); }
   .hub-tabs .hub-icon { width: 30px; height: 30px; padding: 4px; background: none; }
@@ -3544,21 +3532,15 @@ div.tr-field { position: absolute; left: 50%; bottom: 34px; transform: translate
   font-size: 13.5px; color: var(--ink-2); text-align: center; }
 .hub-quiet .btn { display: inline-flex; align-items: center; gap: 6px; }
 .hub-quiet .btn .hub-icon { width: 18px; height: 18px; padding: 0; border-radius: 0; background: none; color: var(--m); }
-.hub-quiet .btn[data-mod="orga"] { --m: var(--flag); }
-.hub-quiet .btn[data-mod="carto"] { --m: var(--carto); }
 /* Réglages › Modules: the two groups' headings (settings.js) */
 .st-mod-h { margin-top: 4px; font-size: 13px; }
 /* the documentation (pages/methods.js; owner, 2026-10-31): its home's choice of module, a module's way back and colours */
 .doc { --m: var(--flag); --m-wash: var(--flag-wash); }
-.doc[data-mod="stats"], .doc-card[data-mod="stats"], .doc-mods a[data-mod="stats"] { --m: var(--forest); --m-wash: var(--forest-wash); }
-.doc[data-mod="arena"], .doc-card[data-mod="arena"], .doc-mods a[data-mod="arena"] { --m: var(--water); --m-wash: var(--water-wash); }
-.doc[data-mod="coach"], .doc-card[data-mod="coach"], .doc-mods a[data-mod="coach"] { --m: var(--course); --m-wash: var(--course-wash); }
-.doc[data-mod="orga"], .doc-card[data-mod="orga"], .doc-mods a[data-mod="orga"] { --m: var(--flag); --m-wash: var(--flag-wash); }
 .doc-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin: 0 0 26px; }
 @media (max-width: 1100px) { .doc-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .doc-cards { grid-template-columns: 1fr; } }
 .doc-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; color: var(--ink); background: var(--surface);
-  border: 1px solid var(--border); border-top: 4px solid var(--m); border-radius: 14px; box-shadow: var(--shadow); }
+  border: 1px solid var(--border); border-top: 4px solid var(--m-fill, var(--m)); border-radius: 14px; box-shadow: var(--shadow); }
 .doc-card:hover { text-decoration: none; background: var(--m-wash); }
 .doc-card .hub-icon { width: 38px; height: 38px; padding: 7px; }
 .doc-card-text { display: flex; flex-direction: column; gap: 3px; }
@@ -3641,11 +3623,8 @@ button.cd-letter:hover { background: var(--grp, var(--ink)); color: var(--surfac
 @media (max-width: 460px) { .home-ways a.btn:first-child { display: none; } }
 .home-guest { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); text-align: center; font-size: 13px; }
 .home-guest .btn { justify-content: center; }
-.tour-mod { --m: var(--forest); --m-wash: var(--forest-wash); scroll-margin-top: 76px; }
-.tour-mod[data-mod="arena"] { --m: var(--water); --m-wash: var(--water-wash); }
-.tour-mod[data-mod="coach"] { --m: var(--course); --m-wash: var(--course-wash); }
-.tour-mod[data-mod="orga"] { --m: var(--flag); --m-wash: var(--flag-wash); }
-.tour-mod-head { margin: 0 0 6px; padding: 18px 20px; border-radius: 14px; background: var(--m-wash); border-left: 5px solid var(--m); }
+.tour-mod { --m: var(--m-stats); --m-wash: var(--m-stats-wash); scroll-margin-top: 76px; }
+.tour-mod-head { margin: 0 0 6px; padding: 18px 20px; border-radius: 14px; background: var(--m-wash); border-left: 5px solid var(--m-fill, var(--m)); }
 .tour-mod-head h2 { margin: 6px 0 6px; }
 .tour-mod-badge { display: inline-block; font-weight: 800; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--m); }
 .tour-mod-cta { min-height: 45px; display: flex; align-items: center; }
@@ -3785,8 +3764,6 @@ button.cd-letter:hover { background: var(--grp, var(--ink)); color: var(--surfac
 .tour-feat-table thead th { text-align: left; font-size: 16px; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
 .tour-feat-table thead th span { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); }
 .tour-feat-table thead th:first-child { background: none; width: 150px; }
-.tour-feat-table th[data-mod="arena"] { color: var(--water); } .tour-feat-table th[data-mod="stats"] { color: var(--forest); }
-.tour-feat-table th[data-mod="coach"] { color: var(--course); } .tour-feat-table th[data-mod="orga"] { color: var(--flag); }
 .tour-feat-table tbody th { text-align: left; vertical-align: top; padding: 10px; font-size: 14px; }
 .tour-feat-table tbody th span { display: block; font-size: 12px; font-weight: 500; color: var(--ink-3); margin-top: 2px; }
 .tour-feat-table td { vertical-align: top; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; font-size: 13px; line-height: 1.4; }
@@ -3802,8 +3779,6 @@ button.cd-letter:hover { background: var(--grp, var(--ink)); color: var(--surfac
   .tour-feat-table tbody th { padding: 6px 2px; font-size: 16px; }
   .tour-feat-table td { margin-bottom: 6px; }
   .tour-feat-table .tour-feat-m { display: block; font-weight: 700; margin-bottom: 4px; }
-  .tour-feat-table td[data-mod="arena"] .tour-feat-m { color: var(--water); } .tour-feat-table td[data-mod="stats"] .tour-feat-m { color: var(--forest); }
-  .tour-feat-table td[data-mod="coach"] .tour-feat-m { color: var(--course); } .tour-feat-table td[data-mod="orga"] .tour-feat-m { color: var(--flag); }
 }
 /* the home page by module (owner, 2026-10-30): each section a course of its own, a rule between them */
 .tour-mod[data-mod="overview"] { --m: var(--flag); --m-wash: var(--flag-wash); }
@@ -3947,9 +3922,7 @@ button.cd-letter:hover { background: var(--grp, var(--ink)); color: var(--surfac
   .hist-nav .icon-btn { width: 28px; }
 }
 /* A module's pages as tiles, its landing (pages/modtiles.js, the games' page; owner, 2026-10-31) */
-.mod-tiles-page { --m: var(--course); --m-wash: var(--course-wash); }
-.mod-tiles-page[data-mod="stats"] { --m: var(--forest); --m-wash: var(--forest-wash); }
-.mod-tiles-page[data-mod="orga"] { --m: var(--flag); --m-wash: var(--flag-wash); }
+.mod-tiles-page { --m: var(--m-coach); --m-wash: var(--m-coach-wash); }
 .mod-tiles-head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
 .mod-tiles-head p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.4; }
 .mod-tiles-head .hub-icon { width: 38px; height: 38px; padding: 7px; }
@@ -5232,28 +5205,42 @@ html.vt-fs-on, html.vt-fs-on body { overflow: hidden; }
   .mg-chips { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
-/* ---- Ozimut Carto and Ozimut Pixel (owner, 2026-11-12): modules of their own; Carto in the map's contour brown, Pixel in a teal ---- */
-:root { --carto: #9a5523; --carto-wash: #f4e6da; --pixel: #0b8a98; --pixel-wash: #d9f0f2; }
-:root[data-theme="dark"], :root[data-theme="undergrowth"] { --carto: #dc9a63; --carto-wash: #3d2a1c; --pixel: #52cfdb; --pixel-wash: #153a3f; }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"]):not([data-theme="clearing"]):not([data-theme="forest"])) { --carto: #dc9a63; --carto-wash: #3d2a1c; --pixel: #52cfdb; --pixel-wash: #153a3f; } }
-body[data-group="carto"] { --grp: var(--carto); --grp-wash: var(--carto-wash); }
-body[data-group="pixel"] { --grp: var(--pixel); --grp-wash: var(--pixel-wash); }
-.hub-card[data-mod="carto"], .hub-tabs button[data-mod="carto"], .doc[data-mod="carto"], .doc-card[data-mod="carto"], .doc-mods a[data-mod="carto"],
-.tour-mod[data-mod="carto"], .mod-tiles-page[data-mod="carto"] { --m: var(--carto); --m-wash: var(--carto-wash); }
-.hub-card[data-mod="pixel"], .hub-tabs button[data-mod="pixel"], .doc[data-mod="pixel"], .doc-card[data-mod="pixel"], .doc-mods a[data-mod="pixel"],
-.tour-mod[data-mod="pixel"], .mod-tiles-page[data-mod="pixel"] { --m: var(--pixel); --m-wash: var(--pixel-wash); }
-.tour-feat-table th[data-mod="carto"], .tour-feat-table td[data-mod="carto"] .tour-feat-m { color: var(--carto); }
-.tour-feat-table th[data-mod="pixel"], .tour-feat-table td[data-mod="pixel"] .tour-feat-m { color: var(--pixel); }
-/* ---- course setting, a module of its own (owner, 2026-12-09; its name in i18n.js SETTER_NAME): the overprint's magenta, kept apart
-   from Coach's violet (--course) ---- */
-:root { --setter: #b8166c; --setter-wash: #f9e1ee; }
-:root[data-theme="dark"], :root[data-theme="undergrowth"] { --setter: #f074b4; --setter-wash: #43172f; }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"]):not([data-theme="clearing"]):not([data-theme="forest"])) { --setter: #f074b4; --setter-wash: #43172f; } }
-body[data-group="tracer"] { --grp: var(--setter); --grp-wash: var(--setter-wash); }
-.hub-card[data-mod="tracer"], .hub-tabs button[data-mod="tracer"], .doc[data-mod="tracer"], .doc-card[data-mod="tracer"], .doc-mods a[data-mod="tracer"],
-.tour-mod[data-mod="tracer"], .mod-tiles-page[data-mod="tracer"] { --m: var(--setter); --m-wash: var(--setter-wash); }
-.hub-quiet .btn[data-mod="tracer"] { --m: var(--setter); }
-.tour-feat-table th[data-mod="tracer"], .tour-feat-table td[data-mod="tracer"] .tour-feat-m { color: var(--setter); }
+/* ---- the modules' colours (owner, 2026-12-10): the consumers' four in four map colours — Arena the water's blue, Stats the
+   contours' brown, Coach the course's purple, Virtuoz open land's yellow (an ochre where it is text) —, the creators' three in the
+   forest's three greens, darkest to lightest — Orga (ISOM 410), the course setting (408), Carto (406); the flag's orange is
+   Ozimut's own (its O, the main buttons, the alpha and beta tags). One token a module, --m-<key> and its wash. ---- */
+:root { --m-arena: var(--water); --m-arena-wash: var(--water-wash); --m-stats: #9a5523; --m-stats-wash: #f4e6da; --m-coach: var(--course); --m-coach-wash: var(--course-wash); --m-pixel: #9c7300; --m-pixel-wash: #fbf0c4; --m-orga: #1d6a2e; --m-orga-wash: #c6e2bd; --m-tracer: #3a8a2c; --m-tracer-wash: #dcefd2; --m-carto: #588f1d; --m-carto-wash: #eef7df;
+  --m-pixel-fill: #f2c200; --m-tracer-fill: #4fa83a; --m-carto-fill: #8cc63f; }
+:root[data-theme="dark"], :root[data-theme="undergrowth"] { --m-stats: #dc9a63; --m-stats-wash: #3d2a1c; --m-pixel: #f0c23a; --m-pixel-wash: #3a3112; --m-pixel-fill: initial; --m-tracer-fill: initial; --m-carto-fill: initial; --m-orga: #3fae52; --m-orga-wash: #163a1e; --m-tracer: #7dc96a; --m-tracer-wash: #1f3d1d; --m-carto: #b4df8c; --m-carto-wash: #2a3d1c; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"]):not([data-theme="clearing"]):not([data-theme="forest"])) { --m-stats: #dc9a63; --m-stats-wash: #3d2a1c; --m-pixel: #f0c23a; --m-pixel-wash: #3a3112; --m-pixel-fill: initial; --m-tracer-fill: initial; --m-carto-fill: initial; --m-orga: #3fae52; --m-orga-wash: #163a1e; --m-tracer: #7dc96a; --m-tracer-wash: #1f3d1d; --m-carto: #b4df8c; --m-carto-wash: #2a3d1c; } }
+body[data-group="arena"] { --grp: var(--m-arena); --grp-wash: var(--m-arena-wash); }
+.hub-card[data-mod="arena"], .hub-tabs button[data-mod="arena"], .hub-quiet .btn[data-mod="arena"], .doc[data-mod="arena"], .doc-card[data-mod="arena"],
+.doc-mods a[data-mod="arena"], .tour-mod[data-mod="arena"], .mod-tiles-page[data-mod="arena"] { --m: var(--m-arena); --m-wash: var(--m-arena-wash); }
+.tour-feat-table th[data-mod="arena"], .tour-feat-table td[data-mod="arena"] .tour-feat-m { color: var(--m-arena); }
+body[data-group="stats"] { --grp: var(--m-stats); --grp-wash: var(--m-stats-wash); }
+.hub-card[data-mod="stats"], .hub-tabs button[data-mod="stats"], .hub-quiet .btn[data-mod="stats"], .doc[data-mod="stats"], .doc-card[data-mod="stats"],
+.doc-mods a[data-mod="stats"], .tour-mod[data-mod="stats"], .mod-tiles-page[data-mod="stats"] { --m: var(--m-stats); --m-wash: var(--m-stats-wash); }
+.tour-feat-table th[data-mod="stats"], .tour-feat-table td[data-mod="stats"] .tour-feat-m { color: var(--m-stats); }
+body[data-group="coach"] { --grp: var(--m-coach); --grp-wash: var(--m-coach-wash); }
+.hub-card[data-mod="coach"], .hub-tabs button[data-mod="coach"], .hub-quiet .btn[data-mod="coach"], .doc[data-mod="coach"], .doc-card[data-mod="coach"],
+.doc-mods a[data-mod="coach"], .tour-mod[data-mod="coach"], .mod-tiles-page[data-mod="coach"] { --m: var(--m-coach); --m-wash: var(--m-coach-wash); }
+.tour-feat-table th[data-mod="coach"], .tour-feat-table td[data-mod="coach"] .tour-feat-m { color: var(--m-coach); }
+body[data-group="pixel"] { --grp: var(--m-pixel); --grp-wash: var(--m-pixel-wash); }
+.hub-card[data-mod="pixel"], .hub-tabs button[data-mod="pixel"], .hub-quiet .btn[data-mod="pixel"], .doc[data-mod="pixel"], .doc-card[data-mod="pixel"],
+.doc-mods a[data-mod="pixel"], .tour-mod[data-mod="pixel"], .mod-tiles-page[data-mod="pixel"] { --m: var(--m-pixel); --m-wash: var(--m-pixel-wash); --m-fill: var(--m-pixel-fill); }
+.tour-feat-table th[data-mod="pixel"], .tour-feat-table td[data-mod="pixel"] .tour-feat-m { color: var(--m-pixel); }
+body[data-group="orga"] { --grp: var(--m-orga); --grp-wash: var(--m-orga-wash); }
+.hub-card[data-mod="orga"], .hub-tabs button[data-mod="orga"], .hub-quiet .btn[data-mod="orga"], .doc[data-mod="orga"], .doc-card[data-mod="orga"],
+.doc-mods a[data-mod="orga"], .tour-mod[data-mod="orga"], .mod-tiles-page[data-mod="orga"] { --m: var(--m-orga); --m-wash: var(--m-orga-wash); }
+.tour-feat-table th[data-mod="orga"], .tour-feat-table td[data-mod="orga"] .tour-feat-m { color: var(--m-orga); }
+body[data-group="tracer"] { --grp: var(--m-tracer); --grp-wash: var(--m-tracer-wash); }
+.hub-card[data-mod="tracer"], .hub-tabs button[data-mod="tracer"], .hub-quiet .btn[data-mod="tracer"], .doc[data-mod="tracer"], .doc-card[data-mod="tracer"],
+.doc-mods a[data-mod="tracer"], .tour-mod[data-mod="tracer"], .mod-tiles-page[data-mod="tracer"] { --m: var(--m-tracer); --m-wash: var(--m-tracer-wash); --m-fill: var(--m-tracer-fill); }
+.tour-feat-table th[data-mod="tracer"], .tour-feat-table td[data-mod="tracer"] .tour-feat-m { color: var(--m-tracer); }
+body[data-group="carto"] { --grp: var(--m-carto); --grp-wash: var(--m-carto-wash); }
+.hub-card[data-mod="carto"], .hub-tabs button[data-mod="carto"], .hub-quiet .btn[data-mod="carto"], .doc[data-mod="carto"], .doc-card[data-mod="carto"],
+.doc-mods a[data-mod="carto"], .tour-mod[data-mod="carto"], .mod-tiles-page[data-mod="carto"] { --m: var(--m-carto); --m-wash: var(--m-carto-wash); --m-fill: var(--m-carto-fill); }
+.tour-feat-table th[data-mod="carto"], .tour-feat-table td[data-mod="carto"] .tour-feat-m { color: var(--m-carto); }
 /* the creators' modules on a row of their own on the modules page (the consumers' above) */
 .hub-grid > .hub-card.hub-row { grid-column-start: 1; }
 /* Orga's event page: the « Tracé » tab's course-setting events */

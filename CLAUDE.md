@@ -253,6 +253,8 @@ Key design decisions (each was measured — see "Evaluating" below — and agree
 
 ## The four modules and the three profiles (owner, 2026-10-30)
 
+**The modules' colours since 2026-12-10** (owner; supersede the colours named below): Arena the water's blue, Stats the contours' brown, Coach the course's purple, Virtuoz open land's yellow (an ochre where it is text); Orga, Compoz and Carto the forest's three greens, darkest to lightest (ISOM 410, 408, 406); the flag's orange is Ozimut's own (its O, the main buttons, alpha/beta tags). One token a module in `app.css` (`--m-<key>`, `--m-<key>-wash`, and `--m-<key>-fill` for bands where the text shade is darker than the map colour); `body[data-group]` and every `[data-mod]` rule read them.
+
 **Seven modules since 2026-12-09** (owner): course setting (the Tracer) leaves Orga for a module of its own — it starts before an
 event exists, and its courses are secret, even from most organisers. **Its name, « Compoz » for now (« Tracoz » the day before; others
 may follow), is written once**: `site/assets/js/i18n.js` `SETTER_NAME`; every text says `{setter}`, which `t()` fills (`mod.tracer` is
