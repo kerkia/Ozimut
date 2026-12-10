@@ -253,7 +253,7 @@ Key design decisions (each was measured — see "Evaluating" below — and agree
 
 ## The four modules and the three profiles (owner, 2026-10-30)
 
-**The modules' colours since 2026-12-10** (owner; supersede the colours named below): Arena the water's blue, Stats the contours' brown, Coach the course's purple, Virtuoz open land's yellow (an ochre where it is text); Orga, Compoz and Carto the forest's three greens, darkest to lightest (ISOM 410, 408, 406); the flag's orange is Ozimut's own (its O, the main buttons, alpha/beta tags). One token a module in `app.css` (`--m-<key>`, `--m-<key>-wash`, and `--m-<key>-fill` for bands where the text shade is darker than the map colour); `body[data-group]` and every `[data-mod]` rule read them.
+**The modules' colours since 2026-12-10** (owner; supersede the colours named below): Arena the water's blue, Stats the contours' brown, Coach the course's purple, Virtuoz open land's yellow (an ochre where it is text); Orga, Compoz and Carto the forest's three greens, darkest to lightest (ISOM 410, 408, 406); the flag's orange is Ozimut's own (its O, the main buttons, alpha/beta tags; the module's name in the bar is the module's colour). One token a module in `app.css` (`--m-<key>`, `--m-<key>-wash`, and `--m-<key>-fill` for bands where the text shade is darker than the map colour); `body[data-group]` and every `[data-mod]` rule read them.
 
 **Seven modules since 2026-12-09** (owner): course setting (the Tracer) leaves Orga for a module of its own — it starts before an
 event exists, and its courses are secret, even from most organisers. **Its name, « Compoz » for now (« Tracoz » the day before; others
@@ -402,7 +402,7 @@ water blue), **Stats** (the rankings and their analyses — forest green), **Coa
 `app.js` `MODULES`, `moduleMenus()` (each module's menu), `moduleOf(r)` (a route's module; `ROUTE_MODULE` for the routes
 outside the menus), `body[data-group]` = the module. The bar shows the current module's pages only (`.mod-nav`; folded behind
 the menu button when they do not fit, `app.fitNav`), the logo and « Ozimut » (a link to the choice of module) with the module's name
-under it (`.brand-mod`, in the flag's orange, a link to the module's first page, `moduleHome`; owner, 2026-10-30); the bar holds the menu only: the method switch sits at the right of
+under it (`.brand-mod`, in the module's colour since 2026-12-10 — the flag's orange before —, a link to the module's first page, `moduleHome`; owner, 2026-10-30); the bar holds the menu only: the method switch sits at the right of
 a Stats page's tab row (`app.placeMethod`, else alone above the page); Stats has no « Ma page »: « Coureur » opens one's own, its menu starts with « Classement » then « Coureur », the ranking's
 first tab is « Liste » (owner, 2026-10-30), and Stats opens on « Classement », the page every visitor has (`moduleHome`; owner, 2026-10-30);
 the contour lines are drawn behind the bar itself (owner, 2026-10-30, second review: no banner under it, no line describing the
