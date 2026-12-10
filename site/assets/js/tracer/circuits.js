@@ -30,8 +30,12 @@ export async function circuitOf(E, d, dpi) {
   const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
   const g = ev.geo, geo = { a: g.a * k, b: g.b * k, c: (g.c - box[0]) * k, d: -g.d * k, e: -g.e * k, f: (box[3] - g.f) * k };
   const r = M.controlRadius(ev) * M.objRatio(ev, ev.courses[d.id].printScale) * k;
-  const controls = M.ccIds(ev, d.cd).map((cc) => ev.controls[ev.courseControls[cc].control]).filter((c) => ["start", "normal", "finish"].includes(c.kind))
-    .map((c) => ({ kind: c.kind === "normal" ? "control" : c.kind, code: c.code || "", x: Math.round((c.x - box[0]) * k * 10) / 10, y: Math.round((box[3] - c.y) * k * 10) / 10 }));
+  // a course with a map issue point is timed from it (owner, 2026-12-10: the clock starts when the map is handed out): it is the
+  // analysis's start, the start triangle after it is drawn on the map but not a point of the race
+  const pts = M.ccIds(ev, d.cd).map((cc) => ev.controls[ev.courseControls[cc].control]);
+  const issue = pts.find((c) => c.kind === "map-issue");
+  const controls = pts.filter((c) => (issue ? ["map-issue", "normal", "finish"] : ["start", "normal", "finish"]).includes(c.kind))
+    .map((c) => ({ kind: c.kind === "normal" ? "control" : c.kind === "map-issue" ? "start" : c.kind, code: c.code || "", x: Math.round((c.x - box[0]) * k * 10) / 10, y: Math.round((box[3] - c.y) * k * 10) / 10 }));
   return { blob, w: canvas.width, h: canvas.height, geo, r: Math.round(r * 10) / 10, controls, box, k };
 }
 

@@ -115,11 +115,11 @@ export function ocadSymbol(raw) {
 export function fromOcad(cs) {
   const out = { controls: [], courses: [], classes: [], teams: [], forked: [], atStart: [] };
   if (!cs) return out;
-  const KIND = { s: "start", c: "normal", f: "finish", k: "crossing", w: "crossing" };
+  const KIND = { s: "start", c: "normal", f: "finish", k: "crossing", w: "crossing", m: "map-issue" };
   const at = new Map();
   for (const c of cs.controls) {
     const symbols = c.kind === "normal" ? ["c", "d", "e", "f", "g", "h"].map((k) => ocadSymbol(c.descr?.[k])) : null;
-    out.controls.push({ code: c.code, kind: c.kind, x: c.x, y: c.y, symbols: symbols?.some(Boolean) ? symbols : null });
+    out.controls.push({ code: c.code, kind: c.kind, x: c.x, y: c.y, symbols: symbols?.some(Boolean) ? symbols : null, ...(c.route ? { route: c.route } : {}) });
     at.set(c.code, c);
   }
   for (const co of cs.courses) {
@@ -249,6 +249,8 @@ export function importInto(ev, data, { replace = false, place = "map", fileMm = 
     seq.forEach((s, i) => {
       const cid = byCode.get(s.code), kind = ev.controls[cid].kind;
       const mid = (kind === "start" && started) || (kind === "finish" && i < seq.length - 1);
+      // the map issue point (the race's clock starts there), then the start after it: addStartOrIssue keeps them in that order
+      if (kind === "map-issue" && !started) { last = M.addStartOrIssue(ev, cid, id); return; }
       if (kind === "start" && !mid) { started = true; last = M.addStartOrIssue(ev, cid, id); return; }
       if (kind === "finish" && !mid) { M.addFinish(ev, cid, id); return; }
       if (kind === "start") started = true;
@@ -273,6 +275,18 @@ export function importInto(ev, data, { replace = false, place = "map", fileMm = 
     }
   }
   if (data.teams.length) ev.relayTeams = data.teams;
+  // a map issue point's marked route (OCAD draws it as a line to the start): its bends on the leg to the start, flagged all along
+  for (const c of data.controls) {
+    const issue = byCode.get(c.code);
+    if (c.kind !== "map-issue" || !issue || !(c.route?.length > 2)) continue;
+    const bends = c.route.slice(1, -1).map(([x, y]) => [x - fx, y - fy]);
+    const starts = new Set();
+    for (const id of M.courseIds(ev)) {
+      const f = ev.courseControls[ev.courses[id].first], s = f?.next ? ev.courseControls[f.next] : null;
+      if (f?.control === issue && s && ev.controls[s.control].kind === "start") starts.add(s.control);
+    }
+    for (const st of starts) for (const b of bends) M.addBend(ev, issue, st, b);
+  }
   M.syncDerived(ev);
   return res;
 }

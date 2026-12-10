@@ -164,7 +164,7 @@ export function readOcad(bytes) {
         if (hidden) {
           if (version >= 12 && (e.viewType === 1 || o.objStrType === 1) && o.objStr && o.coords?.length) {
             const p = parseParam(o.objStr, 1);
-            if (p.codes.Y != null) (ctx.hiddenCs ||= []).push({ p, x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym });
+            if (p.codes.Y != null) (ctx.hiddenCs ||= []).push({ p, x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym, path: o.coords.map((c) => [coordX(c), coordY(c)]) });
           } else if (ctx.cs?.controls.length && o.coords?.length) (ctx.hiddenPos ||= new Map()).set(e.objIndex, { x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym });
           continue;
         }
@@ -175,7 +175,7 @@ export function readOcad(bytes) {
         if (version >= 12 && (e.viewType === 1 || o.objStrType === 1)) {
           if (o.objStr && o.coords?.length) {
             const p = parseParam(o.objStr, 1);
-            if (p.codes.Y != null) (ctx.csObjs ||= []).push({ p, x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym });
+            if (p.codes.Y != null) (ctx.csObjs ||= []).push({ p, x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym, path: o.coords.map((c) => [coordX(c), coordY(c)]) });
           }
           continue;
         }
@@ -234,24 +234,36 @@ function imageSize(u) {
 function courseSetting(ctx) {
   const cs = ctx.cs || { controls: [], courses: [], classes: [] };
   if (!cs.controls.length && !cs.courses.length && !ctx.csObjs?.length) return null;
-  const KIND = { s: "start", c: "normal", f: "finish", k: "crossing", w: "crossing" };
+  const KIND = { s: "start", c: "normal", f: "finish", k: "crossing", w: "crossing", m: "map-issue" };
   const div = ctx.version >= 9 ? 1000 : 10;
   const kindOf = (p, sym) => KIND[(p.codes.Y || "")[0]] || (sym === 701 ? "start" : sym === 706 ? "finish" : sym === 708 ? "crossing" : sym === 703 ? "normal" : null);
   const descr = (p) => Object.fromEntries("cdefgh".split("").filter((k) => p.codes[k]).map((k) => [k, p.codes[k].trim()]));
   const controls = [], seen = new Set();
   // the codes the courses name: a hidden control (status 2 in OCAD) counts only when a course names it
-  const named = new Set(cs.courses.flatMap((p) => (p.parts || []).filter(([k]) => "sckwf".includes(k)).map(([, v]) => v.trim())));
+  const named = new Set(cs.courses.flatMap((p) => (p.parts || []).filter(([k]) => "sckwfm".includes(k)).map(([, v]) => v.trim())));
   for (const p of cs.controls) {
     const o = ctx.objPos?.get(p.objIndex) || ctx.hiddenPos?.get(p.objIndex), sym = o ? Math.floor(Math.abs(o.sym) / div) : 0;
     const code = (p.codes.a || p.first || "").trim(), kind = kindOf(p, sym) || "normal";
     if (code && !seen.has(code)) { seen.add(code); controls.push({ code, kind, x: o ? o.x : null, y: o ? o.y : null, descr: descr(p) }); }
   }
   const objs = (ctx.csObjs || []).concat((ctx.hiddenCs || []).map((h) => ({ ...h, hidden: true })));
-  for (const { p, x, y, sym, hidden } of objs) {
+  for (const { p, x, y, sym, hidden, path } of objs) {
     const code = (p.codes.a || p.first || "").trim(), kind = kindOf(p, Math.floor(Math.abs(sym) / div));
     if (!code || !kind || seen.has(code)) continue;          // « d » (the description sheet), « n » (a course's name), « t »…: not controls
     if (hidden && !named.has(code)) continue;
-    seen.add(code); controls.push({ code, kind, x, y, descr: descr(p) });
+    seen.add(code); controls.push({ code, kind, x, y, descr: descr(p), ...(kind === "map-issue" && path?.length > 1 ? { path } : {}) });
+  }
+  // a map issue point drawn as a line (OCAD 2018, COLE's « Régionale LIFCO », 2026-12-10: « M1 » a 707 line from the start S1 to
+  // where the maps are handed out, its marked route): the point is the line's end away from the starts, the route from it to the
+  // nearest start
+  const starts = controls.filter((c) => c.kind === "start" && c.x != null);
+  for (const c of controls) {
+    if (!c.path) continue;
+    const a = c.path[0], b = c.path[c.path.length - 1];
+    const near = (q) => Math.min(...starts.map((s) => Math.hypot(s.x - q[0], s.y - q[1])), Infinity);
+    const route = starts.length && near(a) < near(b) ? c.path.slice().reverse() : c.path.slice();
+    [c.x, c.y] = route[0];
+    c.route = route; delete c.path;
   }
   const courses = cs.courses.map((p) => ({ name: p.first, climb: p.codes.C ?? null, scale: pnum(p, "S", 0) || null, parts: p.parts || [] }));
   const classes = cs.classes.map((p) => ({ name: p.first, course: p.codes.c || null, runners: pint(p, "r", 0) }));
