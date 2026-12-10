@@ -22,7 +22,7 @@ const parisDay = (iso) => isoDay(new Date(iso));
 const spanDays = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86400e3) + 1;
 
 /** The label of a page counted by api/track. */
-function pageName(k) {
+export function pageName(k) {
   const NAMES = { overview: "nav.overview", ranking: "nav.ranking", runner: "nav.runner", compare: "nav.compare", clubs: "nav.clubs",
     club: "ad.pg.club", clubcompare: "ad.pg.clubcompare", courses: "nav.courses", agenda: "nav.agenda", methods: "nav.methods",
     settings: "st.link", myClub: "cl.myClub", contact: "ct.title", admin: "ad.title", provisional: "prov.title", splits: "spl.title",
@@ -30,6 +30,10 @@ function pageName(k) {
     analysisPerso: "nav.analysisPerso.long", analysisClub: "nav.analysisClub.long", analysisRace: "nav.analysisRace.long", mapAnalysis: "nav.mapAnalysis", myMaps: "nav.myMaps", analysisOrga: "an.orga.title",
     orgAnalyses: "nav.orgAnalyses", orgRace: "nav.orgAnalyses", orgTraining: "nav.orgAnalyses", orgResults: "or.title", orgStarts: "os.title", orgDirect: "nav.orgDirect", orgManage: "nav.orgManage", ask: "nav.ask", orgTracer: "nav.orgTracer", orgMapper: "nav.orgMapper", categories: "cg.title", relayHistory: "rh.title", needCountry: "cty.need.title",
     descriptions: "nav.descriptions", mapkey: "nav.mapkey", learn: "nav.learn", nutrition: "nav.nutrition", nutritionWrite: "nav.nutritionWrite", hub: "mod.pick", modtiles: "ad.modtiles" };
+  // Virtuoz's pages (route keys of « Virtually »): the module's name and the page's
+  const PIXEL = { virtually: "training", virtuallyComp: "comp", virtuallyRanking: "ranking", virtuallyAnalysis: "analysis",
+    virtuallyAvatar: "avatar", virtuallyOrga: "orga" };
+  if (PIXEL[k]) return `${t("mod.pixel")} · ${t(`nav.pixel.${PIXEL[k]}`)}`;
   if (k.startsWith("network:")) {
     const v = k.slice(8);
     return v === "ego" || v === "leaders" ? t(`nw.mode.${v}`) : `${t("nav.network")} · ${t(`nw.mode.${v}`)}`;
@@ -184,7 +188,7 @@ export async function render(main, { query = {} } = {}) {
     if (tab === "anon") drawAnon();
     if (tab === "demo") drawDemo();
     if (tab === "conso") drawConso();
-    if (tab === "perf" && !$("#pf-body").firstChild) drawPerf($("#pf-body"));     // how fast the site is (adminperf.js)
+    if (tab === "perf" && !$("#pf-body").firstChild) drawPerf($("#pf-body"), { name: pageName });     // how fast the site is (adminperf.js)
     if (tab === "mymaps") drawMymaps();
     if (tab === "events") drawEvents();
     if (tab === "accounts") drawLicences();
