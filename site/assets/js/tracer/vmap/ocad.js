@@ -153,10 +153,21 @@ export function readOcad(bytes) {
       if (e.sym !== 0) idx.push(e);
     }
     for (const e of idx) {
-      if ((version > 8 && e.status !== 1) || e.pos <= 0 || e.pos > r.length) continue;
+      if (e.pos <= 0 || e.pos > r.length) continue;
+      // a hidden object (status 2) is not drawn, but a course-setting one still places its control: COLE's « Régionale LIFCO »
+      // (2026-12-10) had its start S1 hidden in OCAD while every course named it, and the courses lost their start
+      const hidden = version > 8 && e.status === 2;
+      if (version > 8 && e.status !== 1 && !hidden) continue;
       r.seek(e.pos);
       try {
         const o = readObject(r, version);
+        if (hidden) {
+          if (version >= 12 && (e.viewType === 1 || o.objStrType === 1) && o.objStr && o.coords?.length) {
+            const p = parseParam(o.objStr, 1);
+            if (p.codes.Y != null) (ctx.hiddenCs ||= []).push({ p, x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym });
+          } else if (ctx.cs?.controls.length && o.coords?.length) (ctx.hiddenPos ||= new Map()).set(e.objIndex, { x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym });
+          continue;
+        }
         records.objects.push({ e, o, rawAt: [e.pos, e.len] });
         if (ctx.cs?.controls.length && o.coords?.length) (ctx.objPos ||= new Map()).set(e.objIndex, { x: coordX(o.coords[0]), y: coordY(o.coords[0]), sym: o.sym });
         // OCAD 12 and later: a course-setting object (view type 1, object string type 1) carries its control's string itself
@@ -228,14 +239,18 @@ function courseSetting(ctx) {
   const kindOf = (p, sym) => KIND[(p.codes.Y || "")[0]] || (sym === 701 ? "start" : sym === 706 ? "finish" : sym === 708 ? "crossing" : sym === 703 ? "normal" : null);
   const descr = (p) => Object.fromEntries("cdefgh".split("").filter((k) => p.codes[k]).map((k) => [k, p.codes[k].trim()]));
   const controls = [], seen = new Set();
+  // the codes the courses name: a hidden control (status 2 in OCAD) counts only when a course names it
+  const named = new Set(cs.courses.flatMap((p) => (p.parts || []).filter(([k]) => "sckwf".includes(k)).map(([, v]) => v.trim())));
   for (const p of cs.controls) {
-    const o = ctx.objPos?.get(p.objIndex), sym = o ? Math.floor(Math.abs(o.sym) / div) : 0;
+    const o = ctx.objPos?.get(p.objIndex) || ctx.hiddenPos?.get(p.objIndex), sym = o ? Math.floor(Math.abs(o.sym) / div) : 0;
     const code = (p.codes.a || p.first || "").trim(), kind = kindOf(p, sym) || "normal";
     if (code && !seen.has(code)) { seen.add(code); controls.push({ code, kind, x: o ? o.x : null, y: o ? o.y : null, descr: descr(p) }); }
   }
-  for (const { p, x, y, sym } of ctx.csObjs || []) {
+  const objs = (ctx.csObjs || []).concat((ctx.hiddenCs || []).map((h) => ({ ...h, hidden: true })));
+  for (const { p, x, y, sym, hidden } of objs) {
     const code = (p.codes.a || p.first || "").trim(), kind = kindOf(p, Math.floor(Math.abs(sym) / div));
     if (!code || !kind || seen.has(code)) continue;          // « d » (the description sheet), « n » (a course's name), « t »…: not controls
+    if (hidden && !named.has(code)) continue;
     seen.add(code); controls.push({ code, kind, x, y, descr: descr(p) });
   }
   const courses = cs.courses.map((p) => ({ name: p.first, climb: p.codes.C ?? null, scale: pnum(p, "S", 0) || null, parts: p.parts || [] }));
