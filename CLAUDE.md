@@ -4169,7 +4169,8 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   https://claude.ai/artifact/Hgd25Hv125DLJohzSyyoqQ; **its only interface since 2026-10-24**: the « Purple Pen mode » — the menus
   and the tool bar — was retired with the Condes study's decision, `MENUS`, `E.ui`/`E.setUi`, `.tr-ui-*` and the guide's « Le mode
   Purple Pen » gone; an old `ocn.tr.prefs` `ui: "pp"` is ignored). The ribbon is data, `tracer/ribbon-data.js` (`TABS`: Fichier, Tracer, Circuits,
-  Carte, Vérifier, Imprimer, Équipe et course; `CONTEXT`: Poste, Interposte, Objet, Tracé en cours, by the selection; `BACKSTAGE`: the
+  Carte, Affichage, Vérifier, Imprimer, Équipe et course — since 2026-12-10 (owner) the map standard and the symbols' sizes are Tracer's « Symboles »
+  group, and Carte's backgrounds, purple and view groups the « Affichage » tab's; `CONTEXT`: Poste, Interposte, Objet, Tracé en cours, by the selection; `BACKSTAGE`: the
   « Fichier » menu's sections — **a menu since 2026-11-07** (owner: Cartographier's plain menu felt cleaner than the Office-like page):
   `ribbon.js` `openFileMenu` (Nouveau, Ouvrir…, Importer…, the saves, Exporter…, Partager…, Hors ligne, Informations…, Options…),
   its lists in a dialog of cards (`dialogs.js` `chooser`: icon, name, file extension `EXT`, what it is for; grouped by purpose; a

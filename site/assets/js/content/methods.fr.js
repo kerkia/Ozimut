@@ -1023,20 +1023,20 @@ export function build(X) {
           <p>La résolution d'une image est lue dans le fichier quand il la donne ; sinon elle est demandée. Pour la vérifier, mesurez une distance connue
             (${W("rep-legs")}) ; ${W("event-props")} la corrige. Une carte OCAD peut appeler d'autres fichiers en fond (des
             « modèles », une photo aérienne) : ils ne sont pas dessinés.</p>
-          <p>Le curseur sous les boutons de zoom (ou Carte › Affichage › Intensité) pâlit la carte, pour mieux voir le circuit. ${W("map-change")} en met une autre (une version corrigée,
+          <p>Le curseur sous les boutons de zoom (ou Affichage › Vue › Intensité) pâlit la carte, pour mieux voir le circuit. ${W("map-change")} en met une autre (une version corrigée,
             un meilleur scan, le fichier OCAD au lieu d'une image) : les postes gardent leur place sur la feuille, leurs coordonnées (une nouvelle version du même
             fichier OCAD), leur place sur le terrain (deux cartes géoréférencées), ou se calent ensuite en deux clics.</p>
           <h3>Cartes d'entraînement</h3>
           <p>${W("map-colors")} cache des couleurs et des symboles d'une carte OCAD ou Mapper, pour tous les circuits ou pour un seul : une carte sans chemins, sans végétation, avec le relief ou les courbes seules, en un clic. ${W("exercise")} cache la carte d'un circuit sauf un couloir le long de ses interpostes et des fenêtres autour de ses postes, et suit le circuit quand il change ; les logos de la carte restent visibles.</p>
           <h3>Le violet du circuit</h3>
-          <p>Le groupe Carte › Violet règle la façon dont le circuit se pose sur la carte ; chaque façon y est montrée en petit :</p>
+          <p>Le groupe Affichage › Violet règle la façon dont le circuit se pose sur la carte ; chaque façon y est montrée en petit :</p>
           <ul class="mx-list">
             <li><b>Par-dessus</b> : le violet couvre la carte.</li>
             <li><b>Mélangé</b> : le noir de la carte reste visible à travers le violet, comme à l'impression en surimpression.</li>
             <li><b>En couches</b> (carte OCAD ou Mapper) : les cercles, les traits et les zones interdites passent sous les couleurs de la carte au-dessus d'une couleur
               choisie, d'ordinaire sous le noir des chemins et des rochers ; les numéros restent dessus.</li>
           </ul>
-          <p>Sur une carte OCAD ou Mapper, le violet est par défaut celui de la carte ; on peut en donner un autre en CMJN (Carte › Violet › Apparence). Les « effets de surimpression » (Carte › Violet › Surimpression) montrent
+          <p>Sur une carte OCAD ou Mapper, le violet est par défaut celui de la carte ; on peut en donner un autre en CMJN (Affichage › Violet › Apparence). Les « effets de surimpression » (Affichage › Violet › Surimpression) montrent
             les couleurs que la carte marque « surimpression » fondues, comme elles s'impriment.</p>
           <h3>Caler les postes en deux clics</h3>
           <p>Quand les postes ne tombent pas au bon endroit — un fichier .ppen fait sur une autre carte, un scan un peu tourné — ${W("calage")} les replace : on clique un poste, puis l'endroit où il devrait être, et cela deux fois, avec deux postes éloignés l'un de l'autre. Le tracé en
@@ -1143,7 +1143,7 @@ export function build(X) {
             place ; Fichier › Options règle les deux cas. Quand la fenêtre est étroite, les groupes se replient d'eux-mêmes, en commençant par la droite, chacun en un
             bouton qui l'ouvre.</p>
           <h3>Se déplacer sur la carte</h3>
-          <p>La molette zoome autour de la souris ; glisser là où il n'y a rien (ou clic droit glissé) déplace la carte ; les flèches aussi. Carte › Affichage › Tout
+          <p>La molette zoome autour de la souris ; glisser là où il n'y a rien (ou clic droit glissé) déplace la carte ; les flèches aussi. Affichage › Vue › Tout
             le circuit et Toute la carte recadrent. Zoomer loin sur une carte OCAD, Mapper ou PDF la redessine nette.</p>
           <h3>Choisir, déplacer, supprimer</h3>
           <p>Avec l'outil Sélection, un clic choisit un poste, un interposte, un numéro ou un objet ; il se surligne en bleu, sa ligne de définitions en jaune.
@@ -1198,7 +1198,7 @@ export function build(X) {
             <li><b>Nom</b> et <b>catégories</b>, qui s'impriment en tête des définitions ;</li>
             <li><b>type</b> : normal (les postes dans l'ordre) ou <b>au score</b> (les postes dans n'importe quel ordre, chacun avec ses points) ou <b>par intervalles</b> (plusieurs sous-circuits, chacun avec son départ et son arrivée : outil Départ ou Arrivée après le dernier poste du sous-circuit, sans ligne ni longueur comptée entre une arrivée et le départ suivant) ;</li>
             <li><b>dénivelé</b> et <b>longueur</b> : la longueur est calculée (le long des coudes), le dénivelé vient de ${W("rep-climb")} ou se tape ;</li>
-            <li><b>échelle d'impression</b> : une carte au 1:10 000 peut s'imprimer au 1:7 500 pour les jeunes ; cercles et numéros y prennent la taille que la norme prévoit (Carte › Symboles) ; elle se change aussi dans Circuits › Impression › Échelle ;</li>
+            <li><b>échelle d'impression</b> : une carte au 1:10 000 peut s'imprimer au 1:7 500 pour les jeunes ; cercles et numéros y prennent la taille que la norme prévoit (Tracer › Symboles) ; elle se change aussi dans Circuits › Impression › Échelle ;</li>
             <li><b>définitions</b> en symboles, en texte ou les deux, et l'<b>étiquette</b> des postes : numéro d'ordre, code, ou les deux ;</li>
             <li>les <b>concurrents attendus</b>, pour la charge des postes.</li>
           </ul>
@@ -1208,7 +1208,7 @@ export function build(X) {
           <ul class="mx-list">
             <li>Un <b>coude</b> (outil Coude) plie un interposte pour contourner une zone interdite ; la longueur suit le trait.</li>
             <li>Une <b>coupure</b> (outil Coupure, en glissant) interrompt un trait ou un cercle pour laisser lisible un détail de la carte. Le tracé coupe aussi
-              tout seul un trait là où il croise un autre interposte du circuit (Carte › Violet › Apparence règle cette coupure).</li>
+              tout seul un trait là où il croise un autre interposte du circuit (Affichage › Violet › Apparence règle cette coupure).</li>
             <li>Le <b>balisage</b> (l'onglet Interposte, qui montre chaque façon en petit, ou le clic droit) : tout l'interposte, son début ou sa fin balisés, dessinés en
               tirets.</li>
             <li>Un <b>passage obligatoire</b> (outil Passage obligatoire) marque une brèche ou un pont où le coureur doit passer.</li>
@@ -1309,7 +1309,7 @@ export function build(X) {
             taille des cases, les couleurs… — ; seuls les circuits à cocher sont à refaire. Quand une commande crée plusieurs fichiers, ils s'écrivent dans un dossier choisi (Chrome, Edge) ou dans un seul .zip ; ${W("save-to")}
             change ce choix.</p>
           <h3>L'apparence</h3>
-          <p>Carte › Symboles règle la taille des cercles, l'épaisseur des traits et la hauteur des numéros (en proportion de la norme) ; Carte › Violet › Apparence, la police et le gras des
+          <p>Tracer › Symboles règle la taille des cercles, l'épaisseur des traits et la hauteur des numéros (en proportion de la norme) ; Affichage › Violet › Apparence, la police et le gras des
             numéros, leur contour blanc, la coupure automatique des traits qui se croisent, la taille selon l'échelle d'impression, et le violet. Les textes posés sur
             la carte s'impriment dans la police qu'ils nomment, avec gras et italique, et dans toutes les langues.</p>
           <h3>Gabarits, papiers, recto verso</h3>

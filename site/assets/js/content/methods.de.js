@@ -1023,20 +1023,20 @@ export function build(X) {
           <p>Die Auflösung eines Bildes wird aus der Datei gelesen, wenn sie sie angibt; sonst wirst du danach gefragt. Um sie zu prüfen, miss eine bekannte Distanz
             (${W("rep-legs")}); ${W("event-props")} korrigiert sie. Eine OCAD-Karte kann andere Dateien als Hintergrund einbinden
             („Vorlagen“, ein Luftbild): Sie werden nicht gezeichnet.</p>
-          <p>Der Schieberegler unter den Zoomknöpfen (oder Karte › Ansicht › Intensität) hellt die Karte auf, damit die Bahn besser zu sehen ist. ${W("map-change")} setzt eine andere ein (eine korrigierte Fassung,
+          <p>Der Schieberegler unter den Zoomknöpfen (oder Anzeige › Ansicht › Intensität) hellt die Karte auf, damit die Bahn besser zu sehen ist. ${W("map-change")} setzt eine andere ein (eine korrigierte Fassung,
             einen besseren Scan, die OCAD-Datei statt eines Bildes): Die Posten behalten ihre Stelle auf dem Blatt, ihre Koordinaten (eine neue Fassung derselben
             OCAD-Datei), ihre Stelle im Gelände (zwei georeferenzierte Karten), oder sie werden danach mit zwei Klicks ausgerichtet.</p>
           <h3>Trainingskarten</h3>
           <p>${W("map-colors")} blendet Farben und Symbole einer OCAD- oder Mapper-Karte aus, für alle Bahnen oder für eine: eine Karte ohne Wege, ohne Vegetation, nur mit Gelände oder Höhenlinien, mit einem Klick. ${W("exercise")} blendet die Karte einer Bahn aus, bis auf einen Korridor entlang ihrer Teilstrecken und Fenster um ihre Posten, und folgt der Bahn, wenn sie sich ändert; die Logos der Karte bleiben sichtbar.</p>
           <h3>Das Violett der Bahn</h3>
-          <p>Die Gruppe Karte › Violett legt fest, wie die Bahn auf der Karte liegt; jede Art wird dort im Kleinen gezeigt:</p>
+          <p>Die Gruppe Anzeige › Violett legt fest, wie die Bahn auf der Karte liegt; jede Art wird dort im Kleinen gezeigt:</p>
           <ul class="mx-list">
             <li><b>Darüber</b>: Das Violett deckt die Karte ab.</li>
             <li><b>Gemischt</b>: Das Schwarz der Karte bleibt durch das Violett sichtbar, wie beim Überdruck.</li>
             <li><b>In Ebenen</b> (OCAD- oder Mapper-Karte): Die Kreise, die Linien und die Sperrgebiete liegen unter den Farben der Karte oberhalb einer gewählten
               Farbe, meist unter dem Schwarz der Wege und Felsen; die Nummern bleiben obenauf.</li>
           </ul>
-          <p>Auf einer OCAD- oder Mapper-Karte ist das Violett standardmäßig das der Karte; du kannst ein anderes in CMYK angeben (Karte › Violett › Darstellung). Die „Überdruckeffekte“ (Karte › Violett › Überdruck) zeigen
+          <p>Auf einer OCAD- oder Mapper-Karte ist das Violett standardmäßig das der Karte; du kannst ein anderes in CMYK angeben (Anzeige › Violett › Darstellung). Die „Überdruckeffekte“ (Anzeige › Violett › Überdruck) zeigen
             die Farben, die die Karte als „Überdruck“ markiert, gemischt, so wie sie gedruckt werden.</p>
           <h3>Posten mit zwei Klicks ausrichten</h3>
           <p>Wenn die Posten nicht an der richtigen Stelle liegen – eine .ppen-Datei, die auf einer anderen Karte erstellt wurde, ein leicht gedrehter Scan –, setzt ${W("calage")} sie zurück: Du klickst einen Posten an, dann die Stelle, an der er sein sollte, und das zweimal, mit zwei weit voneinander entfernten Posten. Die Bahnlegung
@@ -1144,7 +1144,7 @@ export function build(X) {
             Platz einnimmt; Datei › Optionen regelt beide Fälle. Ist das Fenster schmal, klappen sich die Gruppen von selbst ein, von rechts beginnend, jede zu einem
             Knopf, der sie öffnet.</p>
           <h3>Sich auf der Karte bewegen</h3>
-          <p>Das Mausrad zoomt um den Mauszeiger herum; Ziehen, wo nichts ist (oder Ziehen mit gedrückter rechter Maustaste), verschiebt die Karte; die Pfeiltasten ebenso. Karte › Ansicht › Ganze
+          <p>Das Mausrad zoomt um den Mauszeiger herum; Ziehen, wo nichts ist (oder Ziehen mit gedrückter rechter Maustaste), verschiebt die Karte; die Pfeiltasten ebenso. Anzeige › Ansicht › Ganze
             Bahn und Ganze Karte passen den Ausschnitt an. Weit in eine OCAD-, Mapper- oder PDF-Karte hineinzuzoomen, zeichnet sie scharf neu.</p>
           <h3>Wählen, verschieben, löschen</h3>
           <p>Mit dem Werkzeug Auswahl wählt ein Klick einen Posten, eine Teilstrecke, eine Nummer oder ein Objekt; es wird blau hervorgehoben, seine Beschreibungszeile gelb.
@@ -1199,7 +1199,7 @@ export function build(X) {
             <li><b>Name</b> und <b>Kategorien</b>, die oben auf den Postenbeschreibungen gedruckt werden;</li>
             <li><b>Typ</b>: normal (die Posten in der Reihenfolge) oder <b>Score</b> (die Posten in beliebiger Reihenfolge, jeder mit seinen Punkten) oder <b>Intervalle</b> (mehrere Teilbahnen, jede mit Start und Ziel: das Werkzeug Start oder Ziel nach dem letzten Posten der Teilbahn, ohne Linie und ohne gezählte Länge zwischen einem Ziel und dem nächsten Start);</li>
             <li><b>Steigung</b> und <b>Länge</b>: Die Länge wird berechnet (entlang der Knicke), die Steigung kommt aus ${W("rep-climb")} oder wird eingetippt;</li>
-            <li><b>Druckmaßstab</b>: Eine Karte im Maßstab 1:10 000 kann für die Jüngeren in 1:7 500 gedruckt werden; Kreise und Nummern nehmen dann die Größe an, die die Norm vorsieht (Karte › Symbole); er lässt sich auch unter Bahnen › Druck › Maßstab ändern;</li>
+            <li><b>Druckmaßstab</b>: Eine Karte im Maßstab 1:10 000 kann für die Jüngeren in 1:7 500 gedruckt werden; Kreise und Nummern nehmen dann die Größe an, die die Norm vorsieht (Bahnlegung › Symbole); er lässt sich auch unter Bahnen › Druck › Maßstab ändern;</li>
             <li><b>Postenbeschreibungen</b> in Symbolen, in Text oder beides, und die <b>Beschriftung</b> der Posten: Postennummer, Code oder beides;</li>
             <li>die <b>erwarteten Teilnehmer</b>, für die Belastung der Posten.</li>
           </ul>
@@ -1209,7 +1209,7 @@ export function build(X) {
           <ul class="mx-list">
             <li>Ein <b>Knick</b> (Werkzeug Knick) biegt eine Teilstrecke, um ein Sperrgebiet zu umgehen; die Länge folgt der Linie.</li>
             <li>Eine <b>Lücke</b> (Werkzeug Lücke, durch Ziehen) unterbricht eine Linie oder einen Kreis, damit ein Detail der Karte lesbar bleibt. Die Bahnlegung unterbricht
-              eine Linie auch von selbst dort, wo sie eine andere Teilstrecke der Bahn kreuzt (Karte › Violett › Darstellung regelt diese Lücke).</li>
+              eine Linie auch von selbst dort, wo sie eine andere Teilstrecke der Bahn kreuzt (Anzeige › Violett › Darstellung regelt diese Lücke).</li>
             <li>Die <b>Markierung</b> (die Registerkarte Teilstrecke, die jede Art im Kleinen zeigt, oder der Rechtsklick): die ganze Teilstrecke, ihr Anfang oder ihr Ende markiert, gestrichelt
               gezeichnet.</li>
             <li>Ein <b>Pflichtdurchgang</b> (Werkzeug Pflichtdurchgang) markiert eine Lücke oder eine Brücke, durch die der Läufer muss.</li>
@@ -1310,7 +1310,7 @@ export function build(X) {
             Größe der Felder, die Farben… –; nur die Bahnen sind neu anzuhaken. Erstellt ein Befehl mehrere Dateien, werden sie in einen gewählten Ordner (Chrome, Edge) oder in eine einzige .zip-Datei geschrieben; ${W("save-to")}
             ändert diese Wahl.</p>
           <h3>Die Darstellung</h3>
-          <p>Karte › Symbole regelt die Größe der Kreise, die Stärke der Linien und die Höhe der Nummern (im Verhältnis zur Norm); Karte › Violett › Darstellung die Schrift und den Fettdruck der
+          <p>Bahnlegung › Symbole regelt die Größe der Kreise, die Stärke der Linien und die Höhe der Nummern (im Verhältnis zur Norm); Anzeige › Violett › Darstellung die Schrift und den Fettdruck der
             Nummern, ihre weiße Kontur, die automatische Unterbrechung sich kreuzender Linien, die Größe je nach Druckmaßstab und das Violett. Auf der Karte platzierte Texte
             werden in der Schrift gedruckt, die sie nennen, mit Fett- und Kursivschrift, und in allen Sprachen.</p>
           <h3>Vorlagen, Papiere, doppelseitig</h3>

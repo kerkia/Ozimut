@@ -46,6 +46,9 @@ export const TABS = [
       stack(S("auto-desc", t("trc.rd.autoDesc"), "wand", { need: "vector", toggle: "autoDesc", tip: t("trc.rd.autoDescTip") }),
         S("desc-table", t("trc.rd.descTable"), "table", { need: "vector", tip: t("trc.rd.descTableTip") }),
         S("my-symbols", t("trc.rd.mySymbols"), "symbol", { need: "edit", pro: true, tip: t("trc.rd.mySymbolsTip") }))] },
+    // the map standard sets the course symbols' sizes, beside the descriptions' standard (owner, 2026-12-10)
+    { id: "symbols", title: t("trc.rd.gSymbols"), launcher: "appearance", items: [stack({ t: "field", id: "mapStandard" }),
+      stack({ t: "field", id: "circle" }, { t: "field", id: "line" }, { t: "field", id: "number" })] },
   ] },
   { id: "courses", label: t("trc.rd.tabCourses"), key: "C", icon: "course", guide: "circuits", groups: [
     { id: "course", title: t("trc.rd.gCourse"), launcher: "course-props", items: [
@@ -93,26 +96,27 @@ export const TABS = [
     { id: "maps", title: t("trc.rd.gMaps"), pro: true, items: [
       B("maps", t("trc.rd.maps"), "multimap", { need: "edit", tip: t("trc.rd.mapsTip") }),
       stack(S("map-templates", t("trc.rd.mapTemplates"), "layers", { need: "vector", tip: t("trc.rd.mapTemplatesTip") }))] },
+    { id: "position", title: t("trc.rd.gPosition"), items: [
+      B("calage", t("trc.rd.calage"), "target", { need: "edit", tip: t("trc.rd.calageTip") }),
+      stack(S("georef", t("trc.rd.georef"), "globe", { tip: t("trc.rd.georefTip") }),
+        S("move-all", t("trc.rd.moveAll"), "move", { need: "edit", tip: t("trc.rd.moveAllTip") }), { t: "chip", id: "geoInfo" })] },
     // training maps (owner, 2026-11-05; every account's since 2026-11-06): a course's map filtered (contours only, no paths…),
     // a corridor and windows
     { id: "training", title: t("trc.rd.gTraining"), items: [
       B("map-colors", t("trc.rd.mapColors"), "colors", { need: "vector", tip: t("trc.rd.mapColorsTip") }),
       B("exercise", t("trc.rd.exercise"), "mask", { need: "course", tip: t("trc.rd.exerciseTip") })] },
+  ] },
+  // how the course and the map look (owner, 2026-12-10: the Carte tab split, its last groups folded even on a wide screen)
+  { id: "display", label: t("trc.rd.tabView"), key: "H", icon: "view", guide: "carte", groups: [
     // what lies under and over the map (owner, 2026-11-16): OpenStreetMap, aerial photos, the relief's shading and slopes, the
     // vegetation's height from LiDAR, GPS tracks; and the elevation model everything about the relief reads (relief.js)
     { id: "layers", title: t("trc.rd.gLayers"), items: [
       B("backdrop", t("trc.rd.backdrop"), "backdrop", { toggle: "backdrop", tip: t("trc.rd.backdropTip") }),
       stack(S("dem", t("trc.rd.dem"), "dem", { tip: t("trc.rd.demTip") }),
         S("import-track", t("trc.rd.importTrack"), "track", { need: "edit", tip: t("trc.rd.importTrackTip") }))] },
-    { id: "position", title: t("trc.rd.gPosition"), items: [
-      B("calage", t("trc.rd.calage"), "target", { need: "edit", tip: t("trc.rd.calageTip") }),
-      stack(S("georef", t("trc.rd.georef"), "globe", { tip: t("trc.rd.georefTip") }),
-        S("move-all", t("trc.rd.moveAll"), "move", { need: "edit", tip: t("trc.rd.moveAllTip") }), { t: "chip", id: "geoInfo" })] },
     { id: "purple", title: t("trc.rd.gPurple"), launcher: "appearance", items: [{ t: "modes", id: "blend" },
       stack(S("appearance", t("trc.rd.appearance"), "palette", { need: "edit", tip: t("trc.rd.appearanceTip") }),
         S("overprint", t("trc.rd.overprint"), "layers", { need: "vector", toggle: "overprint", tip: t("trc.rd.overprintTip") }))] },
-    { id: "symbols", title: t("trc.rd.gSymbols"), launcher: "appearance", items: [stack({ t: "field", id: "circle" }, { t: "field", id: "line" }, { t: "field", id: "number" }),
-      stack({ t: "field", id: "mapStandard" })] },
     { id: "view", title: t("trc.rd.gView"), items: [
       B("view-3d", t("trc.rd.view3d"), "mountain", { tip: t("trc.rd.view3dTip") }),
       stack(S("view-course", t("trc.rd.viewCourse"), "fit", { tip: t("trc.rd.viewCourseTip") }), S("view-map", t("trc.rd.viewMap"), "map", { tip: t("trc.rd.viewMapTip") }),

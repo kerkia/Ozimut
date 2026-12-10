@@ -1665,6 +1665,7 @@ export default {
   "trc.rd.punch": "Stanzmuster…",
   "trc.rd.punchTip": "Das Muster der Stiftzange jedes Postens, um die Kontrollkarten zu prüfen.",
   "trc.rd.tabMap": "Karte",
+  "trc.rd.tabView": "Anzeige",
   "trc.rd.gMapfile": "Karte",
   "trc.rd.mapChange": "Karte wechseln",
   "trc.rd.mapChangeTip": "Eine andere Karte (eine korrigierte Version, ein besserer Scan, die OCAD-Datei): Die Posten behalten ihren Platz.",

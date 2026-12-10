@@ -1665,6 +1665,7 @@ export default {
   "trc.rd.punch": "Pinzas…",
   "trc.rd.punchTip": "El dibujo de la pinza de cada control, para revisar las tarjetas de control.",
   "trc.rd.tabMap": "Mapa",
+  "trc.rd.tabView": "Visualización",
   "trc.rd.gMapfile": "Mapa",
   "trc.rd.mapChange": "Cambiar de mapa",
   "trc.rd.mapChangeTip": "Otro mapa (una versión corregida, un escaneo mejor, el archivo OCAD): los controles mantienen su sitio.",

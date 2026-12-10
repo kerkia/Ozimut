@@ -1666,6 +1666,7 @@ export default {
   "trc.rd.punch": "Punch patterns…",
   "trc.rd.punchTip": "The pattern of each control's punch, to check the punch cards.",
   "trc.rd.tabMap": "Map",
+  "trc.rd.tabView": "Display",
   "trc.rd.gMapfile": "Map",
   "trc.rd.mapChange": "Change map",
   "trc.rd.mapChangeTip": "Another map (a corrected version, a better scan, the OCAD file): the controls keep their place.",

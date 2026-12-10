@@ -1022,20 +1022,20 @@ export function build(X) {
           <p>An image's resolution is read from the file when the file gives it; otherwise you are asked for it. To check it, measure a known distance
             (${W("rep-legs")}); ${W("course setting-props")} corrects it. An OCAD map can call on other files as a background
             (“templates”, an aerial photo): they are not drawn.</p>
-          <p>The slider under the zoom buttons (or Map › View › Intensity) fades the map, to see the course better. ${W("map-change")} puts in another one (a corrected version,
+          <p>The slider under the zoom buttons (or Display › View › Intensity) fades the map, to see the course better. ${W("map-change")} puts in another one (a corrected version,
             a better scan, the OCAD file instead of an image): the controls keep their place on the sheet, their coordinates (a new version of the same
             OCAD file), their place on the ground (two georeferenced maps), or are aligned afterwards in two clicks.</p>
           <h3>Training maps</h3>
           <p>${W("map-colors")} hides colours and symbols of an OCAD or Mapper map, for every course or for one: a map without paths, without vegetation, with the relief or the contours only, in one click. ${W("exercise")} hides a course's map except a corridor along its legs and windows round its controls, and follows the course when it changes; the map's logos stay visible.</p>
           <h3>The course's purple</h3>
-          <p>The Map › Purple group sets how the course sits on the map; each way is shown there in miniature:</p>
+          <p>The Display › Purple group sets how the course sits on the map; each way is shown there in miniature:</p>
           <ul class="mx-list">
             <li><b>On top</b>: the purple covers the map.</li>
             <li><b>Blended</b>: the map's black stays visible through the purple, as when it is overprinted.</li>
             <li><b>In layers</b> (OCAD or Mapper map): the circles, the lines and the out-of-bounds areas go under the map's colours above a chosen
               colour, usually under the black of the paths and rocks; the numbers stay on top.</li>
           </ul>
-          <p>On an OCAD or Mapper map, the purple is by default the map's own; you can give another one in CMYK (Map › Purple › Appearance). The “overprint effects” (Map › Purple › Overprint) show
+          <p>On an OCAD or Mapper map, the purple is by default the map's own; you can give another one in CMYK (Display › Purple › Appearance). The “overprint effects” (Display › Purple › Overprint) show
             the colours the map marks as “overprint” blended, as they print.</p>
           <h3>Aligning the controls in two clicks</h3>
           <p>When the controls do not fall in the right place — a .ppen file made on another map, a slightly rotated scan — ${W("calage")} puts them back: you click a control, then the place where it should be, and do this twice, with two controls far apart. From
@@ -1142,7 +1142,7 @@ export function build(X) {
             room; File › Options sets both cases. When the window is narrow, the groups fold up by themselves, starting from the right, each into a
             button that opens it.</p>
           <h3>Moving around the map</h3>
-          <p>The wheel zooms around the mouse; dragging where there is nothing (or right-dragging) moves the map; so do the arrow keys. Map › View › Entire
+          <p>The wheel zooms around the mouse; dragging where there is nothing (or right-dragging) moves the map; so do the arrow keys. Display › View › Entire
             course and Entire map reframe it. Zooming far into an OCAD, Mapper or PDF map redraws it sharp.</p>
           <h3>Selecting, moving, deleting</h3>
           <p>With the Select tool, a click selects a control, a leg, a number or an item; it is highlighted in blue, its description line in yellow.
@@ -1197,7 +1197,7 @@ export function build(X) {
             <li><b>Name</b> and <b>classes</b>, printed at the top of the descriptions;</li>
             <li><b>type</b>: normal (the controls in order) or <b>score</b> (the controls in any order, each with its points) or <b>intervals</b> (several sub-circuits, each with its start and finish: the Start or Finish tool after the sub-circuit's last control, with no line or length counted between a finish and the next start);</li>
             <li><b>climb</b> and <b>length</b>: the length is calculated (along the bends), the climb comes from ${W("rep-climb")} or is typed in;</li>
-            <li><b>print scale</b>: a 1:10,000 map can be printed at 1:7,500 for juniors; circles and numbers then take the size the standard sets (Map › Symbols); it can also be changed in Courses › Printing › Scale;</li>
+            <li><b>print scale</b>: a 1:10,000 map can be printed at 1:7,500 for juniors; circles and numbers then take the size the standard sets (Course setting › Symbols); it can also be changed in Courses › Printing › Scale;</li>
             <li><b>descriptions</b> in symbols, in text or both, and the controls' <b>label</b>: sequence number, code, or both;</li>
             <li>the <b>expected competitors</b>, for the controls' load.</li>
           </ul>
@@ -1207,7 +1207,7 @@ export function build(X) {
           <ul class="mx-list">
             <li>A <b>bend</b> (Bend tool) bends a leg to go round an out-of-bounds area; the length follows the line.</li>
             <li>A <b>gap</b> (Gap tool, by dragging) breaks a line or a circle to keep a map detail readable. The tool also cuts
-              a line by itself where it crosses another leg of the course (Map › Purple › Appearance sets this gap).</li>
+              a line by itself where it crosses another leg of the course (Display › Purple › Appearance sets this gap).</li>
             <li><b>Flagging</b> (the Leg tab, which shows each way in miniature, or the right-click): the whole leg, its beginning or its end flagged, drawn
               dashed.</li>
             <li>A <b>mandatory crossing point</b> (Mandatory crossing point tool) marks a gap or a bridge the runner must go through.</li>
@@ -1308,7 +1308,7 @@ export function build(X) {
             size of the boxes, the colours…); only the courses need ticking again. When a command creates several files, they are written into a chosen folder (Chrome, Edge) or into a single .zip; ${W("save-to")}
             changes this choice.</p>
           <h3>Appearance</h3>
-          <p>Map › Symbols sets the size of the circles, the width of the lines and the height of the numbers (relative to the standard); Map › Purple › Appearance, the font and boldness of the
+          <p>Course setting › Symbols sets the size of the circles, the width of the lines and the height of the numbers (relative to the standard); Display › Purple › Appearance, the font and boldness of the
             numbers, their white outline, the automatic gap in lines that cross, the size by print scale, and the purple. Texts placed on
             the map are printed in the font they name, with bold and italic, and in every language.</p>
           <h3>Presets, papers, double-sided</h3>

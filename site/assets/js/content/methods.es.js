@@ -1023,20 +1023,20 @@ export function build(X) {
           <p>La resolución de una imagen se lee en el archivo cuando la indica; si no, se te pide. Para comprobarla, mide una distancia conocida
             (${W("rep-legs")}); ${W("event-props")} la corrige. Un mapa OCAD puede llamar a otros archivos de fondo
             («plantillas», una foto aérea): no se dibujan.</p>
-          <p>El control deslizante bajo los botones de zoom (o Mapa › Vista › Intensidad) aclara el mapa, para ver mejor el recorrido. ${W("map-change")} pone otro (una versión corregida,
+          <p>El control deslizante bajo los botones de zoom (o Visualización › Vista › Intensidad) aclara el mapa, para ver mejor el recorrido. ${W("map-change")} pone otro (una versión corregida,
             un escaneo mejor, el archivo OCAD en lugar de una imagen): los controles conservan su sitio en la hoja, sus coordenadas (una nueva versión del mismo
             archivo OCAD), su sitio en el terreno (dos mapas georreferenciados), o se alinean después con dos clics.</p>
           <h3>Mapas de entrenamiento</h3>
           <p>${W("map-colors")} oculta colores y símbolos de un mapa de OCAD o Mapper, para todos los recorridos o para uno: un mapa sin caminos, sin vegetación, solo con el relieve o las curvas de nivel, con un clic. ${W("exercise")} oculta el mapa de un recorrido salvo un pasillo a lo largo de sus tramos y ventanas alrededor de sus controles, y sigue al recorrido cuando cambia; los logotipos del mapa siguen visibles.</p>
           <h3>El violeta del recorrido</h3>
-          <p>El grupo Mapa › Violeta ajusta cómo se coloca el recorrido sobre el mapa; cada modo se muestra ahí en miniatura:</p>
+          <p>El grupo Visualización › Violeta ajusta cómo se coloca el recorrido sobre el mapa; cada modo se muestra ahí en miniatura:</p>
           <ul class="mx-list">
             <li><b>Por encima</b>: el violeta cubre el mapa.</li>
             <li><b>Mezclado</b>: el negro del mapa sigue viéndose a través del violeta, como en la impresión con sobreimpresión.</li>
             <li><b>En capas</b> (mapa OCAD o Mapper): los círculos, las líneas y las zonas prohibidas pasan bajo los colores del mapa que están por encima de un color
               elegido, normalmente bajo el negro de los caminos y las rocas; los números quedan encima.</li>
           </ul>
-          <p>En un mapa OCAD o Mapper, el violeta es por defecto el del mapa; puedes indicar otro en CMYK (Mapa › Violeta › Apariencia). Los «efectos de sobreimpresión» (Mapa › Violeta › Sobreimpresión) muestran
+          <p>En un mapa OCAD o Mapper, el violeta es por defecto el del mapa; puedes indicar otro en CMYK (Visualización › Violeta › Apariencia). Los «efectos de sobreimpresión» (Visualización › Violeta › Sobreimpresión) muestran
             los colores que el mapa marca como «sobreimpresión» fundidos, tal como se imprimen.</p>
           <h3>Alinear los controles con dos clics</h3>
           <p>Cuando los controles no caen en el sitio correcto —un archivo .ppen hecho sobre otro mapa, un escaneo un poco girado—, ${W("calage")} los recoloca: haces clic en un control, luego en el sitio donde debería estar, y eso dos veces, con dos controles alejados entre sí. El trazado
@@ -1143,7 +1143,7 @@ export function build(X) {
             espacio; Archivo › Opciones ajusta ambos casos. Cuando la ventana es estrecha, los grupos se pliegan solos, empezando por la derecha, cada uno en un
             botón que lo abre.</p>
           <h3>Moverse por el mapa</h3>
-          <p>La rueda hace zoom alrededor del ratón; arrastrar donde no hay nada (o arrastrar con el botón derecho) mueve el mapa; las flechas también. Mapa › Vista › Todo
+          <p>La rueda hace zoom alrededor del ratón; arrastrar donde no hay nada (o arrastrar con el botón derecho) mueve el mapa; las flechas también. Visualización › Vista › Todo
             el recorrido y Todo el mapa reencuadran. Acercarse mucho a un mapa OCAD, Mapper o PDF lo vuelve a dibujar nítido.</p>
           <h3>Seleccionar, mover, eliminar</h3>
           <p>Con la herramienta Selección, un clic selecciona un control, un tramo, un número o un objeto; se resalta en azul, su línea de descripción en amarillo.
@@ -1198,7 +1198,7 @@ export function build(X) {
             <li><b>Nombre</b> y <b>categorías</b>, que se imprimen en la cabecera de las descripciones;</li>
             <li><b>tipo</b>: normal (los controles en orden) o <b>score</b> (los controles en cualquier orden, cada uno con sus puntos) o <b>por intervalos</b> (varios subrecorridos, cada uno con su salida y su llegada: la herramienta Salida o Llegada tras el último control del subrecorrido, sin línea ni longitud contada entre una llegada y la salida siguiente);</li>
             <li><b>desnivel</b> y <b>longitud</b>: la longitud se calcula (a lo largo de los codos), el desnivel viene de ${W("rep-climb")} o se escribe;</li>
-            <li><b>escala de impresión</b>: un mapa a 1:10 000 puede imprimirse a 1:7 500 para los más jóvenes; círculos y números toman entonces el tamaño que prevé la norma (Mapa › Símbolos); también se cambia en Recorridos › Impresión › Escala;</li>
+            <li><b>escala de impresión</b>: un mapa a 1:10 000 puede imprimirse a 1:7 500 para los más jóvenes; círculos y números toman entonces el tamaño que prevé la norma (Trazado › Símbolos); también se cambia en Recorridos › Impresión › Escala;</li>
             <li><b>descripciones</b> en símbolos, en texto o ambos, y la <b>etiqueta</b> de los controles: número de orden, código, o ambos;</li>
             <li>los <b>participantes esperados</b>, para la carga de los controles.</li>
           </ul>
@@ -1208,7 +1208,7 @@ export function build(X) {
           <ul class="mx-list">
             <li>Un <b>codo</b> (herramienta Codo) dobla un tramo para rodear una zona prohibida; la longitud sigue la línea.</li>
             <li>Un <b>corte</b> (herramienta Corte, arrastrando) interrumpe una línea o un círculo para dejar legible un detalle del mapa. El trazado también corta
-              solo una línea allí donde cruza otro tramo del recorrido (Mapa › Violeta › Apariencia ajusta ese corte).</li>
+              solo una línea allí donde cruza otro tramo del recorrido (Visualización › Violeta › Apariencia ajusta ese corte).</li>
             <li>El <b>balizamiento</b> (la pestaña Tramo, que muestra cada modo en miniatura, o el clic derecho): todo el tramo, su principio o su final balizados, dibujados con
               guiones.</li>
             <li>Un <b>paso obligatorio</b> (herramienta Paso obligatorio) marca un hueco o un puente por el que el corredor debe pasar.</li>
@@ -1310,7 +1310,7 @@ export function build(X) {
             tamaño de las casillas, los colores…—; solo hay que volver a marcar los recorridos. Cuando un comando crea varios archivos, se escriben en una carpeta elegida (Chrome, Edge) o en un solo .zip; ${W("save-to")}
             cambia esa opción.</p>
           <h3>La apariencia</h3>
-          <p>Mapa › Símbolos ajusta el tamaño de los círculos, el grosor de las líneas y la altura de los números (en proporción a la norma); Mapa › Violeta › Apariencia, la fuente y la negrita de los
+          <p>Trazado › Símbolos ajusta el tamaño de los círculos, el grosor de las líneas y la altura de los números (en proporción a la norma); Visualización › Violeta › Apariencia, la fuente y la negrita de los
             números, su contorno blanco, el corte automático de las líneas que se cruzan, el tamaño según la escala de impresión, y el violeta. Los textos colocados en
             el mapa se imprimen en la fuente que indican, con negrita y cursiva, y en todos los idiomas.</p>
           <h3>Plantillas, papeles, doble cara</h3>

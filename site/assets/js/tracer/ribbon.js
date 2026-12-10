@@ -772,7 +772,7 @@ export function mountRibbon(E) {
     for (const k of Object.keys(A.SPECIAL_NAME)) if (E.pro || !isPro({ tool: `special:${k}` })) out.push({ tool: `special:${k}`, label: A.SPECIAL_NAME[k], icon: ACT_OF[k] || k, tip: SPECIAL_TIP(k), tab: TABS[1], group: { title: specials }, where: `${TABS[1].label} › ${specials}`, need: "edit" });
     for (const s of BACKSTAGE) for (const [act, l, d] of bsItems([...(s.items || []), ...(s.groups || []).flatMap((g) => g[1])])) if (!out.some((x) => x.act === act)) out.push({ act, label: l, tip: d, icon: ACT_ICON_OF(act), where: `${TABS[0].label} › ${s.label}`, backstage: true });
     // the map's and the descriptions' standards: fields of the ribbon, found by their words (« norme », « standard », « ISSprOM »…)
-    const sym = TABS.find((x) => x.id === "map"), symG = sym?.groups.find((g) => g.id === "symbols");
+    const sym = TABS.find((x) => x.id === "home"), symG = sym?.groups.find((g) => g.id === "symbols");
     out.push({ act: "standards", label: t("trc.dlg.standards"), tip: t("trc.rib.kwStandards"), icon: "sliders", need: "edit", backstage: true,
       where: `${sym?.label || ""}${symG ? ` › ${symG.title}` : ""}` });
     out.push({ act: "ribbon-line", label: t("trc.rib.searchLine"), tip: "", icon: "minus", where: t("trc.rib.searchDisplay"), backstage: true });
