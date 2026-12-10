@@ -337,7 +337,7 @@ export function mountRibbon(E) {
       const b = tb.badge ? badgeOf(tb.badge) : null;
       return `<button type="button" role="tab" class="tr-rtab${tb.backstage ? " file" : ""}" data-rtab="${tb.id}" aria-selected="${!tb.backstage && R.tab === tb.id}" ${E.blank && !tb.backstage && tb.id !== "home" ? 'data-blank="1"' : ""}>${esc(tb.label)}${b ? ` <span class="tr-rbadge${softBadge(tb.badge) ? " soft" : ""}" title="${esc(tb.badge === "issues" ? t("trc.rib.badgeIssues") : t("trc.rib.badgeComments"))}">${b}</span>` : ""}</button>`;
     };
-    const ctxTab = (k) => { const c = CONTEXT[k]; return `<span class="tr-rctx${R.pulse && k === R.ctx ? " new" : ""}"><span class="tr-rctx-h">${esc(c.head)}</span><button type="button" role="tab" class="tr-rtab" data-rtab="ctx:${k}" aria-selected="${R.tab === `ctx:${k}`}">${esc(c.label)}</button></span>`; };
+    const ctxTab = (k) => { const c = CONTEXT[k]; return `<span class="tr-rctx${R.pulse && k === R.ctx ? " new" : ""}"><button type="button" role="tab" class="tr-rtab" data-rtab="ctx:${k}" aria-selected="${R.tab === `ctx:${k}`}">${esc(c.label)}</button></span>`; };
     const ctxs = [...(E.blank ? [] : ["control"]), ...(R.ctx && R.ctx !== "control" ? [R.ctx] : []), ...(E.blank && R.ctx === "control" ? ["control"] : [])];
     return `${tabs().map(tab).join("")}${ctxs.map(ctxTab).join("")}`;
   }
@@ -661,15 +661,23 @@ export function mountRibbon(E) {
     if (!it) return;
     hideTip(); tipFor = el;
     tipTimer = setTimeout(() => {
-      if (!document.contains(el)) return;
+      // never over a menu that is open: a dropdown opens under its button, where the tooltip was drawn (owner, 2026-12-10)
+      if (!document.contains(el) || (document.querySelector(".tr-pop") && !el.closest(".tr-pop"))) return;
       tip = document.createElement("div");
       tip.className = "tr-rtip"; tip.setAttribute("role", "tooltip");
       tip.innerHTML = `<b><span>${esc(it.label)}</span>${it.key ? `<kbd>${esc(it.key)}</kbd>` : ""}</b>${it.tip ? `<p>${esc(it.tip)}</p>` : ""}${it.why ? `<p class="tr-rtip-why">${esc(it.why)}</p>` : ""}
         ${isPro(it) ? `<p class="tr-rtip-pro">${esc(t("trc.rib.tipPro"))}</p>` : ""}<p class="tr-rtip-more">${esc(t("trc.rib.tipF1"))}</p>`;
       document.body.appendChild(tip);
-      const r = el.getBoundingClientRect();
-      tip.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - tip.offsetWidth - 8))}px`;
-      tip.style.top = `${Math.min(r.bottom + 6, window.innerHeight - tip.offsetHeight - 8)}px`;
+      // above the button, where no dropdown opens; with no room above (the ribbon near the window's top), beside it; below last
+      const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+      let x = Math.max(8, Math.min(r.left, W - w - 8)), y = r.top - h - 6;
+      if (y < 8) {
+        y = Math.max(8, Math.min(r.top, H - h - 8));
+        if (r.right + 8 + w <= W - 8) x = r.right + 8;
+        else if (r.left - 8 - w >= 8) x = r.left - 8 - w;
+        else y = Math.min(r.bottom + 6, H - h - 8);
+      }
+      tip.style.left = `${x}px`; tip.style.top = `${y}px`;
     }, 450);
   }
   function bindTips(root) {

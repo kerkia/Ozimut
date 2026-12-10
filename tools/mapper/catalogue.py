@@ -213,7 +213,7 @@ for key, v in {
   "course": ("Surimpression du parcours (7xx)", "Course overprint (7xx)", "Bahneindruck (7xx)", "Sobreimpresión del recorrido (7xx)"), "other": ("Autres", "Others", "Andere", "Otros"),
   }.items(): k(f"map.grp.sym.{key}", *v)
 for key, v in {"line": ("Ligne", "Line", "Linie", "Línea"), "area": ("Surface", "Area", "Fläche", "Superficie"), "point": ("Point", "Point", "Punkt", "Punto"),
-  "text": ("Texte", "Text", "Text", "Texto"), "draft": ("Brouillon", "Draft", "Entwurf", "Borrador"), "tab": ("Sélection", "Selection", "Auswahl", "Selección")}.items(): k(f"map.ctx.{key}", *v)
+  "text": ("Texte", "Text", "Text", "Texto"), "draft": ("Brouillon", "Draft", "Entwurf", "Borrador")}.items(): k(f"map.ctx.{key}", *v)
 
 # ---- ribbon commands -----------------------------------------------------------------------------------------------------------
 RIB = {

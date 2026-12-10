@@ -4185,7 +4185,7 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   the spot clicked (« Ajouter un coude ici », « Retirer ce coude » only over a bend's handle). A greyed button says
   why (`why()`: no event, read-only, no course, not a vector map, before the race day for the after-race ones); contextual commands that do
   not apply to the selection are left out (`applies()`). A contextual tab opens by itself when the object is chosen with Sélection from
-  « Tracer » (not when just placed by a tool), else it waits and pulses; it goes when the selection does. In place: fields (description
+  « Tracer » (not when just placed by a tool), else it waits and pulses; it goes when the selection does. **A contextual tab is named after what is chosen, with no label above it** (owner, 2026-12-10: « Outils du poste » over « Poste » said nothing more; Carto's « Sélection » under « Ligne » became « Ligne »). **A ribbon tooltip opens above its button**, beside it when the ribbon is too near the window's top, never under it nor while a ribbon menu is open (owner, the same day: it covered the lists opening under their field). In place: fields (description
   standard, language, map standard, print scale, circle/line/number sizes, intensity, a control's code — `A.changeCode`), choices with a
   preview (the purple's blend, a leg's flagging), a gallery of 8 special objects. Live figures: « Vérifier » counts the event audit's
   findings (`reports.audit`, 0.5 s after a change, `issueRows`: red for problems, amber for reminders only such as a climb not filled in)

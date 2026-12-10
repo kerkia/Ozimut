@@ -3329,7 +3329,6 @@ div.tr-field { position: absolute; left: 50%; bottom: 34px; transform: translate
 .tr-rtab[data-blank] { color: var(--ink-3); }
 .tr-rctx { display: flex; align-items: center; align-self: stretch; margin: 3px 0 0 10px; border-top: 3px solid #a7179b;
   background: color-mix(in srgb, #a7179b 9%, var(--surface)); border-radius: 4px 4px 0 0; }
-.tr-rctx-h { font-size: 9.5px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in srgb, #a7179b 78%, var(--ink)); padding: 0 2px 0 10px; white-space: nowrap; }
 .tr-rctx .tr-rtab { padding-top: 3px; }
 .tr-rctx.new { animation: tr-pulse 1.3s ease-out 2; }
 @keyframes tr-pulse { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 3px color-mix(in srgb, #a7179b 35%, transparent); } }

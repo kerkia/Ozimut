@@ -237,7 +237,7 @@ export const QAT_CHOICES = ["undo", "redo", "save", "pdf-course", "pdf-courses",
 
 /** The contextual tabs, by the selection's kind (ribbon.js fills in titles and figures). */
 export const CONTEXT = {
-  control: { label: t("trc.rd.ctxControl"), head: t("trc.rd.ctxControlHead"), guide: "postes", groups: [
+  control: { label: t("trc.rd.ctxControl"), guide: "postes", groups: [
     { id: "ctl", title: t("trc.rd.gCtl"), items: [stack({ t: "field", id: "code" }, S("control-props", t("trc.rd.controlProps"), "descr", { need: "edit", tip: t("trc.rd.controlPropsTip") }),
       S("toggle-exchange", t("trc.rd.toggleExchange"), "exchange", { need: "edit", toggle: "exchange", tip: t("trc.rd.toggleExchangeTip") })),
       stack(S("toggle-flip", t("trc.rd.toggleFlip"), "backside", { need: "edit", toggle: "flip", tip: t("trc.rd.toggleFlipTip") }),
@@ -259,7 +259,7 @@ export const CONTEXT = {
     { id: "where", title: t("trc.rd.gWhereControl"), items: [{ t: "chip", id: "control" }] },
     { id: "remove", title: "", items: [B("delete", t("trc.rd.ctlDelete"), "trash", { need: "edit", key: t("trc.rd.keyDel"), tip: t("trc.rd.ctlDeleteTip") })] },
   ] },
-  leg: { label: t("trc.rd.ctxLeg"), head: t("trc.rd.ctxLegHead"), guide: "circuits", groups: [
+  leg: { label: t("trc.rd.ctxLeg"), guide: "circuits", groups: [
     { id: "shape", title: t("trc.rd.gShape"), items: [B("bend-add", t("trc.rd.bendAdd"), "bend", { need: "edit", tip: t("trc.rd.bendAddTip") }),
       B("gap-add-leg", t("trc.rd.gapAddLeg"), "gap", { need: "edit", tip: t("trc.rd.gapAddLegTip") }),
       stack(S("bend-remove", t("trc.rd.bendRemove"), "bend", { need: "edit", tip: t("trc.rd.bendRemoveTip") }),
@@ -271,7 +271,7 @@ export const CONTEXT = {
     { id: "flagging", title: t("trc.rd.gFlagging"), items: [{ t: "modes", id: "flag" }] },
     { id: "where", title: t("trc.rd.gWhereLeg"), items: [{ t: "chip", id: "leg" }] },
   ] },
-  special: { label: t("trc.rd.ctxSpecial"), head: t("trc.rd.ctxSpecialHead"), guide: "speciaux", groups: [
+  special: { label: t("trc.rd.ctxSpecial"), guide: "speciaux", groups: [
     { id: "obj", title: t("trc.rd.gObj"), items: [B("special-props", t("trc.rd.specialProps"), "pencil", { need: "edit", tip: t("trc.rd.specialPropsTip") }),
       B("displayed-courses", t("trc.rd.displayedCourses"), "layers", { need: "edit", tip: t("trc.rd.displayedCoursesTip") }),
       stack(S("corner-add", t("trc.rd.cornerAdd"), "vertex", { need: "edit", tip: t("trc.rd.cornerAddTip") }),
@@ -282,7 +282,7 @@ export const CONTEXT = {
     { id: "where", title: "", items: [{ t: "chip", id: "special" }] },
     { id: "remove", title: "", items: [B("delete", t("trc.rd.spDelete"), "trash", { need: "edit", key: t("trc.rd.keyDel"), tip: t("trc.rd.spDeleteTip") })] },
   ] },
-  drawing: { label: t("trc.rd.ctxDrawing"), head: t("trc.rd.ctxDrawing"), guide: "speciaux", groups: [
+  drawing: { label: t("trc.rd.ctxDrawing"), guide: "speciaux", groups: [
     { id: "draw", title: "", items: [B("finish-draw", t("trc.rd.finishDraw"), "check", { key: t("trc.rd.keyEnter"), tip: t("trc.rd.finishDrawTip") }),
       B("cancel-draw", t("trc.rd.cancelDraw"), "close", { key: t("trc.rd.keyEsc"), tip: t("trc.rd.cancelDrawTip") }), { t: "chip", id: "drawing" }] },
   ] },

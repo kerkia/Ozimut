@@ -171,7 +171,6 @@ export default {
   "map.ctx.point": "Punto",
   "map.ctx.text": "Texto",
   "map.ctx.draft": "Borrador",
-  "map.ctx.tab": "Selección",
   "map.rib.tool_select": "Seleccionar",
   "map.rib.tool_pan": "Desplazar la vista",
   "map.rib.tool_vertex": "Vértices",

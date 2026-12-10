@@ -916,7 +916,7 @@ export function build(X) {
         <line x1="0" y1="35" x2="760" y2="35" stroke="${line}"/>
         <rect x="8" y="40" width="50" height="19" rx="5" fill="${P}"/><text x="33" y="53.5" text-anchor="middle" font-size="11" font-weight="700" style="fill:#fff">Datei</text>${tabs}
         <rect x="560" y="38" width="128" height="24" fill="color-mix(in srgb, ${P} 9%, var(--surface))"/><line x1="560" y1="38.5" x2="688" y2="38.5" stroke="${P}" stroke-width="3"/>
-        <text x="566" y="53" font-size="7.5" font-weight="700" letter-spacing=".5" style="fill:${P}">WERKZEUGE</text><text x="644" y="53" font-size="11" font-weight="700" style="fill:var(--ink)">Posten</text>
+        <text x="644" y="53" font-size="11" font-weight="700" style="fill:var(--ink)">Posten</text>
         <line x1="0" y1="62" x2="760" y2="62" stroke="${line}"/>
         ${big("select", 12, "Auswahl", true)}${gt(36, "Auswahl")}${sep(66)}
         ${big("control", 74, "Posten")}${big("start", 126, "Start")}${big("finish", 178, "Ziel")}

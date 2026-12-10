@@ -108,7 +108,7 @@ export function mountRibbon(E, host) {
     const ctxGroups = kind ? CONTEXT[kind] : null;
     if (R.tab === "ctx" && !ctxGroups) R.tab = R.prev || "draw";
     const tabs = tabList().map((x) => `<button type="button" class="tr-rtab" role="tab" data-tab="${x.id}" aria-selected="${R.tab === x.id}">${esc(t(`map.tab.${x.id}`))}</button>`).join("");
-    const ctx = ctxGroups ? `<div class="tr-rctx${R.pulse ? " new" : ""}"><span class="tr-rctx-h">${esc(t(`map.ctx.${kind}`))}</span><button type="button" class="tr-rtab" role="tab" data-tab="ctx" aria-selected="${R.tab === "ctx"}">${esc(t("map.ctx.tab"))}</button></div>` : "";
+    const ctx = ctxGroups ? `<div class="tr-rctx${R.pulse ? " new" : ""}"><button type="button" class="tr-rtab" role="tab" data-tab="ctx" aria-selected="${R.tab === "ctx"}">${esc(t(`map.ctx.${kind}`))}</button></div>` : "";
     const groups = R.tab === "ctx" ? ctxGroups : TABS.find((x) => x.id === R.tab)?.groups || [];
     // a row that scrolls sideways (a phone) stays where it was when its tab is drawn again, and the tab opened stays in sight
     const wasTab = host.dataset.open, keepBody = host.querySelector(".tr-rbody")?.scrollLeft || 0, keepTabs = host.querySelector(".tr-rtabs")?.scrollLeft || 0;
