@@ -22,7 +22,7 @@ const TRACER = ["actions", "appear", "calage", "descr", "dialogs", "draw", "edit
   "vmap/geom", "vmap/georef", "vmap/map", "vmap/ocad", "vmap/ocadwrite", "vmap/oom", "vmap/oomwrite", "vmap/symdefs", "vmap/sympath", "vmap/target", "coursefiles", "ocnfile", "context", "lang",
   // the routes, the elevation model, the backgrounds' panel, the descriptions read from the map, the presets, the QR codes (2026-11-16)
   "analyzer", "routedraw", "relief", "backdrop", "autodesc", "canvases", "qr"].map((m) => new URL(`./${m}.js`, import.meta.url).href)   // (beside this module: a deploy's copy of the code has its own folder)
-  .concat(["onlinemaps", "waitbar", "mapper/ozfile", "mapper/ozmap2", "mapper/doc", "mapper/geom", "mapper/ocadout", "mapper/lang", "tracer/vmap/inks", "trace/routeplan", "trace/routechoice", "trace/routeworker", "trace/vectorroutes", "trace/terrain", "trace/contours"].map((m) => new URL(`../${m}.js`, import.meta.url).href));
+  .concat(["onlinemaps", "waitbar", "mapper/ozfile", "mapper/ozmap2", "mapper/doc", "mapper/geom", "mapper/ocadout", "mapper/lang", "tracer/vmap/inks", "trace/routeplan", "trace/routechoice", "trace/routeworker", "trace/reliefworker", "trace/vectorroutes", "trace/terrain", "trace/contours"].map((m) => new URL(`../${m}.js`, import.meta.url).href));
 const LIBS = [PDFLIB, FFLATE, FONTKIT, PDFJS, PDFJS_WORKER, PROJ4,
   `${FONT_PKG.Roboto}/files/roboto-latin-400-normal.woff`, `${FONT_PKG.Roboto}/files/roboto-latin-700-normal.woff`,
   `${FONT_PKG["Roboto Condensed"]}/files/roboto-condensed-latin-400-normal.woff`, `${FONT_PKG["Roboto Condensed"]}/files/roboto-condensed-latin-700-normal.woff`,

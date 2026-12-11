@@ -327,8 +327,9 @@ export function build(X) {
         ${slide("Coach · trial", "Computed routes", html`
           <p>In both GPS analyses, Ozimut suggests, for each leg, the fastest routes on the map, with their length, climb and
             an estimated time — and measures each runner's own route on the same model. In ${P("#/analyse-solo", "Solo analysis")}, every leg is
-            computed and the "Routes" tab, left of the map, lists them leg by leg (the settings are in the "Route computing" tab, on the right); in “${P("#/analyse-club", "Compare with the other runners")}”, the leg shown, with the list of runners.
-            It is a prototype: the routes follow the map as Ozimut reads it, and that reading can be wrong. The computing starts by itself; it is stopped in
+            computed and the "Routes" tab, left of the map, lists them leg by leg (the settings are in the "Route computing" tab, on the right); in “${P("#/analyse-club", "Compare with the other runners")}”, likewise, with the list of runners.
+            It is a prototype: the routes follow the map as Ozimut reads it, and that reading can be wrong. The computing starts by itself, in the background, as soon as
+            the analysis opens (during the calibration in Solo analysis), the leg shown first, so it is usually ready when the tab is opened; it is stopped in
             the "Route computing" tab, and the organiser of an analysis can switch it off for their event.</p>`)}
         ${slide("Coach · trial", "1. Reading the map by its colours", html`
           <p>The map is an image: Ozimut knows only its colours. Each pixel is classed: white (runnable forest), yellow (open land, lighter or

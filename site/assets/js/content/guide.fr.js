@@ -337,8 +337,9 @@ export function build(X) {
           <p>Dans les deux analyses GPS, Ozimut propose, pour chaque inter-poste, les itinéraires les plus rapides
             sur la carte, avec leur longueur, leur dénivelé et un temps estimé — et mesure sur le même modèle l'itinéraire que chaque coureur a pris.
             Dans l'${P("#/analyse-solo", "Analyse solo")}, tous les inter-postes sont calculés et l'onglet « Itinéraires », à gauche de la carte, les reprend poste par poste (les réglages sont dans l'onglet « Calcul de route », à droite) ; dans
-            « ${P("#/analyse-club", "Comparer avec les autres coureurs")} », l'inter-poste affiché, avec la liste des coureurs. C'est un prototype : les itinéraires suivent
-            la carte telle qu'Ozimut la lit, et cette lecture peut se tromper. Le calcul se lance de lui-même ; on l'arrête dans l'onglet « Calcul », et l'organisateur
+            « ${P("#/analyse-club", "Comparer avec les autres coureurs")} », de même, avec la liste des coureurs. C'est un prototype : les itinéraires suivent
+            la carte telle qu'Ozimut la lit, et cette lecture peut se tromper. Le calcul se lance de lui-même, en arrière-plan, dès l'ouverture de l'analyse (pendant le
+            calage dans l'Analyse solo), l'inter-poste affiché d'abord, si bien qu'il est le plus souvent prêt quand on ouvre l'onglet ; on l'arrête dans l'onglet « Calcul », et l'organisateur
             d'une analyse peut le fermer pour son événement.</p>`)}
         ${slide("Coach · essai", "1. Lire la carte d'après ses couleurs", html`
           <p>La carte est une image : Ozimut ne connaît que ses couleurs. Chaque point est classé : le blanc (forêt où l'on court bien), le jaune

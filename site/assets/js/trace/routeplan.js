@@ -399,9 +399,27 @@ export async function reliefGrid(image, grid, toM, s) {
   const W = image.width, H = image.height, o = toM(0, 0), e = toM(W, 0), mPerPx = Math.hypot(e[0] - o[0], e[1] - o[1]) / W;
   let step = 2, nx, ny;
   do { nx = Math.ceil((W * mPerPx) / step) + 1; ny = Math.ceil((H * mPerPx) / step) + 1; step *= 1.2; } while (nx * ny > 4e6);
-  let r = null;
-  try { r = refineGrid(image, grid, W, H, mPerPx, { interval: s.map === "sprint" ? 2.5 : 5, size: { nx, ny } }); } catch (err) { console.error(err); }
-  return r ? { grid: r, pieces: r.contours.pieces } : { grid, pieces: 0 };
+  const opts = { interval: s.map === "sprint" ? 2.5 : 5, size: { nx, ny } };
+  let r;
+  try { r = await refineOffThread(image, grid, W, H, mPerPx, opts); } catch (err) { console.warn(err); r = undefined; }
+  if (r === undefined) { try { r = refineGrid(image, grid, W, H, mPerPx, opts); } catch (err) { console.error(err); r = null; } }
+  return r ? { grid: { ...grid, ...r }, pieces: r.contours.pieces } : { grid, pieces: 0 };
+}
+/** refineGrid in trace/reliefworker.js, on an ImageBitmap of the image (the page keeps responding meanwhile); undefined when
+ *  this browser cannot (no OffscreenCanvas in workers): the page's thread then reads it. */
+async function refineOffThread(image, grid, W, H, mPerPx, opts) {
+  if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined" || typeof createImageBitmap === "undefined") return undefined;
+  const bitmap = await createImageBitmap(image);
+  const w = new Worker(new URL("./reliefworker.js", import.meta.url), { type: "module" });
+  try {
+    const res = await new Promise((ok, ko) => {
+      w.onmessage = (e) => ok(e.data);
+      w.onerror = (e) => { e.preventDefault?.(); ko(new Error(e.message || "relief worker")); };
+      w.postMessage({ bitmap, grid: { z: grid.z, nx: grid.nx, ny: grid.ny, step: grid.step, source: grid.source }, W, H, mPerPx, opts }, [bitmap]);
+    });
+    if (res.error) throw new Error(res.error);
+    return res.r;
+  } finally { w.terminate(); }
 }
 /** The relief's words for the status: the model's credit, and what the map's contours added. */
 export const reliefNote = (credit, pieces) => (pieces > 0 ? t("rc.st.contours", { r: credit, n: pieces }) : pieces === 0 ? `${credit} · ${t("rc.st.contours.none")}` : credit);

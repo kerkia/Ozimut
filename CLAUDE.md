@@ -4939,6 +4939,22 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   scan 1: calibration 8 s after the files, first route 5 s after the click, the 25 legs in 12 s. **Tried and dropped**:
   reading only the course's part of the image (15 % faster, but the reading's statistics — paper, olive, north lines — change
   and the gate moved both ways).
+  **Started in the background** (owner, 2026-12-11: « as little computation as possible left when the user gets to that
+  functionality »): the contours' refinement of the relief (`routeplan.reliefGrid`) runs in `trace/reliefworker.js` on an
+  ImageBitmap of the map (`contours.readContours` takes an OffscreenCanvas there; the page's thread only without
+  OffscreenCanvas), so nothing of the routes' work freezes the page — 79 ms at worst measured, where the reading took the page's
+  thread for seconds. **Solo**: the warm-up (`rcWarm` → `rcWarmLegs`) goes on after the reading and the heights to lay the relief
+  (`rcRelief`, one promise per planner and relief settings, which « Voir la course » awaits instead of laying it again), send
+  the settings and the controls (`rcControls`, shared with `rcRun`) and ask every leg's routes, kept by the planner's cache;
+  a newer calibration stops it (`rcs.warm`). « Voir la course » then lays the runner's route on each leg and, when the fitted
+  speeds change a cost, searches again: on the invented test run (`_trtest/carte.kmz` + `trace.gpx`, 9 legs, IGN relief and
+  contours) 18.2 s after the click before, 4.7 s now once the warm-up had finished. **The map analysis**: `rcmLeg` starts by
+  itself 2.5 s after the opening (`rcmEarly`, beside the heights' preload) when the routes are on — the map read, the relief,
+  the group's calibration, every leg —, and is one pass (`rcm.pass`) that a leg opened does not stop: the loop takes the leg
+  shown next, then the others (before, a leg opened restarted the work with that leg alone, and nothing started until
+  « Itinéraires » opened); `rcmLeg(true)` (a setting changed, a file in « Calcul », switched on) starts it again. Its second
+  search with the group's speeds now also runs only when they change a cost on the map (`rcmSettings`, as Solo's). On « Test
+  UI club » the 5 legs were listed before the tab was opened.
   **The reading completed for scans, the same night** (owner: « this is part of the map reading, which clearly is not complete
   since this symbol is not read … the solutions almost always relate to improving the map reading generically »). What a sharp
   image shows (`sharp`: a sprint map where an impassable line is 4 px wide or more) was read with the photos' rules, and some

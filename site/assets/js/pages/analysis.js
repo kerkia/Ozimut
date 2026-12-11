@@ -2800,7 +2800,7 @@ export async function render(main, { query = {}, route } = {}) {
     if (!rcs.plan || rcs.planFor !== sig || rcs.planMap !== map) {
       rcs.plan?.destroy();
       rcs.plan = RC.planner(map, (x, y) => toM(fit, x, y), vr, { map: rcs.s.map, onProgress: (f) => { if (calibrated && rcs.token === rcs.reader) rcReading(f); } });
-      rcs.planFor = sig; rcs.planMap = map; rcs.dem = null; rcs.pic = null; rcs.demP = null;
+      rcs.planFor = sig; rcs.planMap = map; rcs.dem = null; rcs.pic = null; rcs.demP = null; rcs.reliefP = null; rcs.wFacts = null;
     }
     rcs.reader = my;
     return rcs.plan;
@@ -2811,17 +2811,61 @@ export async function render(main, { query = {}, route } = {}) {
     rcs.demP.catch(() => {});
     return rcs.demP;
   }
+  /** The relief laid into the planner once (the model's heights, refined by the map's contours as the settings ask): shared by
+   *  the warm-up and « Voir la course », each change of planner or of relief asks it again; { source, pieces } ("none": flat). */
+  function rcRelief(my) {
+    const key = `${rcs.s.relief}|${rcs.s.map}`, plan = rcs.plan;
+    if (rcs.reliefP && rcs.reliefFor === key && rcs.reliefPlan === plan) return rcs.reliefP;
+    rcs.reliefFor = key; rcs.reliefPlan = plan;
+    rcs.reliefP = (async () => {
+      try {
+        const g = await rcHeights(my);
+        if (plan === rcs.plan && rcs.s.relief !== "dem" && my === rcs.token && rcs.info) rcStatus(t("rc.st.contoursReading"));
+        const r = await RC.reliefGrid(map, g, (x, y) => toM(fit, x, y), rcs.s);
+        if (plan !== rcs.plan) return { source: "none", pieces: null };
+        await plan.dem(r.grid);
+        return { source: g.source, pieces: r.pieces };
+      } catch (e) { console.warn(e); return { source: "none", pieces: null }; }
+    })();
+    return rcs.reliefP;
+  }
+  /** The course's controls as the routes take them (map px), and its circles' radius when they were read: the course's own lines
+   *  are then no walls or paths (a photo's dark purple). */
+  function rcControls() {
+    const ringR = orgaMode ? files.orga?.r || 0 : (course?.controls || []).length >= 3 ? circleR() : 0;
+    return [targets.filter((g) => g.pos && !g.missed).map((g) => g.pos), ringR];
+  }
   /** The reading started as soon as a calibration stands, while the runner looks at it (owner, 2026-11-22: « too slow »): by
    *  « Voir la course » the map is read, or well on its way. A second and a half after the last change, so that controls being
-   *  placed by hand do not start it again at each click. */
+   *  placed by hand do not start it again at each click. Then (owner, 2026-12-11: « as little computation as possible left »)
+   *  the relief and every leg's routes too, kept by the planner: « Voir la course » then only lays the runner's route on them. */
   let warmT = 0;
   function rcWarm() {
     clearTimeout(warmT);
+    rcs.warm = (rcs.warm || 0) + 1;                          // a warm-up under way stops: the calibration changed
     if (!rcs.on || calibrated || !fit || offset == null || !map) return;
     warmT = setTimeout(() => {
       if (!rcs.on || calibrated || !fit || offset == null || !map || drawing) return;
-      try { rcPlanner(rcs.token).ready.catch(() => {}); rcHeights(rcs.token); } catch (e) { console.warn(e); }
+      try { rcPlanner(rcs.token).ready.catch(() => {}); rcHeights(rcs.token); rcWarmLegs(); } catch (e) { console.warn(e); }
     }, 1500);
+  }
+  async function rcWarmLegs() {
+    const my = rcs.warm, plan = rcs.plan, live = () => my === rcs.warm && plan === rcs.plan && !calibrated && rcs.on;
+    try {
+      await plan.ready;
+      if (!live()) return;
+      await rcRelief(rcs.token);
+      if (!live()) return;
+      const f = await plan.settings(rcs.s);
+      if (f) rcs.wFacts = { plan, f };                       // the map read again for these settings: its facts for « Voir la course »
+      if (!live()) return;
+      await plan.controls(...rcControls());
+      for (let i = 0; i + 1 < targets.length; i++) {
+        if (!live()) return;
+        const a = targets[i]?.pos, b = targets[i + 1]?.pos;
+        if (a && b && !targets[i].missed && !targets[i + 1].missed) await plan.leg(a, b);
+      }
+    } catch (e) { console.warn(e); }
   }
   async function rcStart() {
     if (!rcs.on || !calibrated || !fit || !map) return;
@@ -2832,21 +2876,15 @@ export async function render(main, { query = {}, route } = {}) {
     rcStatus(t("rc.st.reading"), 0);
     try {
       rcs.info = null;
-      const hp = rcs.dem ? null : rcHeights(my);
-      rcFacts(await rcs.plan.ready);
+      if (!rcs.dem) rcHeights(my);
+      const f0 = await rcs.plan.ready;
+      rcFacts(rcs.wFacts?.plan === rcs.plan ? rcs.wFacts.f : f0);
       if (my !== rcs.token) return;
       if (!rcs.dem) {
         rcStatus(t("rc.st.relief"), 0);
-        try {
-          const g = await hp;
-          if (my !== rcs.token) return;
-          if (rcs.s.relief !== "dem") rcStatus(t("rc.st.contoursReading"));
-          const r = await RC.reliefGrid(map, g, (x, y) => toM(fit, x, y), rcs.s);
-          if (my !== rcs.token) return;
-          await rcs.plan.dem(r.grid); rcs.dem = g.source; rcs.pieces = r.pieces;
-        }
-        catch (e) { console.warn(e); rcs.dem = "none"; }
+        const r = await rcRelief(my);
         if (my !== rcs.token) return;
+        rcs.dem = r.source; rcs.pieces = r.pieces;
       }
       if (rcs.picOn) rcPicture();
       await rcRun();
@@ -2861,9 +2899,7 @@ export async function render(main, { query = {}, route } = {}) {
       const facts = await rcs.plan.settings(rcs.s, (f) => { if (my === rcs.token) rcReading(f); });
       if (my !== rcs.token) return;
       if (facts) { rcFacts(facts); if (rcs.picOn) rcPicture(); }
-      // with the circles' radius when they were read: the course's own lines are then no walls or paths (a photo's dark purple)
-      const ringR = orgaMode ? files.orga?.r || 0 : (course?.controls || []).length >= 3 ? circleR() : 0;
-      await rcs.plan.controls(targets.filter((g) => g.pos && !g.missed).map((g) => g.pos), ringR);
+      await rcs.plan.controls(...rcControls());
       if (my !== rcs.token) return;
       if (rcs.picOn) rcPicture();
       const n = targets.length - 1, now = Math.max(0, legAt(tNow));

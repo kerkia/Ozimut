@@ -84,7 +84,8 @@ function label(m, w, h, minPx, minExtent = 0) {
 export function readContours(image, mPerMapPx, { maxSide = 2600 } = {}) {
   const k = Math.min(1, maxSide / Math.max(image.width, image.height));
   const w = Math.max(1, Math.round(image.width * k)), h = Math.max(1, Math.round(image.height * k));
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  // (in a worker too: trace/reliefworker.js — the routes' relief read off the page's thread, 2026-12-11)
+  const c = typeof document === "undefined" ? new OffscreenCanvas(w, h) : Object.assign(document.createElement("canvas"), { width: w, height: h });
   const g = c.getContext("2d", { willReadFrequently: true });
   g.imageSmoothingQuality = "high";
   g.drawImage(image, 0, 0, w, h);

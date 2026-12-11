@@ -3297,13 +3297,13 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
         // the map read again, from the symbols (or the image's colours)
         rcm.token++; rcm.plan?.destroy(); rcm.plan = null; rcm.ready = null; rcm.pic = null; rcm.routes = []; rcm.mine = []; rcm.auto = [];
         rcmPanel(); mv.draw();
-        if (rcm.on) rcmLeg();
+        if (rcm.on) rcmLeg(true);
         return;
       }
       if (what === "on" || what === "off") {
         rcm.on = what === "on";
         try { localStorage.setItem("ocn.rc.on", rcm.on ? "1" : "0"); } catch (e) { /* this visit */ }
-        if (rcm.on) rcmLeg(); else { rcm.token++; mv.draw(); rcmList(); }
+        if (rcm.on) rcmLeg(true); else { rcm.token++; mv.draw(); rcmList(); }
       } else if (what === "picture-on") { rcm.picOn = true; rcmPicture(); }
       else if (what === "picture-off") { rcm.picOn = false; rcm.pic = null; mv.draw(); }
       else if (what === "decision-on" || what === "decision-off") {
@@ -3311,7 +3311,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
         if (rcm.decOn && !leg && !runLeg()) rcmStatus(t("rc.decision.pickLeg"));     // a leg's map: nothing to draw on the whole course yet
       }
       else if (what === "pace") { rcmList(); mv.draw(); }
-      else { if (what === "reset") rcmPanel(); rcm.routes = []; rcm.mine = []; rcm.auto = []; rcmLeg(); }
+      else { if (what === "reset") rcmPanel(); rcm.routes = []; rcm.mine = []; rcm.auto = []; rcmLeg(true); }
     });
     rcmList();
   }
@@ -3397,13 +3397,25 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
     })();
     return rcm.calibP;
   }
-  /** The settings the routes are searched with: the group's calibration applied when it holds. */
-  const rcmSettings = () => (rcm.s.calib && rcm.calib?.ok ? RC.calibrated(rcm.s, rcm.calib) : rcm.s);
-  /** The leg shown: its routes, and each runner's measured (their median pace when none is typed); the whole course shown, every
-   *  leg in turn, listed as they come (owner, 2026-11-04: « I would expect to see the route choices calculated below »). */
-  async function rcmLeg() {
+  /** The settings the routes are searched with: the group's calibration applied when it holds and changes a cost on this map —
+   *  path speeds where the reading found paths, the climb where there is relief, a crossing's time on a vector map (as « Analyse
+   *  solo »'s; 2026-12-11: else every leg was searched twice for the same routes). */
+  function rcmSettings() {
+    if (!rcm.s.calib || !rcm.calib?.ok) return rcm.s;
+    const s2 = RC.calibrated(rcm.s, rcm.calib), paths = (rcm.info?.paths || []).slice(1).some(Boolean), flat = !rcm.dem || rcm.dem === "none";
+    const changes = (paths && ["track", "path", "small"].some((k) => s2.speeds[k] !== rcm.s.speeds[k])) || (!flat && s2.climb !== rcm.s.climb)
+      || (!!rcm.info?.vector && s2.cross !== rcm.s.cross);
+    return changes ? s2 : rcm.s;
+  }
+  /** Every leg's routes, and each runner's measured on them (their median pace when none is typed), listed as they come (owner,
+   *  2026-11-04: « I would expect to see the route choices calculated below »): the leg shown first, the others after it. One
+   *  pass, started in the background soon after the opening (owner, 2026-12-11: « as little computation as possible left when
+   *  the user gets to it »); a leg opened meanwhile does not stop it, it is computed next. fresh: start again (settings changed). */
+  async function rcmLeg(fresh = false) {
     if (!rcm.on) return;
+    if (!fresh && rcm.pass && rcm.pass === rcm.token) { rcmList(); mv.draw(); return; }
     const my = ++rcm.token;
+    rcm.pass = my;
     try {
       await rcmPlan();
       await rcmDem();
@@ -3419,14 +3431,15 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
       await rcm.plan.settings(rcmSettings());
       if (my !== rcm.token) return;
       const t0 = performance.now();
-      const todo = leg ? [leg] : Array.from({ length: legsN }, (_, i) => i + 1);
-      for (const [i, j] of todo.entries()) {
+      for (;;) {
         if (my !== rcm.token) return;
-        if (rcm.routes[j] === undefined || !rcm.mine[j]) {
-          rcmStatus(leg ? t("rc.st.computing") : t("rc.st.legsOf", { k: i + 1, n: todo.length }), leg ? 0.5 : i / todo.length);
-          if (!(await rcmOne(j, my))) return;
-        }
-        if (!leg) rcmList();
+        const todo = Array.from({ length: legsN }, (_, i) => i + 1).filter((j) => rcm.routes[j] === undefined || !rcm.mine[j]);
+        if (!todo.length) break;
+        const j = leg && todo.includes(leg) ? leg : todo[0], done = legsN - todo.length;     // the leg shown now, whenever it was opened
+        rcmStatus(t("rc.st.legsOf", { k: done + 1, n: legsN }), done / legsN);
+        if (!(await rcmOne(j, my))) return;
+        rcmList();
+        if (j === leg || j === runLeg()) mv.draw();
       }
       rcmStatus(t("rc.st.leg", { s: fmt((performance.now() - t0) / 1000, 1), c: fmt(rcm.info.mpc, 1),
         r: rcm.dem && rcm.dem !== "none" ? RC.reliefNote(CREDIT[rcm.dem]?.text || rcm.dem, rcm.pieces) : t("rc.st.flat") }) + (rcm.info.vector ? ` · ${t("rc.st.symbols", { f: rcm.info.vector.name })}` : "")
@@ -3435,6 +3448,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
       if (rcm.picOn && !rcm.pic) rcmPicture();
       rcmList(); mv.draw();
     } catch (e) { console.error(e); if (my === rcm.token) rcmStatus(e?.updated ? e.message : t("rc.st.failed")); }
+    finally { if (rcm.pass === my) rcm.pass = 0; }
   }
   /** The routes switched on (as « Calcul »'s box does), and computed. */
   function rcmTurnOn() {
@@ -3728,8 +3742,11 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   // the heights loaded in the background a moment after the opening (owner, 2026-11-07): altitude, slope and slope-corrected pace
   // then colour at once, and the 3D view and the computed routes find them ready (IGN's the first time, then this browser's copy)
   const preload = setTimeout(() => { if (box.isConnected) needHeights(true); }, 1500);
+  // the computed routes too, a moment later (owner, 2026-12-11): the map read, the relief, the group's calibration and every leg
+  // in the background (the worker's thread, and the contours' too), so that « Itinéraires » finds them done or nearly
+  const rcmEarly = setTimeout(() => { if (box.isConnected && rcm.on && !rcm.token) rcmLeg(); }, 2500);
   // ← → from leg to leg while one is open, the map shown (not « Analyse des temps »)
   // ← → also open the leg view from the whole course (owner, 2026-12-02): → the first leg, ← the last
   const offArrows = legArrows((dir) => { if (!legsN) return false; const j = leg ? Math.max(1, Math.min(legsN, leg + dir)) : dir > 0 ? 1 : legsN; if (j !== leg) setLeg(j); }, () => !!box.offsetParent);
-  return { pause() { stop(); }, destroy() { offArrows(); clearTimeout(preload); measure.destroy(); stop(); close3d(); video.close(); rcm.token++; rcm.plan?.destroy(); mv.destroy(); barFloat.destroy(); handleClear.destroy(); wholeRo.disconnect(); ownRo.disconnect(); stripRo.disconnect(); window.removeEventListener("resize", fit); } };
+  return { pause() { stop(); }, destroy() { offArrows(); clearTimeout(preload); clearTimeout(rcmEarly); measure.destroy(); stop(); close3d(); video.close(); rcm.token++; rcm.plan?.destroy(); mv.destroy(); barFloat.destroy(); handleClear.destroy(); wholeRo.disconnect(); ownRo.disconnect(); stripRo.disconnect(); window.removeEventListener("resize", fit); } };
 }
