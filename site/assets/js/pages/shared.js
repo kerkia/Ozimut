@@ -561,6 +561,9 @@ async function eventPage(main, kind, id, org = false, query = {}) {
   }
   const pickCourse = (n) => { if (n !== courseN && A.courses.some((x) => x.n === n)) { courseN = n; openViewer(); } };
   const openViewer = async () => {
+    // a replay opened again (a circuit chosen, a track sent, « Actualiser ») keeps its panels as they were: folded or not, the tab
+    // shown, the graph under the map (owner, 2026-12-11: the right panel opened by itself once a track was sent)
+    const keep = viewer?.layout?.();
     viewer?.destroy();
     viewer = null;
     const fb = $("#sh-fresh"); if (fb) fb.hidden = true;     // (the traces read again: the next check says what is still new)
@@ -571,7 +574,7 @@ async function eventPage(main, kind, id, org = false, query = {}) {
       return;
     }
     const init = initial; initial = {};                    // the address's state for the first circuit opened only
-    viewer = await replay($("#sh-viewer"), { A, id, course: c, race, init, fold: foldFirst, traces: data.traces.filter((x) => x.course === c.n), allTraces: data.traces, you: data.you, opened: data.opened || A.opened || null, reload: async (n) => {
+    viewer = await replay($("#sh-viewer"), { A, id, course: c, race, init, fold: foldFirst, keep, traces: data.traces.filter((x) => x.course === c.n), allTraces: data.traces, you: data.you, opened: data.opened || A.opened || null, reload: async (n) => {
       data = await api(`/${id}`, { key: keyOf(id) });
       if (n != null && n !== courseN && A.courses.some((x) => x.n === n)) { courseN = n; drawTabs(); }     // a track sent to its own circuit
       openViewer(); }, onCourse: pickCourse });
@@ -866,7 +869,8 @@ const coachNames = (coaches) => (coaches || []).filter((c) => c.names?.length).m
 /** The window sending a track: the circuits that may fit on their maps (circuitChooser), the trim offered, who will see the
  *  track (owner, 2026-12-01: everyone with the analysis, oneself and one's club's coaches, or oneself alone — since 2026-12-02
  *  shared to the analysis too, `only: "me"`, so that one sees it among the others; `who` the choice put forward: the card's, or
- *  the track's own when it is replaced), the consent (not for « me »: nobody else sees it).
+ *  the track's own when it is replaced). No consent box (owner, 2026-12-11): choosing who sees the track is the runner's
+ *  agreement, already given on the screen before.
  *  onSend(course, enc, visitors, only) sends it (a throw is shown); onClose() when it closes, sent or not. */
 function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later, visitors, who = "", coaches, onSend, onClose }) {
   // the organisers may want every track seen by all (owner, 2026-12-02: `openOnly`): « Tous » alone
@@ -897,7 +901,6 @@ function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later,
         ${radio("all", t("sh.who.all"))}
         ${openOnly ? "" : radio("coach", t("sh.who.coach"), names ? t("sh.who.coach.names", { names }) : t("sh.who.coach.none"), !names)}
         ${openOnly ? "" : radio("me", t("sh.who.self"))}${openOnly ? html`<p class="hint" style="margin:0">${t("sh.who.openOnly")}</p>` : ""}</fieldset>
-      <label class="an-opt" id="sh-send-consent-row"><input type="checkbox" id="sh-send-consent"> ${t("sh.trace.consent")}</label>
       ${A.visitors ? html`<label class="an-opt" id="sh-send-vis-row"><input type="checkbox" id="sh-send-vis" ${raw(visitors ? "checked" : "")}> ${t("sh.visitors.mine")}</label>` : ""}
       <p class="notice" id="sh-send-note" hidden></p>
       <div class="tr-dlg-btns"><button type="button" class="btn" data-close>${later}</button>
@@ -920,16 +923,13 @@ function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later,
   cc = circuitChooser($("#sh-send-cc", box), { id, via: A.via, track, fits, sure, pick, keepOf, onPick: (f) => { pick = f; trimBox(); span(); } });
   trimBox(); span();
   const go = $("#sh-send-go", box);
-  // « moi seul »: no consent asked (nobody else sees it); the visitors' box only for « tous »
+  // the visitors' box only for « tous »
   const state = () => {
     who = $("input[name=sh-who]:checked", box)?.value || "";
-    const self = who === "me";
-    $("#sh-send-consent-row", box).hidden = self;
     const v = $("#sh-send-vis-row", box); if (v) v.hidden = who !== "all";
-    go.disabled = !who || (!self && !$("#sh-send-consent", box).checked);
+    go.disabled = !who;
   };
   $$("input[name=sh-who]", box).forEach((i) => i.addEventListener("change", state));
-  $("#sh-send-consent", box).addEventListener("change", state);
   state();
   $("[data-close]", box).addEventListener("click", close);
   go.addEventListener("click", async () => {
@@ -2022,7 +2022,7 @@ export async function courseThumb(img, c, side = 480) {
 }
 
 // ---- the replay --------------------------------------------------------------------------------------------------
-async function replay(box, { A, id, course, race, init = {}, fold = false, traces, allTraces = [], you, opened = null, reload, onCourse = null }) {
+async function replay(box, { A, id, course, race, init = {}, fold = false, keep = null, traces, allTraces = [], you, opened = null, reload, onCourse = null }) {
   document.body.classList.add("an-theatre");
   // a score course (owner, 2026-11-02): its controls in any order — no legs, each runner's visits timed wherever they come
   const score = !!course.score, ctrls = course.controls, legsN = score ? 0 : ctrls.length - 1;
@@ -2051,9 +2051,9 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   let lw = px(lay.lw ?? prefs.lw, 200, 1400, 320), rw = px(lay.rw ?? prefs.rw, 200, 700, 270);
   // both panels unfolded at every opening, « Coureurs » and « Affichage » (owner, 2026-11-04: « Coureurs », where one adds one's
   // track, rather than « Inter-postes » chosen earlier that day); their widths stay remembered
-  // folded to their tabs at the page's opening (owner, 2026-12-02; `fold`)
-  const lp = { tab: "runners", collapsed: fold };
-  const rp = { tab: "display", collapsed: fold };
+  // folded to their tabs at the page's opening (owner, 2026-12-02; `fold`); as the replay before left them when opened again (`keep`)
+  const lp = { tab: keep?.ltab || "runners", collapsed: keep ? keep.lcol : fold };
+  const rp = { tab: keep?.rtab || "display", collapsed: keep ? keep.rcol : fold };
   // the course drawn over the map: by default only where the map does not show it already (owner, 2026-11-05) — a circuit printed
   // by the Tracer or the OCAD import, or whose controls were read on the map; the choice kept apart for each kind of map
   const printed = typeof course.printed === "boolean" ? course.printed : A.via === "tracer";
@@ -2067,7 +2067,7 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   // every shown runner's whole track at once, whatever the replay's time (owner, 2026-12-02: the bar's button after the leg's)
   let wholeOn = prefs.whole === true;
   let graph = GRAPHS.includes(prefs.graph) ? prefs.graph : "speed";
-  let showStrip = prefs.strip !== false && !drawers() && !fold;   // the runners' paces under the map (folded at the opening: a phone, and since 2026-12-02 every screen)
+  let showStrip = keep ? keep.strip : prefs.strip !== false && !drawers() && !fold;   // the runners' paces under the map (folded at the opening: a phone, and since 2026-12-02 every screen)
   let ex3d = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3].includes(prefs.ex3d) ? prefs.ex3d : 1.5;   // the 3D view's vertical exaggeration
   let exCtl = null;                                            // trace/ex3dbtn.js, the exaggeration on the 3D view itself
   // the picture exported (« Export »): the part of the map in view or all of it, PNG or JPEG, with a title and the runners' colours
@@ -3748,5 +3748,5 @@ async function replay(box, { A, id, course, race, init = {}, fold = false, trace
   // ← → from leg to leg while one is open, the map shown (not « Analyse des temps »)
   // ← → also open the leg view from the whole course (owner, 2026-12-02): → the first leg, ← the last
   const offArrows = legArrows((dir) => { if (!legsN) return false; const j = leg ? Math.max(1, Math.min(legsN, leg + dir)) : dir > 0 ? 1 : legsN; if (j !== leg) setLeg(j); }, () => !!box.offsetParent);
-  return { pause() { stop(); }, destroy() { offArrows(); clearTimeout(preload); clearTimeout(rcmEarly); measure.destroy(); stop(); close3d(); video.close(); rcm.token++; rcm.plan?.destroy(); mv.destroy(); barFloat.destroy(); handleClear.destroy(); wholeRo.disconnect(); ownRo.disconnect(); stripRo.disconnect(); window.removeEventListener("resize", fit); } };
+  return { pause() { stop(); }, layout: () => ({ lcol: lp.collapsed, rcol: rp.collapsed, ltab: lp.tab, rtab: rp.tab, strip: showStrip }), destroy() { offArrows(); clearTimeout(preload); clearTimeout(rcmEarly); measure.destroy(); stop(); close3d(); video.close(); rcm.token++; rcm.plan?.destroy(); mv.destroy(); barFloat.destroy(); handleClear.destroy(); wholeRo.disconnect(); ownRo.disconnect(); stripRo.disconnect(); window.removeEventListener("resize", fit); } };
 }

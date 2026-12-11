@@ -2806,7 +2806,6 @@ export default {
   "sh.trace.remove.confirm": "¿Retirar tu track de este análisis?",
   "sh.trace.offMap": "Este track no pasa por el mapa de este recorrido.",
   "sh.trace.confirm": "Tu track de {a} a {b} ({n} puntos): solo se enviarán las posiciones y las horas dentro de la zona del mapa, visibles para quien elijas abajo. Podrás retirarlo en cualquier momento.",
-  "sh.trace.consent": "Acepto que mi track se comparta así.",
   "sh.trace.send": "Enviar",
   "sh.leg": "Tramo",
   "sh.leg.all": "Todo el recorrido",

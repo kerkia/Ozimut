@@ -2130,7 +2130,7 @@ export default {
   "sh.note.hint": "Visible de tous ceux qui voient les traces de cette analyse, sous votre nom.",
   "sh.trace.offMap": "Cette trace ne passe pas sur la carte de ce circuit.",
   "sh.trace.confirm": "Votre trace de {a} à {b} ({n} points) : seules les positions et les heures sur la zone de la carte seront envoyées, visibles de qui vous choisissez ci-dessous. Vous pourrez la retirer à tout moment.",
-  "sh.trace.consent": "J'accepte que ma trace soit partagée ainsi.", "sh.trace.send": "Envoyer",
+  "sh.trace.send": "Envoyer",
   "sh.leg": "Inter-poste", "sh.leg.all": "Tout le parcours", "sh.leg.prev": "Inter-poste précédent", "sh.leg.next": "Inter-poste suivant",
   "sh.mode": "Départ", "sh.mode.clock": "Heure réelle", "sh.mode.mass": "Départ en masse", "sh.mode.from": "Départ en masse depuis le poste", "sh.mode.wait": "Attente aux postes",
   "sh.mode.clock.hint": "Chacun court à son heure réelle : les départs sont échelonnés comme le jour de la course.",

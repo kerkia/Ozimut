@@ -2806,7 +2806,6 @@ export default {
   "sh.trace.remove.confirm": "Deinen Track aus dieser Analyse entfernen?",
   "sh.trace.offMap": "Dieser Track verläuft nicht über die Karte dieser Bahn.",
   "sh.trace.confirm": "Dein Track von {a} bis {b} ({n} Punkte): Nur die Positionen und Uhrzeiten im Kartenbereich werden gesendet, sichtbar für die, die du unten auswählst. Du kannst ihn jederzeit entfernen.",
-  "sh.trace.consent": "Ich bin einverstanden, dass mein Track so geteilt wird.",
   "sh.trace.send": "Senden",
   "sh.leg": "Teilstrecke",
   "sh.leg.all": "Ganze Bahn",

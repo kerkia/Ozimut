@@ -2730,7 +2730,6 @@ export default {
   "sh.trace.remove.confirm": "Remove your track from this analysis?",
   "sh.trace.offMap": "This track doesn't cross this course's map.",
   "sh.trace.confirm": "Your track from {a} to {b} ({n} points): only the positions and times within the map's area will be sent, visible to whom you choose below. You can remove it at any time.",
-  "sh.trace.consent": "I agree to my track being shared in this way.",
   "sh.trace.send": "Send",
   "sh.leg": "Leg",
   "sh.leg.all": "Whole course",

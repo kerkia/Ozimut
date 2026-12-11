@@ -32,12 +32,20 @@ function screenFull(on) {
   } else if (!on && ours && d.fullscreenElement) { ours = false; navigator.keyboard?.unlock?.(); d.exitFullscreen().catch(() => {}); }
   else if (!on) ours = false;
 }
+/* A file picker ends the browser's full screen (Chrome does, for its own safety): that is no wish to leave it (owner, 2026-12-11: a
+   track chosen in the map analysis left full window). Full window then stays, and the browser's full screen is asked again at the
+   next press in the page (it needs a gesture: « Envoyer » in the window that follows is one). */
+let pickedAt = 0, regain = false;
+document.addEventListener("click", (e) => { if (e.target?.matches?.('input[type="file"]')) pickedAt = Date.now(); }, true);
+document.addEventListener("pointerdown", () => { if (regain && isFull() && !document.fullscreenElement) { regain = false; screenFull(true); } }, true);
 document.addEventListener("fullscreenchange", () => {
   if (document.fullscreenElement || !ours) return;
   ours = false; navigator.keyboard?.unlock?.();
+  if (Date.now() - pickedAt < 3000) { regain = isFull(); return; }
   if (isFull()) setFull(false);
 });
 export function setFull(on) {
+  regain = false;
   screenFull(!!on);
   document.body.classList.toggle(CLS, !!on);
   label();
