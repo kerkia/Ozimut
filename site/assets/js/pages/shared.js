@@ -870,13 +870,15 @@ const coachNames = (coaches) => (coaches || []).filter((c) => c.names?.length).m
  *  track (owner, 2026-12-01: everyone with the analysis, oneself and one's club's coaches, or oneself alone — since 2026-12-02
  *  shared to the analysis too, `only: "me"`, so that one sees it among the others; `who` the choice put forward: the card's, or
  *  the track's own when it is replaced). No consent box (owner, 2026-12-11): choosing who sees the track is the runner's
- *  agreement, already given on the screen before.
+ *  agreement; and the choice is asked here only when nothing chose it before (owner, the same day: Coach › Analyses' card asks it
+ *  before the track is dropped, a track replaced keeps its own — changed in « Coureurs » › « Ma trace est visible de »).
  *  onSend(course, enc, visitors, only) sends it (a throw is shown); onClose() when it closes, sent or not. */
 function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later, visitors, who = "", coaches, onSend, onClose }) {
   // the organisers may want every track seen by all (owner, 2026-12-02: `openOnly`): « Tous » alone
   const names = coachNames(coaches), openOnly = !!(A.opts || {}).openOnly;
   if (openOnly) who = "all";
   if (who === "coach" && !names) who = "";
+  const ask = !who && !openOnly;                           // the choice not made before: asked here
   const radio = (v, label, extra = "", off = false) => html`<label class="an-opt sh-who-opt"><input type="radio" name="sh-who" value="${v}" ${raw(who === v ? "checked" : "")} ${raw(off ? "disabled" : "")}>
     <span><b>${label}</b>${extra ? html` <span class="muted">— ${extra}</span>` : ""}</span></label>`;
   const box = document.createElement("div");
@@ -897,10 +899,10 @@ function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later,
       <div id="sh-send-cc"></div>
       <div id="sh-send-trim"></div>
       <p class="muted" id="sh-send-span"></p>
-      <fieldset class="sh-who"><legend>${t("sh.who.title")}</legend>
+      ${ask ? html`<fieldset class="sh-who"><legend>${t("sh.who.title")}</legend>
         ${radio("all", t("sh.who.all"))}
-        ${openOnly ? "" : radio("coach", t("sh.who.coach"), names ? t("sh.who.coach.names", { names }) : t("sh.who.coach.none"), !names)}
-        ${openOnly ? "" : radio("me", t("sh.who.self"))}${openOnly ? html`<p class="hint" style="margin:0">${t("sh.who.openOnly")}</p>` : ""}</fieldset>
+        ${radio("coach", t("sh.who.coach"), names ? t("sh.who.coach.names", { names }) : t("sh.who.coach.none"), !names)}
+        ${radio("me", t("sh.who.self"))}</fieldset>` : openOnly ? html`<p class="hint">${t("sh.who.openOnly")}</p>` : ""}
       ${A.visitors ? html`<label class="an-opt" id="sh-send-vis-row"><input type="checkbox" id="sh-send-vis" ${raw(visitors ? "checked" : "")}> ${t("sh.visitors.mine")}</label>` : ""}
       <p class="notice" id="sh-send-note" hidden></p>
       <div class="tr-dlg-btns"><button type="button" class="btn" data-close>${later}</button>
@@ -909,7 +911,7 @@ function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later,
   document.addEventListener("keydown", onKey, true);
   const span = () => {
     const enc = encOf(pick), t1 = enc.t0 + enc.dt.reduce((sum, v) => sum + v, 0);
-    $("#sh-send-span", box).textContent = t("sh.trace.confirm", { a: hms(enc.t0), b: hms(t1), n: enc.dt.length });
+    $("#sh-send-span", box).textContent = t(ask ? "sh.trace.confirm" : "sh.trace.confirm.sent", { a: hms(enc.t0), b: hms(t1), n: enc.dt.length });
   };
   // the trim offered on the circuit chosen: each end apart, ticked (the runner accepts or not), said with the time removed
   const trimBox = () => {
@@ -925,7 +927,7 @@ function sendDialog({ A, id, track, file, fits, sure, pick, title, intro, later,
   const go = $("#sh-send-go", box);
   // the visitors' box only for « tous »
   const state = () => {
-    who = $("input[name=sh-who]:checked", box)?.value || "";
+    if (ask) who = $("input[name=sh-who]:checked", box)?.value || "";
     const v = $("#sh-send-vis-row", box); if (v) v.hidden = who !== "all";
     go.disabled = !who;
   };

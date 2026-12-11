@@ -3723,7 +3723,8 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   « Visible de : » as radio buttons in a panel joined under that button (`ma-who`, the last choice kept in `localStorage
   ocn.ma.who`); the card no longer repeats the event's name, day, place and counts (the table's row says them): Tous | Moi et les entraîneurs de mon club (`ajout=1&qui=coach`) | Seulement moi (`qui=me`); the send window (`shared.js sendDialog`, first-visit offer and « Ajouter / Remplacer ma trace ») asks
   « Qui peut voir ma trace GPS ? » with the same three — the coaches named, the option greyed when the club has none; « Seulement moi »
-  sends `only: "me"`; **no consent box in that window since 2026-12-11** (owner: choosing who sees the track is the agreement); a
+  sends `only: "me"`; **no consent box in that window since 2026-12-11** (owner: choosing who sees the track is the agreement), and its « Qui peut
+  voir » only when nothing chose it before (the card's choice, a replaced track's own: no radios then, `ask`); a
   replay opened again — a track sent, a circuit chosen, « Actualiser » — keeps its panels folded or open as they were (`replay`'s
   `keep`), and a file picker ending the browser's full screen no longer leaves full window (`fullwin.js`: asked again at the next press);
   nothing chosen beforehand unless the card or the track replaced says it —, the runner's own box changes it afterwards (« Ma trace
