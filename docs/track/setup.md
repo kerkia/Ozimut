@@ -60,7 +60,8 @@ in phase 2.
    (a zip). Inside: `debug/app-debug.apk` (the `release` one is unsigned and does not install).
 2. Copy `app-debug.apk` to the first phone (USB, an e-mail to yourself, a cloud drive) and open it. Android asks to allow
    installing apps from that source: allow it for that one app (Files, Gmail…). Do the same on the second phone.
-   - **Each CI run signs its debug APK with a new key**: to install a newer build, uninstall the old one first.
+   - **Each CI run signs its debug APK with a new key**: to install a newer build, uninstall the old one first (it loses
+     the app's runs and follows). Phase 3 gives the `release` APK a key of its own; the debug APK keeps a new key a run.
    - An app named « Ozimut » installed before 2026-11-23 with the package `com.ozimut.app` but tracking inside is the old
      build of the tracker: uninstall it.
 3. Open Folloz on both: it asks a first name. No account, no sign-in.
@@ -228,8 +229,11 @@ safe.
    | `ANDROID_KEY_PASSWORD` | the same password (keytool uses one for both unless you gave two) |
 
 5. Run « android » (Folloz) and « app-android » (Ozimut) again: the runs now also keep **`folloz-aab`** (the phone's and the
-   watch's bundles) and **`ozimut-app-aab`** — what Google Play takes. From now on every build is signed with this key, so
-   **a newer APK installs over an older one** (uninstall the old debug build once).
+   watch's bundles) and **`ozimut-app-aab`** — what Google Play takes. From now on the **release** APKs are signed with
+   this key (`release/app-release.apk` in `folloz-android-apks` and `ozimut-app-apk`, `release/wear-release.apk` in
+   `folloz-wearos-apks`): install those, and **a newer one installs over an older one** (uninstall the old debug build
+   once). The **debug** APKs are still signed with a new key by every run. A release build is minified (R8): if it fails
+   where the debug build did not, report it — it is a bug in the code, not in your setup.
 6. Note the key's fingerprint (for phase 4.6):
 
    ```powershell
