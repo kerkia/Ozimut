@@ -20,7 +20,8 @@ from . import lambert93
 # it asks for retries with a growing wait —; kumi's answered 200 with an HTML error page; private.coffee and OpenStreetMap
 # France's refuse automated use, so they are not asked from here — the browser's Cartographier, run by a person, still uses
 # private.coffee)
-OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
+OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter")   # VK's, last (2026-12-12: the others refused or down)
 # OVERPASS_URLS (comma-separated) replaces the list: one's own instance, or a PC whose address overpass-api.de refuses
 if os.environ.get("OVERPASS_URLS"):
     OVERPASS = tuple(u.strip() for u in os.environ["OVERPASS_URLS"].split(",") if u.strip())

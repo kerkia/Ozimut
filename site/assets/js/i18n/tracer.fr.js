@@ -1017,7 +1017,7 @@ export default {
   "trc.ed.toolExchange": "Échange de carte",
   "trc.ed.helpExchange": "Cliquer un poste du circuit pour y échanger la carte, ou ailleurs pour un échange au bout d'un trajet balisé",
   "trc.ed.toolBend": "Coude",
-  "trc.ed.helpBend": "Cliquer un interposte pour y ajouter un coude ; cliquer un coude pour le retirer",
+  "trc.ed.helpBend": "Cliquer ou faire glisser un interposte pour y ajouter un coude ; glisser un coude pour le déplacer, le cliquer pour le retirer",
   "trc.ed.toolGap": "Coupure",
   "trc.ed.helpGap": "Glisser le long d'un interposte ou d'un cercle pour le couper ; cliquer une coupure pour la refermer",
   "trc.ed.toolRoute": "Itinéraire",

@@ -16,10 +16,12 @@ const clone = (o) => (o == null ? o : JSON.parse(JSON.stringify(o, (k, v) => (k 
 const symKey = (sym) => `${Math.floor(sym / 1000)}.${sym % 1000}`;
 
 /** A new, empty document. */
-export function blank({ title = "", scale = 15000, standard = null, colors = [], symbols = [] } = {}) {
+export function blank({ title = "", scale = 15000, standard = null, colors = [], symbols = [], spots = null } = {}) {
+  // a symbol set's spot inks (sets.mjs: the IOF's six Pantone inks, 2026-12-12) come with it, written to OCAD as its own
+  const inks = Array.isArray(spots) && spots.length;
   return { format: FORMAT, version: VERSION, title, ocad: null, scale, printScale: scale, printArea: null, realWorld: null, declination: 0,
-    standard, colors: clone(colors), symbols: clone(symbols), objects: [], params: [], parts: [{ id: "p1", name: "", hidden: false, locked: false }],
-    backgrounds: [], layoutImages: [], dirty: {} };
+    standard, colors: clone(colors), symbols: clone(symbols), ...(inks ? { spots: clone(spots) } : {}), objects: [], params: [],
+    parts: [{ id: "p1", name: "", hidden: false, locked: false }], backgrounds: [], layoutImages: [], dirty: inks ? { colors: true, spots: true } : {} };
 }
 
 /** A document from an OCAD file: its records, kept with where they lie in the file (the file itself goes with the document). */

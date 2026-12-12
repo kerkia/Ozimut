@@ -9,7 +9,7 @@
 // Tunnels and underground watercourses are left out. Each object { sym, otp, ang, coords, src: "bdtopo", srcId, draft: true }.
 // The forest (white on an orienteering map) is not drawn: the mapper's vegetation comes from the LiDAR and the field.
 
-import { ocad, areaCoords, clipLine, clipRing } from "./frame.js";
+import { ocad, areaCoords, clipLine, clipRing, joinLines } from "./frame.js";
 import { band } from "./osm.js";
 
 export const WFS = "https://data.geopf.fr/wfs/ows";
@@ -128,5 +128,8 @@ export async function loadBdtopo(frame, rect, style = "forest", opts = {}) {
       }
     }
   }
-  return { objects, counts, credit: CREDIT, failed: opts.failed || [] };
+  // BD TOPO's sections joined into whole roads, paths, streams…; slivers the clipping left at the edge (under 1 mm) dropped
+  const joined = joinLines(objects, { rect, minLen: 1 }), after = {};
+  for (const o of joined) after[o.sym] = (after[o.sym] || 0) + 1;
+  return { objects: joined, counts: after, credit: CREDIT, failed: opts.failed || [] };
 }

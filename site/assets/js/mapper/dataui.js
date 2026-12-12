@@ -14,6 +14,8 @@ import { setBar } from "../waitbar.js";
 import * as offers from "../offers.js";
 import { t, tn, locale } from "./lang.js";
 import { areaCoords as areaCoordsOf, bezier as bezierOf, lineCoords as lineCoordsOf } from "./data/frame.js";
+import { dropKnown, fitMinimums } from "./data/dedupe.js";
+import { symbolMinimum } from "./checks.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const DRAFT = "draft", HELP_PART = "lidarhelp";
@@ -56,8 +58,20 @@ function helpPart(E) {
 /** Objects from a data module into the document, in the draft part (opts.helpers: the helper contours' part, not drafts);
  *  symbols the map lacks are named and their objects left out.
  *  ISOM 2017-2's revision 6 numbered 105, 203 and 513 as 105.1, 203.1 and 513.1 and added .2 forms: a map made with the set of
- *  before takes them on its plain number, and a plain number finds its .1. */
-function bring(E, objects, label, opts = {}) {
+ *  before takes them on its plain number, and a plain number finds its .1.
+ *  opts.dedupe (the vector sources: BD TOPO, swissTLM3D, TNM, OpenStreetMap): what the map already shows left out
+ *  (data/dedupe.js; 2026-12-12: BD TOPO then OpenStreetMap brought every road twice); E.dupes counts it for the message. */
+const dupesNote = (E) => (E.dupes ? " · " + tn("map.data.dupes", E.dupes) : "");
+async function bring(E, objects, label, opts = {}) {
+  // a new map's steps download together, their objects come in in the steps' order (generate: E.gate)
+  if (E.gate) await E.gate;
+  E.dupes = 0;
+  if (opts.dedupe && E.doc.objects.length) {
+    const r = dropKnown(objects, E.doc.objects, E.doc.scale || 10000);
+    objects = r.objects; E.dupes = r.dropped;
+  }
+  // the vector sources' buildings, areas and cut pieces fitted to the specification's minimum sizes (dedupe.js fitMinimums)
+  if (opts.dedupe) objects = fitMinimums(objects, (sym) => symbolMinimum(E, sym)).objects;
   const have = new Set(E.doc.symbols.map((s) => s.sym)), missing = new Map();
   const symIn = (sym) => {
     if (have.has(sym)) return sym;
@@ -129,14 +143,18 @@ function townFailure(error = "") {
 }
 
 /**
- * The sources a new map starts with, one after the other, shown in a panel in the middle of the map: each step with its state
- * (waiting, running with its bar and its own stages, done with what it brought, failed with why and « Réessayer »), the panel kept
- * until closed. steps: [{ key, label, run: async () => {} }]; a step's messages (E.say) and progress (progress()) go to its line,
- * a « bad » message failing it when it brought nothing. Resolves once every step has run.
+ * The sources a new map starts with, shown in a panel in the middle of the map: each step with its state (waiting, running with
+ * its bar and its own stages, done with what it brought, failed with why and « Réessayer »), the panel kept until closed.
+ * steps: [{ key, label, run: async (X) => {}, after? }]. The steps run together (2026-12-12: one after the other, the terrain
+ * model, BD TOPO, OpenStreetMap and the LiDAR made a forest map wait for the sum of their downloads); each gets X, the editor
+ * with its own messages (X.say) and progress (X.gen), and its objects come into the map in the steps' order whatever finishes
+ * first (bring waits for X.gate: the national data before OpenStreetMap, whose copies of it are then left out). A step with
+ * `after` starts once those before it are done (the LiDAR of a sprint map keeps to where their relief is not). A « bad »
+ * message fails a step that brought nothing. Resolves once every step has run.
  */
 export async function generate(E, steps) {
-  const box = E.$("#mp-gen"), say0 = E.say;
-  const G = { steps: steps.map((s) => ({ ...s, state: "waiting" })), cur: null };
+  const box = E.$("#mp-gen");
+  const G = { steps: steps.map((s) => ({ ...s, state: "waiting" })), running: 0 };
   let frame = 0;
   const icon = { done: "✓", failed: "✕" };
   const subHtml = (sub) => (sub?.length ? `<ul>${sub.map((x) => `<li data-s="${x.s}"${x.indent ? ' style="margin-left:18px"' : ""}>${esc(x.label)}</li>`).join("")}</ul>` : "");
@@ -158,37 +176,43 @@ export async function generate(E, steps) {
       : `<div class="g-foot"><p>${esc(t(G.stopped ? "map.gen.stoppedAll" : failed ? "map.gen.someFailed" : "map.gen.allDone"))}</p><button type="button" class="btn btn-primary btn-sm" data-close>${esc(t("map.gen.close"))}</button></div>`}`;
   };
   const drawSoon = () => { if (!frame) frame = requestAnimationFrame(draw); };
-  G.update = (msg, frac, sub) => { const s = G.cur; if (!s) return; s.msg = msg; s.frac = frac; if (sub) s.sub = sub; drawSoon(); };
-  G.count = (n) => { if (G.cur) G.cur.n = (G.cur.n || 0) + n; };
-  const close = () => { if (busy()) return; E.gen = null; E.say = say0; box.hidden = true; box.innerHTML = ""; E.status?.(); };
-  E.say = (msg, kind = "") => {
-    const s = G.cur;
-    if (!s || !msg) return say0(msg, kind);
-    if (kind === "bad") s.bad = msg; else s.note = msg;
-    drawSoon();
+  const close = () => { if (busy()) return; E.gen = null; box.hidden = true; box.innerHTML = ""; E.status?.(); };
+  // « Arrêter »: the steps under way given up at once (stopData: they bring nothing more), those waiting not done
+  const halts = new Set();
+  G.stop = () => { if (!busy()) return; G.stopped = true; for (const h of [...halts]) h(); };
+  /** The editor as one step sees it: its messages and progress to its line (the rest of E through the prototype). */
+  const view = (s, gate) => {
+    const X = Object.create(E);
+    X.say = (msg, kind = "") => { if (!msg) return; if (kind === "bad") s.bad = msg; else s.note = msg; drawSoon(); };
+    X.gen = { cur: s, update: (msg, frac, sub) => { s.msg = msg; s.frac = frac; if (sub) s.sub = sub; drawSoon(); }, count: (n) => { s.n = (s.n || 0) + n; }, stop: G.stop };
+    X.gate = gate;
+    return X;
   };
-  // « Arrêter »: the step under way given up at once (stopData: it brings nothing more), the steps after it not done
-  let halt = null;
-  G.stop = () => { if (!G.cur && !busy()) return; G.stopped = true; halt?.(); };
-  const run = async (s) => {
+  const run = async (s, gate = null) => {
     Object.assign(s, { state: "running", msg: "", frac: null, sub: null, n: 0, note: "", bad: "" });
-    G.stopped = false;
-    G.cur = s; draw();
-    const stopped = new Promise((ok) => { halt = ok; });
-    try { await Promise.race([s.run(), stopped]); } catch (e) { console.error(e); s.bad = e.message || String(e); }
-    G.cur = null; halt = null;
+    G.running++; draw();
+    let halt;
+    const stopped = new Promise((ok) => { halt = ok; halts.add(ok); });
+    try { await Promise.race([s.run(view(s, gate)), stopped]); } catch (e) { console.error(e); s.bad = e.message || String(e); }
+    halts.delete(halt); G.running--;
     s.state = G.stopped ? "stopped" : s.bad && !s.n ? "failed" : "done";
-    if (G.stopped) for (const x of G.steps) if (x.state === "waiting") x.state = "skipped";
     draw(); E.status?.();
   };
   box.addEventListener("click", async (ev) => {
     if (ev.target.closest("[data-close]")) { close(); return; }
     if (ev.target.closest("[data-stop]")) { stopData(E); return; }
     const b = ev.target.closest("[data-retry]");
-    if (b && !G.cur) { const s = G.steps.find((x) => x.key === b.dataset.retry); if (s) await run(s); }
+    if (b && !busy()) { const s = G.steps.find((x) => x.key === b.dataset.retry); if (s) { G.stopped = false; await run(s); } }
   });
   E.gen = G; box.hidden = false; E.status?.(); draw();
-  for (const s of G.steps) { if (E.closed || G.stopped) break; await run(s); }
+  const ends = [];
+  for (const s of G.steps) {
+    if (E.closed || G.stopped) break;
+    const before = Promise.allSettled(ends.slice()).then(() => {});
+    if (s.after) { await before; if (E.closed || G.stopped) break; }
+    ends.push(run(s, before));
+  }
+  await Promise.allSettled(ends);
   for (const s of G.steps) if (s.state === "waiting") s.state = "skipped";
   draw();
 }
@@ -258,7 +282,7 @@ async function contours(E, o = {}) {
   // a sprint map's: the town plan's rules, cut at the map's buildings (owner, 2026-11-12: the raw isolines followed every kerb)
   const r = await C.loadContours(f, areaOf(E), { interval: Number(v.i), onProgress: (x) => { if (live()) say(t("map.data.loadingDem"), x); }, ...(sprint ? { sprint: true, buildings: buildingRings(E) } : {}) });
   if (!live()) return;
-  const n = bring(E, r.objects, t("map.undo.data"));
+  const n = await bring(E, r.objects, t("map.undo.data"));
   E.say(tn("map.data.brought", n) + (r.credit ? ` · ${r.credit.text || r.credit}` : ""));
 }
 /**
@@ -308,8 +332,8 @@ async function osm(E, o = {}) {
       onAttempt: (n, of, server, why) => { if (n > 1 && live()) say(t("map.data.osm.retry", { n, of, server, why })); } });
   } catch (e) { if (live()) throw e; return; }
   if (!live()) return;
-  const n = bring(E, r.objects, t("map.undo.data"));
-  E.say(tn("map.data.brought", n) + ` · ${r.attribution}`);
+  const n = await bring(E, r.objects, t("map.undo.data"), { dedupe: true });
+  E.say(tn("map.data.brought", n) + dupesNote(E) + ` · ${r.attribution}`);
 }
 /** The country's own vectors (buildings, roads, paths, water…): IGN's BD TOPO in France, swisstopo's swissTLM3D in Switzerland,
  *  The National Map in the USA (data/bdtopo.js, ch.js, us.js); elsewhere OpenStreetMap is the source. */
@@ -340,8 +364,8 @@ async function national(E, o = {}) {
   } catch (e) { if (live()) E.say(e.message === "nogeo" ? t("map.data.nogeo") : /toolarge/i.test(e.message) ? t("map.data.tooLarge") : e.message, "bad"); return; }
   if (!live()) return;
   if (!r.objects.length) { E.say(t("map.data.bdtopo.none"), "bad"); return; }
-  const n = bring(E, r.objects, t("map.undo.data"));
-  E.say(tn("map.data.brought", n) + ` · ${t({ bdtopo: "map.lay.creditBdtopo", swisstopo: "map.lay.creditSwisstopo", tnm: "map.lay.creditTnm" }[src])}`);
+  const n = await bring(E, r.objects, t("map.undo.data"), { dedupe: true });
+  E.say(tn("map.data.brought", n) + dupesNote(E) + ` · ${t({ bdtopo: "map.lay.creditBdtopo", swisstopo: "map.lay.creditSwisstopo", tnm: "map.lay.creditTnm" }[src])}`);
 }
 // ---- a town's sprint map -------------------------------------------------------------------------------------------------------
 /** The ISSprOM set's symbols the town's map uses that a document made before them lacks (501.4, 501.6-501.9, 532.1-532.6, 990,
@@ -450,7 +474,7 @@ async function waitTown(E, p, live = alive(E)) {
     await ensureTownSymbols(E);
     const objects = townObjects(j, f, { contours: p.contours && (await oneContourSet(E, "town")) });
     if (!live()) return;
-    const n = bring(E, objects, t("map.undo.data"));
+    const n = await bring(E, objects, t("map.undo.data"));
     keepTown(E, null);
     E.say(tn("map.data.brought", n) + ` · ${t("map.data.town.credit", { date: lidarYear(j) })}`);
   } finally { if (E._townWait === p.req) E._townWait = null; }
@@ -549,12 +573,12 @@ async function lidar(E, o = {}) {
   // a forest map: the LiDAR's contours replace another source's draft contours, if the mapper agrees, else they stay out (cliffs,
   // knolls and vegetation come all the same); a sprint map's own relief already keeps them out where it lies (reliefCover)
   const keepOld = style !== "sprint" && !(await oneContourSet(E, "lidar"));
-  const n = bring(E, keepOld ? r.objects.filter((o) => !isContourSym(o.sym)) : r.objects, t("map.undo.data"));
+  const n = await bring(E, keepOld ? r.objects.filter((o) => !isContourSym(o.sym)) : r.objects, t("map.undo.data"));
   let nh = 0;
   if (r.helpers?.length) {
     const Lay = await import("./layout.js");
     await Lay.addSetSymbols(E, [L.HELP_SYM]).catch((e) => console.warn("helper symbol", e));
-    nh = bring(E, r.helpers, t("map.undo.data"), { helpers: true });
+    nh = await bring(E, r.helpers, t("map.undo.data"), { helpers: true });
   }
   if (r.backgrounds?.length) { const B = await import("./backgrounds.js"); await B.addUrls(E, r.backgrounds); }
   E.say(tn("map.data.brought", n) + (nh ? ` · ${tn("map.data.lidar.helpersIn", nh)}` : "") + ` · ${r.credit?.text || r.credit} · karttapullautin`
@@ -568,6 +592,9 @@ function accept(E, kind) {
   E.live.transact(t("map.undo.accept"), () => { for (const o of list) E.live.update(o.id, { draft: false, part: E.part === DRAFT ? "p1" : E.part }); });
   E.say(tn("map.data.accepted", list.length));
   E.selChanged();
+  // the accepted data's credits written on the map, or brought up to date (layout.ensureCredits)
+  if (list.some((o) => o.src && o.src !== "layout" && o.src !== "credits"))
+    import("./layout.js").then((L) => L.ensureCredits(E)).then((done) => { if (done) E.say(tn("map.data.accepted", list.length) + " · " + t("map.data.creditsAdded")); }).catch((e) => console.warn("credits", e));
 }
 async function reject(E) {
   const sel = E.selected().filter((o) => o.draft);

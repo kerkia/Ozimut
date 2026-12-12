@@ -41,7 +41,8 @@ WMS = "https://data.geopf.fr/wms-r/wms"
 # answered its own error page, written as osm.json, and the whole town map failed)
 # (private.coffee and OpenStreetMap France's refuse automated use: not asked from here; overpass-api.de, often at capacity for a
 # while, asks for retries with a growing wait)
-OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]   # VK's, last (2026-12-12: the others refused or down)
 # OVERPASS_URLS (comma-separated) replaces the list: one's own instance, or a PC whose address overpass-api.de refuses
 if os.environ.get("OVERPASS_URLS"):
     OVERPASS = [u.strip() for u in os.environ["OVERPASS_URLS"].split(",") if u.strip()]

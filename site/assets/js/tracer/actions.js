@@ -204,6 +204,15 @@ export function finishPending(E) {
 /** A tool that works by dragging: returns the drag's state, or null to let the click happen. */
 export function toolDown(E, p, sx, sy) {
   const t = E.tool;
+  // the bend tool bends a leg by dragging it, chosen or not, and moves a bend by its handle (2026-12-12: a drag on a leg moved
+  // the map; only a click added a bend, which the select tool then moved); a click still adds or removes one (click)
+  if (t === "bend") {
+    const h = handleAt(E, sx, sy);
+    if (h?.type === "bend") return { kind: "handle", handle: h, start: p };
+    const hit = E.hitAt(sx, sy);
+    if (hit?.kind === "leg") return { kind: "bendNew", hit, start: p };
+    return null;
+  }
   if (t === "gap") {
     const hit = E.hitAt(sx, sy);
     if (hit?.kind === "leg" || hit?.kind === "control") return { kind: "gap", hit, start: p };
@@ -219,6 +228,10 @@ export function dragMove(E, d, p, sx, sy, e) {
   if (d.kind === "rect") { E.dragRect = [d.start, p]; E.redraw(); return; }
   if (d.kind === "imgplace") { IP.ghost(E, p); return; }
   if (d.kind === "gap") { E.ghost = { pts: [d.start, p] }; E.redraw(); return; }
+  if (d.kind === "bendNew") {
+    const pts = M.legPoints(E.ev, d.hit.c1, d.hit.c2), at = M.nearest(pts, d.start);
+    E.ghost = { pts: [...pts.slice(0, at.seg + 1), p, ...pts.slice(at.seg + 1)] }; E.redraw(); return;
+  }
   if (d.kind === "newctl") {
     const dir = dragDir(d.start, p);
     E.ghost = { pts: [d.start, p], ring: 3 * (E.layout?.ratio || 1), label: dir == null ? "" : dirWord(dir) };
@@ -251,6 +264,13 @@ export function dragEnd(E, d, p, sx, sy, e) {
     const h = d.hit;
     if (h.kind === "leg") E.change((ev) => M.addLegGap(ev, h.c1, h.c2, d.start, p), t("trc.act.gap"));
     else E.change((ev) => M.addCircleGap(ev, h.control, gapScale(E), d.start, p), t("trc.act.circleGap"));
+    return;
+  }
+  if (d.kind === "bendNew") {
+    if (!d.moved) { click(E, p, sx, sy, e); return; }
+    const h = d.hit;
+    E.change((ev) => { const at = M.nearest(M.legPoints(ev, h.c1, h.c2), d.start).at; M.addBend(ev, h.c1, h.c2, at); M.moveBend(ev, h.c1, h.c2, at, p); }, t("trc.act.bendAdded"));
+    E.select(h);
     return;
   }
   if (d.kind === "newctl") { E.help(); placeControl(E, "control", d.start, d.sx, d.sy, { dir: d.moved ? dragDir(d.start, p) : null }); return; }

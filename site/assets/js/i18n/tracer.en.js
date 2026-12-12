@@ -1017,7 +1017,7 @@ export default {
   "trc.ed.toolExchange": "Map exchange",
   "trc.ed.helpExchange": "Click a control of the course to exchange maps there, or elsewhere for an exchange at the end of a flagged route",
   "trc.ed.toolBend": "Bend",
-  "trc.ed.helpBend": "Click a leg to add a bend to it; click a bend to remove it",
+  "trc.ed.helpBend": "Click or drag a leg to add a bend; drag a bend to move it, click it to remove it",
   "trc.ed.toolGap": "Gap",
   "trc.ed.helpGap": "Drag along a leg or a circle to cut a gap in it; click a gap to close it",
   "trc.ed.toolRoute": "Route",

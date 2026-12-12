@@ -1018,7 +1018,7 @@ export default {
   "trc.ed.toolExchange": "Kartenwechsel",
   "trc.ed.helpExchange": "Einen Posten der Bahn anklicken, um dort die Karte zu wechseln, oder anderswo für einen Wechsel am Ende einer markierten Strecke",
   "trc.ed.toolBend": "Knick",
-  "trc.ed.helpBend": "Eine Teilstrecke anklicken, um dort einen Knick hinzuzufügen; einen Knick anklicken, um ihn zu entfernen",
+  "trc.ed.helpBend": "Eine Teilstrecke anklicken oder ziehen, um einen Knick hinzuzufügen; einen Knick ziehen, um ihn zu verschieben, anklicken, um ihn zu entfernen",
   "trc.ed.toolGap": "Lücke",
   "trc.ed.helpGap": "Entlang einer Teilstrecke oder eines Kreises ziehen, um eine Lücke zu schneiden; eine Lücke anklicken, um sie zu schließen",
   "trc.ed.toolRoute": "Route",

@@ -225,3 +225,51 @@ export function inRing([x, y], r) {
   }
   return c;
 }
+/**
+ * Line objects of one symbol joined end to end where exactly two of them meet (2026-12-12: BD TOPO cuts its roads at every
+ * change of attribute, OpenStreetMap its ways at every change of tag, and the map's check then flagged dozens of short
+ * pieces). Straight lines only (OCAD coordinates without Bézier handles); a loop stays one closed line. The other objects are
+ * returned as they came; a joined line keeps its first piece's fields. Then the pieces still under `minLen` mm that touch the
+ * rectangle `rect`'s edge — what clipping left of a line beyond it — are left out.
+ */
+export function joinLines(objects, { rect = null, minLen = 0 } = {}) {
+  const out = [], bySym = new Map();
+  for (const o of objects) {
+    if (o.otp !== 2 || !o.coords || o.coords.length < 2 || o.coords.some((c) => (c.x & 3) !== 0)) { out.push(o); continue; }
+    if (!bySym.has(o.sym)) bySym.set(o.sym, []);
+    bySym.get(o.sym).push({ o, pts: o.coords.map((c) => [c.x >> 8, c.y >> 8]) });
+  }
+  const K = ([x, y]) => `${x},${y}`;
+  for (const lines of bySym.values()) {
+    const ends = new Map();                                   // point → indices of the lines ending there (one per end)
+    lines.forEach((l, i) => { for (const p of [l.pts[0], l.pts[l.pts.length - 1]]) { const k = K(p); if (!ends.has(k)) ends.set(k, []); ends.get(k).push(i); } });
+    const used = new Uint8Array(lines.length);
+    const other = (k, i) => { const e = ends.get(k); return e.length === 2 ? (e[0] === i ? e[1] : e[0]) : -1; };
+    const grow = (pts, i, atEnd) => {
+      // extend pts from its end (atEnd) or start through degree-2 points
+      for (;;) {
+        const k = K(atEnd ? pts[pts.length - 1] : pts[0]), j = other(k, i);
+        if (j < 0 || used[j] || j === i) return;
+        used[j] = 1; i = j;
+        let q = lines[j].pts;
+        if (K(q[0]) !== k) q = q.slice().reverse();          // q now starts at the shared point
+        if (atEnd) pts.push(...q.slice(1)); else pts.unshift(...q.slice(1).reverse());
+      }
+    };
+    lines.forEach((l, i) => {
+      if (used[i]) return;
+      used[i] = 1;
+      const pts = l.pts.slice();
+      grow(pts, i, true); grow(pts, i, false);
+      out.push({ ...l.o, coords: pts.map(([x, y]) => ({ x: x << 8, y: y << 8 })) });
+    });
+  }
+  if (!rect || !minLen) return out;
+  const eps = 0.02, onEdge = ([x, y]) => Math.abs(x - rect[0]) < eps || Math.abs(x - rect[2]) < eps || Math.abs(y - rect[1]) < eps || Math.abs(y - rect[3]) < eps;
+  return out.filter((o) => {
+    if (o.otp !== 2 || o.coords.some((c) => (c.x & 3) !== 0)) return true;
+    const pts = o.coords.map((c) => [(c.x >> 8) / 100, (c.y >> 8) / 100]);
+    let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    return len >= minLen || !(onEdge(pts[0]) || onEdge(pts[pts.length - 1]));
+  });
+}

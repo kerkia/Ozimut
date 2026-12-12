@@ -298,7 +298,7 @@ async function newMap() {
   const sprint = v.kind === "sprint", scale = sprint ? 4000 : Number(v.fscale) === 10000 ? 10000 : 15000, standard = sprint ? "ISSprOM2019-2" : "ISOM2017-2";
   const L = await import("../mapper/layout.js"), D = await import("../mapper/doc.js");
   const set = await L.loadSet(sprint ? "issprom2019-2" : "isom2017-2");
-  const doc = D.blank({ title: v.title, scale, standard, colors: set.colors, symbols: L.scaled(set, scale).map((s) => ({ ...s, set: sprint ? "issprom2019-2" : "isom2017-2" })) });
+  const doc = D.blank({ title: v.title, scale, standard, colors: set.colors, spots: set.spots, symbols: L.scaled(set, scale).map((s) => ({ ...s, set: sprint ? "issprom2019-2" : "isom2017-2" })) });
   // the place typed is the area's centre or one of its corners: the map is centred on the area's centre
   const area = areaOfForm({ place: { value: v.place }, w: { value: v.w }, h: { value: v.h }, anchor: { value: v.anchor } });
   const place = area ? [area.lat, area.lon] : null;
@@ -319,18 +319,20 @@ async function newMap() {
     // one set of contours (owner, 2026-11-12: three came in together): a forest map the LiDAR's when it is asked for, else the
     // terrain model's; a sprint map the town plan's or the terrain model's by the town plan's rules, the LiDAR's only where those
     // are not (dataui.js reliefCover)
-    const steps = [], step = (key, run) => steps.push({ key, label: t(`map.gen.step.${key}`), run });
+    // each step's run takes X, the editor as that step sees it (dataui.generate: the steps download together)
+    const steps = [], step = (key, run, more = {}) => steps.push({ key, label: t(`map.gen.step.${key}`), run, ...more });
     // a sprint map in France: the town plan of the generator Virtuoz's races use (LiDAR, BD TOPO, BD ORTHO, cadastre,
     // OpenStreetMap; the townmap workflow, several minutes), its contours with it — one engine, not the separate imports
     if (sprint && nat === "bdtopo") {
-      if (v.town) step("town", () => D.town(E, { contours: !!v.dem }));
-      else if (v.dem) step("contours", () => D.contours(E, { quiet: true }));
+      if (v.town) step("town", (X) => D.town(X, { contours: !!v.dem }));
+      else if (v.dem) step("contours", (X) => D.contours(X, { quiet: true }));
     } else {
-      if (v.dem && !(v.lidar && !sprint)) step("contours", () => D.contours(E, { quiet: true }));   // a forest map: the LiDAR's instead
-      if (v.bdtopo && nat) step("national", () => D.national(E, { quiet: true }));
-      if (v.osm) step("osm", () => D.osm(E, { quiet: true }));
+      if (v.dem && !(v.lidar && !sprint)) step("contours", (X) => D.contours(X, { quiet: true }));   // a forest map: the LiDAR's instead
+      if (v.bdtopo && nat) step("national", (X) => D.national(X, { quiet: true }));
+      if (v.osm) step("osm", (X) => D.osm(X, { quiet: true }));
     }
-    if (v.lidar) step("lidar", () => D.lidar(E, { quiet: true }));
+    // a sprint map's LiDAR keeps to where the relief of the steps before is not (reliefCover): it starts once they are done
+    if (v.lidar) step("lidar", (X) => D.lidar(X, { quiet: true }), { after: sprint && steps.length > 0 });
     // each step in the middle of the map, with its stages and its bar, until the panel is closed (owner, 2026-12-08)
     if (steps.length) await D.generate(E, steps);
   }

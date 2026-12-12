@@ -97,11 +97,18 @@ async function placePoint(E, msg) {
   const prev = { tool: E.tool, name: E.toolName };
   return new Promise((res) => { E.tool = { name: "place", cursor: "copy", down(ev, p) { E.tool = prev.tool; E.toolName = prev.name; E.say(""); res(p); } }; });
 }
-function textSymbol(E) { return E.doc.symbols.find((s) => s.otp === 4 && Math.floor(s.sym / 1000) >= 900) || E.doc.symbols.find((s) => s.otp === 4) || null; }
+/** The layout's text symbol: the sets' 890 « Texte (mise en page) », black (2026-12-12: the first text symbol came instead — the
+ *  brown index contour value — and helpers 900 and up are never printed); added from the map's set when it lacks it. */
+const LAYOUT_TEXT = 890000;
+async function textSymbol(E) {
+  if (!E.live.symbol(LAYOUT_TEXT)) await addSetSymbols(E, [LAYOUT_TEXT]).catch((e) => console.warn("layout text", e));
+  return E.live.symbol(LAYOUT_TEXT) || E.doc.symbols.find((s) => s.otp === 4 && Math.floor(s.sym / 1000) < 900 && Math.floor(s.sym / 1000) !== 102 && Math.floor(s.sym / 1000) !== 704)
+    || E.doc.symbols.find((s) => s.otp === 4 && Math.floor(s.sym / 1000) < 900) || null;
+}
 async function scaleBar(E) {
   const p = await placePoint(E, t("map.lay.where"));
   const col = black(E), m = E.doc.scale / 1000, step = E.doc.scale <= 5000 ? 25 : E.doc.scale <= 10000 ? 100 : 200, n = 4, w = step / m, h = 1.2;
-  const ts = textSymbol(E);
+  const ts = await textSymbol(E);
   E.live.transact(t("map.undo.layout"), () => {
     for (let i = 0; i < n; i++) {
       const x = p[0] + i * w;
@@ -116,7 +123,7 @@ async function legend(E) {
   const used = new Set(E.doc.objects.filter((o) => o.sym > 0 && !o.draft && o.src !== "layout" && o.src !== "north").map((o) => o.sym));
   const list = E.doc.symbols.filter((s) => used.has(s.sym) && Math.floor(s.sym / 1000) < 600).sort((a, b) => a.sym - b.sym);
   if (!list.length) { E.say(t("map.lay.nothingUsed")); return; }
-  const ts = textSymbol(E);
+  const ts = await textSymbol(E);
   if (!ts) { E.say(t("map.lay.noText"), "bad"); return; }
   const p = await placePoint(E, t("map.lay.where"));
   const row = 6, sw = 8, col2 = 70, rows = Math.ceil(list.length / 2);
@@ -130,9 +137,12 @@ async function legend(E) {
     });
   });
 }
-async function credits(E) {
+/** The credit lines the map's open data asks for (their licences: OpenStreetMap's ODbL, IGN's Licence Ouverte… require naming the
+ *  source), and Ozimut's own; [] when the map holds none of them. */
+async function creditLines(E) {
   const srcs = new Set(E.doc.objects.map((o) => o.src).filter(Boolean));
   const lines = [];
+  if (srcs.has("town")) lines.push(t("map.data.town.credit", { date: "" }));
   if (srcs.has("osm")) lines.push(t("map.data.osm.credit"));
   if (srcs.has("lidar")) {
     // the point clouds' owner, by the country at the map's middle (trace/lidarmap.js CREDITS)
@@ -141,15 +151,58 @@ async function credits(E) {
     try { const f = await (await import("./data/frame.js")).frameOf(E.doc), b = E.live.bounds(); c = LM.CREDITS[LM.countryAt(...f.toLatLon((b[0] + b[2]) / 2, (b[1] + b[3]) / 2))] || c; } catch (e) { /* France's */ }
     lines.push(t("map.lay.creditLidar", { src: c.text }));
   }
-  if (srcs.has("dem")) lines.push(t("map.lay.creditDem"));
+  if (srcs.has("dem")) {
+    // the terrain model of the map's place (trace/terrain.js: the country's own, else the world's tiles), not every one
+    const T = await import("../trace/terrain.js");
+    let src = T.CREDIT.tiles.text;
+    try { const f = await (await import("./data/frame.js")).frameOf(E.doc), b = E.live.bounds(), k = T.sourcesAt(...f.toLatLon((b[0] + b[2]) / 2, (b[1] + b[3]) / 2))[0]; if (k) src = T.CREDIT[k].text + (k === "ign" ? " (Licence Ouverte 2.0)" : ""); } catch (e) { /* the tiles' */ }
+    lines.push(t("map.lay.creditDem", { src }));
+  }
   if (srcs.has("bdtopo")) lines.push(t("map.lay.creditBdtopo"));
   if (srcs.has("swisstopo")) lines.push(t("map.lay.creditSwisstopo"));
   if (srcs.has("tnm")) lines.push(t("map.lay.creditTnm"));
-  lines.push(t("map.lay.creditOzimut"));
-  const ts = textSymbol(E);
+  if (!lines.length) return [];
+  return [...new Set(lines), t("map.lay.creditOzimut")];
+}
+const LINE_MM = 3;
+/** The credits written as text objects (src « credits ») from p, line under line; those of before replaced. */
+function writeCredits(E, ts, lines, p, label) {
+  const old = E.doc.objects.filter((o) => o.src === "credits");
+  E.live.transact(label, () => {
+    for (const o of old) E.live.remove(o.id);
+    lines.forEach((l, i) => E.live.add({ sym: ts.sym, otp: 4, ang: 0, coords: [G.pt(p[0], p[1] - i * LINE_MM)], text: l, part: old[0]?.part || E.part, src: "credits" }));
+  });
+}
+async function credits(E) {
+  const lines = await creditLines(E);
+  if (!lines.length) lines.push(t("map.lay.creditOzimut"));
+  const ts = await textSymbol(E);
   if (!ts) { E.say(t("map.lay.noText"), "bad"); return; }
   const p = await placePoint(E, t("map.lay.where"));
-  E.live.transact(t("map.undo.layout"), () => lines.forEach((l, i) => E.live.add({ sym: ts.sym, otp: 4, ang: 0, coords: [G.pt(p[0], p[1] - i * 4)], text: l, part: E.part, src: "layout" })));
+  writeCredits(E, ts, lines, p, t("map.undo.layout"));
+}
+/**
+ * The credits kept on the map by themselves (2026-12-12: a map printed from BD TOPO and OpenStreetMap named neither, which their
+ * licences ask): called once open data is accepted into the map and before a print or an export. Credits already there (placed
+ * by hand or by this) are brought up to date where they stand; else written in the print area's bottom left corner (else the
+ * map's), 3 mm in. Nothing when the map holds no open data. Resolves true when something was written.
+ */
+export async function ensureCredits(E) {
+  if (E.readOnly) return false;
+  const lines = await creditLines(E);
+  if (!lines.length) return false;
+  const old = E.doc.objects.filter((o) => o.src === "credits").sort((a, b) => (b.coords[0].y >> 8) - (a.coords[0].y >> 8));
+  if (old.length === lines.length && old.every((o, i) => o.text === lines[i])) return false;
+  const ts = await textSymbol(E);
+  if (!ts) return false;
+  let p;
+  if (old.length) p = [(old[0].coords[0].x >> 8) / 100, (old[0].coords[0].y >> 8) / 100];
+  else {
+    const a = E.doc.printArea || E.live.bounds();
+    p = [Math.min(a[0], a[2]) + 3, Math.min(a[1], a[3]) + 3 + (lines.length - 1) * LINE_MM];
+  }
+  writeCredits(E, ts, lines, p, t("map.undo.credits"));
+  return true;
 }
 async function qr(E) {
   const v = await modal(E, { title: t("map.rib.qr"), ok: t("map.ok.add"), body: field(t("map.lay.qrUrl"), `<input name="u" type="url" required placeholder="https://">`) });
@@ -199,7 +252,15 @@ function mergeColors(E, set) {
   const cols = E.doc.colors.slice(), byName = new Map(cols.map((c) => [c.name.toLowerCase(), c]));
   const remap = new Map();
   let next = Math.max(0, ...cols.map((c) => c.num)) + 1;
-  for (const c of set.colors) { const have = byName.get(c.name.toLowerCase()); if (have) remap.set(c.num, have.num); else { const nc = { ...c, num: next++ }; cols.push(nc); remap.set(c.num, nc.num); } }
+  // a colour added keeps the set's spot inks only when the map prints with those inks (a map of other inks, or none, keeps its own)
+  const inks = new Set((E.doc.spots || []).map((s) => s.name));
+  for (const c of set.colors) {
+    const have = byName.get(c.name.toLowerCase());
+    if (have) { remap.set(c.num, have.num); continue; }
+    const nc = { ...c, num: next++ };
+    if (!(nc.spot || []).every((s) => inks.has(s.name))) nc.spot = [];
+    cols.push(nc); remap.set(c.num, nc.num);
+  }
   const recolor = (s) => JSON.parse(JSON.stringify(s), (k, x) => (/(^|[a-z])Color$|^color$/.test(k) && typeof x === "number" && remap.has(x) ? remap.get(x) : x));
   return { cols, recolor };
 }

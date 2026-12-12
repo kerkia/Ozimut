@@ -1018,7 +1018,7 @@ export default {
   "trc.ed.toolExchange": "Cambio de mapa",
   "trc.ed.helpExchange": "Haz clic en un control del recorrido para cambiar el mapa allí, o en otro sitio para un cambio al final de un tramo balizado",
   "trc.ed.toolBend": "Codo",
-  "trc.ed.helpBend": "Haz clic en un tramo para añadirle un codo; haz clic en un codo para quitarlo",
+  "trc.ed.helpBend": "Haz clic en un tramo o arrástralo para añadir un codo; arrastra un codo para moverlo, haz clic en él para quitarlo",
   "trc.ed.toolGap": "Corte",
   "trc.ed.helpGap": "Arrastra a lo largo de un tramo o de un círculo para cortarlo; haz clic en un corte para cerrarlo",
   "trc.ed.toolRoute": "Ruta",

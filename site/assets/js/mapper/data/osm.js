@@ -11,11 +11,13 @@
 // a multipolygon's holes after its outer ring. © OpenStreetMap contributors, ODbL: `attribution` says so.
 
 import { t } from "../lang.js";
-import { ocad, areaCoords, clipLine, clipRing, inRing } from "./frame.js";
+import { ocad, areaCoords, clipLine, clipRing, inRing, joinLines } from "./frame.js";
 
-// the public Overpass servers, tried in turn (any may answer 429/502/504 or time out when busy); all answer CORS requests
+// the public Overpass servers, tried in turn (any may answer 429/502/504 or time out when busy); all answer CORS requests.
+// VK's maps.mail.ru last (owner, 2026-12-12: overpass-api.de refused a PC as « permanently banned » while kumi and
+// private.coffee answered an error page; maps.mail.ru alone answered)
 export const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter"];
+  "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
 export const UA = "Ozimut map generator (https://ozimut.com; contact@ozimut.com)";
 export const LICENCE = { name: "ODbL 1.0", url: "https://www.openstreetmap.org/copyright" };
 
@@ -68,9 +70,10 @@ out geom;`;
 export async function fetchOverpass(box, opts = {}) {
   const f = opts.fetch || fetch, body = new URLSearchParams({ data: overpassQuery(box) }).toString();
   let err = null;
-  for (let attempt = 0; attempt < 6; attempt++) {
+  const TRIES = 2 * OVERPASS.length;                                   // each server twice
+  for (let attempt = 0; attempt < TRIES; attempt++) {
     if (opts.signal?.aborted) throw new Error("aborted");
-    opts.onAttempt?.(attempt + 1, 6, OVERPASS[attempt % OVERPASS.length].split("/")[2], err?.message || "");
+    opts.onAttempt?.(attempt + 1, TRIES, OVERPASS[attempt % OVERPASS.length].split("/")[2], err?.message || "");
     const ac = new AbortController(), stop = () => ac.abort(), tm = setTimeout(stop, opts.timeoutMs || 150000);
     opts.signal?.addEventListener("abort", stop);
     try {
@@ -297,7 +300,10 @@ export function toObjects(data, frame, style = "forest", rect = null) {
       }
     }
   }
-  return { objects, counts, features: feats.length };
+  // ways split at every change of tag joined again; slivers the clipping left at the edge (under 1 mm) dropped
+  const joined = joinLines(objects, { rect, minLen: rect ? 1 : 0 }), after = {};
+  for (const o of joined) after[o.sym] = (after[o.sym] || 0) + 1;
+  return { objects: joined, counts: after, features: feats.length };
 }
 
 /**

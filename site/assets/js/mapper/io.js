@@ -29,6 +29,8 @@ export async function openBytes(bytes, name) {
 
 export async function act(E, act) {
   const base = fileName(E.doc.title);
+  // the open data's credits on the map before it leaves (layout.ensureCredits: the licences ask for them)
+  if (/^export-/.test(act)) await (await import("./layout.js")).ensureCredits(E).catch((e) => console.warn("credits", e));
   switch (act) {
     case "export-ozmap": {
       const files = {};

@@ -4050,7 +4050,29 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   town_fetch.py and mapgen ask overpass-api.de (twice in each round) and kumi (env `OVERPASS_URLS`, comma-separated, replaces the list: 2026-12-12 overpass-api.de answered the PC « permanently banned » and kumi / private.coffee were down; maps.mail.ru answered), never the servers that refuse robots, 8-9 tries
   with a growing wait (12 s … 90 s); the browser keeps private.coffee (run by a person) and says each try. Clamart's area also
   found two generator bugs (`areas.reach`: an intersection's lines beside its surfaces, « mixed-dimension »; `draw.py`: a lookup
-  before its test).
+  before its test). **VK's maps.mail.ru is the last Overpass server everywhere** (owner, 2026-12-12: browser `data/osm.js`
+  `OVERPASS`, each server tried twice; `town_fetch.py`, `mapgen/osm.py`).
+  **After a user's end-to-end test, 2026-12-12** (owner: « address all issues »): **the sources of « Nouvelle carte » run
+  together** (`dataui.generate`: each step gets X, the editor as it sees it — `Object.create(E)` with its own `say`, `gen`, `gate`
+  —, its objects coming in in the steps' order whatever finishes first, `bring` awaiting `X.gate`; a step `after` waits for those
+  before it: a sprint map's LiDAR, for `reliefCover`; the step's runs take X, `pages/mapper.js`); a forest map of contours,
+  BD TOPO and OpenStreetMap in under 40 s. **Lines joined** (`frame.joinLines`, BD TOPO and OpenStreetMap: pieces of one symbol
+  meeting end to end at a point only two of them share, slivers under 1 mm the clipping left at the area's edge dropped).
+  **What the map already shows is left out of an import** (`data/dedupe.js dropKnown`, the vector sources: a line of a family —
+  ways 502-508, railway, watercourses, walls and fences — running within 12 m on the ground of the map's lines of that family
+  for 70 % of its length left out, from 15 % cut to the new stretches; an area 60 % over areas of its family left out;
+  whatever came first stays; the message counts them, `map.data.dupes`), then **fitted to the minimums** (`fitMinimums`: a
+  building under its minimum area enlarged about its middle, from a quarter of it; other areas under it and cut pieces under
+  their minimum length left out; `checks.symbolMinimum`). The check no longer flags a line whose end lies on the print area's
+  edge. Meudon's 1.3 × 1 km forest map: 58 findings → 16 (whole short BD TOPO paths, a mapper's call). **Data credits by
+  themselves** (`layout.ensureCredits`: after « Accepter » of open data and before every export; text objects `src: "credits"`
+  in the print area's bottom left, brought up to date where they stand; the terrain model named by the place,
+  `map.lay.creditDem` « Courbes : {src} »), in the sets' new **890 « Texte (mise en page) »**, black (the layout's text took the
+  brown index contour value before; 900 and up are never printed); `addSetSymbols` adds it to maps made before. **The sets
+  carry the IOF's spot inks** (`docs/mapper/sets.mjs` `INKS`: Black, PMS 471, 136, 299, 361, Purple; each colour's `spot` read
+  from its screens, the whites none), which a new map takes (`doc.blank({ spots })`, written to OCAD); a colour added to an
+  older map keeps them only if the map has those inks. `generalise.js` keeps its settings in `E.genOpts` (it shared `E.gen`).
+  Compoz's « Coude » tool bends a leg by dragging it, chosen or not, and moves a bend by its handle (`actions.toolDown` `bendNew`).
 - **Organisation › Tracer** (`#/orga-tracer`, route `orgTracer`, `pages/tracer.js` + `site/assets/js/tracer/`; owner, 2026-10-15,
   after the Purple Pen study, private artifact https://claude.ai/artifact/Vi5wAeHwMkpsDtvo6x7gFv): course setting as Purple Pen
   does it (phases 1-3 of the study; OCAD and Mapper maps since the third pass, below), in the browser. **No AGPL code**: Purple

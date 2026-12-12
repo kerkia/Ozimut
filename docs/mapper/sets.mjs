@@ -79,6 +79,23 @@ const NUMBERED = COLORS.map(([k]) => k).filter((k) => !LATE.includes(k) && !EARL
 for (const [k, after] of Object.entries(EARLY)) NUMBERED.splice(NUMBERED.indexOf(after) + 1, 0, k);
 const NUM = Object.fromEntries([...NUMBERED, ...LATE].map((k, i) => [k, i + 1]));
 const OVERPRINT = new Set(["purple", "purple50", "violet"]);
+// The spot inks a print shop uses for an orienteering map (2026-12-12: a new map had none, so its spot-colour PDF and plates could
+// not be made): the IOF's six colours as Pantone inks — black, brown PMS 471, yellow PMS 136, blue PMS 299, green PMS 361, purple
+// PMS Purple — whose CMYK are BASE's; each colour of the table printed with the inks and screens its name gives (« Olive green
+// (Yellow 100% + Green 50%) »: yellow 100 and green 50), the whites with none (they knock out what lies under them).
+const INKS = [["black", "Black"], ["brown", "PMS 471"], ["yellow", "PMS 136"], ["blue", "PMS 299"], ["green", "PMS 361"], ["purple", "PMS Purple"]];
+const INK_OF = Object.fromEntries(INKS);
+const SPOTS = INKS.map(([k, name], i) => ({ num: i, name, cmyk: BASE[k], freq: 0, angle: 45, visible: true }));
+/** A colour's inks [{ name, pct }] from its CMYK, matched against the base colours' screens and their mixes of two. */
+function inksOf(cmyk) {
+  if (cmyk.every((v) => !v)) return [];
+  const close = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 0.006);
+  const pcts = [1, 0.65, 0.6, 0.5, 0.35, 0.3, 0.2];
+  for (const [k] of INKS) for (const p of pcts) if (close(cmyk, screen(k, p))) return [{ name: INK_OF[k], pct: p }];
+  for (const [a] of INKS) for (const [b] of INKS) if (a !== b) for (const pa of pcts) for (const pb of pcts)
+    if (close(cmyk, mix(screen(a, pa), screen(b, pb)))) return [{ name: INK_OF[a], pct: pa }, { name: INK_OF[b], pct: pb }];
+  throw new Error(`no inks for ${cmyk}`);
+}
 const c = (k) => { if (!NUM[k]) throw new Error(`colour ${k}`); return NUM[k]; };
 
 // ---- geometry: map mm, y up; coordinates as OCAD integers ------------------------------------------------------------------
@@ -426,6 +443,8 @@ function forest() {
   add(point(602, N(602), [L("black", 0.1, [[-1.1, 0], [1.1, 0]]), L("black", 0.1, [[0, -1.1], [0, 1.1]])]));
   add(point(603, N(603), [dot("black", 0.3)]));
   add(text(603.9, "Spot height, figures", "black", 1.5, { note: "Figures 1.5 mm high (Arial)." }));
+  // the layout's own text (2026-12-12): the credits, the scale bar's figures, a title — in black, printed (900 and up are helpers)
+  add(text(890, "Text (layout)", "black", 1.5, { note: "Not a symbol of the specification: the map's margin texts. Figures 1.5 mm high (Arial)." }));
   course(add, N, false);
   // the LiDAR's helper contours (2026-11-12): karttapullautin's dense contours, every 0.5 or 1 m, in a thin light violet, for
   // drawing form lines by hand; a helper (900 and up), never printed
@@ -634,6 +653,8 @@ function sprint() {
   // 6 technical symbols
   add(line(601, N(601), { color: "black", w: 0.14 }));
   add(line(601.1, "Magnetic north line, blue", { color: "blue", w: 0.18 }));
+  // the layout's own text (2026-12-12): the credits, the scale bar's figures, a title — in black, printed (900 and up are helpers)
+  add(text(890, "Text (layout)", "black", 1.5, { note: "Not a symbol of the specification: the map's margin texts. Figures 1.5 mm high (Arial)." }));
   course(add, N, true);
   // helpers (900 and up: never printed, Cartographier's exports leave them out): a « boundary to confirm » — the edge of ground
   // not to be entered where no wall, fence or hedge is known, for the mapper to replace on the ground (a mapper's review,
@@ -731,7 +752,9 @@ function finish(standard, scale, symbols, minKey) {
     const min = MIN[minKey][code] ?? (sub && sub < 8 && !NAMES[minKey][code] ? MIN[minKey][n] : undefined);
     if (min) s.min = { ...min };
   }
-  const colors = COLORS.map(([k, name, cmyk]) => ({ num: NUM[k], name, cmyk, overprint: OVERPRINT.has(k) })).filter((x) => used.has(x.num));
+  const colors = COLORS.map(([k, name, cmyk]) => ({ num: NUM[k], name, cmyk, overprint: OVERPRINT.has(k), spot: inksOf(cmyk) })).filter((x) => used.has(x.num));
+  const inksUsed = new Set(colors.flatMap((x) => x.spot.map((s) => s.name)));
+  const spots = SPOTS.filter((s) => inksUsed.has(s.name));
   // compile once to measure the extents, and to fail loudly on a record the renderer refuses
   const ctx = makeContext(VERSION, colors);
   for (const s of symbols) if (s.otp !== 3 && s.otp !== 4) compileSymbol(s, ctx);
@@ -747,11 +770,12 @@ function finish(standard, scale, symbols, minKey) {
   }
   const ids = new Set();
   for (const s of symbols) { if (ids.has(s.sym)) throw new Error(`${standard}: ${s.sym} twice`); ids.add(s.sym); }
-  return { format: "ozimut-symbolset", version: 1, standard, scale, colors, symbols };
+  return { format: "ozimut-symbolset", version: 1, standard, scale, spots, colors, symbols };
 }
 function write(name, set) {
   const lines = [
     `{"format":"${set.format}","version":${set.version},"standard":"${set.standard}","scale":${set.scale},`,
+    `"spots":${JSON.stringify(set.spots)},`,
     `"colors":[`, set.colors.map((x) => JSON.stringify(x)).join(",\n"), `],`,
     `"symbols":[`, set.symbols.map((x) => JSON.stringify(x)).join(",\n"), `]}`,
   ];

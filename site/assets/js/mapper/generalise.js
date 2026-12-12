@@ -148,7 +148,7 @@ export function applyCrowded(E, list) { E.live.transact(t("map.undo.generalise")
 
 // ---- the pane --------------------------------------------------------------------------------------------------------------------
 export function paneHtml(E) {
-  const G0 = E.gen || (E.gen = { tol: 0.1, dist: 0.6, symbols: true });
+  const G0 = E.genOpts || (E.genOpts = { tol: 0.1, dist: 0.6, symbols: true });   // not E.gen: a new map's making (dataui.generate)
   const step = (n, key, body) => `<section class="mp-gen"><h4>${n}. ${esc(t(`map.gen.${key}`))}</h4>${body}</section>`;
   const res = (k) => (G0[k] ? `<p class="mp-gen-r">${esc(tn(`map.gen.found`, G0[k].length))}</p><div class="mp-btns"><button type="button" class="btn btn-sm" data-gshow="${k}" ${G0[k].length ? "" : "disabled"}>${esc(t("map.gen.show"))}</button>` : "");
   const scales = [4000, 5000, 7500, 10000, 15000].filter((v) => v !== E.doc.scale);
@@ -162,7 +162,7 @@ export function paneHtml(E) {
     ${step(6, "contours", `<p class="mp-hint">${esc(t("map.gen.contoursHint"))}</p><div class="mp-btns"><button type="button" class="btn btn-sm" data-gfind="contours">${esc(t("map.gen.find"))}</button></div>${res("contours")}${G0.contours?.length ? `<button type="button" class="btn btn-sm" data-gnext="contours">${esc(t("map.gen.next"))}</button></div>` : G0.contours ? "</div>" : ""}`)}`;
 }
 export async function paneClick(E, ev) {
-  const G0 = E.gen;
+  const G0 = E.genOpts;
   const b = ev.target.closest("[data-gfind],[data-gact],[data-gshow],[data-gnext]");
   if (!b) return false;
   const root = E.$("#mp-right");

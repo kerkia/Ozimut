@@ -17,13 +17,18 @@ if (typeof window !== "undefined") fetch(new URL("./sets/legibility.json", impor
 const codeOf = (sym) => `${Math.floor(sym / 1000)}${sym % 1000 ? "." + (sym % 1000) : ""}`;
 const sprintMap = (E) => /sprint|ISSprOM/i.test(E.doc.standard || "") || E.doc.scale <= 5000;
 
+/** A symbol's minimum sizes on this map (map mm, area mm²): its own `min`, at the map's scale, else the specifications' table. */
+export function symbolMinimum(E, sym) {
+  const s = E.live.symbol(sym);
+  if (s?.min) { const f = s.set === "isom2017-2" && E.doc.scale <= 10000 ? 1.5 : 1; return { area: (s.min.area || 0) * f * f, length: (s.min.length || 0) * f, gap: (s.min.gap || 0) * f }; }
+  return minimumOf(E, sym);
+}
 export function run(E) {
   const out = [], seen = new Map(), have = new Set(E.doc.symbols.map((s) => s.sym));
-  const minOf = (sym) => {
-    const s = E.live.symbol(sym);
-    if (s?.min) { const f = s.set === "isom2017-2" && E.doc.scale <= 10000 ? 1.5 : 1; return { area: (s.min.area || 0) * f * f, length: (s.min.length || 0) * f, gap: (s.min.gap || 0) * f }; }
-    return minimumOf(E, sym);
-  };
+  const minOf = (sym) => symbolMinimum(E, sym);
+  // a line ending on the print area's edge goes on beyond it: its length on the map is no line too short (2026-12-12: the roads
+  // the area's edge cut were half the findings of a new map)
+  const pa = E.doc.printArea, onEdge = ([x, y]) => !!pa && (Math.abs(x - pa[0]) < 0.3 || Math.abs(x - pa[2]) < 0.3 || Math.abs(y - pa[1]) < 0.3 || Math.abs(y - pa[3]) < 0.3);
   for (const o of E.doc.objects) {
     if (o.sym > 0 && !have.has(o.sym)) { out.push({ kind: "unknown", o, msg: t("map.chk.unknown", { n: numLabel(o.sym) }) }); continue; }
     if (o.sym <= 0) continue;
@@ -39,8 +44,8 @@ export function run(E) {
       if (a < m.area) out.push({ kind: "area", o, msg: t("map.chk.area", { s: numLabel(o.sym), a: nf(a, 2), min: nf(m.area, 2) }) });
     }
     if (o.otp === 2 && m.length) {
-      const l = G.polyLength(G.flatten(parts[0].pts, 0.05));
-      if (l < m.length) out.push({ kind: "length", o, msg: t("map.chk.length", { s: numLabel(o.sym), l: nf(l, 2), min: nf(m.length, 2) }) });
+      const l = G.polyLength(G.flatten(parts[0].pts, 0.05)), ps = parts[0].pts;
+      if (l < m.length && !onEdge(ps[0]) && !onEdge(ps[ps.length - 1])) out.push({ kind: "length", o, msg: t("map.chk.length", { s: numLabel(o.sym), l: nf(l, 2), min: nf(m.length, 2) }) });
     }
   }
   // contours closer than the gap the specification asks (sampled every mm against the other contours near)
