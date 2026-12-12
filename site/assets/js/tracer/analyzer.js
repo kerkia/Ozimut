@@ -476,7 +476,7 @@ export async function applyDialog(E, ids) {
   const v = await modal(E, { title: t("trc.ra.applyTitle"), wide: rows.length > 1, ok: t("trc.ra.applyOk"), body: `
     <table class="tr-table"><thead><tr><th>${esc(t("trc.ra.thCourse"))}</th><th class="r">${esc(t("trc.ra.thStraight"))}</th><th class="r">${esc(t("trc.ra.thAlong"))}</th><th class="r">${esc(t("trc.ra.thExtra"))}</th><th class="r">${esc(t("trc.ra.thClimb"))}</th></tr></thead><tbody>
     ${rows.map((r) => `<tr><td>${esc(ev.courses[r.id].name)}${r.f.routed < r.f.legs ? ` <small>${esc(tn("trc.ra.sumPartial", r.f.legs - r.f.routed))}</small>` : ""}</td><td class="r">${nf(r.f.straight / 1000, 2)} km</td><td class="r">${nf(r.f.along / 1000, 2)} km</td>
-      <td class="r">+${nf(Math.round(r.f.along - r.f.straight))} m</td><td class="r">${r.f.measured ? `${Math.round(r.f.up)} m` : "—"}</td></tr>`).join("")}</tbody></table>
+      <td class="r">+${nf(Math.max(0, Math.round(r.f.along - r.f.straight)))} m</td><td class="r">${r.f.measured ? `${Math.round(r.f.up)} m` : "—"}</td></tr>`).join("")}</tbody></table>
     <label class="tr-check"><input type="checkbox" name="len" ${sprint ? "checked" : ""}> ${esc(t("trc.ra.applyLen"))}</label>
     <p class="tr-hint">${esc(sprint ? t("trc.ra.applyLenSprint") : t("trc.ra.applyLenForest"))}</p>
     <label class="tr-check"><input type="checkbox" name="climb" ${rows.some((r) => r.f.measured) ? "checked" : "disabled"}> ${esc(t("trc.ra.applyClimb"))}</label>
@@ -505,13 +505,14 @@ export function routesReport(ev) {
       if (!rs.length) { rows.push([String(n + 1), name, `${Math.round(st)} m`, "", "", "", "", "", ""]); return; }
       const best = rs.find((r) => r.m?.t > 0);
       rs.forEach((r, q) => rows.push([q ? "" : String(n + 1), q ? "" : name, q ? "" : `${Math.round(st)} m`, `${r.letter}${r.main ? " ★" : ""}${r.name ? ` ${r.name}` : r.calc ? "" : ` (${t("trc.ra.handShort")})`}`,
-        `${Math.round(r.len)} m`, st > 0 ? `+${pctN((100 * (r.len - st)) / st)}` : "", r.m ? `${Math.round(r.m.up || 0)} m` : "", r.m?.t > 0 ? clock(r.m.t * k) : "",
+        // a route measured a hair shorter than the straight line (its points on the grid) read « +-0 % »: never below 0
+        `${Math.round(r.len)} m`, st > 0 ? `+${pctN(Math.max(0, (100 * (r.len - st)) / st))}` : "", r.m ? `${Math.round(r.m.up || 0)} m` : "", r.m?.t > 0 ? clock(r.m.t * k) : "",
         best && r !== best && r.m?.t > 0 ? `+${clock((r.m.t - best.m.t) * k)}` : ""]));
     });
     sections.push({ title: t("trc.ra.repCourse", { name: c.name, pace: paceText(pace) }),
       head: [t("trc.ra.thLeg"), t("trc.ra.thControls"), t("trc.ra.thStraight"), t("trc.ra.thRoute"), t("trc.ra.thLength"), t("trc.ra.thMore"), t("trc.ra.thClimb"), t("trc.ra.thTime"), t("trc.ra.thBehind")], align: "llrlrrrrr", nowrap: true, rows,
-      foot: ["", t("trc.ra.total"), `${nf(F.straight / 1000, 2)} km`, "★", `${nf(F.along / 1000, 2)} km`, F.straight ? `+${pctN((100 * (F.along - F.straight)) / F.straight)}` : "", F.measured ? `${Math.round(F.up)} m` : "", F.measured ? clock(F.t * k) : "", ""] });
-    sum.push([c.name, String(F.legs), `${F.routed}/${F.legs}`, `${nf(F.straight / 1000, 2)} km`, `${nf(F.along / 1000, 2)} km`, `+${nf(Math.round(F.along - F.straight))} m`, F.measured ? `${Math.round(F.up)} m` : "", c.climb >= 0 ? `${c.climb} m` : "",
+      foot: ["", t("trc.ra.total"), `${nf(F.straight / 1000, 2)} km`, "★", `${nf(F.along / 1000, 2)} km`, F.straight ? `+${pctN(Math.max(0, (100 * (F.along - F.straight)) / F.straight))}` : "", F.measured ? `${Math.round(F.up)} m` : "", F.measured ? clock(F.t * k) : "", ""] });
+    sum.push([c.name, String(F.legs), `${F.routed}/${F.legs}`, `${nf(F.straight / 1000, 2)} km`, `${nf(F.along / 1000, 2)} km`, `+${nf(Math.max(0, Math.round(F.along - F.straight)))} m`, F.measured ? `${Math.round(F.up)} m` : "", c.climb >= 0 ? `${c.climb} m` : "",
       F.measured ? clock(F.t * k) : "", paceText(pace), c.lengthBy === "main" ? t("trc.ra.yes") : ""]);
   }
   if (sum.length) sections.unshift({ title: t("trc.ra.repSummary"), text: t("trc.ra.repSummaryText"), nowrap: true,

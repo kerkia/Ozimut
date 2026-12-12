@@ -6,6 +6,7 @@ and drawn in ISOM 2017-2's symbols at 1:10 000 (600 dpi, 23.6 px a millimetre: t
 from __future__ import annotations
 
 import math
+import os
 import time
 
 import httpx
@@ -20,6 +21,9 @@ from . import lambert93
 # France's refuse automated use, so they are not asked from here — the browser's Cartographier, run by a person, still uses
 # private.coffee)
 OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
+# OVERPASS_URLS (comma-separated) replaces the list: one's own instance, or a PC whose address overpass-api.de refuses
+if os.environ.get("OVERPASS_URLS"):
+    OVERPASS = tuple(u.strip() for u in os.environ["OVERPASS_URLS"].split(",") if u.strip())
 TRIES = 8
 UA = "Ozimut map generator (https://ozimut.com; contact@ozimut.com)"
 

@@ -42,6 +42,9 @@ WMS = "https://data.geopf.fr/wms-r/wms"
 # (private.coffee and OpenStreetMap France's refuse automated use: not asked from here; overpass-api.de, often at capacity for a
 # while, asks for retries with a growing wait)
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+# OVERPASS_URLS (comma-separated) replaces the list: one's own instance, or a PC whose address overpass-api.de refuses
+if os.environ.get("OVERPASS_URLS"):
+    OVERPASS = [u.strip() for u in os.environ["OVERPASS_URLS"].split(",") if u.strip()]
 BDTOPO = ["batiment", "troncon_de_route", "construction_lineaire", "construction_ponctuelle", "construction_surfacique", "haie",
           "zone_de_vegetation", "troncon_hydrographique", "surface_hydrographique", "terrain_de_sport", "equipement_de_transport",
           "ligne_orographique", "troncon_de_voie_ferree", "zone_d_activite_ou_d_interet"]
@@ -121,15 +124,30 @@ def main():
     print(f"done in {time.monotonic() - t0:.0f} s", flush=True)
 
 
+def ign_get(params: dict, label: str, tries: int = 4):
+    """A request to IGN's WFS, asked again when it is not answered in time: data.geopf.fr holds some requests for minutes before
+    answering (2026-12-12: 130 s while the others took 2 s), which the next try usually gets at once."""
+    for attempt in range(tries):
+        PACE["ign"].wait()
+        try:
+            r = requests.get(WFS, headers=UA, timeout=(20, 90), params=params)
+            if r.status_code < 500:
+                return r
+            err = f"HTTP {r.status_code}"
+        except requests.RequestException as ex:
+            err = str(ex)[:120]
+        print(" ", label, "no answer:", err, "retry", attempt + 1, flush=True)
+        time.sleep(5 * (attempt + 1))
+    raise RuntimeError(f"{label}: IGN's WFS did not answer in {tries} tries ({err})")
+
+
 def lidar(rd: Path, src: Path, ext, ll):
     """IGN LiDAR HD: the tiles' list from the WFS, then the point clouds, two at a time (a request a second)."""
     s, wl, n, e = ll
     tids = [f"{x:04d}_{y:04d}" for y in range(math.floor(ext[1] / 1000) + 1, math.ceil(ext[3] / 1000) + 1)
             for x in range(math.floor(ext[0] / 1000), math.ceil(ext[2] / 1000))]
-    PACE["ign"].wait()
-    r = requests.get(WFS, headers=UA, timeout=60, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
-                     "TYPENAMES": "IGNF_LIDAR-HD_METADONNEE:metadata", "OUTPUTFORMAT": "application/json",
-                     "BBOX": f"{wl},{s},{e},{n},urn:ogc:def:crs:OGC:1.3:CRS84"})
+    r = ign_get({"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": "IGNF_LIDAR-HD_METADONNEE:metadata",
+                 "OUTPUTFORMAT": "application/json", "BBOX": f"{wl},{s},{e},{n},urn:ogc:def:crs:OGC:1.3:CRS84"}, "LiDAR HD's catalogue")
     r.raise_for_status()
     laz = rd / "lidar" / "laz"; laz.mkdir(parents=True, exist_ok=True)
     cat = {}
@@ -171,11 +189,16 @@ def ign(src: Path, ext):
         feats = []
         for page in range(20):
             for attempt in range(4):                                  # a page that is not JSON (seen once: a 200 with no
-                PACE["ign"].wait()                                    # JSON, 2026-11-22) asked again
-                r = requests.get(WFS, headers=UA, timeout=120, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
-                                 "TYPENAMES": f"BDTOPO_V3:{layer}", "SRSNAME": "EPSG:2154", "OUTPUTFORMAT": "application/json",
-                                 "BBOX": f"{ext[0]},{ext[1]},{ext[2]},{ext[3]},urn:ogc:def:crs:EPSG::2154", "COUNT": "5000",
-                                 "STARTINDEX": str(page * 5000)})
+                PACE["ign"].wait()                                    # JSON, 2026-11-22) asked again, as one not answered in
+                try:                                                  # time (2026-12-12: IGN held some requests 130 s)
+                    r = requests.get(WFS, headers=UA, timeout=(20, 90), params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
+                                     "TYPENAMES": f"BDTOPO_V3:{layer}", "SRSNAME": "EPSG:2154", "OUTPUTFORMAT": "application/json",
+                                     "BBOX": f"{ext[0]},{ext[1]},{ext[2]},{ext[3]},urn:ogc:def:crs:EPSG::2154", "COUNT": "5000",
+                                     "STARTINDEX": str(page * 5000)})
+                except requests.RequestException as ex:
+                    print("  BD TOPO", layer, "no answer:", str(ex)[:120], "retry", attempt + 1, flush=True)
+                    time.sleep(5 * (attempt + 1))
+                    continue
                 if r.status_code != 200:
                     break
                 try:
@@ -185,7 +208,7 @@ def ign(src: Path, ext):
                     print("  BD TOPO", layer, "not JSON:", repr(r.text[:120]), "retry", attempt + 1, flush=True)
                     time.sleep(5 * (attempt + 1))
             else:
-                raise RuntimeError(f"BD TOPO {layer}: the WFS answered no JSON")
+                raise RuntimeError(f"BD TOPO {layer}: the WFS gave no JSON in 4 tries")
             if r.status_code != 200:
                 print("  BD TOPO", layer, r.status_code, r.text[:200]); break
             got = body.get("features", [])
@@ -237,11 +260,10 @@ def cadastre(src: Path, ext, corners, lat, lon):
             f.unlink()
         feats = []
         for page in range(20):
-            PACE["ign"].wait()
-            r = requests.get(WFS, headers=UA, timeout=120, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
-                             "TYPENAMES": "CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle", "SRSNAME": "urn:ogc:def:crs:OGC:1.3:CRS84",
-                             "OUTPUTFORMAT": "application/json", "BBOX": f"{ext[0]},{ext[1]},{ext[2]},{ext[3]},urn:ogc:def:crs:EPSG::2154",
-                             "COUNT": "5000", "STARTINDEX": str(page * 5000)})
+            r = ign_get({"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature",
+                         "TYPENAMES": "CADASTRALPARCELS.PARCELLAIRE_EXPRESS:parcelle", "SRSNAME": "urn:ogc:def:crs:OGC:1.3:CRS84",
+                         "OUTPUTFORMAT": "application/json", "BBOX": f"{ext[0]},{ext[1]},{ext[2]},{ext[3]},urn:ogc:def:crs:EPSG::2154",
+                         "COUNT": "5000", "STARTINDEX": str(page * 5000)}, "the cadastre's parcels")
             r.raise_for_status()
             got = r.json().get("features", [])
             feats += got
@@ -292,7 +314,7 @@ out geom;"""
                 time.sleep(min(90, 12 * (attempt + 1)))
         else:
             raise RuntimeError(f"OpenStreetMap's Overpass servers did not answer ({err})")
-        print("OSM", len(json.load(open(dest))["elements"]), "elements", flush=True)
+        print("OSM", len(json.load(open(dest, encoding="utf-8"))["elements"]), "elements", flush=True)   # utf-8: Windows reads cp1252 else
     done("osm")
 
 

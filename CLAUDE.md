@@ -3130,7 +3130,7 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   climb from IGN course by course).
   **North lines** (owner, 2026-11-12: « add them to the other LiDAR maps too »): `lidarmap.compose` draws them over the tiles put
   together (`northLines`), so every generated map has them, its tiles made before included, and no tile is made again: blue,
-  every 300 m in the forest style (30 mm at 1:10 000, 0.27 mm wide) and every 80 m in the sprint style (20 mm at 1:4000, 0.18 mm),
+  every 300 m in the forest style (30 mm at 1:10 000, 0.27 mm wide) and every 120 m in the sprint style (30 mm at 1:4000, 0.18 mm: ISSprOM 2019-2 rev. 6; 80 m until 2026-12-12, as Carto's « Lignes du nord » proposed 20 mm),
   on the grid's round values and parallel to its north, as Virtually's LiDAR maps (no declination model: the grid's north stands
   for the magnetic one). The computed routes still take them out (`routechoice.northLines`: runs up to 4 m wide, spacings from
   75 m, each line fitted through its runs — the vote's angle was 0.4° off on a 6 px line and left half of it read as water).
@@ -4047,7 +4047,7 @@ questions made, none with a duplicate or missing answer — and `?page=1`), the 
   **Overpass** (that day: overpass-api.de « at capacity » answering 502 for minutes, kumi's 200 with an HTML error page,
   private.coffee and OpenStreetMap France's refusing automated use): every fetcher checks the answer is JSON with `elements` and
   no error `remark` before keeping it (town_fetch.py had written kumi's page as osm.json and the whole town map failed);
-  town_fetch.py and mapgen ask overpass-api.de (twice in each round) and kumi, never the servers that refuse robots, 8-9 tries
+  town_fetch.py and mapgen ask overpass-api.de (twice in each round) and kumi (env `OVERPASS_URLS`, comma-separated, replaces the list: 2026-12-12 overpass-api.de answered the PC « permanently banned » and kumi / private.coffee were down; maps.mail.ru answered), never the servers that refuse robots, 8-9 tries
   with a growing wait (12 s … 90 s); the browser keeps private.coffee (run by a person) and says each try. Clamart's area also
   found two generator bugs (`areas.reach`: an intersection's lines beside its surfaces, « mixed-dimension »; `draw.py`: a lookup
   before its test).

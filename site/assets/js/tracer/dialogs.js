@@ -550,6 +550,9 @@ export async function courseProps(E, courseId, focus = null) {
     const sync = () => {
       const score = f.elements.kind.value === "score";
       f.querySelectorAll("[data-score]").forEach((el) => { el.hidden = !score; });
+      // the type's hint explains the course of intervals: shown when that type is chosen only (it read as a normal course's)
+      const hint = f.elements.kind.closest(".tr-field")?.querySelector("small");
+      if (hint) hint.hidden = f.elements.kind.value !== "intervals";
       for (const o of f.elements.labels.options) o.hidden = !score && !["sequence", "code", "sequence-and-code"].includes(o.value);
     };
     f.elements.kind.addEventListener("change", sync); sync();

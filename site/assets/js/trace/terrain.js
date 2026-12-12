@@ -18,7 +18,7 @@
 import { GEOTIFF, PROJ4 } from "../vendor.js";
 
 const IGN = "https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json";
-const IGN_MAX = 4900, IGN_PAR = 3;
+const IGN_MAX = 4900, IGN_PAR = 3, IGN_WAIT = 20000;
 const TILES = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 const MAX_NODES = 40000, MIN_STEP = 5, MAX_SIDE = 320;
 const DB = "ocn-analyse", STORE = "files", DEM_KEEP = 12;
@@ -90,7 +90,16 @@ async function fromIgn(pts, onProgress) {
     const part = pts.slice(from, from + IGN_MAX);
     const body = JSON.stringify({ lon: part.map((p) => p[1].toFixed(6)).join("|"), lat: part.map((p) => p[0].toFixed(6)).join("|"), resource: "ign_rge_alti_wld", zonly: "true", delimiter: "|" });
     for (let attempt = 0; ; attempt++) {
-      const r = await fetch(IGN, { method: "POST", headers: { "Content-Type": "application/json" }, body, credentials: "omit", referrerPolicy: "no-referrer" });
+      // IGN sometimes holds a request for minutes before answering (133 s measured on 2026-12-12, the rest in 2-3 s): a request
+      // over IGN_WAIT is given up and asked again, so one slow answer no longer stalls a whole map's contours
+      let r;
+      try {
+        r = await fetch(IGN, { method: "POST", headers: { "Content-Type": "application/json" }, body, credentials: "omit", referrerPolicy: "no-referrer", signal: AbortSignal.timeout(IGN_WAIT) });
+      } catch (e) {
+        if (attempt >= 3) throw e;
+        await new Promise((ok) => setTimeout(ok, 1000 * (attempt + 1)));
+        continue;
+      }
       if (r.ok) {
         const j = await r.json();
         // France's lowest land is a few metres below the sea: deeper values are the model's sea (−522 m by Monaco)

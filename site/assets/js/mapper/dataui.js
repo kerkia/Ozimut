@@ -115,6 +115,20 @@ function progress(E) {
 // ---- a new map's making, step by step (owner, 2026-12-08: « carte vide » over the map while the data came, a toast at the top,
 // a dialog popping up minutes later and errors gone before they could be read) ------------------------------------------------
 /**
+ * The message for a failed town plan: its cause in plain words (the run's error is a Python exception: « town_fetch.py: RuntimeError: ign:
+ * HTTPSConnectionPool(…): Read timed out », 2026-12-12), its technical end kept short after it for a report.
+ */
+function townFailure(error = "") {
+  const e = String(error);
+  if (/outside metropolitan France/i.test(e)) return t("map.data.town.notFrance");             // a sentence of its own
+  const cause = /no IGN LiDAR HD/i.test(e) ? t("map.data.town.failLidar")
+    : /timed out|did not answer|not answer|Overpass|ConnectionPool|Connection(Error| reset| aborted)|HTTP 5\d\d/i.test(e) ? t("map.data.town.failSource")
+    : t("map.data.town.failOther");
+  const detail = e.replace(/^[\w.]+\.py:\s*/, "").replace(/RuntimeError:\s*/g, "").trim().slice(0, 160);
+  return t("map.data.town.failed", { error: detail ? t("map.data.town.failDetail", { cause, detail }) : cause });
+}
+
+/**
  * The sources a new map starts with, one after the other, shown in a panel in the middle of the map: each step with its state
  * (waiting, running with its bar and its own stages, done with what it brought, failed with why and « Réessayer »), the panel kept
  * until closed. steps: [{ key, label, run: async () => {} }]; a step's messages (E.say) and progress (progress()) go to its line,
@@ -419,7 +433,7 @@ async function waitTown(E, p, live = alive(E)) {
       const r = await fetch(`${TOWN_API}?req=${encodeURIComponent(p.req)}`, { credentials: "same-origin" }).then((x) => (x.ok ? x.json() : x.status === 404 ? { status: "gone" } : null)).catch(() => null);
       const waited = t("map.data.town.waited", { t: elapsedOf(t0) });
       if (r?.status === "done") break;
-      if (r?.status === "failed" || r?.status === "gone") { keepTown(E, null); E.say(r.status === "gone" ? t("map.data.town.gone") : t("map.data.town.failed", { error: r.error || "" }), "bad"); return; }
+      if (r?.status === "failed" || r?.status === "gone") { keepTown(E, null); E.say(r.status === "gone" ? t("map.data.town.gone") : townFailure(r.error), "bad"); return; }
       const pr = r?.progress;
       if (pr) say(`${townStage(pr, p)} · ${waited}`, pr.stage === "setup" ? null : pr.frac, townSubs(pr.stage, pr));
       // before the run reports its sources (GitHub starting a runner, the runner installing): « préparation », part of the making —

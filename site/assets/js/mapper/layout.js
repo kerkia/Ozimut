@@ -70,8 +70,9 @@ async function northLines(E) {
   const s = symOf(E, NORTH);
   if (!s) { E.say(t("map.lay.noNorthSymbol"), "bad"); return; }
   const r = E.doc.printArea || E.live.bounds();
-  const sprint = E.doc.scale <= 5000;
-  const v = await modal(E, { title: t("map.rib.north-lines"), ok: t("map.ok.add"), body: field(t("map.lay.spacing"), `<input name="d" type="number" step="1" min="5" value="${sprint ? 20 : 30}">`, t("map.lay.spacingHint"))
+  // 30 mm whatever the standard: ISSprOM 2019-2 revision 6 too (« Their spacing shall be 30 mm, they represent 120 m on the ground »;
+  // 20 mm was proposed for sprint until 2026-12-12, while the town plan's own lines were every 120 m)
+  const v = await modal(E, { title: t("map.rib.north-lines"), ok: t("map.ok.add"), body: field(t("map.lay.spacing"), `<input name="d" type="number" step="1" min="5" value="30">`, t("map.lay.spacingHint"))
     + field(t("map.props.declination"), `<input name="decl" type="number" step="0.01" value="${E.doc.declination || 0}">`, t("map.props.declinationHint")) });
   if (!v) return;
   const d = num(v.d), decl = num(v.decl) || 0;
